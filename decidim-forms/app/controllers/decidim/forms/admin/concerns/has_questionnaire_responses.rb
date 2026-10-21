@@ -13,7 +13,7 @@ module Decidim
         # questionnaire belongs to. You should also define the routes for:
         # `index_<model>_url` and `export_<model>_url` as well as
         # `show_<model>_url` and `export_response_<model>_url` (which are passed
-        # a `:session_token` parameter)
+        # the id of a submission as the `:id` parameter)
         module HasQuestionnaireResponses
           extend ActiveSupport::Concern
 
@@ -45,19 +45,16 @@ module Decidim
             def export_response
               enforce_permission_to :export_response, permission_subject
 
-              session_token = params[:id]
-              responses = QuestionnaireUserResponses.for(questionnaire)
+              submission = participants_query.participant(params[:id])
 
               # i18n-tasks-use t("decidim.forms.admin.questionnaires.responses.export_response.title")
-              file_name = t("export_response.title", scope: i18n_scope, token: session_token)
+              file_name = t("export_response.title", scope: i18n_scope, token: submission.session_token)
 
-              selected_response = responses.select { |a| a.first.session_token == session_token }
-
-              Decidim::Forms::ExportQuestionnaireResponsesJob.perform_later(current_user, file_name, selected_response, :survey_user_responses)
+              Decidim::Forms::ExportQuestionnaireResponsesJob.perform_later(current_user, file_name, [submission], :survey_user_responses)
 
               flash[:notice] = t("decidim.admin.exports.notice")
 
-              redirect_back_or_to(questionnaire_participant_responses_url(session_token))
+              redirect_back_or_to(questionnaire_participant_responses_url(submission.id))
             end
 
             protected
@@ -90,12 +87,12 @@ module Decidim
               @collection ||= participants_query.participants
             end
 
-            def participant(response)
-              Decidim::Forms::Admin::QuestionnaireParticipantPresenter.new(participant: response)
+            def participant(submission)
+              Decidim::Forms::Admin::QuestionnaireParticipantPresenter.new(participant: submission)
             end
 
             def participants(query)
-              query.map { |response| participant(response) }
+              query.map { |submission| participant(submission) }
             end
           end
         end

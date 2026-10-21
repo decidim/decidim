@@ -465,6 +465,37 @@ module Decidim
             end
           end
         end
+
+        describe "when a response option with stored selections is deleted" do
+          let(:component) { create(:dummy_component, :unpublished, participatory_space: participatory_process) }
+          let(:questionnaire) { create(:questionnaire, questionnaire_for: create(:dummy_resource, component:)) }
+          let(:question) { create(:questionnaire_question, questionnaire:, question_type: "multiple_option") }
+          let(:response_options) { create_list(:response_option, 2, question:) }
+          let(:deleted_option) { response_options.last }
+          let!(:response) { create(:response, questionnaire:, question:, value: response_options.map { |option| { "option" => option.id } }) }
+          let(:form_params) do
+            {
+              "questions" => {
+                "0" => {
+                  "id" => question.id,
+                  "body" => question.body,
+                  "position" => 0,
+                  "question_type" => "multiple_option",
+                  "response_options" => response_options.to_h do |option|
+                    [option.id.to_s, { "id" => option.id, "body" => option.body, "deleted" => (option == deleted_option).to_s }]
+                  end
+                }
+              }
+            }
+          end
+
+          it "keeps the label of the deleted option in the stored selections" do
+            expect { command.call }.to broadcast(:ok)
+
+            expect(response.reload.value).to eq([{ "option" => response_options.first.id }, { "option" => deleted_option.id, "label" => deleted_option.body }])
+            expect(response.selection_label(response.value.last)).to eq(deleted_option.body["en"])
+          end
+        end
       end
     end
   end

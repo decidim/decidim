@@ -6,22 +6,25 @@ describe Decidim::Forms::QuestionnaireUserResponses do
   subject { described_class.new(questionnaire) }
 
   let!(:questionnaire) { create(:questionnaire) }
-  let!(:user1) { create(:user, organization: questionnaire.questionnaire_for.organization) }
-  let!(:user2) { create(:user, organization: questionnaire.questionnaire_for.organization) }
-  let!(:questions) do
-    [
-      create(:questionnaire_question, questionnaire:, position: 3),
-      create(:questionnaire_question, :separator, questionnaire:, position: 2),
-      create(:questionnaire_question, :title_and_description, questionnaire:, position: 4),
-      create(:questionnaire_question, questionnaire:, position: 1)
-    ]
+  let(:user) { create(:user, organization: questionnaire.questionnaire_for.organization) }
+  let!(:newer_submission) { create(:submission, questionnaire:, user:) }
+  let!(:older_submission) { create(:submission, questionnaire:, created_at: 1.day.ago) }
+
+  before { create(:submission) }
+
+  it "returns the submissions of the questionnaire, oldest first" do
+    expect(subject.query).to eq([older_submission, newer_submission])
   end
-  let!(:responses_user1) { questions.map { |question| create(:response, user: user1, questionnaire:, question:) } }
-  let!(:responses_user2) { questions.map { |question| create(:response, user: user2, questionnaire:, question:) } }
 
-  it "returns the user responses for each user without the separators and title-and-descriptions" do
-    result = subject.query
+  it "shares the questionnaire object with every submission" do
+    expect(subject.query.map(&:questionnaire)).to all(equal(questionnaire))
+  end
 
-    expect(result).to contain_exactly([responses_user1.last, responses_user1.first], [responses_user2.last, responses_user2.first])
+  context "when a user has several submissions" do
+    let!(:legacy_submission) { create(:submission, questionnaire:, user:, session_token: "legacy") }
+
+    it "returns each of them" do
+      expect(subject.query).to eq([older_submission, newer_submission, legacy_submission])
+    end
   end
 end

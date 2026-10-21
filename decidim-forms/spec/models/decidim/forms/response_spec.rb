@@ -141,6 +141,19 @@ module Decidim
           end
         end
 
+        context "with a matrix whose rows were reordered" do
+          let(:question_type) { "matrix_multiple" }
+          let(:question) { create(:questionnaire_question, questionnaire:, question_type:) }
+          let(:response) { create(:response, questionnaire:, question:, body: nil, value:) }
+          let!(:first_row) { create(:question_matrix_row, question:, position: 1) }
+          let!(:second_row) { create(:question_matrix_row, question:, position: 0) }
+          let(:value) { { first_row.id.to_s => [{ "option" => 1 }], second_row.id.to_s => [{ "option" => 2 }], "999" => [{ "option" => 3 }] } }
+
+          it "follows the row order of the question, unknown rows last" do
+            expect(response.selections.map { |selection| selection["row"] }).to eq([second_row.id, first_row.id, 999])
+          end
+        end
+
         context "without a value" do
           let(:question_type) { "multiple_option" }
           let(:value) { nil }
@@ -160,6 +173,72 @@ module Decidim
           let(:value) { [{ "option" => 1 }] }
 
           it { expect(response.selections).to eq([]) }
+        end
+      end
+
+      describe "#selection_label" do
+        let(:question) { create(:questionnaire_question, :with_response_options, questionnaire:, question_type: "single_option") }
+        let(:option) { question.response_options.first }
+
+        it "returns the current label of the option" do
+          expect(response.selection_label({ "option" => option.id, "label" => "Old" })).to eq(option.body["en"])
+        end
+
+        it "falls back to the label stored with a deleted option" do
+          expect(response.selection_label({ "option" => option.id + 1000, "label" => "Gone" })).to eq("Gone")
+        end
+
+        it "translates a label stored as translations" do
+          expect(response.selection_label({ "option" => option.id + 1000, "label" => { "en" => "Gone", "ca" => "Fora" } })).to eq("Gone")
+        end
+
+        it "is empty without an option or a label" do
+          expect(response.selection_label({ "option" => option.id + 1000 })).to eq("")
+        end
+      end
+
+      describe "#matrix_row_label" do
+        let(:question) { create(:questionnaire_question, questionnaire:, question_type: "matrix_single") }
+        let(:row) { create(:question_matrix_row, question:) }
+
+        it "returns the current label of the row" do
+          expect(response.matrix_row_label({ "option" => 1, "row" => row.id })).to eq(row.body["en"])
+        end
+
+        it "is empty when the row is deleted" do
+          expect(response.matrix_row_label({ "option" => 1, "row" => row.id + 1000 })).to eq("")
+        end
+      end
+
+      describe ".user_collection" do
+        let(:other_user) { create(:user, organization:) }
+        let!(:answered) { create(:response, questionnaire:, question:, user: other_user, submission: create(:submission, questionnaire:, user:)) }
+
+        before do
+          create(:response, questionnaire:, question:)
+          create(:response, questionnaire:, question: create(:questionnaire_question, :title_and_description, questionnaire:), user:, value: "title")
+          create(:response, questionnaire:, question: create(:questionnaire_question, questionnaire:), user:, value: nil)
+        end
+
+        it "returns the answered responses of the user's submissions" do
+          expect(described_class.user_collection(user)).to contain_exactly(answered)
+        end
+      end
+
+      describe ".newsletter_participant_ids" do
+        let(:component) { create(:surveys_component, participatory_space: participatory_process) }
+        let(:other_user) { create(:user, organization:) }
+
+        before do
+          create(:survey, component:, questionnaire:)
+          create(:submission, questionnaire:, user:)
+          create(:submission, questionnaire:, user: other_user)
+          create(:submission, questionnaire:, user: other_user, session_token: "legacy")
+          create(:submission, questionnaire:, user: nil)
+        end
+
+        it "returns each user with a submission once" do
+          expect(described_class.newsletter_participant_ids(component)).to contain_exactly(user.id, other_user.id)
         end
       end
     end

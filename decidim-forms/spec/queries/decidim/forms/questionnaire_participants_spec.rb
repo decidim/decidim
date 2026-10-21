@@ -5,29 +5,32 @@ require "spec_helper"
 describe Decidim::Forms::QuestionnaireParticipants do
   subject { described_class.new(questionnaire) }
 
-  let!(:questionnaire) { create(:questionnaire) }
-  let!(:user1) { create(:user, organization: questionnaire.questionnaire_for.organization) }
-  let!(:user2) { create(:user, organization: questionnaire.questionnaire_for.organization) }
-  let!(:questions) { 3.downto(1).map { |n| create(:questionnaire_question, questionnaire:, position: n) } }
-  let!(:responses_user1) { questions.map { |question| create(:response, user: user1, questionnaire:, question:) } }
-  let!(:responses_user2) { questions.map { |question| create(:response, user: user2, questionnaire:, question:) } }
+  let(:questionnaire) { create(:questionnaire) }
+  let(:created_at) { 1.day.ago }
+  let!(:latest) { create(:submission, questionnaire:) }
+  let!(:earliest) { create(:submission, questionnaire:, created_at:) }
+  let!(:tie) { create(:submission, questionnaire:, created_at:) }
+  let!(:other_participant) { create(:submission) }
 
-  it "returns the user info for each participant" do
-    result = subject.query.order(:session_token)
-
-    user_1_info = result.find_by(decidim_user_id: user1.id)
-    user_2_info = result.find_by(decidim_user_id: user2.id)
-
-    expect(user_1_info.session_token).to eq(responses_user1.first.session_token)
-    expect(user_1_info.ip_hash).to eq(responses_user1.first.ip_hash)
-    expect(user_1_info.decidim_user_id).to eq(responses_user1.first.decidim_user_id)
-
-    expect(user_2_info.session_token).to eq(responses_user2.first.session_token)
-    expect(user_2_info.ip_hash).to eq(responses_user2.first.ip_hash)
-    expect(user_2_info.decidim_user_id).to eq(responses_user2.first.decidim_user_id)
+  describe "#participants" do
+    it "returns the submissions of the questionnaire by creation time and id" do
+      expect(subject.participants).to eq([earliest, tie, latest])
+    end
   end
 
-  it "counts one participant per submission" do
-    expect(subject.count_participants).to eq(2)
+  describe "#participant" do
+    it "finds the submission by id" do
+      expect(subject.participant(tie.id)).to eq(tie)
+    end
+
+    it "raises when the submission belongs to another questionnaire" do
+      expect { subject.participant(other_participant.id) }.to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
+
+  describe "#count_participants" do
+    it "counts one participant per submission" do
+      expect(subject.count_participants).to eq(3)
+    end
   end
 end

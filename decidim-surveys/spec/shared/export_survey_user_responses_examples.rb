@@ -69,7 +69,7 @@ shared_examples "export survey user responses" do
   end
 
   it "exports a single response" do
-    responses.first.update!(body: "hola2") # if not every answer has the same body
+    responses.first.update!(body: "hola2", value: "hola2") # if not every answer has the same body
 
     visit_component_admin
     within "tr", text: decidim_sanitize_translated(survey.title) do

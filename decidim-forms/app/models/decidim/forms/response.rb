@@ -7,6 +7,7 @@ module Decidim
       include Decidim::DownloadYourData
       include Decidim::NewsletterParticipant
       include Decidim::HasAttachments
+      include Decidim::TranslatableAttributes
 
       belongs_to :user, class_name: "Decidim::User", foreign_key: "decidim_user_id", optional: true
       belongs_to :questionnaire, class_name: "Questionnaire", foreign_key: "decidim_questionnaire_id", counter_cache: :responses_count
@@ -26,7 +27,7 @@ module Decidim
       scope :not_title_and_description, -> { joins(:question).where.not(decidim_forms_questions: { question_type: Decidim::Forms::Question::TITLE_AND_DESCRIPTION_TYPE }) }
 
       def self.user_collection(user)
-        where(decidim_user_id: user.id)
+        joins(:submission).where(decidim_forms_submissions: { decidim_user_id: user.id }).not_separator.not_title_and_description.where.not(value: nil)
       end
 
       def self.export_serializer
@@ -38,10 +39,7 @@ module Decidim
         questionnaires = Decidim::Forms::Questionnaire.includes(:questionnaire_for)
                                                       .where(questionnaire_for_type: Decidim::Surveys::Survey.name, questionnaire_for_id: surveys.pluck(:id))
 
-        responses = Decidim::Forms::Response.joins(:questionnaire)
-                                            .where(questionnaire: questionnaires)
-
-        responses.pluck(:decidim_user_id).flatten.compact.uniq
+        Decidim::Forms::Submission.where(questionnaire: questionnaires).where.not(decidim_user_id: nil).distinct.pluck(:decidim_user_id)
       end
 
       # Public: the text of a short or long response, nil for the other question types.
@@ -50,18 +48,31 @@ module Decidim
       end
 
       # Public: the chosen options as Hashes with "option", "text" (free text), "label" (only for a deleted option) and,
-      # for matrix questions, "row". A sorting keeps its rank order.
+      # for matrix questions, "row". A sorting keeps its rank order; a matrix follows the row order of the question.
       def selections
         return [] unless question.multiple_choice?
         return Array.wrap(value).grep(Hash) unless question.matrix?
         return [] unless value.is_a?(Hash)
 
-        value.flat_map { |row_id, choices| Array.wrap(choices).grep(Hash).map { |choice| choice.merge("row" => row_id.to_i) } }
+        rows = question.matrix_rows.map(&:id)
+        selections = value.flat_map { |row_id, choices| Array.wrap(choices).grep(Hash).map { |choice| choice.merge("row" => row_id.to_i) } }
+        selections.sort_by.with_index { |selection, index| [rows.index(selection["row"]) || rows.size, index] }
+      end
+
+      # Public: the current label of the chosen option, or the label stored with the selection once the option is deleted.
+      def selection_label(selection)
+        question.response_options.find { |option| option.id == selection["option"] }&.translated_body || translated_attribute(selection["label"])
+      end
+
+      # Public: the current label of the matrix row of a selection, "" once the row is deleted.
+      def matrix_row_label(selection)
+        return "" unless question.matrix?
+
+        translated_attribute(question.matrix_rows.find { |row| row.id == selection["row"] }&.body)
       end
 
       def organization
-        user.presence&.organization
-        questionnaire&.questionnaire_for.try(:organization)
+        question&.questionnaire&.questionnaire_for.try(:organization)
       end
 
       private

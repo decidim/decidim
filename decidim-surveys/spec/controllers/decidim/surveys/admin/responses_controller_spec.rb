@@ -38,30 +38,36 @@ module Decidim
         end
 
         describe "show" do
-          let(:survey_response) { create(:response, questionnaire: survey.questionnaire, question: survey.questionnaire.questions.first, user:) }
+          let(:submission) { create(:submission, questionnaire: survey.questionnaire, user:) }
           let(:params) do
             {
               component_id: survey.component.id,
               participatory_process_slug: survey.component.participatory_space.slug,
               survey_id: survey.id,
-              id: survey_response.id
+              id: submission.id
             }
           end
+
+          before { create(:response, questionnaire: survey.questionnaire, question: survey.questionnaire.questions.first, user:, submission:) }
 
           it "renders the show template" do
             get(:show, params:)
             expect(response).to render_template(:show)
           end
+
+          it "does not find the submission of another questionnaire" do
+            expect { get(:show, params: params.merge(id: create(:submission).id)) }.to raise_error(ActiveRecord::RecordNotFound)
+          end
         end
 
         describe "export_response" do
-          let(:survey_response) { create(:response, questionnaire: survey.questionnaire, question: survey.questionnaire.questions.first, user:) }
+          let(:submission) { create(:submission, questionnaire: survey.questionnaire, user:) }
           let(:params) do
             {
               component_id: survey.component.id,
               participatory_process_slug: survey.component.participatory_space.slug,
               survey_id: survey.id,
-              id: survey_response.id
+              id: submission.id
             }
           end
 
@@ -70,6 +76,12 @@ module Decidim
 
             expect(response).to be_redirect
             expect(flash[:notice]).to be_present
+          end
+
+          it "enqueues the export of the participant" do
+            expect { get(:export_response, params:) }
+              .to have_enqueued_job(Decidim::Forms::ExportQuestionnaireResponsesJob)
+              .with(user, "survey_user_responses_#{submission.session_token}", [submission], :survey_user_responses)
           end
         end
 

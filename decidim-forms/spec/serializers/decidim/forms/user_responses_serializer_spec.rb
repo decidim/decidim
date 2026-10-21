@@ -5,25 +5,18 @@ require "spec_helper"
 module Decidim
   module Forms
     describe UserResponsesSerializer do
-      subject do
-        described_class.new(questionnaire.responses)
-      end
+      subject { described_class.new(submission) }
 
       let!(:questionable) { create(:dummy_resource) }
       let!(:questionnaire) { create(:questionnaire, questionnaire_for: questionable) }
       let!(:user) { create(:user, organization: questionable.organization) }
+      let!(:submission) { create(:submission, questionnaire:, user:) }
       let!(:questions) { create_list(:questionnaire_question, 3, questionnaire:) }
-      let!(:responses) do
-        questions.map do |question|
-          create(:response, questionnaire:, question:, user:)
-        end
-      end
+      let!(:responses) { questions.map { |question| create(:response, questionnaire:, question:, user:, submission:) } }
 
       let!(:multichoice_question) { create(:questionnaire_question, questionnaire:, question_type: "multiple_option") }
       let!(:multichoice_response_options) { create_list(:response_option, 2, question: multichoice_question) }
-      let!(:multichoice_response) do
-        create(:response, questionnaire:, question: multichoice_question, user:, body: nil)
-      end
+      let!(:multichoice_response) { create(:response, questionnaire:, question: multichoice_question, user:, submission:, body: nil) }
       let!(:multichoice_response_choices) do
         multichoice_response_options.map do |response_option|
           create(:response_choice, response: multichoice_response, response_option:, body: response_option.body[I18n.locale.to_s])
@@ -32,9 +25,7 @@ module Decidim
 
       let!(:singlechoice_question) { create(:questionnaire_question, questionnaire:, question_type: "single_option") }
       let!(:singlechoice_response_options) { create_list(:response_option, 2, question: singlechoice_question) }
-      let!(:singlechoice_response) do
-        create(:response, questionnaire:, question: singlechoice_question, user:, body: nil)
-      end
+      let!(:singlechoice_response) { create(:response, questionnaire:, question: singlechoice_question, user:, submission:, body: nil) }
       let!(:singlechoice_response_choice) do
         response_option = singlechoice_response_options.first
         create(:response_choice, response: singlechoice_response, response_option:, body: response_option.body[I18n.locale.to_s], custom_body: "Free text")
@@ -43,83 +34,78 @@ module Decidim
       let!(:matrixmultiple_question) { create(:questionnaire_question, questionnaire:, question_type: "matrix_multiple") }
       let!(:matrixmultiple_response_options) { create_list(:response_option, 3, question: matrixmultiple_question) }
       let!(:matrixmultiple_rows) { create_list(:question_matrix_row, 3, question: matrixmultiple_question) }
-      let!(:matrixmultiple_response) do
-        create(:response, questionnaire:, question: matrixmultiple_question, user:, body: nil)
-      end
+      let!(:matrixmultiple_response) { create(:response, questionnaire:, question: matrixmultiple_question, user:, submission:, body: nil) }
       let!(:matrixmultiple_response_choices) do
-        matrixmultiple_rows.map do |row|
-          [
-            create(:response_choice, response: matrixmultiple_response, response_option: matrixmultiple_response_options.first, matrix_row: row, body: matrixmultiple_response_options.first.body[I18n.locale.to_s]),
-            create(:response_choice, response: matrixmultiple_response, response_option: matrixmultiple_response_options.last, matrix_row: row, body: matrixmultiple_response_options.last.body[I18n.locale.to_s])
-          ]
-        end.flatten
+        matrixmultiple_rows.flat_map do |row|
+          [matrixmultiple_response_options.first, matrixmultiple_response_options.last].map do |response_option|
+            create(:response_choice, response: matrixmultiple_response, response_option:, matrix_row: row, body: response_option.body[I18n.locale.to_s])
+          end
+        end
       end
 
       let!(:files_question) { create(:questionnaire_question, questionnaire:, question_type: "files") }
-      let!(:files_response) do
-        create(:response, :with_attachments, questionnaire:, question: files_question, user:, body: nil)
-      end
+      let!(:files_response) { create(:response, :with_attachments, questionnaire:, question: files_question, user:, submission:, body: nil) }
 
-      before do
-        questions.each_with_index do |question, idx|
-          question.update!(position: idx)
-        end
+      let!(:title_question) { create(:questionnaire_question, :title_and_description, questionnaire:) }
+
+      let(:all_questions) { [*questions, multichoice_question, singlechoice_question, matrixmultiple_question, files_question, title_question] }
+
+      before { all_questions.reverse_each.with_index { |question, idx| question.update!(position: idx) } }
+
+      def key_for(question)
+        "#{question.position + 1}. #{translated(question.body, locale: I18n.locale)}"
       end
 
       describe "#serialize" do
         let(:serialized) { subject.serialize }
+        let(:serialized_matrix_response) do
+          matrixmultiple_rows.to_h do |row|
+            [translated(row.body), [translated(matrixmultiple_response_options.first.body), nil, translated(matrixmultiple_response_options.last.body)]]
+          end
+        end
 
         it "includes the response for each question" do
           questions.each_with_index do |question, idx|
-            expect(serialized).to include(
-              "#{question.position + 1}. #{translated(question.body, locale: I18n.locale)}" => responses[idx].body
-            )
+            expect(serialized).to include(key_for(question) => responses[idx].value)
           end
 
-          serialized_matrix_response = matrixmultiple_rows.to_h do |row|
-            key = translated(row.body, locale: I18n.locale)
-            choices = matrixmultiple_response_options.map do |option|
-              matrixmultiple_response_choices.find { |choice| choice.matrix_row == row && choice.response_option == option }
-            end
-
-            [key, choices.map { |choice| choice&.body }]
-          end
+          expect(serialized).to include(
+            key_for(multichoice_question) => multichoice_response_options.map { |option| translated(option.body) },
+            key_for(singlechoice_question) => ["#{translated(singlechoice_response_options.first.body)} (Free text)"],
+            key_for(matrixmultiple_question) => serialized_matrix_response,
+            key_for(title_question) => ""
+          )
 
           serialized_files_blobs = files_response.attachments.map(&:file).map(&:blob)
+          expect(serialized[key_for(files_question)]).to include_blob_urls(*serialized_files_blobs)
+        end
 
-          expect(serialized).to include(
-            "#{multichoice_question.position + 1}. #{translated(multichoice_question.body, locale: I18n.locale)}" => [multichoice_response_choices.first.body, multichoice_response_choices.last.body]
-          )
+        it "orders the questions by position" do
+          expect(serialized.keys.grep(/\A\d+\. /)).to eq(all_questions.reverse.map { |question| key_for(question) })
+        end
 
-          expect(serialized).to include(
-            "#{singlechoice_question.position + 1}. #{translated(singlechoice_question.body, locale: I18n.locale)}" => ["#{translated(singlechoice_response_choice.body)} (Free text)"]
-          )
+        context "when a question has duplicated legacy responses" do
+          let!(:latest) { create(:response, questionnaire:, question: questions.first, user:, submission:, value: "latest") }
 
-          expect(serialized).to include(
-            "#{matrixmultiple_question.position + 1}. #{translated(matrixmultiple_question.body, locale: I18n.locale)}" => serialized_matrix_response
-          )
-
-          expect(serialized["#{files_question.position + 1}. #{translated(files_question.body, locale: I18n.locale)}"]).to include_blob_urls(
-            *serialized_files_blobs
-          )
+          it "serializes the latest one" do
+            expect(serialized[key_for(questions.first)]).to eq("latest")
+          end
         end
 
         context "and includes the attributes" do
-          let(:an_response) { responses.first }
-
-          it "the id of the response" do
+          it "the session token of the submission" do
             key = I18n.t(:id, scope: "decidim.forms.user_responses_serializer")
-            expect(serialized[key]).to eq an_response.session_token
+            expect(serialized[key]).to eq submission.session_token
           end
 
-          it "the creation of the response" do
+          it "the creation of the submission" do
             key = I18n.t(:created_at, scope: "decidim.forms.user_responses_serializer")
-            expect(serialized[key]).to be_within(1.second).of an_response.created_at
+            expect(serialized[key]).to be_within(1.second).of submission.created_at
           end
 
           it "the IP hash of the user" do
             key = I18n.t(:ip_hash, scope: "decidim.forms.user_responses_serializer")
-            expect(serialized[key]).to eq an_response.ip_hash
+            expect(serialized[key]).to eq submission.ip_hash
           end
 
           it "the user status" do
@@ -128,9 +114,7 @@ module Decidim
           end
 
           context "when user is not registered" do
-            before do
-              questionnaire.responses.first.update!(decidim_user_id: nil)
-            end
+            before { submission.update!(decidim_user_id: nil) }
 
             it "the user status is unregistered" do
               key = I18n.t(:user_status, scope: "decidim.forms.user_responses_serializer")
@@ -147,13 +131,44 @@ module Decidim
           end
         end
 
+        context "when the participant left every question blank" do
+          subject { described_class.new(create(:submission, questionnaire:)) }
+
+          it "includes the empty shape of each question type" do
+            expect(serialized).to include(
+              key_for(questions.first) => "",
+              key_for(multichoice_question) => [],
+              key_for(singlechoice_question) => [],
+              key_for(files_question) => [],
+              key_for(matrixmultiple_question) => matrixmultiple_rows.to_h { |row| [translated(row.body), [nil, nil, nil]] },
+              key_for(title_question) => ""
+            )
+          end
+        end
+
+        context "when a response has no stored value" do
+          before { multichoice_response.update!(value: nil) }
+
+          it "includes it as unanswered" do
+            expect(serialized).to include(key_for(multichoice_question) => [])
+          end
+        end
+
+        context "when a chosen option was deleted" do
+          before { multichoice_response.update!(value: [{ "option" => 0, "label" => "Gone" }, { "option" => multichoice_response_options.last.id }]) }
+
+          it "uses the label stored with the selection" do
+            expect(serialized).to include(key_for(multichoice_question) => ["Gone", translated(multichoice_response_options.last.body)])
+          end
+        end
+
         context "when time zone is UTC" do
           let(:time_zone) { "UTC" }
           let(:created_at) { Time.new(2000, 1, 2, 3, 4, 5, 0) }
 
           before do
             questionable.organization.update!(time_zone:)
-            responses.first.update!(created_at:)
+            submission.update!(created_at:)
           end
 
           it "Time uses UTC time zone in exported data" do
@@ -168,7 +183,7 @@ module Decidim
 
           before do
             questionable.organization.update!(time_zone:)
-            responses.first.update!(created_at:)
+            submission.update!(created_at:)
           end
 
           it "Time uses UTC time zone in exported data" do
@@ -194,36 +209,17 @@ module Decidim
             end
           end
 
-          it "does not load the questionnaire description to memory every time when iterating an response" do
-            # NOTE:
-            # For this test it is important to fetch the single user "response
-            # sets" to an array and store them there because this is the same
-            # way the responses are loaded e.g. in the survey component export
-            # functionality. The export had previously a memory leak because the
-            # questionnaire is fetched individually for each "response set" and if
-            # it has a very long description, it caused the description to be
-            # stored multiple times within the array (for each "response set"
-            # separately) causing a out of memory errors when there is a large
-            # amount of responses.
-            all_responses = Decidim::Forms::QuestionnaireUserResponses.for(questionnaire)
+          it "does not load the questionnaire description to memory for every submission" do
+            submissions = Decidim::Forms::QuestionnaireUserResponses.for(questionnaire)
 
             initial_memory = memory_usage
-            all_responses.each do |response_set|
-              described_class.new(response_set).serialize
-            end
+            submissions.each { |submission| described_class.new(submission).serialize }
             expect(memory_usage - initial_memory).to be < 10_000
           end
 
           def memory_usage
             `ps -o rss #{Process.pid}`.lines.last.to_i
           end
-        end
-      end
-
-      describe "questions_hash" do
-        it "generates a hash of questions ordered by position" do
-          questions.shuffle!
-          expect(subject.instance_eval { questions_hash }.keys.map { |key| key[0].to_i }.uniq).to eq(questions.sort_by(&:position).map { |question| question.position + 1 })
         end
       end
     end

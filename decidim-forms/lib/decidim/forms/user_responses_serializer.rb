@@ -7,9 +7,9 @@ module Decidim
     class UserResponsesSerializer < Decidim::Exporters::Serializer
       include Decidim::TranslationsHelper
 
-      # Public: Initializes the serializer with a collection of Responses.
-      def initialize(responses)
-        @responses = responses
+      # Public: Initializes the serializer with the Submission of a participant.
+      def initialize(submission)
+        @submission = submission
       end
 
       # i18n-tasks-use t('decidim.forms.user_responses_serializer.body')
@@ -19,41 +19,31 @@ module Decidim
       # i18n-tasks-use t('decidim.forms.user_responses_serializer.unregistered')
       # Public: Exports a hash with the serialized data for the user responses.
       def serialize
-        responses_hash = hash_for(@responses.first)
-        responses_hash.merge!(questions_hash)
-
-        @responses.each do |response|
-          responses_hash[translated_question_key(response.question.position, response.question.body)] = normalize_body(response)
-        end
-
-        responses_hash
+        submission_hash.merge(questions_hash)
       end
 
       private
 
-      attr_reader :responses
-      alias resource responses
+      attr_reader :submission
+      alias resource submission
 
-      def hash_for(response)
+      def submission_hash
         {
-          response_translated_attribute_name(:id) => response&.session_token,
-          response_translated_attribute_name(:created_at) => response&.created_at,
-          response_translated_attribute_name(:ip_hash) => response&.ip_hash,
-          response_translated_attribute_name(:user_status) => response_translated_attribute_name(response&.decidim_user_id.present? ? "registered" : "unregistered")
+          response_translated_attribute_name(:id) => submission&.session_token,
+          response_translated_attribute_name(:created_at) => submission&.created_at,
+          response_translated_attribute_name(:ip_hash) => submission&.ip_hash,
+          response_translated_attribute_name(:user_status) => response_translated_attribute_name(submission&.decidim_user_id.present? ? "registered" : "unregistered")
         }
       end
 
       def questions_hash
-        questionnaire_id = @responses.first&.decidim_questionnaire_id
-        return {} unless questionnaire_id
+        return {} unless submission
 
-        questions = Decidim::Forms::Question.where(decidim_questionnaire_id: questionnaire_id).order(:position)
-        return {} if questions.none?
+        responses = submission.responses.sort_by(&:id).index_by(&:decidim_question_id)
 
-        questions.each.inject({}) do |serialized, question|
-          serialized.update(
-            translated_question_key(question.position, question.body) => ""
-          )
+        submission.questionnaire.questions.to_h do |question|
+          response = responses[question.id]
+          [translated_question_key(question.position, question.body), response ? normalize_body(response) : empty_body_for(question)]
         end
       end
 
@@ -62,48 +52,47 @@ module Decidim
       end
 
       def normalize_body(response)
-        response.body ||
-          normalize_attachments(response) ||
-          normalize_choices(response, response.choices)
+        response.text_value.presence ||
+          response.attachments.map(&:url).presence ||
+          normalize_selections(response).presence ||
+          empty_body_for(response.question)
       end
 
-      def normalize_attachments(response)
-        return if response.attachments.blank?
+      def normalize_selections(response)
+        selections = response.selections
+        return selections.map { |selection| selection_text(response, selection) } unless response.question.matrix?
 
-        response.attachments.map(&:url)
-      end
+        response.question.matrix_rows.to_h do |row|
+          cells = response.question.response_options.map do |option|
+            selection = selections.find { |candidate| candidate["row"] == row.id && candidate["option"] == option.id }
+            next unless selection
 
-      def normalize_choices(response, choices)
-        if response.question.matrix?
-          normalize_matrix_choices(response, choices)
-        else
-          choices.map do |choice|
-            format_free_text_for choice
+            selection["text"].presence || response.selection_label(selection)
           end
+
+          [translated_attribute(row.body), cells]
         end
       end
 
-      def normalize_matrix_choices(response, choices)
-        response.question.matrix_rows.to_h do |matrix_row|
-          row_body = translated_attribute(matrix_row.body)
+      def selection_text(response, selection)
+        label = response.selection_label(selection)
+        return label if selection["text"].blank?
 
-          row_choices = response.question.response_options.map do |response_option|
-            choice = choices.find_by(matrix_row:, response_option:)
-            choice.try(:custom_body) || choice.try(:body)
-          end
+        "#{label} (#{selection["text"]})"
+      end
 
-          [row_body, row_choices]
+      def empty_body_for(question)
+        if question.matrix?
+          question.matrix_rows.to_h { |row| [translated_attribute(row.body), Array.new(question.response_options.size)] }
+        elsif question.multiple_choice? || question.has_attachments?
+          []
+        else
+          ""
         end
       end
 
       def response_translated_attribute_name(attribute)
         I18n.t(attribute.to_sym, scope: "decidim.forms.user_responses_serializer")
-      end
-
-      def format_free_text_for(choice)
-        return choice.try(:body) if choice.try(:custom_body).blank?
-
-        "#{choice.try(:body)} (#{choice.try(:custom_body)})"
       end
     end
   end

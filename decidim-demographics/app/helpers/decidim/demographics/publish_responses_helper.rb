@@ -14,7 +14,7 @@ module Decidim
       #
       # @param question_id [Integer] the question id for Decidim:
       def chart_for_question(question_id)
-        question = Decidim::Forms::Question.includes(responses: { choices: [:response_option, :matrix_row] }).find(question_id)
+        question = Decidim::Forms::Question.includes(:response_options, :matrix_rows, :responses).find(question_id)
 
         Chartkick.options = {
           library: { animation: { easing: "easeOutQuart" } },
@@ -34,7 +34,7 @@ module Decidim
       end
 
       def options_column_chart_wrapper(question)
-        tally = question.responses.map { |response| response.choices.map { |choice| translated_attribute(choice.response_option.body) } }.tally
+        tally = question.responses.flat_map { |response| response.selections.map { |selection| response.selection_label(selection) } }.tally
 
         column_chart(tally, download: true)
       end
@@ -60,11 +60,8 @@ module Decidim
         counts = Hash.new { |hash, key| hash[key] = Hash.new(0) }
 
         question.responses.each do |response|
-          response.choices.each do |choice|
-            name = translated_attribute(choice.response_option.body)
-            row = translated_attribute(choice.matrix_row.body)
-
-            counts[name][row] += 1
+          response.selections.each do |selection|
+            counts[response.selection_label(selection)][response.matrix_row_label(selection)] += 1
           end
         end
 
@@ -82,11 +79,8 @@ module Decidim
         counts = Hash.new { |hash, key| hash[key] = Hash.new(0) }
 
         question.responses.each do |response|
-          response.choices.each do |choice|
-            name = translated_attribute(choice.response_option.body)
-            row = choice.position + 1
-
-            counts[row][name] += 1
+          response.selections.each_with_index do |selection, index|
+            counts[index + 1][response.selection_label(selection)] += 1
           end
         end
 

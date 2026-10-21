@@ -8,21 +8,19 @@ module Decidim
         #
         module HasQuestionnaireResponsesPaginationHelper
           def self.included(base)
-            base.helper_method :prev_url, :next_url, :first?, :last?, :current_idx
+            base.helper_method :prev_url, :next_url, :first?, :last?, :current_number
           end
 
           def prev_url
             return if first?
 
-            token = participant_ids[current_idx - 1]
-            questionnaire_participant_responses_url(token)
+            questionnaire_participant_responses_url(participant_ids[current_idx - 1])
           end
 
           def next_url
             return if last?
 
-            token = participant_ids[current_idx + 1]
-            questionnaire_participant_responses_url(token)
+            questionnaire_participant_responses_url(participant_ids[current_idx + 1])
           end
 
           def first?
@@ -33,14 +31,18 @@ module Decidim
             current_idx == participant_ids.count - 1
           end
 
+          def current_number
+            current_idx + 1
+          end
+
           private
 
           def participant_ids
-            @participant_ids ||= collection.pluck(:session_token)
+            @participant_ids ||= collection.pluck(:id)
           end
 
           def current_idx
-            participant_ids.index(params[:id])
+            participant_ids.index(params[:id].to_i)
           end
         end
       end

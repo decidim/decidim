@@ -208,6 +208,20 @@ FactoryBot.define do
     response
     response_option { create(:response_option, question: response.question, skip_injection:) }
     matrix_row { create(:question_matrix_row, question: response.question, skip_injection:) }
+
+    after(:create) do |choice|
+      response = choice.response
+      selection = { "option" => choice.decidim_response_option_id, "text" => choice.custom_body.presence }.compact
+      row = choice.decidim_question_matrix_row_id.to_s
+      merged =
+        case response.question.question_type
+        when "single_option" then selection
+        when "multiple_option", "sorting" then Array.wrap(response.value) + [selection]
+        when "matrix_single" then (response.value || {}).merge(row => selection)
+        when "matrix_multiple" then (response.value || {}).merge(row => Array.wrap(response.value&.dig(row)) + [selection])
+        end
+      response.update_column(:value, merged) if merged # rubocop:disable Rails/SkipsModelValidations
+    end
   end
 
   factory :question_matrix_row, class: "Decidim::Forms::QuestionMatrixRow" do

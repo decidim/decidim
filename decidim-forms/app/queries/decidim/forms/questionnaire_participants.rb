@@ -2,7 +2,7 @@
 
 module Decidim
   module Forms
-    # A class used to collect user responses for a questionnaire
+    # A class used to collect the participants of a questionnaire, one per submission
     class QuestionnaireParticipants < Decidim::Query
       # Syntactic sugar to initialize the class and return the queried objects.
       #
@@ -18,21 +18,15 @@ module Decidim
         @questionnaire = questionnaire
       end
 
-      # Finds all Responses for the questionnaire (unique session_tokens).
-      # Because exporters only have access to the Responses this
-      # is used as an indirect way to access the participants
-      # (see #participants and #participant)
+      # Finds all the submissions of the questionnaire, oldest first.
       def query
-        Response.includes(:questionnaire).where(questionnaire: @questionnaire)
+        @questionnaire.submissions.preload(responses: :question).order(:created_at, :id)
       end
+      alias participants query
 
-      def participant(session_token)
-        query.find_by(session_token:)
-      end
-
-      def participants
-        subquery = query.select("DISTINCT ON (decidim_forms_responses.session_token) decidim_forms_responses.*")
-        Response.preload(:questionnaire).select("*").from(subquery).order(:created_at)
+      # Finds the participant by the id of its submission.
+      def participant(id)
+        query.find(id)
       end
 
       def count_participants

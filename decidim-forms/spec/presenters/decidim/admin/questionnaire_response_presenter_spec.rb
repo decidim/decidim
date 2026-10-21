@@ -6,76 +6,92 @@ module Decidim
   describe Forms::Admin::QuestionnaireResponsePresenter, type: :helper do
     subject { described_class.new(response:) }
 
-    let!(:questionnaire) { create(:questionnaire) }
-    let!(:response) { create(:response, questionnaire:) }
+    let(:questionnaire) { create(:questionnaire) }
+    let(:question_type) { "short_response" }
+    let(:question) { create(:questionnaire_question, questionnaire:, question_type:) }
+    let(:response) { create(:response, questionnaire:, question:) }
 
-    describe "questionnaire_response_body" do
-      context "when response has a body" do
-        before do
-          response.body = "abc"
-        end
+    describe "#body" do
+      context "when the response has a text" do
+        let(:response) { create(:response, questionnaire:, question:, value: "abc") }
 
-        it "Returns the response body" do
-          expect(subject.body).to eq(response.body)
+        it "returns the text" do
+          expect(subject.body).to eq("abc")
         end
       end
 
-      context "when response has no selected choices" do
-        let!(:question) { create(:questionnaire_question, question_type: "multiple_option") }
+      context "when the response has no value" do
+        let(:question_type) { "multiple_option" }
 
-        before do
-          response.body = nil
-        end
-
-        it "Returns '-'" do
+        it "returns a hyphen" do
           expect(subject.body).to eq("-")
         end
       end
 
-      context "when response has one selected choice" do
-        let!(:question) { create(:questionnaire_question, questionnaire:, question_type: "single_option") }
-        let!(:response) { create(:response, questionnaire:, question:, body: nil) }
-        let!(:response_option) { create(:response_option, question:) }
-        let!(:response_choice) { create(:response_choice, response:, response_option:, body: translated(response_option.body, locale: I18n.locale)) }
+      context "when the response has one selected option" do
+        let(:question_type) { "single_option" }
+        let(:response_option) { create(:response_option, question:) }
+        let(:label) { translated(response_option.body) }
 
-        context "when it is a single_option question" do
-          it "Returns the choice's body" do
-            expect(subject.body).to eq("<ul><li>#{response_choice.body}</li></ul>")
-          end
+        before { create(:response_choice, response:, response_option:) }
+
+        it "returns the option label as a <li> element inside a <ul>" do
+          expect(subject.body).to eq("<ul><li>#{label}</li></ul>")
         end
 
-        context "when it is a multiple_option question" do
-          let!(:question) { create(:questionnaire_question, questionnaire:, question_type: "multiple_option") }
+        context "when it is a multiple option question" do
+          let(:question_type) { "multiple_option" }
 
-          it "Returns the choice's body as a <li> element inside a <ul>" do
-            expect(subject.body).to eq("<ul><li>#{response_choice.body}</li></ul>")
+          it "returns the option label as a <li> element inside a <ul>" do
+            expect(subject.body).to eq("<ul><li>#{label}</li></ul>")
           end
         end
       end
 
-      context "when response has many selected choices" do
-        let!(:response) { create(:response, body: nil) }
-        let!(:response_option1) { create(:response_option, question: response.question) }
-        let!(:response_option2) { create(:response_option, question: response.question) }
-        let!(:response_choice1) { create(:response_choice, response:, response_option: response_option1, body: translated(response_option1.body, locale: I18n.locale)) }
-        let!(:response_choice2) { create(:response_choice, response:, response_option: response_option2, body: translated(response_option2.body, locale: I18n.locale)) }
+      context "when the response has many selected options" do
+        let(:question_type) { "multiple_option" }
+        let(:response_options) { create_list(:response_option, 2, question:) }
+        let(:labels) { response_options.map { |option| translated(option.body) } }
+        let(:custom_body) { nil }
 
-        it "Returns the choices wrapped in <li> elements inside a <ul>" do
-          expect(subject.body).to eq("<ul><li>#{response_choice1.body}</li><li>#{response_choice2.body}</li></ul>")
+        before { response_options.each { |response_option| create(:response_choice, response:, response_option:, custom_body:) } }
+
+        it "returns the option labels wrapped in <li> elements inside a <ul>" do
+          expect(subject.body).to eq("<ul><li>#{labels.first}</li><li>#{labels.last}</li></ul>")
         end
 
-        context "and free text is enabled on response options" do
-          let!(:response_option1) { create(:response_option, :free_text_enabled) }
-          let!(:response_option2) { create(:response_option, :free_text_enabled) }
+        context "when the options have a free text" do
+          let(:custom_body) { "custom" }
 
-          it "returns the choices and question wrapped in <li> elements inside a <ul>" do
-            expect(subject.body).to eq("<ul><li>#{response_option1.translated_body}</li><li>#{response_option2.translated_body}</li></ul>")
+          it "appends the free text to the option labels" do
+            expect(subject.body).to eq("<ul><li>#{labels.first} (custom)</li><li>#{labels.last} (custom)</li></ul>")
           end
+        end
+      end
+
+      context "when the selected option was deleted" do
+        let(:question_type) { "multiple_option" }
+        let(:response) { create(:response, questionnaire:, question:, value: [{ "option" => 0, "label" => "Gone" }]) }
+
+        it "returns the label stored with the selection" do
+          expect(subject.body).to eq("<ul><li>Gone</li></ul>")
+        end
+      end
+
+      context "when the response is a matrix" do
+        let(:question_type) { "matrix_single" }
+        let(:response_option) { create(:response_option, question:) }
+        let(:matrix_row) { create(:question_matrix_row, question:) }
+
+        before { create(:response_choice, response:, response_option:, matrix_row:) }
+
+        it "prefixes the option label with the row label" do
+          expect(subject.body).to eq("<ul><li><strong>#{translated(matrix_row.body)}</strong>: #{translated(response_option.body)}</li></ul>")
         end
       end
 
       context "when the response has an attachment" do
-        let!(:response) { create(:response, body: nil) }
+        let(:question_type) { "files" }
         let!(:attachment) { create(:attachment, :with_image, attached_to: response) }
 
         it "returns the download attachment link" do

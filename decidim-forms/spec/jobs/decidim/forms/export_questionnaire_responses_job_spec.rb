@@ -9,8 +9,9 @@ describe Decidim::Forms::ExportQuestionnaireResponsesJob do
   let!(:title) { "The responses" }
   let!(:questionnaire) { create(:questionnaire) }
   let!(:questions) { create_list(:questionnaire_question, 3, questionnaire:) }
-  let!(:responses) { questions.map { |q| create(:response, question: q, questionnaire:) } }
-  let!(:collection) { [responses] }
+  let!(:submission) { create(:submission, questionnaire:) }
+  let!(:responses) { questions.map { |question| create(:response, question:, questionnaire:, submission:, user: submission.user) } }
+  let!(:collection) { [submission] }
 
   describe "queue" do
     it "is queued to events" do
