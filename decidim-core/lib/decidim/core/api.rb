@@ -2,7 +2,6 @@
 
 module Decidim
   module Core
-    autoload :BlobOrganization, "decidim/api/functions/blob_organization"
     autoload :CategoryList, "decidim/api/functions/category_list"
     autoload :ComponentFinderBase, "decidim/api/functions/component_finder_base"
     autoload :ComponentList, "decidim/api/functions/component_list"
@@ -21,7 +20,6 @@ module Decidim
     autoload :AttachmentType, "decidim/api/types/attachment_type"
     autoload :AttachmentCollectionType, "decidim/api/types/attachment_collection_type"
     autoload :BlobType, "decidim/api/types/blob_type"
-    autoload :DeleteBlobType, "decidim/api/mutations/delete_blob_type"
     autoload :UploadFileType, "decidim/api/mutations/upload_file_type"
     autoload :BadgeScoreType, "decidim/api/types/badge_score_type"
     autoload :CategoryType, "decidim/api/types/category_type"

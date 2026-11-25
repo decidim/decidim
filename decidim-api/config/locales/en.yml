@@ -17,7 +17,6 @@ en:
           empty_key: The key cannot be empty.
           needs_key_or_id: Either id or key needs to be provided.
           needs_key_or_id_once: Only one of id or key can be provided at a time.
-          not_attached: Not attached
           outside_object_context: Outside of object context.
           outside_record_context: Outside of record context.
           unexpected: Unexpected command result

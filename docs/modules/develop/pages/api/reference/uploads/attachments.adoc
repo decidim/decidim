@@ -30,7 +30,6 @@ file which the same upload through the form would refuse.
 == Blobs (Handling Files)
 
 * xref:develop:api/reference/uploads/blobs/upload.adoc[Upload files]
-* xref:develop:api/reference/uploads/blobs/delete.adoc[Delete files]
 
 == Attachments
 
