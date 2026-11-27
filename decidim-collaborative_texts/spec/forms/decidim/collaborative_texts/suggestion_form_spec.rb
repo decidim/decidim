@@ -77,6 +77,64 @@ module Decidim
           end
         end
 
+        context "when the changeset has unknown keys" do
+          let(:attributes) do
+            {
+              changeset: {
+                original: ["original text"],
+                replace: ["replacement text"],
+                firstNode: 1,
+                lastNode: 2,
+                junk: "x" * 20_000
+              },
+              document_id: document.id
+            }
+          end
+
+          it "is invalid" do
+            expect(form).not_to be_valid
+            expect(form.errors[:base]).to include("Changeset is invalid.")
+          end
+        end
+
+        context "when original is not an array of strings" do
+          let(:attributes) do
+            {
+              changeset: {
+                original: "original text",
+                replace: ["replacement text"],
+                firstNode: 1,
+                lastNode: 2
+              },
+              document_id: document.id
+            }
+          end
+
+          it "is invalid" do
+            expect(form).not_to be_valid
+            expect(form.errors[:base]).to include("Changeset is invalid.")
+          end
+        end
+
+        context "when replace is not an array of strings" do
+          let(:attributes) do
+            {
+              changeset: {
+                original: ["original text"],
+                replace: [1],
+                firstNode: 1,
+                lastNode: 2
+              },
+              document_id: document.id
+            }
+          end
+
+          it "is invalid" do
+            expect(form).not_to be_valid
+            expect(form.errors[:base]).to include("Changeset is invalid.")
+          end
+        end
+
         context "when firstNode is zero" do
           let(:attributes) { { changeset: { firstNode: 0, lastNode: 2 }, document_id: document.id } }
 
@@ -88,6 +146,54 @@ module Decidim
 
         context "when firstNode is not a number" do
           let(:attributes) { { changeset: { firstNode: "not a number", lastNode: 2 }, document_id: document.id } }
+
+          it "is invalid" do
+            expect(form).not_to be_valid
+            expect(form.errors[:base]).to include("Invalid selected nodes.")
+          end
+        end
+
+        context "when firstNode has trailing characters" do
+          let(:attributes) { { changeset: { firstNode: "1abc", lastNode: 2 }, document_id: document.id } }
+
+          it "is invalid" do
+            expect(form).not_to be_valid
+            expect(form.errors[:base]).to include("Invalid selected nodes.")
+          end
+        end
+
+        context "when firstNode is an array" do
+          let(:attributes) { { changeset: { firstNode: [1], lastNode: 2 }, document_id: document.id } }
+
+          it "is invalid without raising an error" do
+            expect { form.valid? }.not_to raise_error
+            expect(form).not_to be_valid
+            expect(form.errors[:base]).to include("Invalid selected nodes.")
+          end
+        end
+
+        context "when firstNode is a hash" do
+          let(:attributes) { { changeset: { firstNode: { "a" => 1 }, lastNode: 2 }, document_id: document.id } }
+
+          it "is invalid without raising an error" do
+            expect { form.valid? }.not_to raise_error
+            expect(form).not_to be_valid
+            expect(form.errors[:base]).to include("Invalid selected nodes.")
+          end
+        end
+
+        context "when firstNode is an oversized digit string" do
+          let(:attributes) { { changeset: { firstNode: "1#{"0" * 20_000}", lastNode: 2 }, document_id: document.id } }
+
+          it "is invalid without raising an error" do
+            expect { form.valid? }.not_to raise_error
+            expect(form).not_to be_valid
+            expect(form.errors[:base]).to include("Invalid selected nodes.")
+          end
+        end
+
+        context "when firstNode is greater than the maximum node id" do
+          let(:attributes) { { changeset: { firstNode: Suggestion::MAX_NODE_ID + 1, lastNode: 2 }, document_id: document.id } }
 
           it "is invalid" do
             expect(form).not_to be_valid
@@ -142,6 +248,30 @@ module Decidim
           end
         end
 
+        context "when the changeset is built with symbol keys and is too large" do
+          let(:symbol_changeset) do
+            {
+              original: ["a" * (Suggestion::MAX_CHANGESET_BYTES + 1)],
+              replace: ["replacement text"],
+              firstNode: 1,
+              lastNode: 2
+            }
+          end
+          let(:direct_form) { described_class.new(changeset: symbol_changeset, document_id: document.id) }
+
+          it "is invalid" do
+            expect(direct_form).not_to be_valid
+            expect(direct_form.errors[:base]).to include("The suggestion is too large.")
+          end
+
+          it "is invalid when the changeset is read with symbol keys" do
+            allow(direct_form).to receive(:changeset).and_return(symbol_changeset)
+
+            expect(direct_form).not_to be_valid
+            expect(direct_form.errors[:base]).to include("The suggestion is too large.")
+          end
+        end
+
         context "when the changeset is exactly at the limits" do
           let(:attributes) do
             {
@@ -150,6 +280,42 @@ module Decidim
                 replace: Array.new(Suggestion::MAX_CHANGESET_NODES, "b"),
                 firstNode: 1,
                 lastNode: 2
+              },
+              document_id: document.id
+            }
+          end
+
+          it "is valid" do
+            expect(form).to be_valid
+          end
+        end
+
+        context "when the node ids are digit strings" do
+          let(:attributes) do
+            {
+              changeset: {
+                original: ["original text"],
+                replace: ["replacement text"],
+                firstNode: "1",
+                lastNode: "2"
+              },
+              document_id: document.id
+            }
+          end
+
+          it "is valid" do
+            expect(form).to be_valid
+          end
+        end
+
+        context "when the node ids are at the maximum allowed value" do
+          let(:attributes) do
+            {
+              changeset: {
+                original: ["original text"],
+                replace: ["replacement text"],
+                firstNode: Suggestion::MAX_NODE_ID,
+                lastNode: Suggestion::MAX_NODE_ID.to_s
               },
               document_id: document.id
             }

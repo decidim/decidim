@@ -8,6 +8,8 @@ module Decidim
     class SuggestionPresenter < Decidim::ResourcePresenter
       include Decidim::ApplicationHelper
 
+      CHANGESET_KEYS = %w(original replace firstNode lastNode).freeze
+
       delegate :changeset, :status, :created_at, :author, to: :suggestion
       # A summary to print in the UI
       def summary
@@ -63,7 +65,7 @@ module Decidim
       def applicable?
         return @applicable if defined?(@applicable)
 
-        @applicable = changeset.slice("original", "replace").all? do |_key, nodes|
+        @applicable = normalized_changeset.slice("original", "replace").all? do |_key, nodes|
           nodes = Array(nodes)
 
           nodes.length <= Suggestion::MAX_CHANGESET_NODES &&
@@ -82,11 +84,38 @@ module Decidim
       # need to be sanitized before leaving the server. Legacy records may
       # exceed the submission limits, so the work is capped here as well.
       def sanitized_changeset
-        @sanitized_changeset ||= changeset.merge(
-          changeset.slice("original", "replace").transform_values do |nodes|
-            sanitize_nodes(nodes)
+        @sanitized_changeset ||= normalized_changeset.slice(*CHANGESET_KEYS).tap do |changeset|
+          %w(original replace).each do |key|
+            changeset[key] = sanitize_nodes(changeset[key]) if changeset.has_key?(key)
           end
-        )
+        end
+      end
+
+      # Legacy records may contain unknown keys or invalid node identifiers.
+      # Only expose the known keys and normalize the node identifiers so they
+      # cannot be used to bloat the response.
+      def normalized_changeset
+        @normalized_changeset ||= if changeset.is_a?(Hash)
+                                    changeset.stringify_keys.slice(*CHANGESET_KEYS).tap do |normalized|
+                                      %w(firstNode lastNode).each do |key|
+                                        normalized[key] = normalize_node_id(normalized[key]) if normalized.has_key?(key)
+                                      end
+                                    end
+                                  else
+                                    {}
+                                  end
+      end
+
+      def normalize_node_id(value)
+        node_id =
+          case value
+          when Integer
+            value
+          when String
+            value.to_i if value.length <= Suggestion::MAX_NODE_ID.to_s.length && value.match?(/\A\d+\z/)
+          end
+
+        node_id if node_id&.between?(1, Suggestion::MAX_NODE_ID)
       end
 
       def sanitize_nodes(nodes)

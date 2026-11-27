@@ -165,6 +165,71 @@ module Decidim
           end
         end
 
+        context "when the changeset includes node ids as strings" do
+          let(:changeset) do
+            { "original" => ["ab"], "replace" => ["cd"], "firstNode" => "1", "lastNode" => "2" }
+          end
+
+          it "normalizes the node ids to integers" do
+            expect(presenter.safe_json[:changeset]).to eq(
+              "original" => ["ab"],
+              "replace" => ["cd"],
+              "firstNode" => 1,
+              "lastNode" => 2
+            )
+          end
+        end
+
+        context "when a legacy changeset has unknown keys and an invalid first node" do
+          let(:changeset) do
+            {
+              "firstNode" => "1#{"z" * 20_000}",
+              "lastNode" => "2",
+              "original" => ["Original"],
+              "replace" => ["Replacement"],
+              "junk" => "x" * 20_000
+            }
+          end
+
+          it "returns only the known keys and normalizes the invalid node id to nil" do
+            changeset = presenter.safe_json[:changeset]
+
+            expect(changeset).to eq(
+              "original" => ["Original"],
+              "replace" => ["Replacement"],
+              "firstNode" => nil,
+              "lastNode" => 2
+            )
+            expect(changeset.keys).to contain_exactly("original", "replace", "firstNode", "lastNode")
+          end
+        end
+
+        context "when a legacy changeset has an oversized numeric first node" do
+          let(:changeset) do
+            {
+              "firstNode" => "1#{"0" * 20_000}",
+              "lastNode" => "2",
+              "original" => ["Original"],
+              "replace" => ["Replacement"]
+            }
+          end
+
+          it "normalizes the node id to nil without serializing a huge number" do
+            changeset = presenter.safe_json[:changeset]
+
+            expect(changeset["firstNode"]).to be_nil
+            expect(changeset["lastNode"]).to eq(2)
+          end
+        end
+
+        context "when changeset is not a hash" do
+          let(:changeset) { "invalid" }
+
+          it "returns empty changeset data" do
+            expect(presenter.safe_json[:changeset]).to eq({})
+          end
+        end
+
         context "when a legacy changeset exceeds the node limit" do
           let(:changeset) do
             {

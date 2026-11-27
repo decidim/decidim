@@ -13,6 +13,7 @@ module Decidim
       # render-time sanitization bounded for both new and legacy records.
       MAX_CHANGESET_NODES = 1_000
       MAX_CHANGESET_BYTES = 100.kilobytes
+      MAX_NODE_ID = 2_147_483_647
 
       after_save :update_document_counters
 

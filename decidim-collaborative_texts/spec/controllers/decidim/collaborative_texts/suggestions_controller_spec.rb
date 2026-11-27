@@ -253,6 +253,29 @@ module Decidim
             end
           end
 
+          context "when the changeset has unknown keys and an oversized firstNode" do
+            let(:params) do
+              {
+                component_id: component.id,
+                document_id: document.id,
+                changeset: {
+                  firstNode: "1#{"z" * 20_000}",
+                  lastNode: "2",
+                  original: ["Original text"],
+                  replace: ["Replaced text"],
+                  junk: "x" * 20_000
+                }
+              }
+            end
+
+            it "returns an error and does not create a suggestion" do
+              expect { post(:create, params:) }.not_to change(Suggestion, :count)
+              expect(response).to have_http_status(:unprocessable_content)
+              body = response.parsed_body
+              expect(body["message"]).to include("Changeset is invalid.")
+            end
+          end
+
           context "when params are invalid" do
             let(:first_node) { "" }
 

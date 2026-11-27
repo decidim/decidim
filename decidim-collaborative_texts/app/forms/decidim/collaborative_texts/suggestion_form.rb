@@ -5,6 +5,8 @@ module Decidim
     class SuggestionForm < Decidim::Form
       include JsonbAttributes
 
+      CHANGESET_KEYS = %w(original replace firstNode lastNode).freeze
+
       mimic :document
 
       jsonb_attribute :changeset, [
@@ -42,16 +44,53 @@ module Decidim
           return
         end
 
-        return unless changeset["firstNode"].to_i.zero? || changeset["lastNode"].to_i.zero?
+        normalized_changeset = changeset.stringify_keys
+
+        unless valid_changeset_shape?(normalized_changeset)
+          errors.add(:base, I18n.t("errors.invalid_changeset", scope: "decidim.collaborative_texts.suggestions"))
+          return
+        end
+
+        return if valid_node_ids?(normalized_changeset)
 
         errors.add(:base,
                    I18n.t("errors.invalid_nodes", scope: "decidim.collaborative_texts.suggestions"))
       end
 
+      def valid_changeset_shape?(changeset)
+        (changeset.keys - CHANGESET_KEYS).empty? &&
+          %w(original replace).all? do |key|
+            !changeset.has_key?(key) || string_array?(changeset[key])
+          end
+      end
+
+      def string_array?(nodes)
+        nodes.is_a?(Array) && nodes.all?(String)
+      end
+
+      def valid_node_ids?(changeset)
+        %w(firstNode lastNode).all? { |key| valid_node_id?(changeset[key]) }
+      end
+
+      def valid_node_id?(value)
+        case value
+        when Integer
+          value.between?(1, Suggestion::MAX_NODE_ID)
+        when String
+          value.length <= Suggestion::MAX_NODE_ID.to_s.length &&
+            value.match?(/\A\d+\z/) &&
+            value.to_i.between?(1, Suggestion::MAX_NODE_ID)
+        else
+          false
+        end
+      end
+
       def changeset_within_limits
         return unless changeset.is_a?(Hash) && changeset.present?
 
-        changeset.slice("original", "replace").each_value do |nodes|
+        normalized_changeset = changeset.stringify_keys
+
+        normalized_changeset.slice("original", "replace").each_value do |nodes|
           nodes = Array(nodes)
 
           if nodes.size > Suggestion::MAX_CHANGESET_NODES
