@@ -9,11 +9,14 @@ module Decidim
 
       mimic :document
 
+      # Keep the node identifiers as strings because the client sends them as
+      # top-level attributes. Casting them to integers would silently accept
+      # values such as "1abc" as node 1 before validation.
       jsonb_attribute :changeset, [
         [:original, Array[String]],
         [:replace, Array[String]],
-        [:firstNode, Integer],
-        [:lastNode, Integer]
+        [:firstNode, String],
+        [:lastNode, String]
       ]
       attribute :status, String, default: "pending"
       attribute :document_id, Integer

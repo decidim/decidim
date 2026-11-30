@@ -201,6 +201,51 @@ module Decidim
           end
         end
 
+        context "when the node ids are sent as top-level attributes" do
+          let(:attributes) do
+            {
+              firstNode: first_node,
+              lastNode: "2",
+              original: ["original text"],
+              replace: ["replacement text"],
+              document_id: document.id
+            }
+          end
+          let(:first_node) { "1" }
+
+          it "keeps the node ids and is valid" do
+            expect(form).to be_valid
+            expect(form.changeset).to include("firstNode" => "1", "lastNode" => "2")
+          end
+
+          context "when the node id is an integer" do
+            let(:first_node) { 1 }
+
+            it "is valid" do
+              expect(form).to be_valid
+            end
+          end
+
+          context "when firstNode has trailing characters" do
+            let(:first_node) { "1abc" }
+
+            it "is invalid" do
+              expect(form).not_to be_valid
+              expect(form.errors[:base]).to include("Invalid selected nodes.")
+            end
+          end
+
+          context "when firstNode is an array" do
+            let(:first_node) { [1] }
+
+            it "is invalid without raising an error" do
+              expect { form.valid? }.not_to raise_error
+              expect(form).not_to be_valid
+              expect(form.errors[:base]).to include("Invalid selected nodes.")
+            end
+          end
+        end
+
         context "when lastNode is zero" do
           let(:attributes) { { changeset: { firstNode: 1, lastNode: 0 }, document_id: document.id } }
 

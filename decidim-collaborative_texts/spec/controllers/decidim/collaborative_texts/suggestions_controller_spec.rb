@@ -215,6 +215,37 @@ module Decidim
             expect(body["message"]).to eq("Suggestion successfully created.")
           end
 
+          context "when the params use the top-level payload sent by the client" do
+            let(:params) do
+              {
+                component_id: component.id,
+                document_id: document.id,
+                firstNode: first_node,
+                lastNode: "2",
+                original: ["Original text"],
+                replace: ["Replaced text"]
+              }
+            end
+            let(:first_node) { "1" }
+
+            it "creates a new suggestion" do
+              expect { post(:create, params:) }.to change(Suggestion, :count).by(1)
+              expect(response).to have_http_status(:ok)
+              expect(Suggestion.last.changeset).to include("firstNode" => "1", "lastNode" => "2")
+            end
+
+            context "when firstNode has trailing characters" do
+              let(:first_node) { "1abc" }
+
+              it "returns an error and does not create a suggestion" do
+                expect { post(:create, params:) }.not_to change(Suggestion, :count)
+                expect(response).to have_http_status(:unprocessable_content)
+                body = response.parsed_body
+                expect(body["message"]).to eq("There was a problem creating the suggestion. Invalid selected nodes.")
+              end
+            end
+          end
+
           context "when the document is not accepting suggestions" do
             let(:document) { build(:collaborative_text_document, :published, component:) }
 
