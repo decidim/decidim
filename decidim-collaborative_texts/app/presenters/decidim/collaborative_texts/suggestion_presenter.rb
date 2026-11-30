@@ -70,11 +70,13 @@ module Decidim
       def applicable?
         return @applicable if defined?(@applicable)
 
-        @applicable = within_limits? && !unsupported_replacement?
+        sanitized_changeset
+        @applicable = within_limits? && !sanitized_output_truncated? && !unsupported_replacement?
       end
 
       def unsupported_replacement?
         return @unsupported_replacement if defined?(@unsupported_replacement)
+        return @unsupported_replacement = false if sanitized_output_truncated?
         return @unsupported_replacement = false unless within_limits?
         return @unsupported_replacement = false if text.present?
 
@@ -144,16 +146,39 @@ module Decidim
         node_id if node_id&.between?(1, Suggestion::MAX_NODE_ID)
       end
 
+      # Legacy records may exceed the submission limits, so the work is capped
+      # here as well. The sanitizer can expand entities (`&` becomes `&amp;`),
+      # so the sanitized output is capped independently from the raw input.
       def sanitize_nodes(nodes)
-        remaining_bytes = Suggestion::MAX_CHANGESET_BYTES
+        nodes = Array(nodes).first(Suggestion::MAX_CHANGESET_NODES)
+        remaining_input = Suggestion::MAX_CHANGESET_BYTES
+        remaining_output = Suggestion::MAX_CHANGESET_BYTES
 
-        Array(nodes).first(Suggestion::MAX_CHANGESET_NODES).each_with_object([]) do |node, sanitized|
-          break sanitized if remaining_bytes <= 0
+        sanitized_nodes = nodes.each_with_object([]) do |node, sanitized|
+          break sanitized if remaining_input <= 0 || remaining_output <= 0
 
-          text = node.to_s.truncate_bytes(remaining_bytes, omission: "")
-          remaining_bytes -= text.bytesize
-          sanitized << decidim_sanitize(text, scrubber:)
+          text = node.to_s.truncate_bytes(remaining_input, omission: "")
+          remaining_input -= text.bytesize
+
+          text = sanitize_node(text, remaining_output)
+          remaining_output -= text.bytesize
+          sanitized << text
         end
+
+        @sanitized_output_truncated = true if sanitized_nodes.length < nodes.length && remaining_output <= 0
+        sanitized_nodes
+      end
+
+      def sanitize_node(text, remaining_output)
+        sanitized = decidim_sanitize(text, scrubber:)
+        return sanitized if sanitized.bytesize <= remaining_output
+
+        @sanitized_output_truncated = true
+        sanitized.truncate_bytes(remaining_output, omission: "")
+      end
+
+      def sanitized_output_truncated?
+        @sanitized_output_truncated.present?
       end
 
       def scrubber

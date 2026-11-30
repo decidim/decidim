@@ -353,6 +353,43 @@ module Decidim
             expect(json[:error]).to eq(I18n.t("decidim.collaborative_texts.suggestion.not_applicable"))
           end
         end
+
+        context "when the sanitized replacement exceeds the bytes limit" do
+          let(:changeset) do
+            {
+              "original" => ["Original"],
+              "replace" => ["&" * Suggestion::MAX_CHANGESET_BYTES]
+            }
+          end
+
+          it "bounds the sanitized output and marks the suggestion as not applicable" do
+            expect(presenter.send(:applicable?)).to be(false)
+
+            json = presenter.safe_json
+
+            expect(json[:changeset]["replace"].join.bytesize).to be <= Suggestion::MAX_CHANGESET_BYTES
+            expect(json[:applicable]).to be(false)
+            expect(json[:error]).to eq(I18n.t("decidim.collaborative_texts.suggestion.not_applicable"))
+          end
+        end
+
+        context "when the sanitized replacement expands but stays within the bytes limit" do
+          let(:changeset) do
+            {
+              "original" => ["Original"],
+              "replace" => ["&"]
+            }
+          end
+
+          it "keeps the suggestion applicable" do
+            json = presenter.safe_json
+
+            expect(json[:changeset]["replace"]).to eq(["&amp;"])
+            expect(json[:applicable]).to be(true)
+            expect(json[:error]).to be_nil
+            expect(presenter.text).to eq("&amp;")
+          end
+        end
       end
     end
   end
