@@ -7,7 +7,7 @@
 
 <div class="response-questionnaire mt-12">
   <ol class="response-questionnaire__step">
-    <% questions = @questionnaire.questions.includes(:display_conditions, :matrix_rows, :response_options).not_conditioned.not_separator %>
+    <% questions = @questionnaire.questions.preload(:matrix_rows, :response_options).not_conditioned.not_separator %>
     <%= cell(
       "decidim/forms/question_readonly",
       collection: questions,
