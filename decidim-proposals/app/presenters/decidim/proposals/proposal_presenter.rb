@@ -56,10 +56,12 @@ module Decidim
       #
       # Returns an Array.
       def versions
+        return @versions if defined?(@versions)
+
         version_status_published = false
         pending_status_change = nil
 
-        proposal.versions.map do |version|
+        @versions = proposal.versions.includes(:item).map do |version|
           status_published_change = version.changeset["status_published_at"]
           version_status_published = status_published_change.last.present? if status_published_change
 
