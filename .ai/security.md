@@ -140,4 +140,4 @@ Sections 1–6 cover CVE-derived classes. These additional classes are reviewed 
 
 ## Review Guidance
 
-Reviewers must apply this file as a blocking checklist on every diff. Any violation of the rules above is a **Critical issue** (must fix before merge). A new endpoint without a permission spec is itself a blocker. Section 7 is non-exhaustive: if a diff exposes a credible weakness that no listed rule names, raise it as a blocker rather than assuming it is safe. Absence of a matching rule is not evidence of safety; block on any credible weakness.
+Reviewers must apply this file as a blocking checklist on every diff. Any violation of the rules above is a **Critical issue** (must fix before merge). A new endpoint without a permission spec is itself a blocker. Section 7 is non-exhaustive: if a diff exposes a credible weakness that no listed rule names, raise it as a finding with a concrete, traceable exploit path or failing condition before treating it as a blocker. Absence of a matching rule is not evidence of safety.
