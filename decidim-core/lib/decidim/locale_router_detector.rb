@@ -49,9 +49,11 @@ module Decidim
     end
 
     def accept_languages(header)
-      languages = header.gsub(/[^a-z0-9\-;,=.]/i, "").split(",").each_with_index.map do |language, index|
+      languages = header.gsub(/[^a-z0-9\-;,=.]/i, "").split(",").each_with_index.filter_map do |language, index|
         language += ";q=1.0" unless language =~ /;q=\d+(?:\.\d+)?$/
         name, quality = language.split(";q=")
+        next if quality.to_f.zero?
+
         [name, quality.to_f - (index.to_f / 1000)]
       end
 
@@ -63,9 +65,12 @@ module Decidim
     end
 
     def prefix_accept_language(languages)
-      available_locales.detect do |available|
-        languages.any? { |name| name.to_s[0..1] == available.to_s[0..1] }
+      languages.each do |name|
+        match = available_locales.detect { |available| available.to_s[0..1] == name.to_s[0..1] }
+        return match if match
       end
+
+      nil
     end
 
     def available_locales
