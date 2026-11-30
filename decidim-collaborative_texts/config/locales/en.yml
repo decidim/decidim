@@ -122,6 +122,7 @@ en:
           confirm: This action will create a new draft version of the document and you will be redirected to the edit page for final refinements. The current version will remain public and suggestions will be disabled.
           invalid: There was a problem creating a new version of the document (%{errors}).
           new: Draft a new version
+          non_applicable: Some accepted suggestions cannot be applied. Review them and try again.
         save: Suggest changes
         status:
           accepting_suggestions: To suggest changes, select or double-click on the text you want to edit, then click the 'Suggest changes' button.

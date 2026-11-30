@@ -39,6 +39,41 @@ module Decidim
         end
       end
 
+      context "when an accepted suggestion is not applicable" do
+        let(:non_applicable_suggestion) do
+          create(
+            :collaborative_text_suggestion,
+            :pending,
+            document_version:,
+            changeset: {
+              "original" => ["Original"],
+              "replace" => ["x" * (Suggestion::MAX_CHANGESET_BYTES + 1)]
+            }
+          )
+        end
+        let(:form) do
+          RolloutForm.from_params(
+            body:,
+            draft: false,
+            accepted: [non_applicable_suggestion.id],
+            pending: [pending_suggestion.id]
+          ).with_context(
+            document:,
+            current_user: user,
+            current_organization: organization,
+            current_component: document.component
+          )
+        end
+
+        it "does not create a version or accept the suggestion" do
+          expect { subject.call }.to broadcast(:invalid)
+
+          expect(document.document_versions.count).to eq(1)
+          expect(non_applicable_suggestion.reload).to be_pending
+          expect(document.authors).not_to include(non_applicable_suggestion.author)
+        end
+      end
+
       shared_examples "a valid form" do
         it "is valid" do
           expect { subject.call }.to broadcast(:ok)

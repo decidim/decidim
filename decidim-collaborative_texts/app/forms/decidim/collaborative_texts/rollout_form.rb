@@ -9,6 +9,7 @@ module Decidim
       attribute :pending, Array[Integer], default: []
 
       validates :body, presence: true
+      validate :accepted_suggestions_are_applicable
 
       def document
         @document ||= context[:document]
@@ -20,6 +21,14 @@ module Decidim
 
       def pending_suggestions
         @pending_suggestions ||= document.suggestions.where(id: pending)
+      end
+
+      private
+
+      def accepted_suggestions_are_applicable
+        return if accepted_suggestions.all? { |suggestion| suggestion.presenter.safe_json[:applicable] }
+
+        errors.add(:base, I18n.t("non_applicable", scope: "decidim.collaborative_texts.document.rollout"))
       end
     end
   end
