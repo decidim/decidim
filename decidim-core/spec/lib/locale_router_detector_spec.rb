@@ -269,6 +269,22 @@ module Decidim
           expect(subject.detected_locale).to eq("es")
         end
       end
+
+      context "when the locale is an array" do
+        let(:params) { { locale: ["es"] } }
+
+        it "returns nil" do
+          expect(subject.detected_locale).to be_nil
+        end
+      end
+
+      context "when the locale is a hash" do
+        let(:params) { { locale: { "a" => "es" } } }
+
+        it "returns nil" do
+          expect(subject.detected_locale).to be_nil
+        end
+      end
     end
 
     describe "#accept_language_locale" do

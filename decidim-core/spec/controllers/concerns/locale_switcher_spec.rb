@@ -101,6 +101,26 @@ module Decidim
       end
     end
 
+    describe "request with bracketed locale parameter" do
+      [["ca"], { "a" => "ca" }].each do |locale|
+        context "when the locale is #{locale.inspect}" do
+          before do
+            controller.params[:locale] = locale
+          end
+
+          it "uses the default locale without saving it in the session" do
+            expect do
+              controller.switch_locale do
+                expect(I18n.locale.to_s).to eq(default_locale)
+              end
+            end.not_to raise_error
+
+            expect(controller.session[:user_locale]).to be_nil
+          end
+        end
+      end
+    end
+
     describe "request with header defined language" do
       before do
         request.headers["Accept-Language"] = "ca"

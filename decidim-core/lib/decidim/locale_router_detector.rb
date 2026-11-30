@@ -18,6 +18,8 @@ module Decidim
 
     def detected_locale
       locale = extracted_locale
+      return unless locale.is_a?(String) || locale.is_a?(Symbol)
+
       locale if locale.present? && available_locales.map(&:to_sym).include?(locale.to_sym)
     end
 

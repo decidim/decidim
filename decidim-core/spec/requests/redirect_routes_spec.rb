@@ -34,6 +34,12 @@ describe "Redirect routes" do
       expect(response.location).not_to include("locale=")
     end
 
+    it "redirects to default locale (/en/#{url}) when the locale is malformed (/#{url}?locale[]=es)" do
+      get("/#{url}?locale[]=es", headers:)
+      expect(response).to have_http_status(:moved_permanently)
+      expect(URI(response.location).path).to eq("/en/#{url}")
+    end
+
     it "redirects old url (/#{url}) to the browser language (/es/#{url})" do
       get("/#{url}", headers: headers.merge("Accept-Language" => "es"))
       expect(response).to have_http_status(:moved_permanently)
