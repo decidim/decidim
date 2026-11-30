@@ -51,39 +51,43 @@ class RenameProposalStatesToProposalStatuses < ActiveRecord::Migration[7.0]
   private
 
   def rename_state_changesets
-    Version.where(item_type: "Decidim::Proposals::Proposal")
-           .where(changeset_keys_sql(STATE_TO_STATUS_CHANGESET_KEYS.keys))
-           .find_each do |version|
-      changeset = version.object_changes
-      STATE_TO_STATUS_CHANGESET_KEYS.each do |legacy_key, status_key|
-        next unless changeset.has_key?(legacy_key)
-
-        values = changeset.delete(legacy_key)
-        changeset[status_key] = if legacy_key == "state"
-                                  values.map { |value| LEGACY_STATE_INDEXES.fetch(value) { value } }
-                                else
-                                  values
-                                end
-      end
-      version.update_column(:object_changes, changeset) # rubocop:disable Rails/SkipsModelValidations
+    rename_version_attributes(STATE_TO_STATUS_CHANGESET_KEYS) do |legacy_key, values|
+      legacy_key == "state" ? map_legacy_states(values) : values
     end
   end
 
   def rename_status_changesets
-    Version.where(item_type: "Decidim::Proposals::Proposal")
-           .where(changeset_keys_sql(STATE_TO_STATUS_CHANGESET_KEYS.values))
-           .find_each do |version|
-      changeset = version.object_changes
-      STATE_TO_STATUS_CHANGESET_KEYS.each do |legacy_key, status_key|
-        next unless changeset.has_key?(status_key)
+    rename_version_attributes(STATE_TO_STATUS_CHANGESET_KEYS.invert)
+  end
 
-        changeset[legacy_key] = changeset.delete(status_key)
+  def rename_version_attributes(mapping)
+    Version.where(item_type: "Decidim::Proposals::Proposal")
+           .where(version_keys_sql(mapping.keys))
+           .find_each do |version|
+      [:object_changes, :object].each do |attribute|
+        attributes = version.public_send(attribute)
+        next if attributes.blank?
+
+        renamed = attributes.each_with_object({}) do |(key, value), result|
+          new_key = mapping.fetch(key, key)
+          result[new_key] = block_given? ? yield(key, value) : value
+        end
+        next if renamed == attributes
+
+        version.update_column(attribute, renamed) # rubocop:disable Rails/SkipsModelValidations
       end
-      version.update_column(:object_changes, changeset) # rubocop:disable Rails/SkipsModelValidations
     end
   end
 
-  def changeset_keys_sql(keys)
-    keys.map { |key| "object_changes ->> '#{key}' IS NOT NULL" }.join(" OR ")
+  def map_legacy_states(values)
+    return values.map { |value| LEGACY_STATE_INDEXES.fetch(value) { value } } if values.is_a?(Array)
+
+    LEGACY_STATE_INDEXES.fetch(values) { values }
+  end
+
+  def version_keys_sql(keys)
+    keys.flat_map do |key|
+      ["object_changes ->> '#{key}' IS NOT NULL", "object ->> '#{key}' IS NOT NULL"]
+    end.join(" OR ")
   end
 end
