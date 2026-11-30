@@ -174,6 +174,86 @@ module Decidim
           end
         end
 
+        context "when the replacement only contains unsupported content" do
+          let(:changeset) { { "original" => ["<p>Hello</p>"], "replace" => [replacement] } }
+
+          shared_examples "an unsupported replacement" do
+            it "marks the suggestion as not applicable" do
+              json = presenter.safe_json
+
+              expect(json[:applicable]).to be(false)
+              expect(json[:error]).to eq(I18n.t("decidim.collaborative_texts.suggestion.unsupported_content"))
+            end
+          end
+
+          context "with an image" do
+            let(:replacement) { "<img src=\"x\">" }
+
+            it_behaves_like "an unsupported replacement"
+
+            it "removes the replacement content when sanitizing" do
+              expect(presenter.safe_json[:changeset]["replace"]).to eq([""])
+            end
+          end
+
+          context "with an iframe" do
+            let(:replacement) { "<iframe src=\"https://example.org\"></iframe>" }
+
+            it_behaves_like "an unsupported replacement"
+          end
+
+          context "with an image inside a paragraph" do
+            let(:replacement) { "<p><img src=\"x\"></p>" }
+
+            it_behaves_like "an unsupported replacement"
+          end
+        end
+
+        context "when the replacement contains text and unsupported content" do
+          let(:changeset) do
+            { "original" => ["<p>Hello</p>"], "replace" => ["<p>Hello<img src=\"x\"></p>"] }
+          end
+
+          it "keeps the text and is applicable" do
+            json = presenter.safe_json
+
+            expect(json[:changeset]["replace"]).to eq(["<p>Hello</p>"])
+            expect(json[:applicable]).to be(true)
+            expect(json[:error]).to be_nil
+          end
+        end
+
+        context "when the replacement is legitimately empty" do
+          let(:changeset) { { "original" => ["<p>Hello</p>"], "replace" => replacement } }
+
+          shared_examples "an applicable empty replacement" do
+            it "is applicable" do
+              json = presenter.safe_json
+
+              expect(json[:applicable]).to be(true)
+              expect(json[:error]).to be_nil
+            end
+          end
+
+          context "with an empty array" do
+            let(:replacement) { [] }
+
+            it_behaves_like "an applicable empty replacement"
+          end
+
+          context "with an empty string" do
+            let(:replacement) { [""] }
+
+            it_behaves_like "an applicable empty replacement"
+          end
+
+          context "with an empty paragraph" do
+            let(:replacement) { ["<p></p>"] }
+
+            it_behaves_like "an applicable empty replacement"
+          end
+        end
+
         context "when the changeset includes node ids as strings" do
           let(:changeset) do
             { "original" => ["ab"], "replace" => ["cd"], "firstNode" => "1", "lastNode" => "2" }

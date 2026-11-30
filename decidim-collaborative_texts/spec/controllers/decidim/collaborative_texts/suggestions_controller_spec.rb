@@ -124,6 +124,33 @@ module Decidim
           end
         end
 
+        context "when a legacy suggestion only replaces text with media" do
+          let!(:suggestion1) do
+            create(
+              :collaborative_text_suggestion,
+              document_version: document.current_version,
+              author: suggestion_authors.first,
+              changeset: {
+                firstNode: "1",
+                lastNode: "1",
+                original: ["<p>Hello</p>"],
+                replace: ["<img src=\"x\">"]
+              }
+            )
+          end
+
+          it "returns it as not applicable with the unsupported content error" do
+            get(:index, params:)
+
+            expect(response).to have_http_status(:ok)
+            legacy_suggestion = response.parsed_body.find { |item| item["id"] == suggestion1.id }
+
+            expect(legacy_suggestion["applicable"]).to be(false)
+            expect(legacy_suggestion["error"]).to eq(I18n.t("decidim.collaborative_texts.suggestion.unsupported_content"))
+            expect(legacy_suggestion["changeset"]["replace"]).to eq([""])
+          end
+        end
+
         context "when a legacy suggestion exceeds the changeset limits" do
           let!(:suggestion1) do
             create(

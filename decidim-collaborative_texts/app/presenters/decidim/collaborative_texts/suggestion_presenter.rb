@@ -62,10 +62,29 @@ module Decidim
       # Legacy records may exceed the current submission limits. Their
       # changeset is truncated for rendering, so it cannot be applied without
       # losing content. They must be flagged as not applicable instead.
+      #
+      # A replacement can also be reduced to nothing by the scrubber when it
+      # only contains unsupported elements such as media or embedded content.
+      # Applying it would delete the selected nodes without inserting any
+      # visible content, so it must not be applicable either.
       def applicable?
         return @applicable if defined?(@applicable)
 
-        @applicable = normalized_changeset.slice("original", "replace").all? do |_key, nodes|
+        @applicable = within_limits? && !unsupported_replacement?
+      end
+
+      def unsupported_replacement?
+        return @unsupported_replacement if defined?(@unsupported_replacement)
+        return @unsupported_replacement = false unless within_limits?
+        return @unsupported_replacement = false if text.present?
+
+        @unsupported_replacement = replacement_elements.any? { |name| scrubber.tags.exclude?(name) }
+      end
+
+      def within_limits?
+        return @within_limits if defined?(@within_limits)
+
+        @within_limits = normalized_changeset.slice("original", "replace").all? do |_key, nodes|
           nodes = Array(nodes)
 
           nodes.length <= Suggestion::MAX_CHANGESET_NODES &&
@@ -73,10 +92,17 @@ module Decidim
         end
       end
 
+      def replacement_elements
+        Array(normalized_changeset["replace"]).flat_map do |node|
+          Nokogiri::HTML5.fragment(node.to_s).css("*").map(&:name)
+        end
+      end
+
       def error
         return if applicable?
+        return I18n.t("decidim.collaborative_texts.suggestion.not_applicable") unless unsupported_replacement?
 
-        I18n.t("decidim.collaborative_texts.suggestion.not_applicable")
+        I18n.t("decidim.collaborative_texts.suggestion.unsupported_content")
       end
 
       # The changeset contains the HTML nodes as participants submitted them.
