@@ -7,16 +7,16 @@ shared_examples "a paginated resource" do
     visit_component
   end
 
-  it "lists 20 resources per page by default" do
-    expect(page).to have_css(resource_selector, count: 20)
-    expect(page).to have_css("[data-pages] [data-page]", count: 3)
+  it "lists #{Decidim::Paginable::OPTIONS.first} resources per page by default" do
+    expect(page).to have_css(resource_selector, count: Decidim::Paginable::OPTIONS.first)
+    expect(page).to have_css("[data-pages] [data-page]", count: (collection_size.to_f / Decidim::Paginable::OPTIONS.first).ceil)
   end
 
   it "results per page can be changed from the selector" do
     expect(page).to have_css("[data-pagination]")
 
     within "[data-pagination]" do
-      page.find("summary", text: "20").click
+      page.find("summary", text: Decidim::Paginable::OPTIONS.first.to_s).click
       click_on "50"
     end
 

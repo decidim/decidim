@@ -187,14 +187,14 @@ shared_examples "manage resource share tokens" do
   end
 
   context "when there are many pages" do
-    let!(:share_tokens) { create_list(:share_token, 26, :with_token, token_for: resource, organization:) }
+    let!(:share_tokens) { create_list(:share_token, Decidim::Paginable::OPTIONS.first + 6, :with_token, token_for: resource, organization:) }
 
     before do
       visit_share_tokens_page
     end
 
     it "displays pagination" do
-      expect(page).to have_css("tbody tr", count: 20)
+      expect(page).to have_css("tbody tr", count: Decidim::Paginable::OPTIONS.first)
       within '[aria-label="Pagination"]' do
         click_on "Next"
       end
