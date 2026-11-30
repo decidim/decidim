@@ -290,6 +290,19 @@ module Decidim
             end
           end
 
+          context "when the document has a draft version" do
+            let!(:draft_version) { create(:collaborative_text_version, :draft, document:, created_at: 1.minute.from_now) }
+
+            it "returns an error and does not create a suggestion" do
+              expect(document.reload.current_version).to eq(draft_version)
+
+              expect { post(:create, params:) }.not_to change(Suggestion, :count)
+              expect(response).to have_http_status(:unprocessable_content)
+              body = response.parsed_body
+              expect(body["message"]).to eq("You are not authorized to perform this action.")
+            end
+          end
+
           context "when the params attempt to target another document" do
             let(:other_document) { build(:collaborative_text_document, :published, component:) }
             let!(:other_version) { create(:collaborative_text_version, document: other_document) }

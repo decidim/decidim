@@ -85,6 +85,19 @@ describe Decidim::CollaborativeTexts::Permissions do
 
         it_behaves_like "permission is not set"
       end
+
+      context "when the document has a draft version" do
+        let(:document) do
+          create(:collaborative_text_document, :published, :accepting_suggestions, :draft, component: collaborative_text_component)
+        end
+
+        it "has the draft version as the current version and disables suggestions" do
+          expect(document.current_version).to be_draft
+          expect(document.suggestions_enabled?).to be false
+        end
+
+        it_behaves_like "permission is not set"
+      end
     end
 
     context "when user is not logged in" do
