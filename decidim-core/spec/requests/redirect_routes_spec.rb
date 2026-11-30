@@ -46,6 +46,12 @@ describe "Redirect routes" do
       expect(response).to redirect_to("/es/#{url}")
     end
 
+    it "does not allow caches to reuse the browser language redirect (/#{url}) without revalidation" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "es"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response.headers["Cache-Control"]).to eq("no-cache")
+    end
+
     it "redirects old url (/#{url}) to default locale (/en/#{url}) when the browser language is not available" do
       get("/#{url}", headers: headers.merge("Accept-Language" => "zz"))
       expect(response).to have_http_status(:moved_permanently)
