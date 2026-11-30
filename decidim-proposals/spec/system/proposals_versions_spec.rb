@@ -138,4 +138,29 @@ describe "Explore versions", versioning: true do
       end
     end
   end
+
+  context "when showing a version while the versions list is loaded" do
+    it "eager loads the version's item instead of lazy loading it" do
+      queries = []
+      callback = lambda do |_name, _start, _finish, _id, payload|
+        queries << payload unless payload[:name] == "SCHEMA"
+      end
+
+      visit proposal_path
+      command.call
+      click_on "see other versions"
+
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+        click_on("Version 2 of 2")
+      end
+
+      expect(page).to have_text("Changes at")
+
+      names = queries.map { |payload| payload[:name] }
+      versions_query_index = names.index("PaperTrail::Version Load")
+
+      expect(versions_query_index).not_to be_nil
+      expect(names[versions_query_index + 1]).to eq("Decidim::Proposals::Proposal Load")
+    end
+  end
 end

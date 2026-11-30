@@ -79,6 +79,38 @@ describe "Explore versions", versioning: true do
     end
   end
 
+  context "when showing a version while the versions list is loaded" do
+    before do
+      visit debate_path
+      update_debate
+      click_on "see other versions"
+    end
+
+    it "eager loads the version's item instead of lazy loading it" do
+      queries = []
+      callback = lambda do |_name, _start, _finish, _id, payload|
+        queries << payload unless payload[:name] == "SCHEMA"
+      end
+
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+        click_on("Version 2 of 2")
+      end
+
+      expect(page).to have_text("Changes at")
+
+      # Bullet reports `PaperTrail::Version => [:item]` because the versions are loaded as a
+      # collection and the `item` association of the displayed version is then fetched with its
+      # own query, when the diff cell asks for it. Eager loading keeps that query together with
+      # the collection load, so the item query must follow the versions query directly instead of
+      # happening during the rendering.
+      names = queries.map { |payload| payload[:name] }
+      versions_query_index = names.index("PaperTrail::Version Load")
+
+      expect(versions_query_index).not_to be_nil
+      expect(names[versions_query_index + 1]).to eq("Decidim::Debates::Debate Load")
+    end
+  end
+
   def update_debate
     form = Decidim::Debates::Admin::DebateForm.from_params(
       debate.attributes.with_indifferent_access.merge(
