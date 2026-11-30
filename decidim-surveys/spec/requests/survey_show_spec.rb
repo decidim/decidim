@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-RSpec.describe "Survey show for guest users" do
+RSpec.describe "Survey show" do
   let(:organization) { component.participatory_space.organization }
   let(:component) { create(:surveys_component) }
   let(:survey) { create(:survey, :published, :allow_responses, component:) }
@@ -35,6 +35,10 @@ RSpec.describe "Survey show for guest users" do
         questionnaire:
       )
     end
+  end
+
+  def matrix_rows_in_html
+    response.parsed_body.css(".response-questionnaire__single-matrix tbody tr").map { |row| row.text.strip }
   end
 
   def visit_survey
@@ -80,6 +84,51 @@ RSpec.describe "Survey show for guest users" do
       many_queries = count_queries { visit_survey }
 
       expect(matrix_rows_queries(many_queries).size).to eq(matrix_rows_queries(few_queries).size)
+    end
+  end
+
+  context "when the visitor is logged in" do
+    let(:user) { create(:user, :confirmed, organization:) }
+
+    before do
+      login_as user, scope: :user
+    end
+
+    it "renders the matrix questions in the response form" do
+      create_matrix_questions(1)
+
+      visit_survey
+
+      html = response.parsed_body
+      expect(response).to have_http_status(:ok)
+      expect(html.css(".response-questionnaire__single-matrix")).not_to be_empty
+      expect(html.text).to include("Matrix question 0")
+      expect(html.text).to include("Matrix row 0")
+    end
+
+    it "does not query the matrix rows for each question" do
+      create_matrix_questions(2)
+
+      queries = count_queries { visit_survey }
+
+      expect(response).to have_http_status(:ok)
+      expect(matrix_rows_queries(queries).grep(/"decidim_question_id" = \$/)).to be_empty
+    end
+
+    it "renders the matrix rows ordered by position" do
+      question = create(
+        :questionnaire_question,
+        :with_response_options,
+        question_type: "matrix_single",
+        body: { "en" => "Matrix question ordered by position" },
+        questionnaire:
+      )
+      create(:question_matrix_row, question:, position: 2, body: { "en" => "Row at position 2" })
+      create(:question_matrix_row, question:, position: 1, body: { "en" => "Row at position 1" })
+
+      visit_survey
+
+      expect(matrix_rows_in_html).to eq(["Row at position 1", "Row at position 2"])
     end
   end
 end
