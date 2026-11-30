@@ -54,10 +54,10 @@ module Decidim
         name, quality = language.split(";q=")
         next if quality.to_f.zero?
 
-        [name, quality.to_f - (index.to_f / 1000)]
+        [name, quality.to_f, index]
       end
 
-      languages.sort_by { |(_name, quality)| quality }.reverse.map(&:first)
+      languages.sort_by { |(_name, quality, index)| [-quality, index] }.map(&:first)
     end
 
     def exact_accept_language(languages)

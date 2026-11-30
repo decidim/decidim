@@ -70,6 +70,12 @@ describe "Redirect routes" do
       expect(response).to redirect_to("/es/#{url}")
     end
 
+    it "redirects old url (/#{url}) to the browser language with the highest quality (/es/#{url})" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "en;q=0.800,zz;q=0.100,es;q=0.801"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/es/#{url}")
+    end
+
     it "redirects old url (/#{url}?locale=ca) to the locale param (/ca/#{url}) over the browser language" do
       get("/#{url}?locale=ca", headers: headers.merge("Accept-Language" => "es"))
       expect(response).to have_http_status(:moved_permanently)
