@@ -55,6 +55,8 @@ en:
           edit_settings:
             title: Configure collaborative texts
             update: Update
+          form:
+            body_help: Only text formatting is supported. Images, videos, and embedded content such as iframes are not supported.
           index:
             title: Collaborative texts
           manage_trash:

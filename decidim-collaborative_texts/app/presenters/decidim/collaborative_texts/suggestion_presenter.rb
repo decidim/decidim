@@ -131,7 +131,7 @@ module Decidim
       end
 
       def scrubber
-        @scrubber ||= Decidim::AdminInputScrubber.new
+        @scrubber ||= Decidim::UserInputScrubber.new
       end
     end
   end

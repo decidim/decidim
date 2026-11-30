@@ -97,7 +97,12 @@ module Decidim
                 firstNode: "1",
                 lastNode: "1",
                 original: ["<p>Original</p><script>alert('xss')</script>"],
-                replace: ["<p>Replacement</p><img src=x onerror=\"alert('xss')\">"]
+                replace: [
+                  "<p>Replacement</p>" \
+                  "<img src=x onerror=\"alert('xss')\">" \
+                  "<iframe src=\"https://example.org\"></iframe>" \
+                  "<video controls><source src=x></video>"
+                ]
               }
             )
           end
@@ -107,10 +112,15 @@ module Decidim
 
             expect(response).to have_http_status(:ok)
             changeset = response.parsed_body.find { |item| item["id"] == suggestion1.id }["changeset"]
+            sanitized_original = changeset["original"].join
+            sanitized_replace = changeset["replace"].join
 
-            expect(changeset["original"].join).not_to include("<script")
-            expect(changeset["replace"].join).not_to include("onerror")
-            expect(changeset["replace"].join).to include("Replacement")
+            expect(sanitized_original).not_to include("<script")
+            expect(sanitized_replace).not_to include("onerror")
+            expect(sanitized_replace).not_to include("<img")
+            expect(sanitized_replace).not_to include("<iframe")
+            expect(sanitized_replace).not_to include("<video")
+            expect(sanitized_replace).to include("<p>Replacement</p>")
           end
         end
 

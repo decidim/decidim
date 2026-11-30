@@ -98,7 +98,13 @@ module Decidim
         let(:changeset) do
           {
             "original" => ["<p>Hello</p><script>alert('xss')</script>"],
-            "replace" => ["<p onmouseover=\"alert('xss')\">Hello</p><img src=\"x\" onerror=\"alert('xss')\">"]
+            "replace" => [
+              "<p onmouseover=\"alert('xss')\">Hello</p>" \
+              "<img src=\"x\" onerror=\"alert('xss')\">" \
+              "<iframe src=\"https://example.org\"></iframe>" \
+              "<video controls><source src=\"x\"></video>" \
+              "<audio src=\"x\"></audio>"
+            ]
           }
         end
         let(:suggestion) { build(:collaborative_text_suggestion, changeset:) }
@@ -111,7 +117,10 @@ module Decidim
           expect(sanitized_original).not_to include("<script")
           expect(sanitized_replace).not_to include("onmouseover")
           expect(sanitized_replace).not_to include("onerror")
-          expect(sanitized_replace).to include("Hello")
+          expect(sanitized_replace).not_to include("<img")
+          expect(sanitized_replace).not_to include("<iframe")
+          expect(sanitized_replace).not_to include("<video")
+          expect(sanitized_replace).to include("<p>Hello</p>")
         end
 
         it "sanitizes each node only once" do
