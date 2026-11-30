@@ -30,6 +30,12 @@ module Decidim
       def version_number
         @version_number ||= document.document_versions.where(created_at: ..created_at).count
       end
+
+      # The rendered body is shared by all the suggestions of the version, so
+      # the parsed nodes are memoized to avoid rendering it for each one.
+      def rendered_first_level_nodes
+        @rendered_first_level_nodes ||= RenderedBody.new(self).first_level_nodes
+      end
     end
   end
 end

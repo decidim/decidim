@@ -177,6 +177,39 @@ module Decidim
             expect(legacy_suggestion["changeset"]["replace"].join.bytesize).to be <= Suggestion::MAX_CHANGESET_BYTES
           end
         end
+
+        context "when media removal shifts the stored node anchors" do
+          let!(:second_version) do
+            create(
+              :collaborative_text_version,
+              document:,
+              body: "<img src=\"x\"><p>Target paragraph</p><p>Other paragraph</p>"
+            )
+          end
+          let!(:suggestion1) do
+            create(
+              :collaborative_text_suggestion,
+              document_version: second_version,
+              author: suggestion_authors.first,
+              changeset: {
+                firstNode: "2",
+                lastNode: "2",
+                original: ["<p>Target paragraph</p>"],
+                replace: ["<p>Replacement paragraph</p>"]
+              }
+            )
+          end
+
+          it "returns it as not applicable with the document changed error" do
+            get(:index, params:)
+
+            expect(response).to have_http_status(:ok)
+            shifted_suggestion = response.parsed_body.find { |item| item["id"] == suggestion1.id }
+
+            expect(shifted_suggestion["applicable"]).to be(false)
+            expect(shifted_suggestion["error"]).to eq(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
+          end
+        end
       end
 
       describe "POST #create" do

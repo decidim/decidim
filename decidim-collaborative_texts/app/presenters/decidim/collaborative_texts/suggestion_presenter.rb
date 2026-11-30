@@ -71,7 +71,46 @@ module Decidim
         return @applicable if defined?(@applicable)
 
         sanitized_changeset
-        @applicable = within_limits? && !sanitized_output_truncated? && !unsupported_replacement?
+        @applicable = within_limits? &&
+                      !sanitized_output_truncated? &&
+                      !unsupported_replacement? &&
+                      anchors_match_document?
+      end
+
+      # A suggestion is bound to the nodes of the rendered version by their
+      # identifiers. If the rendered content changed (for example, because
+      # media elements are removed by the scrubber and the remaining nodes are
+      # renumbered), the stored identifiers may still exist but point to
+      # different content. Applying the suggestion would then replace text it
+      # did not target.
+      def anchors_match_document?
+        return @anchors_match_document if defined?(@anchors_match_document)
+
+        first_node = normalized_changeset["firstNode"]
+        last_node = normalized_changeset["lastNode"]
+
+        @anchors_match_document =
+          if first_node.nil? || last_node.nil? || suggestion.document_version.nil?
+            false
+          else
+            anchor_texts_match?(first_node, last_node)
+          end
+      end
+
+      def anchor_texts_match?(first_node, last_node)
+        nodes = suggestion.document_version.rendered_first_level_nodes
+        first_index = nodes.index { |node| node[:id] == first_node }
+        last_index = nodes.index { |node| node[:id] == last_node }
+        return false if first_index.nil? || last_index.nil? || first_index > last_index
+
+        selected_texts = nodes[first_index..last_index].map { |node| node[:text] }
+        expected_texts = Array(sanitized_changeset["original"]).map { |node| node_text(node) }
+
+        selected_texts == expected_texts
+      end
+
+      def node_text(html)
+        Nokogiri::HTML5.fragment(html.to_s).text.gsub(/\s+/, " ").strip
       end
 
       def unsupported_replacement?
@@ -102,9 +141,10 @@ module Decidim
 
       def error
         return if applicable?
-        return I18n.t("decidim.collaborative_texts.suggestion.not_applicable") unless unsupported_replacement?
+        return I18n.t("decidim.collaborative_texts.suggestion.not_applicable") unless within_limits? && !sanitized_output_truncated?
+        return I18n.t("decidim.collaborative_texts.suggestion.unsupported_content") if unsupported_replacement?
 
-        I18n.t("decidim.collaborative_texts.suggestion.unsupported_content")
+        I18n.t("decidim.collaborative_texts.suggestion.document_changed")
       end
 
       # The changeset contains the HTML nodes as participants submitted them.

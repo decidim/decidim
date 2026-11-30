@@ -16,7 +16,7 @@ module Decidim
       end
 
       def accepted_suggestions
-        @accepted_suggestions ||= document.suggestions.where(id: accepted)
+        @accepted_suggestions ||= document.suggestions.where(id: accepted).includes(:document_version)
       end
 
       def pending_suggestions

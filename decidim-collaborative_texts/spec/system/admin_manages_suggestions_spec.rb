@@ -42,7 +42,7 @@ describe "Admin edits documents" do
     {
       firstNode: "5",
       lastNode: "5",
-      original: [""],
+      original: ["<p>Third paragraph</p>"],
       replace: ["<p>Third paragraph</p>", "<p>Added content</p>"]
     }
   end

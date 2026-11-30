@@ -10,8 +10,9 @@ module Decidim
       let(:suggestion) { build(:collaborative_text_suggestion) }
 
       describe "#summary" do
-        let(:changeset) { { "original" => %w(A b), "replace" => %w(a b c) } }
-        let(:suggestion) { build(:collaborative_text_suggestion, changeset:) }
+        let(:document_version) { build(:collaborative_text_version, body: "<p>A</p><p>b</p>") }
+        let(:changeset) { { "original" => %w(A b), "replace" => %w(a b c), "firstNode" => 1, "lastNode" => 2 } }
+        let(:suggestion) { build(:collaborative_text_suggestion, document_version:, changeset:) }
 
         it "summarizes as a replace" do
           expect(presenter.text).to eq("a b c")
@@ -95,6 +96,7 @@ module Decidim
       end
 
       describe "#safe_json" do
+        let(:document_version) { build(:collaborative_text_version, body: "<p>Hello</p>") }
         let(:changeset) do
           {
             "original" => ["<p>Hello</p><script>alert('xss')</script>"],
@@ -107,7 +109,7 @@ module Decidim
             ]
           }
         end
-        let(:suggestion) { build(:collaborative_text_suggestion, changeset:) }
+        let(:suggestion) { build(:collaborative_text_suggestion, document_version:, changeset:) }
 
         it "sanitizes the changeset HTML before sending it to the client" do
           json = presenter.safe_json
@@ -160,7 +162,8 @@ module Decidim
         end
 
         context "when the changeset is within the limits" do
-          let(:changeset) { { "original" => ["ab"], "replace" => ["cd"] } }
+          let(:document_version) { build(:collaborative_text_version, body: "<p>ab</p>") }
+          let(:changeset) { { "original" => ["ab"], "replace" => ["cd"], "firstNode" => 1, "lastNode" => 1 } }
 
           it "keeps the strings unchanged" do
             expect(presenter.safe_json[:changeset]).to eq(changeset)
@@ -211,7 +214,12 @@ module Decidim
 
         context "when the replacement contains text and unsupported content" do
           let(:changeset) do
-            { "original" => ["<p>Hello</p>"], "replace" => ["<p>Hello<img src=\"x\"></p>"] }
+            {
+              "original" => ["<p>Hello</p>"],
+              "replace" => ["<p>Hello<img src=\"x\"></p>"],
+              "firstNode" => 1,
+              "lastNode" => 1
+            }
           end
 
           it "keeps the text and is applicable" do
@@ -224,7 +232,14 @@ module Decidim
         end
 
         context "when the replacement is legitimately empty" do
-          let(:changeset) { { "original" => ["<p>Hello</p>"], "replace" => replacement } }
+          let(:changeset) do
+            {
+              "original" => ["<p>Hello</p>"],
+              "replace" => replacement,
+              "firstNode" => 1,
+              "lastNode" => 1
+            }
+          end
 
           shared_examples "an applicable empty replacement" do
             it "is applicable" do
@@ -374,10 +389,13 @@ module Decidim
         end
 
         context "when the sanitized replacement expands but stays within the bytes limit" do
+          let(:document_version) { build(:collaborative_text_version, body: "<p>Original</p>") }
           let(:changeset) do
             {
               "original" => ["Original"],
-              "replace" => ["&"]
+              "replace" => ["&"],
+              "firstNode" => 1,
+              "lastNode" => 1
             }
           end
 
@@ -388,6 +406,150 @@ module Decidim
             expect(json[:applicable]).to be(true)
             expect(json[:error]).to be_nil
             expect(presenter.text).to eq("&amp;")
+          end
+        end
+      end
+
+      describe "node anchors" do
+        let(:body) { "<p>Hello</p>" }
+        let(:document_version) { build(:collaborative_text_version, body:) }
+        let(:changeset) do
+          {
+            "original" => ["<p>Hello</p>"],
+            "replace" => ["<p>Bye</p>"],
+            "firstNode" => 1,
+            "lastNode" => 1
+          }
+        end
+        let(:suggestion) { build(:collaborative_text_suggestion, document_version:, changeset:) }
+
+        it "is applicable when the original matches the rendered node" do
+          json = presenter.safe_json
+
+          expect(json[:applicable]).to be(true)
+          expect(json[:error]).to be_nil
+        end
+
+        context "when the rendered nodes have saved ids" do
+          let(:body) { "<p id=\"ct-node-5\">One</p><p id=\"ct-node-9\">Two</p>" }
+          let(:changeset) do
+            {
+              "original" => ["<p>One</p>", "<p>Two</p>"],
+              "replace" => ["<p>Bye</p>"],
+              "firstNode" => 5,
+              "lastNode" => 9
+            }
+          end
+
+          it "is applicable when the original matches the saved anchors" do
+            json = presenter.safe_json
+
+            expect(json[:applicable]).to be(true)
+            expect(json[:error]).to be_nil
+          end
+
+          context "when one of the saved anchors does not exist" do
+            let(:changeset) do
+              {
+                "original" => ["<p>One</p>", "<p>Two</p>"],
+                "replace" => ["<p>Bye</p>"],
+                "firstNode" => 5,
+                "lastNode" => 7
+              }
+            end
+
+            it "is not applicable with the document changed error" do
+              json = presenter.safe_json
+
+              expect(json[:applicable]).to be(false)
+              expect(json[:error]).to eq(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
+            end
+          end
+        end
+
+        context "when a node id is missing" do
+          let(:changeset) { { "original" => ["<p>Hello</p>"], "replace" => ["<p>Bye</p>"] } }
+
+          it "is not applicable" do
+            json = presenter.safe_json
+
+            expect(json[:applicable]).to be(false)
+            expect(json[:error]).to eq(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
+          end
+        end
+
+        context "when the original no longer matches the rendered node" do
+          let(:changeset) do
+            {
+              "original" => ["<p>Stale content</p>"],
+              "replace" => ["<p>Bye</p>"],
+              "firstNode" => 1,
+              "lastNode" => 1
+            }
+          end
+
+          it "is not applicable with the document changed error" do
+            json = presenter.safe_json
+
+            expect(json[:applicable]).to be(false)
+            expect(json[:error]).to eq(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
+          end
+        end
+
+        context "when the stored node count does not match the original" do
+          let(:body) { "<p>One</p><p>Two</p>" }
+          let(:changeset) do
+            {
+              "original" => ["<p>One</p>"],
+              "replace" => ["<p>Bye</p>"],
+              "firstNode" => 1,
+              "lastNode" => 2
+            }
+          end
+
+          it "is not applicable" do
+            json = presenter.safe_json
+
+            expect(json[:applicable]).to be(false)
+            expect(json[:error]).to eq(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
+          end
+        end
+
+        context "when a first-level media element was removed before the target" do
+          let(:body) { "<img src=\"x\"><p>Target paragraph</p><p>Other paragraph</p>" }
+          let(:changeset) do
+            {
+              "original" => ["<p>Target paragraph</p>"],
+              "replace" => ["<p>Bye</p>"],
+              "firstNode" => 2,
+              "lastNode" => 2
+            }
+          end
+
+          it "is not applicable with the document changed error" do
+            json = presenter.safe_json
+
+            expect(json[:applicable]).to be(false)
+            expect(json[:error]).to eq(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
+          end
+        end
+
+        context "when a new suggestion targets the sanitized render" do
+          let(:body) { "<img src=\"x\"><p>Target paragraph</p><p>Other paragraph</p>" }
+          let(:changeset) do
+            {
+              "original" => ["<p>Target paragraph</p>"],
+              "replace" => ["<p>Bye</p>"],
+              "firstNode" => 1,
+              "lastNode" => 1
+            }
+          end
+
+          it "is applicable" do
+            json = presenter.safe_json
+
+            expect(json[:applicable]).to be(true)
+            expect(json[:error]).to be_nil
           end
         end
       end
