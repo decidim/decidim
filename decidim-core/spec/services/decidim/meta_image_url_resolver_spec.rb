@@ -138,6 +138,26 @@ describe Decidim::MetaImageUrlResolver do
     end
   end
 
+  context "when the first description image is a GlobalID for a model that does not exist" do
+    let(:resource) { proposal }
+    let(:attachment) { nil }
+    let(:block_attachment_file) { nil }
+    let(:body) do
+      { en: "<p><img src=\"gid://decidim/NoSuchModel/1\"><img src=\"#{description_image.to_global_id}\"></p>" }
+    end
+
+    it "skips the unknown model and uses the next valid editor image" do
+      expect { subject }.not_to raise_error
+      expect(subject).to end_with("/description_image.jpg")
+    end
+
+    context "when the only description image is a GlobalID for a model that does not exist" do
+      let(:body) { { en: "<p><img src=\"gid://decidim/NoSuchModel/1\"></p>" } }
+
+      it { is_expected.to be_nil }
+    end
+  end
+
   context "when the description has more images than the inspection limit" do
     let(:resource) { proposal }
     let(:attachment) { nil }
