@@ -33,6 +33,7 @@ module Decidim
 
       describe "organization_participatory_space" do
         let(:spaces) { create_list(:participatory_process, 3, organization:) }
+        let(:other_organization) { create(:organization) }
 
         before do
           spaces.each do |space|
@@ -45,6 +46,15 @@ module Decidim
 
           expect(result.size).to eq(3)
           expect(result.map { |space| space.association(:organization).loaded? }).to all(be(true))
+        end
+
+        it "excludes the published spaces of other organizations" do
+          foreign_space = create(:participatory_process, organization: other_organization)
+
+          result = helper.organization_participatory_space("participatory_processes")
+
+          expect(result).not_to include(foreign_space)
+          expect(result.map(&:organization)).to all(eq(organization))
         end
 
         it "does not query the organization for each space the user can admin" do
