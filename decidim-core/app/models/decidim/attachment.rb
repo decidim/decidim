@@ -153,11 +153,13 @@ module Decidim
 
     def private_download_authorized?(user, requested_attachment_name)
       return false unless requested_attachment_name.to_s == "file"
+      return attached_to.private_download_authorized?(user, requested_attachment_name) if attached_to.respond_to?(:private_download_authorized?)
 
       can_participate?(user)
     end
 
     def private_download_required?
+      return true if attached_to.respond_to?(:private_download_required?) && attached_to.private_download_required?
       return attached_to.restricted? if attached_to.respond_to?(:restricted?)
 
       attached_to.respond_to?(:component) && attached_to.component&.restricted_space?

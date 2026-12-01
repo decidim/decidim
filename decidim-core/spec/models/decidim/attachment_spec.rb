@@ -210,6 +210,39 @@ module Decidim
         end
       end
 
+      describe "private downloads" do
+        let(:user) { create(:user) }
+        let(:organization) { user.organization }
+        let(:other_user) { create(:user, organization:) }
+        let(:owner) { create(:private_export, attached_to: user, organization:) }
+        let(:attachment) { build(:attachment, :with_pdf, attached_to: owner) }
+
+        describe "#private_download_required?" do
+          it "returns true when the attached record requires a private download" do
+            expect(attachment.private_download_required?).to be(true)
+          end
+
+          context "when the attached record does not require a private download" do
+            let(:owner) { create(:participatory_process, :published, organization:) }
+
+            it "falls back to the restricted space check" do
+              expect(attachment.private_download_required?).to be(false)
+            end
+          end
+        end
+
+        describe "#private_download_authorized?" do
+          it "delegates the authorization to the attached record" do
+            expect(attachment.private_download_authorized?(user, "file")).to be(true)
+            expect(attachment.private_download_authorized?(other_user, "file")).to be(false)
+          end
+
+          it "rejects attachment names other than file" do
+            expect(attachment.private_download_authorized?(user, "other")).to be(false)
+          end
+        end
+      end
+
       it "does not have a thumbnail" do
         expect(subject.thumbnail_url).to be_nil
       end

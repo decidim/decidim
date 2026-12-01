@@ -53,7 +53,8 @@ module Decidim
           end
 
           it "includes the response" do
-            expect(serialized[:response]).to include_blob_urls(*response.attachments.map(&:file).map(&:blob))
+            expect(serialized[:response]).to all(include("/private_downloads/"))
+            expect(serialized[:response]).not_to include(a_string_including("/rails/active_storage/"))
           end
         end
 
