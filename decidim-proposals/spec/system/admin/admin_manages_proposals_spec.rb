@@ -80,10 +80,7 @@ describe "Admin manages proposals" do
         expect(page).to have_text(space_title)
 
         expect(page).to have_button(
-          I18n.t(
-            "decidim.admin.manage_trash.modals.restore_title",
-            resource_type: resource_type_name
-          )
+          I18n.t("decidim.admin.manage_trash.modals.resource.restore_button")
         )
 
         restore_form = find("form.button_to")
@@ -98,6 +95,34 @@ describe "Admin manages proposals" do
           "input[name='_method'][value='patch']",
           visible: :all
         )
+      end
+    end
+
+    context "when the deletion has been logged" do
+      let(:malicious_name) { "<script>alert('XSS')</script>" }
+      let(:deleter) { create(:user, :admin, :confirmed, organization: current_component.organization) }
+
+      before do
+        deleter.update_column(:name, malicious_name) # rubocop:disable Rails/SkipsModelValidations
+        create(
+          :action_log,
+          user: deleter,
+          organization: current_component.organization,
+          participatory_space: current_component.participatory_space,
+          component: current_component,
+          resource: proposal,
+          action: "soft_delete"
+        )
+
+        visit Decidim::EngineRouter.admin_proxy(current_component).manage_trash_proposals_path
+        click_on proposal_title
+      end
+
+      it "shows who deleted the proposal with the name escaped" do
+        within "#deleted-item-modal" do
+          expect(page).to have_text(malicious_name)
+          expect(page).to have_no_css("script", visible: :all)
+        end
       end
     end
   end

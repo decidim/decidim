@@ -6,156 +6,84 @@
 %>
 
 <div data-dialog-container>
-  <div class="flex items-center gap-3">
-    <%= icon "refresh-line" %>
+  <%= render "decidim/admin/shared/deleted_item_header",
+             modal_id:,
+             title: t("restore_title", scope: "decidim.admin.manage_trash.modals", resource_type: space_type_name) %>
 
-    <h3 class="h3"
-        id="dialog-title-<%= modal_id %>"
-        tabindex="-1"
-        data-dialog-title>
-      <%= t(
-            "restore_title",
-            scope: "decidim.admin.manage_trash.modals",
-            resource_type: space_type_name
-          ) %>
-    </h3>
-  </div>
-
-  <div id="dialog-desc-<%= modal_id %>" class="mt-6">
+  <div id="dialog-desc-<%= modal_id %>" class="deleted-item-modal__body">
     <% if space.deleted_at.present? %>
-      <p class="mb-6">
-        <%= t(
-              "deleted_at",
-              scope: "decidim.admin.manage_trash.modals",
-              resource_type: space_type_name,
-              date: l(space.deleted_at, format: :short)
-            ) %>
-      </p>
+      <%= render "decidim/admin/shared/deleted_item_intro", item: space, resource_type: space_type_name %>
     <% end %>
 
-    <div class="border border-gray-3 rounded p-4 mb-4">
-      <strong class="block mb-3">
-        <%= t(
-              "space.details",
-              scope: "decidim.admin.manage_trash.modals"
-            ) %>
+    <div class="deleted-item-modal__card">
+      <strong class="deleted-item-modal__card-title">
+        <%= t("space.details", scope: "decidim.admin.manage_trash.modals") %>
       </strong>
 
-      <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2">
-        <dt>
-          <%= t(
-                "labels.title",
-                scope: "decidim.admin.manage_trash.modals"
-              ) %>
-        </dt>
-        <dd><%= space_title %></dd>
+      <dl class="deleted-item-modal__details">
+        <div>
+          <dt><%= t("labels.title", scope: "decidim.admin.manage_trash.modals") %></dt>
+          <dd><%= space_title %></dd>
+        </div>
 
         <% if space.respond_to?(:slug) %>
-          <dt>
-            <%= t(
-                  "labels.slug",
-                  scope: "decidim.admin.manage_trash.modals"
-                ) %>
-          </dt>
-          <dd><%= space.slug %></dd>
+          <div>
+            <dt><%= t("labels.slug", scope: "decidim.admin.manage_trash.modals") %></dt>
+            <dd><%= space.slug %></dd>
+          </div>
         <% end %>
       </dl>
     </div>
 
-    <div class="border border-gray-3 rounded p-4 mb-4">
-      <strong class="block mb-3">
-        <%= t(
-              "space.contents",
-              scope: "decidim.admin.manage_trash.modals"
-            ) %>
-      </strong>
+    <% if components.any? %>
+      <div class="deleted-item-modal__card">
+        <strong class="deleted-item-modal__card-title">
+          <%= t("space.contents", scope: "decidim.admin.manage_trash.modals") %>
+        </strong>
 
-      <% if components.any? %>
-        <table class="table-list">
-          <thead>
-          <tr>
-            <th>
-              <%= t(
-                    "index.headers.name",
-                    scope: "decidim.admin.components"
-                  ) %>
-            </th>
+        <div class="deleted-item-modal__table-wrapper">
+          <table class="deleted-item-modal__table">
+            <thead>
+              <tr>
+                <th class="deleted-item-modal__col-main"><%= t("index.headers.name", scope: "decidim.admin.components") %></th>
+                <th><%= t("index.headers.type", scope: "decidim.admin.components") %></th>
+                <th><%= t("labels.count", scope: "decidim.admin.manage_trash.modals") %></th>
+              </tr>
+            </thead>
 
-            <th>
-              <%= t(
-                    "index.headers.type",
-                    scope: "decidim.admin.components"
-                  ) %>
-            </th>
+            <tbody>
+              <% components.each do |component| %>
+                <tr>
+                  <td class="deleted-item-modal__col-main"><%= translated_attribute(component.name) %></td>
+                  <td><%= t("decidim.components.#{component.manifest_name}.name") %></td>
+                  <td><%= component.primary_stat || 0 %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% end %>
 
-            <th>
-              <%= t(
-                    "labels.count",
-                    scope: "decidim.admin.manage_trash.modals"
-                  ) %>
-            </th>
-          </tr>
-          </thead>
-
-          <tbody>
-          <% components.each do |component| %>
-            <tr>
-              <td>
-                <%= translated_attribute(component.name) %>
-              </td>
-
-              <td>
-                <%= t("decidim.components.#{component.manifest_name}.name") %>
-              </td>
-
-              <td>
-                <%= component.primary_stat || 0 %>
-              </td>
-            </tr>
-          <% end %>
-          </tbody>
-        </table>
-      <% end %>
-    </div>
-
-    <p>
-      <%= t(
-            "space.restore_info",
-            scope: "decidim.admin.manage_trash.modals"
-          ) %>
+    <p class="deleted-item-modal__info">
+      <%= t("space.restore_info", scope: "decidim.admin.manage_trash.modals") %>
     </p>
   </div>
 </div>
 
 <div data-dialog-actions>
   <button type="button"
-          class="button button__sm button__transparent-secondary"
+          class="button button__lg button__transparent-secondary"
           data-dialog-close="<%= modal_id %>">
-    <%= icon "arrow-left-line" %>
-
-    <%= t(
-          "cancel",
-          scope: "decidim.admin.manage_trash.modals"
-        ) %>
+    <%= t("cancel", scope: "decidim.admin.manage_trash.modals") %>
   </button>
 
   <% if allowed_to?(:restore, space_type, trashable_deleted_resource: space) %>
     <%= button_to restore_path,
                   method: :patch,
-                  class: "button button__sm button__secondary",
-                  data: {
-                    confirm: t(
-                      "confirm_restore",
-                      scope: "decidim.admin.manage_trash.modals"
-                    )
-                  } do %>
-      <%= icon "refresh-line" %>
-
-      <%= t(
-            "restore_title",
-            scope: "decidim.admin.manage_trash.modals",
-            resource_type: space_type_name
-          ) %>
+                  class: "button button__lg button__secondary",
+                  data: { confirm: t("confirm_restore", scope: "decidim.admin.manage_trash.modals") } do %>
+      <%= t("space.restore_button", scope: "decidim.admin.manage_trash.modals") %>
     <% end %>
   <% end %>
 </div>

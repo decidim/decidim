@@ -1,0 +1,14 @@
+<%
+  deleted_by = Decidim::ActionLog.where(organization: current_organization, resource: item, action: "soft_delete")
+                                 .order(created_at: :desc)
+                                 .first&.user
+  date = l(item.deleted_at.to_date, format: :decidim_short)
+%>
+
+<p class="deleted-item-modal__intro">
+  <% if deleted_by.present? %>
+    <%= t("deleted_at_by_html", scope: "decidim.admin.manage_trash.modals", resource_type:, date:, user: deleted_by.name) %>
+  <% else %>
+    <%= t("deleted_at_html", scope: "decidim.admin.manage_trash.modals", resource_type:, date:) %>
+  <% end %>
+</p>

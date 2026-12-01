@@ -592,9 +592,10 @@ en:
             details: Component details
             resources_to_restore: "%{resource_type} that will be restored"
             restore_info: The component comes back unpublished. Participants will not see it until you publish it again.
-            showing_resources: Showing %{displayed_count} of %{total_count}. The other %{remaining_count} will be restored too.
+            showing_resources: Showing %{displayed_count} of %{total_count} %{resource_type}. The other %{remaining_count} will be restored too.
           confirm_restore: Are you sure you want to restore this item?
-          deleted_at: This %{resource_type} was deleted on %{date}. It is not visible to participants.
+          deleted_at_by_html: This %{resource_type} was deleted on <strong>%{date}</strong> by <strong>%{user}</strong>. It is not visible to participants.
+          deleted_at_html: This %{resource_type} was deleted on <strong>%{date}</strong>. It is not visible to participants.
           labels:
             author: Author
             component: Component
@@ -602,17 +603,21 @@ en:
             created: Created
             created_at: Created at
             id: ID
+            name: Name
             slug: Slug
             space: Space
             title: Title
+            type: Type
           resource:
             details: Resource details
             location: Where it will come back
+            restore_button: Restore resource
             restore_info: The %{resource_type} comes back with the state it had when it was deleted. Participants can see it again as soon as you restore it.
           restore_title: Restore %{resource_type}
           space:
             contents: What will be restored
             details: Space details
+            restore_button: Restore space
             restore_info: Spaces come back unpublished. Participants will not see anything until you publish it again.
       managed_users:
         impersonation_logs:

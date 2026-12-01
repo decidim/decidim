@@ -98,7 +98,8 @@ describe "Admin manages participatory process components" do
               "decidim.admin.manage_trash.modals.component.showing_resources",
               displayed_count: 5,
               total_count: 6,
-              remaining_count: 1
+              remaining_count: 1,
+              resource_type: I18n.t("decidim.components.proposals.name").downcase
             )
           )
         end

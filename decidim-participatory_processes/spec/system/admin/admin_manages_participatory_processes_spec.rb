@@ -284,8 +284,7 @@ describe "Admin manages participatory processes", versioning: true do
     it "links the restore button to the existing restore action" do
       within "#deleted-item-modal" do
         restore_button_text = I18n.t(
-          "decidim.admin.manage_trash.modals.restore_title",
-          resource_type: space_type_name
+          "decidim.admin.manage_trash.modals.space.restore_button"
         )
 
         expect(page).to have_button(restore_button_text)
