@@ -107,7 +107,51 @@ module Decidim
   end
 
   module FrontEndPointerTestHelpers
-    def drag(selector, mode: "mouse", direction: nil, amount: 0)
+    # How many times a drag with an expectation block may be dispatched before
+    # giving up.
+    MAX_DRAG_ATTEMPTS = 3
+
+    # Simulates a pointer drag on the given element.
+    #
+    # The browser can drop the dispatched events when the surrounding DOM is
+    # still settling, for example when a ProseMirror node view is being
+    # re-rendered after an image has loaded. When an expectation block is
+    # given, the drag is retried a bounded number of times until the
+    # expectation passes. The browser is allowed to finish its pending
+    # rendering work before every dispatch and before the expectation is
+    # checked, and the optional `prepare` block is invoked before each attempt
+    # to restore the state the drag depends on (such as the editor selection).
+    #
+    # The expectation is never loosened: if it does not pass after the last
+    # attempt, its failure is raised.
+    def drag(selector, mode: "mouse", direction: nil, amount: 0, prepare: nil, &expectation)
+      attempt = 0
+
+      begin
+        attempt += 1
+        wait_for_dom_settled
+        prepare&.call
+        dispatch_drag_events(selector, mode:, direction:, amount:)
+        wait_for_dom_settled
+        expectation&.call
+      rescue Capybara::ElementNotFound, RSpec::Expectations::ExpectationNotMetError
+        retry if attempt < MAX_DRAG_ATTEMPTS
+
+        raise
+      end
+    end
+
+    # Lets the browser finish the pending rendering work. The nested animation
+    # frame callbacks run after the currently queued tasks, so the DOM has
+    # already been updated for at least one frame when this returns.
+    def wait_for_dom_settled
+      page.evaluate_async_script(<<~JS)
+        const done = arguments[arguments.length - 1];
+        requestAnimationFrame(() => requestAnimationFrame(done));
+      JS
+    end
+
+    def dispatch_drag_events(selector, mode:, direction:, amount:)
       move =
         case direction
         when "left"
@@ -142,7 +186,11 @@ module Decidim
 
       page.execute_script(
         <<~JS
-          var element = document.querySelector("#{selector}");
+          var selector = #{selector.to_json};
+          var element = document.querySelector(selector);
+          if (!element) {
+            throw new Error(`Cannot drag the element "${selector}" because it does not exist`);
+          }
           var rect = element.getBoundingClientRect();
 
           var x = rect.x;
