@@ -105,7 +105,7 @@ describe "user submits demographic data" do
         check "questionnaire_tos_agreement"
         click_on "Save data"
 
-        expect(page).to have_callout("There was a problem responding the form.")
+        expect(page).to have_admin_callout("There was a problem responding the form.")
 
         within ".response-questionnaire__question" do
           expect(page).to have_css(".form-error", count: 1)

@@ -321,7 +321,7 @@ describe "Meeting registrations" do
         end
 
         it "renders the validation error only once" do
-          expect(page).to have_callout(callout_failure)
+          expect(page).to have_admin_callout(callout_failure)
 
           within ".response-questionnaire__question" do
             expect(page).to have_css(".form-error", count: 1)
