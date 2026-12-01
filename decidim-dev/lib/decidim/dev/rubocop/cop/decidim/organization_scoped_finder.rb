@@ -220,8 +220,23 @@ module RuboCop
           scope_root?(node) || scoping_method?(node) || scoped_where?(node) || scoped_finder_arguments?(node)
         end
 
+        # `ResourceManifest#resource_scope` filters by the participatory space of
+        # the component it receives, not by `current_organization`, so an
+        # arbitrary component can resolve another tenant, as in
+        # `manifest.resource_scope(other_component).first`. Only the component
+        # known to belong to the organization being queried establishes the scope.
         def scoping_method?(node)
-          SCOPING_METHODS.include?(node.method_name)
+          return false unless SCOPING_METHODS.include?(node.method_name)
+
+          node.arguments.any? { |arg| scoped_component_argument?(arg) }
+        end
+
+        def scoped_component_argument?(node)
+          return false unless node.call_type?
+          return false unless node.method_name == :current_component
+          return true if node.receiver.nil? || node.receiver.self_type?
+
+          form_context_receiver?(node.receiver)
         end
 
         def scope_root?(node)
