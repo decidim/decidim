@@ -13,6 +13,8 @@ ja:
         settings:
           global:
             announcement: お知らせ
+          phase:
+            announcement: お知らせ
     open_data:
       help:
         pages:
