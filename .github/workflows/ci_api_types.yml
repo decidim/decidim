@@ -30,6 +30,7 @@ on:
       - "decidim-participatory_processes/**"
       - "decidim-proposals/**"
       - "decidim-surveys/**"
+      - "decidim-verifications/**"
 
 permissions:
   contents: read
@@ -66,6 +67,7 @@ jobs:
               - "decidim-comments/**"
               - "decidim-dev/**"
               - "decidim-participatory_processes/**"
+              - "decidim-verifications/**"
             decidim-accountability:
               - "decidim-accountability/**"
             decidim-assemblies:
