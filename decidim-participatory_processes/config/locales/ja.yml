@@ -50,6 +50,11 @@ ja:
       participatory_process_phase:
         cta_path: コールからアクションパス
         cta_text: アクションテキストの呼び出し
+        description: 説明
+        end_date: 終了日
+        short_description: 短い説明
+        start_date: 開始日
+        title: タイトル
       participatory_process_user_role:
         email: Eメールアドレス
         name: 名前
@@ -132,6 +137,11 @@ ja:
             title: タイトル
           name: 参加型プロセスグループ
         participatory_process_phase:
+          fields:
+            actions: アクション
+            end_date: 終了日
+            start_date: 開始日
+            title: タイトル
           name: プロセスのフェーズ
         participatory_process_user_role:
           fields:
@@ -186,6 +196,10 @@ ja:
             active_phase: 有効なフェーズは削除できません。
             last_phase: プロセスの最後のフェーズを削除できません。
           success: 参加型プロセスのフェーズが正常に削除されました。
+        edit:
+          update: 更新
+        new:
+          create: 作成
         ordering:
           error: 参加型プロセスのこれらのフェーズの順序変更に問題がありました。
         update:
