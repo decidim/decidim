@@ -75,6 +75,50 @@ module Decidim
           expect(rendered_body).to have_received(:decidim_sanitize).once
         end
       end
+
+      describe "#first_level_structure_changed?" do
+        let(:body) { "<p>Same</p>" }
+
+        context "when a first-level media element is removed" do
+          let(:body) { "<img src=\"x\"><p>Same</p><p>Same</p>" }
+
+          it "returns true" do
+            expect(rendered_body.first_level_structure_changed?).to be(true)
+          end
+        end
+
+        context "when the body has no media" do
+          let(:body) { "<p>Same</p><p>Same</p>" }
+
+          it "returns false" do
+            expect(rendered_body.first_level_structure_changed?).to be(false)
+          end
+        end
+
+        context "when the media element is nested" do
+          let(:body) { "<p><img src=\"x\"></p><p>Same</p>" }
+
+          it "returns false" do
+            expect(rendered_body.first_level_structure_changed?).to be(false)
+          end
+        end
+
+        context "when an element is removed by both scrubbers" do
+          let(:body) { "<form><p>Same</p></form><p>Same</p>" }
+
+          it "returns false" do
+            expect(rendered_body.first_level_structure_changed?).to be(false)
+          end
+        end
+
+        it "memoizes the result" do
+          allow(rendered_body).to receive(:decidim_sanitize).and_call_original
+
+          2.times { rendered_body.first_level_structure_changed? }
+
+          expect(rendered_body).to have_received(:decidim_sanitize).twice
+        end
+      end
     end
   end
 end

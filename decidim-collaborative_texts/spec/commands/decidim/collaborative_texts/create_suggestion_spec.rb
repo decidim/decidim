@@ -49,6 +49,7 @@ module Decidim
           expect(suggestion.document_version).to eq document_version
           expect(suggestion.changeset).to eq changeset
           expect(suggestion.author).to eq user
+          expect(suggestion.render_format).to eq RenderedBody::FORMAT
         end
 
         it "traces the action", versioning: true do
@@ -60,7 +61,8 @@ module Decidim
               {
                 author: user,
                 changeset:,
-                document_version:
+                document_version:,
+                render_format: RenderedBody::FORMAT
               },
               hash_including(extra: hash_including(:participatory_space, :resource))
             )

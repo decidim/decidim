@@ -75,4 +75,41 @@ describe "Document rendering" do
       expect(page).to have_no_button("Suggestion controls")
     end
   end
+
+  context "when a legacy suggestion targets duplicate text after a removed media element" do
+    let!(:duplicate_document) do
+      create(
+        :collaborative_text_document,
+        :published,
+        component:,
+        title: "Document with duplicate text",
+        body: "<img src=\"x\"><p>Same</p><p>Same</p>"
+      )
+    end
+    let!(:suggestion) do
+      create(
+        :collaborative_text_suggestion,
+        document_version: duplicate_document.current_version,
+        changeset: {
+          firstNode: "2",
+          lastNode: "2",
+          original: ["<p>Same</p>"],
+          replace: ["<p>Replacement paragraph</p>"]
+        }
+      )
+    end
+
+    before do
+      visit_component
+      click_on duplicate_document.title
+      expect(page).to have_css(".collaborative-texts-suggestions-box-item", text: "Replace: Replacement paragraph", visible: :all)
+      click_on "1 suggestions"
+    end
+
+    it "shows the document changed error and does not allow to apply it" do
+      expect(page).to have_text(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
+      expect(page).to have_no_button("Apply")
+      expect(page).to have_no_button("Suggestion controls")
+    end
+  end
 end

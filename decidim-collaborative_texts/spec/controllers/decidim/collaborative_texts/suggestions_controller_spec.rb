@@ -37,6 +37,9 @@ module Decidim
           expect(body.first.keys).to contain_exactly("applicable", "changeset", "createdAt", "error", "id", "profileHtml", "status", "summary", "type")
           expect(body.pluck("id")).to contain_exactly(suggestion1.id, suggestion2.id)
           expect(body.first["changeset"].keys).to contain_exactly("replace", "original", "firstNode", "lastNode")
+          expect(body.first["changeset"]).not_to have_key("render_format")
+          expect(body.first).not_to have_key("renderFormat")
+          expect(response.body).not_to include("render_format")
           expect(body.first["summary"]).to include("Replace:")
           expect(body.first["profileHtml"]).to include(suggestion1.author.name)
           expect(body.first["status"]).to eq(suggestion1.status)
@@ -246,6 +249,7 @@ module Decidim
             expect(response).to have_http_status(:ok)
             body = response.parsed_body
             expect(body["message"]).to eq("Suggestion successfully created.")
+            expect(Suggestion.last.render_format).to eq(RenderedBody::FORMAT)
           end
 
           context "when the params use the top-level payload sent by the client" do

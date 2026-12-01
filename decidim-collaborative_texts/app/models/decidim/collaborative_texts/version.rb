@@ -33,8 +33,12 @@ module Decidim
 
       # The rendered body is shared by all the suggestions of the version, so
       # the parsed nodes are memoized to avoid rendering it for each one.
+      def rendered_body
+        @rendered_body ||= RenderedBody.new(self)
+      end
+
       def rendered_first_level_nodes
-        @rendered_first_level_nodes ||= RenderedBody.new(self).first_level_nodes
+        @rendered_first_level_nodes ||= rendered_body.first_level_nodes
       end
     end
   end

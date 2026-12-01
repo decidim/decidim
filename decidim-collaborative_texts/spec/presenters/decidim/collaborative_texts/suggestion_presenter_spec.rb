@@ -534,6 +534,106 @@ module Decidim
           end
         end
 
+        context "when a legacy suggestion targets duplicate text after a removed media element" do
+          let(:body) { "<img src=\"x\"><p>Same</p><p>Same</p>" }
+          let(:changeset) do
+            {
+              "original" => ["<p>Same</p>"],
+              "replace" => ["<p>Bye</p>"],
+              "firstNode" => 2,
+              "lastNode" => 2
+            }
+          end
+
+          it "is not applicable with the document changed error" do
+            json = presenter.safe_json
+
+            expect(json[:applicable]).to be(false)
+            expect(json[:error]).to eq(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
+          end
+
+          context "when it was created against the current render format" do
+            let(:suggestion) do
+              build(:collaborative_text_suggestion, document_version:, changeset:, render_format: RenderedBody::FORMAT)
+            end
+
+            it "is applicable" do
+              json = presenter.safe_json
+
+              expect(json[:applicable]).to be(true)
+              expect(json[:error]).to be_nil
+            end
+          end
+        end
+
+        context "when a legacy suggestion targets duplicate text without media" do
+          let(:body) { "<p>Same</p><p>Same</p>" }
+          let(:changeset) do
+            {
+              "original" => ["<p>Same</p>"],
+              "replace" => ["<p>Bye</p>"],
+              "firstNode" => 2,
+              "lastNode" => 2
+            }
+          end
+
+          it "is applicable" do
+            json = presenter.safe_json
+
+            expect(json[:applicable]).to be(true)
+            expect(json[:error]).to be_nil
+          end
+        end
+
+        context "when the render format is unknown" do
+          let(:body) { "<p>Same</p>" }
+          let(:changeset) do
+            {
+              "original" => ["<p>Same</p>"],
+              "replace" => ["<p>Bye</p>"],
+              "firstNode" => 1,
+              "lastNode" => 1
+            }
+          end
+          let(:suggestion) do
+            build(:collaborative_text_suggestion, document_version:, changeset:, render_format: 999)
+          end
+
+          it "is not applicable with the document changed error" do
+            json = presenter.safe_json
+
+            expect(json[:applicable]).to be(false)
+            expect(json[:error]).to eq(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
+          end
+        end
+
+        context "when a legacy suggestion was frozen as unverifiable" do
+          let(:body) { "<p>Same</p>" }
+          let(:changeset) do
+            {
+              "original" => ["<p>Same</p>"],
+              "replace" => ["<p>Bye</p>"],
+              "firstNode" => 1,
+              "lastNode" => 1
+            }
+          end
+          let(:suggestion) do
+            build(
+              :collaborative_text_suggestion,
+              document_version:,
+              changeset:,
+              render_format: RenderedBody::UNVERIFIABLE_FORMAT
+            )
+          end
+
+          it "is not applicable with the document changed error" do
+            json = presenter.safe_json
+
+            expect(json[:applicable]).to be(false)
+            expect(json[:error]).to eq(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
+          end
+        end
+
         context "when a new suggestion targets the sanitized render" do
           let(:body) { "<img src=\"x\"><p>Target paragraph</p><p>Other paragraph</p>" }
           let(:changeset) do
@@ -543,6 +643,9 @@ module Decidim
               "firstNode" => 1,
               "lastNode" => 1
             }
+          end
+          let(:suggestion) do
+            build(:collaborative_text_suggestion, document_version:, changeset:, render_format: RenderedBody::FORMAT)
           end
 
           it "is applicable" do

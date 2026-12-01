@@ -74,7 +74,26 @@ module Decidim
         @applicable = within_limits? &&
                       !sanitized_output_truncated? &&
                       !unsupported_replacement? &&
+                      render_format_matches? &&
                       anchors_match_document?
+      end
+
+      # The stored node identifiers are positions assigned by the render
+      # pipeline that existed when the suggestion was created. A suggestion
+      # created before the render format was recorded cannot be verified when
+      # the current pipeline removes first-level elements that the previous
+      # one kept, because its identifiers may now point to different nodes
+      # even when their text is identical.
+      def render_format_matches?
+        return @render_format_matches if defined?(@render_format_matches)
+
+        @render_format_matches =
+          if suggestion.render_format.present?
+            suggestion.render_format == RenderedBody::FORMAT
+          else
+            suggestion.document_version.present? &&
+              !suggestion.document_version.rendered_body.first_level_structure_changed?
+          end
       end
 
       # A suggestion is bound to the nodes of the rendered version by their
