@@ -176,10 +176,11 @@ module Decidim
     def allowed_blob?(blob)
       return false if organization.blank?
 
-      blob.attachments.any? do |attachment|
-        attachment.record_type == "Decidim::EditorImage" &&
-          Decidim::EditorImage.exists?(id: attachment.record_id, organization:)
-      end
+      ActiveStorage::Attachment.exists?(
+        blob:,
+        record_type: "Decidim::EditorImage",
+        record_id: Decidim::EditorImage.select(:id).where(organization:)
+      )
     end
 
     def blob_from_attached_file(file)
