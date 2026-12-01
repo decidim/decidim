@@ -891,6 +891,20 @@ RSpec.describe RuboCop::Cop::Decidim::OrganizationScopedFinder, :config, type: :
     RUBY
   end
 
+  it "registers an offense for a finder on a resource_scope of another organization" do
+    expect_offense(<<~RUBY)
+      manifest.resource_scope(other_component).first
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "registers an offense for a safe navigation finder on a resource_scope of another organization" do
+    expect_offense(<<~RUBY)
+      manifest&.resource_scope(other_component)&.first
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
   it "registers an offense for an or relation whose branch is scoped with a component of another organization" do
     expect_offense(<<~RUBY)
       collection.or(manifest.resource_scope(other_component)).first

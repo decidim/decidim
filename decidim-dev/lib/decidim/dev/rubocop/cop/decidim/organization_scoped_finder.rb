@@ -180,6 +180,7 @@ module RuboCop
           return false if ignored_constant?(node)
           return true if node.const_type?
           return true if dynamic_model_method?(node)
+          return true if untrusted_scoping_method?(node)
           return false unless node.call_type?
 
           unscoped_model_class?(node.receiver)
@@ -237,6 +238,14 @@ module RuboCop
           return true if node.receiver.nil? || node.receiver.self_type?
 
           form_context_receiver?(node.receiver)
+        end
+
+        # `resource_scope` resolves the manifest model class, so it starts a query
+        # root the way `model_class` does. Without a trusted component that root is
+        # unscoped, and a finder on it can read another organization, as in
+        # `manifest.resource_scope(other_component).first`.
+        def untrusted_scoping_method?(node)
+          node.call_type? && SCOPING_METHODS.include?(node.method_name) && !scoping_method?(node)
         end
 
         def scope_root?(node)
