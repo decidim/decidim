@@ -162,8 +162,11 @@ module Decidim
 
     # Meeting attachments are downloadable by space participants who can visit
     # the meeting page; unlike `can_participate?`, this does not require being
-    # registered for a private meeting.
+    # registered for a private meeting. Hidden meetings are not visitable, so
+    # their attachments must not be downloadable either.
     def private_download_authorized_for_meeting?(user)
+      return false if attached_to.hidden?
+
       attached_to.can_participate_in_space?(user) && attached_to.current_user_can_visit_meeting?(user)
     end
 

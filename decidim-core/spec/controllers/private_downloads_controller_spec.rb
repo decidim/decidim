@@ -153,6 +153,16 @@ module Decidim
             expect(response.content_type).to eq("image/jpeg")
             expect(response.body).to eq(attachment.attached_uploader(:file).variant(:thumbnail).processed.download)
           end
+
+          context "when the meeting is hidden" do
+            let(:meeting) { create(:meeting, :published, :hidden, component: meeting_component, private_meeting: true, transparent: true) }
+
+            it "rejects the thumbnail" do
+              get :show, params: { locale: I18n.default_locale, id: token }
+
+              expect(response).to have_http_status(:not_found)
+            end
+          end
         end
 
         context "when the user is not a member of the space" do
