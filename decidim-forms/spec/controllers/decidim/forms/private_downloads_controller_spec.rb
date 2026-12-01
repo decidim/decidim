@@ -61,6 +61,21 @@ module Decidim
 
           expect(response).to have_http_status(:not_found)
         end
+
+        context "when the questionnaire belongs to a survey component" do
+          let(:component) { create(:component, manifest_name: "surveys", participatory_space: participatory_process) }
+          let(:survey) { create(:survey, component:) }
+          let(:questionnaire) { create(:questionnaire, questionnaire_for: survey) }
+
+          it "allows a collaborator of the participatory space to download the attachment" do
+            sign_in create(:process_collaborator, :confirmed, participatory_process:)
+
+            get :show, params: { locale: I18n.default_locale, id: token }
+
+            expect(response).to have_http_status(:ok)
+            expect(response.content_type).to eq("application/pdf")
+          end
+        end
       end
     end
   end

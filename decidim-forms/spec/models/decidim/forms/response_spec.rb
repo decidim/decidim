@@ -124,9 +124,24 @@ module Decidim
           let(:survey) { create(:survey, component:) }
           let(:questionnaire) { create(:questionnaire, questionnaire_for: survey) }
           let(:space_admin) { create(:process_admin, participatory_process:) }
+          let(:collaborator) { create(:process_collaborator, participatory_process:) }
+          let(:evaluator) { create(:process_evaluator, participatory_process:) }
+          let(:moderator) { create(:process_moderator, participatory_process:) }
 
           it "returns true for an admin of the participatory space" do
             expect(response.private_download_authorized?(space_admin, "file")).to be(true)
+          end
+
+          it "returns true for a collaborator of the participatory space" do
+            expect(response.private_download_authorized?(collaborator, "file")).to be(true)
+          end
+
+          it "returns true for an evaluator of the participatory space" do
+            expect(response.private_download_authorized?(evaluator, "file")).to be(true)
+          end
+
+          it "returns false for a moderator of the participatory space" do
+            expect(response.private_download_authorized?(moderator, "file")).to be(false)
           end
 
           it "returns false for a regular participant" do

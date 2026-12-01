@@ -55,7 +55,7 @@ module Decidim
         return true if response_owner?(user)
         return true if organization_admin?(user)
 
-        space_admin?(user)
+        space_authorized?(user)
       end
 
       def private_download_required?
@@ -72,7 +72,7 @@ module Decidim
         user.admin? && user.organization == organization
       end
 
-      def space_admin?(user)
+      def space_authorized?(user)
         questionnaire_for = questionnaire&.questionnaire_for
         return false unless questionnaire_for.respond_to?(:component)
 
@@ -82,7 +82,8 @@ module Decidim
         space = component.participatory_space
         return false unless space.respond_to?(:admins)
 
-        space.admins.exists?(id: user.id)
+        space.admins.exists?(id: user.id) ||
+          (space.respond_to?(:user_roles) && space.user_roles.exists?(user:, role: [:collaborator, :evaluator]))
       end
 
       def user_questionnaire_same_organization
