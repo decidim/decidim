@@ -136,6 +136,36 @@ module Decidim
         end
       end
 
+      context "with a private meeting in a restricted space" do
+        let(:restricted_process) { create(:participatory_process, :restricted, :published, organization:) }
+        let(:meeting_component) { create(:meeting_component, :published, participatory_space: restricted_process) }
+        let(:meeting) { create(:meeting, :published, component: meeting_component, private_meeting: true, transparent: true) }
+        let(:attachment) { create(:attachment, :with_image, attached_to: meeting) }
+        let(:token) { Decidim::PrivateDownload.for(attachment, attachment_name: :file, variant: :thumbnail).token }
+
+        context "when the user is a member of the space but not registered for the meeting" do
+          before { create(:member, participatory_space: restricted_process, user:) }
+
+          it "serves the thumbnail" do
+            get :show, params: { locale: I18n.default_locale, id: token }
+
+            expect(response).to have_http_status(:ok)
+            expect(response.content_type).to eq("image/jpeg")
+            expect(response.body).to eq(attachment.attached_uploader(:file).variant(:thumbnail).processed.download)
+          end
+        end
+
+        context "when the user is not a member of the space" do
+          before { sign_in other_user }
+
+          it "rejects the thumbnail" do
+            get :show, params: { locale: I18n.default_locale, id: token }
+
+            expect(response).to have_http_status(:not_found)
+          end
+        end
+      end
+
       it "returns not found with an invalid token" do
         get :show, params: { locale: I18n.default_locale, id: "invalid-token" }
 
