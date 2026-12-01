@@ -290,11 +290,12 @@ module Decidim
 
           it "is not valid if a free_text response is too long" do
             subject.choices = [
-              { "response_option_id" => "1", "body" => "foo" },
-              { "response_option_id" => "3", "custom_body" => "I am a very long string that will exceed character limit" }
+              { "response_option_id" => option_ids[0], "body" => "foo" },
+              { "response_option_id" => option_ids[2], "custom_body" => "I am a very long string that will exceed character limit" }
             ]
 
             expect(subject).not_to be_valid
+            expect(subject.errors[:body]).to include("is too long")
           end
         end
       end
