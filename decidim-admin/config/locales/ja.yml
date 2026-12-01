@@ -332,7 +332,9 @@ ja:
           title: コンポーネントを編集
           update: 更新
         form:
+          default_phase_settings: デフォルトのフェーズ設定
           global_settings: グローバル設定
+          phase_settings: フェーズ設定
         hide:
           success: コンポーネントはメニューから非表示になりました。
         index:
