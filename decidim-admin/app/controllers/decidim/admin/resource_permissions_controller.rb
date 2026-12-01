@@ -10,7 +10,8 @@ module Decidim
       helper_method :authorizations, :other_authorizations_for, :resource_params, :resource
 
       def edit
-        enforce_permission_to :update, :resource_permission, resource:
+        enforce_permission_to(:update, :resource_permission, resource:)
+        raise ActiveRecord::RecordNotFound if resource.blank?
 
         @permissions_form = PermissionsForm.new(
           permissions: permission_forms
@@ -18,7 +19,8 @@ module Decidim
       end
 
       def update
-        enforce_permission_to :update, :resource_permission, resource:
+        enforce_permission_to(:update, :resource_permission, resource:)
+        raise ActiveRecord::RecordNotFound if resource.blank?
 
         @permissions_form = PermissionsForm.from_params(params).with_context(current_organization:)
 

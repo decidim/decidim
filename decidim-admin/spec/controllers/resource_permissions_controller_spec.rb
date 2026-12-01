@@ -64,6 +64,22 @@ module Decidim
 
         it { is_expected.to be_nil }
       end
+
+      describe "when the resource cannot be resolved" do
+        let(:params) { { resource_name: "initiatives_type", initiatives_type_id: other_initiatives_type.id } }
+
+        before do
+          allow(controller).to receive(:enforce_permission_to)
+        end
+
+        it "raises not found when editing" do
+          expect { controller.send(:edit) }.to raise_error(ActiveRecord::RecordNotFound)
+        end
+
+        it "raises not found when updating" do
+          expect { controller.send(:update) }.to raise_error(ActiveRecord::RecordNotFound)
+        end
+      end
     end
   end
 end
