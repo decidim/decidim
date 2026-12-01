@@ -35,6 +35,8 @@ ja:
           announcement: お知らせ
           global:
             announcement: お知らせ
+          phase:
+            announcement: お知らせ
     events:
       surveys:
         survey_closed:
