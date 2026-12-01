@@ -123,6 +123,7 @@ ja:
             taxonomy_filters: コンポーネントのフィルタを選択
             taxonomy_filters_add: フィルターを追加
           phase:
+            announcement: お知らせ
             comments_blocked: コメントをブロック
             likes_blocked: '「いいね」がブロックされました'
             likes_enabled: いいねを有効にする
