@@ -117,7 +117,7 @@ module Decidim
           composer.list(marker_type: :disc) do |sub_list|
             response.attachments.each do |attachment|
               sub_list.formatted_text(
-                [{ link: attachment.url,
+                [{ link: attachment.url(host: response.response.organization&.host),
                    text: translated_attribute(attachment.title).presence ||
                     I18n.t("download_attachment", scope: "decidim.forms.questionnaire_response_presenter"),
                    style: :link },

@@ -96,20 +96,25 @@ module Decidim
 
     # The URL that points to the attachment
     #
+    # host - The host to use for absolute URLs. This is necessary when the URL
+    #        is used outside a request context, such as in exported files.
+    #        Defaults to nil, which returns the relative private download path.
+    #
     # Returns String.
-    def url
-      @url ||=
-        if file?
-          if private_download_required?
-            Decidim::Core::Engine.routes.url_helpers.private_download_path(
-              Decidim::PrivateDownload.for(self, attachment_name: :file).token
-            )
-          else
-            attached_uploader(:file).url
-          end
-        elsif link?
-          link
+    def url(host: nil)
+      if file?
+        if private_download_required?
+          return Decidim::Core::Engine.routes.url_helpers.private_download_url(private_download_token, host:) if host.present?
+
+          @url ||= Decidim::Core::Engine.routes.url_helpers.private_download_path(private_download_token)
+        elsif host.present?
+          attached_uploader(:file).url(host:)
+        else
+          @url ||= attached_uploader(:file).url
         end
+      elsif link?
+        link
+      end
     end
 
     # The URL to download the thumbnail of the file. Only works with images.
@@ -163,6 +168,12 @@ module Decidim
       return attached_to.restricted? if attached_to.respond_to?(:restricted?)
 
       attached_to.respond_to?(:component) && attached_to.component&.restricted_space?
+    end
+
+    private
+
+    def private_download_token
+      Decidim::PrivateDownload.for(self, attachment_name: :file).token
     end
   end
 end

@@ -195,6 +195,13 @@ module Decidim
           it "returns the ActiveStorage URL" do
             expect(subject.url).to include("/rails/active_storage/")
           end
+
+          it "returns the ActiveStorage URL for the given host" do
+            url = URI.parse(subject.url(host: organization.host))
+
+            expect(url.host).to eq(organization.host)
+            expect(url.path).to include("/rails/active_storage/")
+          end
         end
 
         context "when attached to a restricted space" do
@@ -206,6 +213,15 @@ module Decidim
 
           it "returns the private download URL" do
             expect(subject.url).to include("/private_downloads/")
+          end
+
+          it "returns the private download URL for the given host as an absolute URL" do
+            expected_url = Decidim::Core::Engine.routes.url_helpers.private_download_url(
+              Decidim::PrivateDownload.for(subject, attachment_name: :file).token,
+              host: organization.host
+            )
+
+            expect(subject.url(host: organization.host)).to eq(expected_url)
           end
         end
       end
@@ -275,6 +291,10 @@ module Decidim
 
       it "has a correct link url" do
         expect(subject.link).to be_url
+      end
+
+      it "returns the link url for the given host" do
+        expect(subject.url(host: "example.org")).to eq(subject.link)
       end
 
       describe "link?" do
