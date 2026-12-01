@@ -32,7 +32,7 @@ module Decidim
         def resource
           @resource ||= ::Decidim::InitiativesType
                         .where(organization: current_organization)
-                        .find(params.expect(:initiatives_type_id))
+                        .find(params.require(:initiatives_type_id))
           @resource if @resource.allow_resource_permissions?
         end
 
