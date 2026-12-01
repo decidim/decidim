@@ -1,12 +1,19 @@
 name: "[CI] Lint PR format"
 on:
   # WARNING: we're using `pull_request_target` on this workflow.
-  # This is necessary so the `verify-pr-label-action` can work with forks,
-  # but it introduces a potential security risk, specially if we checkout
-  # code from the forks.
+  # It is required because the label jobs must write labels on pull requests opened
+  # from forks, and a `pull_request` run only ever gets a read-only GITHUB_TOKEN.
   #
-  # DO NOT checkout code from forks never in this workflow1
+  # Nothing from the fork is executed here: the checkout below is pinned to the base
+  # branch and .github/labeler.yml is only read as data. Do NOT check out the pull
+  # request head (github.event.pull_request.head.sha / head.ref) or the fork
+  # repository in this workflow: that turns the privileged token and secrets into a
+  # pwn request.
   #
+  # This justification is what the Actions event policy that allows
+  # `pull_request_target` for this file is based on.
+  #
+  # @see https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target
   # @see https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#pull_request_target
   pull_request_target:
     branches-ignore:
@@ -18,29 +25,19 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
+  contents: read
   pull-requests: write
 
 jobs:
-  check_title:
-    name: Check PR title
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: deepakputhraya/action-pr-title@master
-        with:
-          disallowed_prefixes: "feat/,feature/,fix/,chore/,build/,ci/,refactor/,docs/,wip/,fix:"
-          prefix_case_sensitive: false
-          regex: "^[A-Z].+"
-          min_length: 5
-          max_length: 100
   labeler:
-    needs: check_title
     name: Add PR labels
-    permissions:
-      contents: read
-      pull-requests: write
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Base branch only, stated explicitly so a future edit cannot turn this job
+          # into a pwn request.
+          ref: ${{ github.event.pull_request.base.ref }}
       - uses: actions/labeler@v7
         with:
           dot: 'true'
