@@ -912,6 +912,33 @@ RSpec.describe RuboCop::Cop::Decidim::OrganizationScopedFinder, :config, type: :
     RUBY
   end
 
+  it "registers an offense for a finder reached from a scoped chain through an untrusted resource_scope" do
+    expect_offense(<<~RUBY)
+      collection.first.resource_manifest.resource_scope(other_component).first
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "registers an offense for an or branch reached from a scoped chain through an untrusted resource_scope" do
+    expect_offense(<<~RUBY)
+      current_organization.proposals.or(collection.first.resource_manifest.resource_scope(other_component))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "registers an offense for an or branch constructed from a scoped query object through an untrusted resource_scope" do
+    expect_offense(<<~RUBY)
+      current_organization.proposals.or(Decidim::Proposal.new(organization: current_organization).resource_manifest.resource_scope(other_component))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "accepts an untrusted resource_scope scoped afterwards by the current organization" do
+    expect_no_offenses(<<~RUBY)
+      manifest.resource_scope(other_component).where(organization: current_organization).first
+    RUBY
+  end
+
   it "accepts an or relation whose branch is scoped with the receiver's current component" do
     expect_no_offenses(<<~RUBY)
       collection.or(manifest.resource_scope(self.current_component)).first
