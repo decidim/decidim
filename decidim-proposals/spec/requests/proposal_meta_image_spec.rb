@@ -4,7 +4,7 @@ require "spec_helper"
 
 describe "Proposal meta image" do
   let(:organization) { create(:organization) }
-  let(:participatory_space) { create(:participatory_process, :with_steps, organization:) }
+  let(:participatory_space) { create(:participatory_process, :with_phases, organization:) }
   let(:component) { create(:proposal_component, participatory_space:) }
   let(:author) { create(:user, :confirmed, organization:) }
   let!(:proposal) do
