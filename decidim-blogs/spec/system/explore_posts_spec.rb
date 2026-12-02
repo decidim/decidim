@@ -48,15 +48,15 @@ describe "Explore posts" do
       end
 
       context "when paginating" do
-        let(:collection_size) { 25 }
+        let(:collection_size) { Decidim::Paginable::OPTIONS.first + 5 }
         let!(:collection) { create_list(:post, collection_size, component:) }
 
         before do
           visit_component
         end
 
-        it "lists 25 resources per page by default" do
-          expect(page).to have_css("#blogs > a", count: 25)
+        it "lists #{Decidim::Paginable::OPTIONS.first} resources per page by default" do
+          expect(page).to have_css("#blogs > a", count: Decidim::Paginable::OPTIONS.first)
           expect(page).to have_css("[data-pages] [data-page]", count: 2)
         end
       end
