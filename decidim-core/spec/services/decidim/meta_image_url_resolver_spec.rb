@@ -268,6 +268,14 @@ describe Decidim::MetaImageUrlResolver do
     let(:resource) { proposal }
     let(:attachment) { nil }
     let(:block_attachment_file) { nil }
+    let(:organization) do
+      create(
+        :organization,
+        file_upload_settings: Decidim::OrganizationSettings.default(:upload).deep_merge(
+          "allowed_file_extensions" => { "image" => %w(jpg jpeg png webp svg) }
+        )
+      )
+    end
     let(:svg_blob) do
       ActiveStorage::Blob.create_and_upload!(
         io: File.open(Decidim::Dev.asset("test_comment_first.svg")),
@@ -282,6 +290,11 @@ describe Decidim::MetaImageUrlResolver do
     end
     let(:body) do
       { en: "<p><img src=\"#{svg_blob.to_global_id}\"><img src=\"#{description_image.to_global_id}\"></p>" }
+    end
+
+    before do
+      expect(svg_editor_image.reload.file).to be_attached
+      expect(svg_blob.variable?).to be(false)
     end
 
     it "skips the unsupported image and uses the next allowed editor image" do
