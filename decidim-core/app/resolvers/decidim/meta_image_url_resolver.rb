@@ -151,17 +151,25 @@ module Decidim
       find_blob_by_key(url.split("/").second_to_last)
     end
 
-    # A blob that no longer exists, or a GlobalID whose model class does not
-    # exist, is treated as "no blob for this candidate" so the remaining image
-    # candidates are still considered. Other backend errors keep propagating.
+    # A blob that no longer exists is treated as "no blob for this candidate"
+    # so the remaining image candidates are still considered. Other backend
+    # errors keep propagating.
+    #
+    # The model name is checked before locating because GlobalID constantizes
+    # the model name of the user-controlled GlobalID: missing classes raise
+    # NameError, while GlobalID and SignedGlobalID raise ArgumentError and
+    # other non-class constants raise too. Comparing the name avoids
+    # constantizing it at all.
     #
     # Rescuing ActiveRecord::RecordNotFound (instead of using
     # GlobalID::Locator.fetch) keeps this compatible with globalid versions
-    # older than 1.4.0, where that method is not available. NameError is raised
-    # while constantizing the model name of a user-controlled GlobalID.
+    # older than 1.4.0, where that method is not available.
     def find_blob_from_global_id(gid)
-      GlobalID::Locator.locate(gid, only: ActiveStorage::Blob)
-    rescue ActiveRecord::RecordNotFound, NameError
+      parsed_gid = GlobalID.parse(gid)
+      return unless parsed_gid&.model_name == ActiveStorage::Blob.name
+
+      GlobalID::Locator.locate(parsed_gid, only: ActiveStorage::Blob)
+    rescue ActiveRecord::RecordNotFound
       nil
     end
 

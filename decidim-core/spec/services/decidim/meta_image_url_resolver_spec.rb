@@ -158,6 +158,32 @@ describe Decidim::MetaImageUrlResolver do
     end
   end
 
+  context "when a description image is a GlobalID for a non-blob model" do
+    let(:resource) { proposal }
+    let(:attachment) { nil }
+    let(:block_attachment_file) { nil }
+    let(:hero_image) { Decidim::Dev.test_file("city.jpeg", "image/jpeg") }
+    let(:body) do
+      { en: "<p><img src=\"\"><img src=\"gid://decidim/GlobalID/1\"></p>" }
+    end
+
+    it "ignores it and falls back to the participatory space image" do
+      expect { subject }.not_to raise_error
+      expect(subject).to end_with("/city.jpeg")
+    end
+
+    context "when the model is SignedGlobalID" do
+      let(:body) do
+        { en: "<p><img src=\"\"><img src=\"gid://decidim/SignedGlobalID/1\"></p>" }
+      end
+
+      it "ignores it and falls back to the participatory space image" do
+        expect { subject }.not_to raise_error
+        expect(subject).to end_with("/city.jpeg")
+      end
+    end
+  end
+
   context "when the description has more images than the inspection limit" do
     let(:resource) { proposal }
     let(:attachment) { nil }
