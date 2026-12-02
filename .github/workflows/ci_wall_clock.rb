@@ -93,7 +93,7 @@ if options[:latest_per_workflow]
   runs.each do |run|
     name = workflow_name(run["name"])
     key = [run["created_at"] || "", run["id"]]
-    latest[name] = [key, run] if !latest[name] || key > latest[name][0]
+    latest[name] = [key, run] if !latest[name] || (key <=> latest[name][0]).positive?
   end
   runs = latest.values.map(&:last)
 end
