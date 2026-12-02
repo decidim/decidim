@@ -143,7 +143,7 @@ You can read more about this change on PR [#18199](https://github.com/decidim/de
 
 As of this release, the user sessions are stored in the database, for improved security.
 
-Existing sessions end after the upgrade. All signed-in participants and admins must log in again.
+Existing sessions end after the upgrade, so all signed-in participants and admins must log in again. This only applies to applications that adopt the default store: if your application already configured its own session store, it keeps it (see the note below) and its existing sessions are not affected.
 
 There is a new cron job that you need to set, in order to clean obsolete values.
 
@@ -152,6 +152,7 @@ rake db:sessions:trim
 ```
 
 Additionally, you can set `SESSION_DAYS_TRIM_THRESHOLD` to purge expired sessions (e.g., when a user closes the browser without logging out).
+The task selects the sessions by the time since their last update, not by their expiry time, so an expired session can remain in the database for longer than the configured threshold.
 The task uses 30 days when this variable is not set, so the cron example below sets it to 3 days. This setting is independent of `DECIDIM_EXPIRE_SESSION_AFTER`, but it should typically be greater than the session expiry to avoid removing still-valid sessions.
 
 If your application already configures a session store, Decidim keeps that configuration. For `cookie_store`, the database session cleanup and revocation do not apply; review your custom configuration and remove it if you want to adopt the new default.
