@@ -106,7 +106,7 @@ module Decidim
         inspected_urls << image_url
 
         blob = find_blob_from_url(image_url)
-        return blob if blob.present? && allowed_blob?(blob)
+        return blob if blob.present? && allowed_blob?(blob) && blob.variable?
       end
 
       nil

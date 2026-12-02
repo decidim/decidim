@@ -264,6 +264,40 @@ describe Decidim::MetaImageUrlResolver do
     end
   end
 
+  context "when the first allowed description image cannot be processed" do
+    let(:resource) { proposal }
+    let(:attachment) { nil }
+    let(:block_attachment_file) { nil }
+    let(:svg_blob) do
+      ActiveStorage::Blob.create_and_upload!(
+        io: File.open(Decidim::Dev.asset("test_comment_first.svg")),
+        filename: "description_image.svg",
+        content_type: "image/svg+xml"
+      )
+    end
+    let!(:svg_editor_image) do
+      create(:editor_image, organization:).tap do |editor_image|
+        editor_image.file.attach(svg_blob)
+      end
+    end
+    let(:body) do
+      { en: "<p><img src=\"#{svg_blob.to_global_id}\"><img src=\"#{description_image.to_global_id}\"></p>" }
+    end
+
+    it "skips the unsupported image and uses the next allowed editor image" do
+      expect(subject).to end_with("/description_image.jpg")
+    end
+
+    context "when there is no later description image" do
+      let(:hero_image) { Decidim::Dev.test_file("city.jpeg", "image/jpeg") }
+      let(:body) { { en: "<p><img src=\"#{svg_blob.to_global_id}\"></p>" } }
+
+      it "falls back to the participatory space image" do
+        expect(subject).to end_with("/city.jpeg")
+      end
+    end
+  end
+
   context "when the description image belongs to an editor image from another organization" do
     let(:resource) { proposal }
     let(:attachment) { nil }
