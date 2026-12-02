@@ -376,7 +376,7 @@ eu:
           form:
             address_help: 'Helbidea: Geocoder-ek kokapena aurkitzeko erabiltzen du'
             disclaimer: 'Erantzukizun-oharra: Kanpoko izen-emate sistema bat erabiltzean, badakizu %{organization} erakundeko antolatzaileak ez direla parte-hartzaileek kanpoko zerbitzuari emandako datuen erantzule.'
-            iframe_embed_type_html: 'Zerbitzu gutxi batzuek baino ez dute uzten topaketan edo zuzeneko gertakarietan txertatzen honako domeinu hauetatik:%{domains}'
+            iframe_embed_type_html: 'Zerbitzu gutxi batzuek baino ez dute ahalbidetzen bilera edo zuzeneko ekitaldi batean honako domeinu hauetatik sartzea: %{domains}. Iframak benetan kargatzen duen anfitrioia erakunderako konfiguratutako Edukien Segurtasun Politikaren frame-src zuzentarauan ere onartu behar da; hemen zerrendatutako domeinutik bereiz daiteke Decidimek URLa berridazten ez duenean.'
             location_help: 'Kokapena: parte-hartzaileentzako mezua, non bildu behar dugun adierazten duena'
             location_hints_help: 'Kokapenari buruzko argibideak: informazio gehigarria. Adibidea: eraikinaren solairua, aurrez aurreko topaketa bada, edo topaketaren pasahitza, sarbide mugatuko onlineko topaketa bada.'
             online_meeting_url_help: 'Esteka: Utzi parte-hartzaileei zuzenean konektatzen zure topaketara'
@@ -600,7 +600,7 @@ eu:
           address_help: 'Helbidea: Geocoder-ek kokapena aurkitzeko erabiltzen du'
           available_slots_help: Utzi 0 balioa erabilgarri dauden plazak mugagabeak badira
           disclaimer: 'Erantzukizun-deskargua: Kanpoko izen-emate sistema bat erabiltzean, badakizu %{organization} erakundeko antolatzaileak ez direla parte-hartzaileek kanpoko zerbitzuari emandako datuen erantzule.'
-          iframe_embed_type_html: 'Zerbitzu gutxi batzuek baino ez dute uzten topaketan edo zuzeneko gertakarietan txertatzen honako domeinu hauetatik:%{domains}'
+          iframe_embed_type_html: 'Zerbitzu gutxi batzuek baino ez dute ahalbidetzen bilera edo zuzeneko ekitaldi batean honako domeinu hauetatik sartzea: % {domains}. Iframak benetan kargatzen duen anfitrioia erakunderako konfiguratutako Edukien Segurtasun Politikaren frame-src zuzentarauan ere onartu behar da; hemen zerrendatutako domeinutik bereiz daiteke Decidimek URLa berridazten ez duenean.'
           location_help: 'Kokapena: mezua parte-hartzaileei zuzendua biltzeko lekua adieraziz'
           location_hints_help: 'Kokapen-aholkuak: informazio gehigarria. Adibidea: eraikinaren solairua, aurrez aurreko topaketa bada, edo aretoaren pasahitza, sarrera mugatua duen on-line topaketa bada.'
           online_meeting_url_help: 'Esteka: Utzi parte-hartzaileei zuzenean konektatzen zure topaketara'
