@@ -112,12 +112,6 @@ module Decidim
       expect(attrs).to eq(expected_searchable_resource_attrs(result, locale))
     end
 
-    # `strip_tags` sanitizes and HTML-escapes the content that is stored in the
-    # search index, so the expectation has to apply the same transformation.
-    def searchable_content(value, locale)
-      I18n.transliterate(strip_tags(translated(value, locale:)))
-    end
-
     def expected_searchable_resource_attrs(resource, locale)
       {
         "content_a" => searchable_content(resource.title, locale),

@@ -9,7 +9,7 @@ shared_examples_for "has questionnaire" do
       see_questionnaire_questions
 
       expect(page).to have_i18n_content(questionnaire.title)
-      expect(page).to have_i18n_content(questionnaire.description, strip_tags: true)
+      expect(page).to have_i18n_content(questionnaire.description)
 
       expect(page).to have_no_css(".form.response-questionnaire")
 
@@ -41,7 +41,7 @@ shared_examples_for "has questionnaire" do
       visit questionnaire_public_path
 
       expect(page).to have_i18n_content(questionnaire.title)
-      expect(page).to have_i18n_content(questionnaire.description, strip_tags: true)
+      expect(page).to have_i18n_content(questionnaire.description)
 
       see_questionnaire_questions
 
