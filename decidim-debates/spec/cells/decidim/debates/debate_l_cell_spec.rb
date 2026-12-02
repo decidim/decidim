@@ -41,7 +41,7 @@ module Decidim::Debates
       end
 
       it "renders the description" do
-        expect(subject).to have_text(decidim_sanitize(translated_attribute(debate.description), strip_tags: true))
+        expect(subject).to have_text(strip_tags(translated_attribute(debate.description)))
         expect(subject).to have_css(".card__list-text")
       end
 
