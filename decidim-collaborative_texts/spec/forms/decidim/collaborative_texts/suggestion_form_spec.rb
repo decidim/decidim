@@ -21,7 +21,8 @@ module Decidim
             firstNode: 1,
             lastNode: 2
           },
-          document_id: document.id
+          document_id: document.id,
+          render_format: RenderedBody::FORMAT
         }
       end
 
@@ -45,6 +46,10 @@ module Decidim
           expect(form.document_id).to eq(document.id)
         end
 
+        it "has a render format" do
+          expect(form.render_format).to eq(RenderedBody::FORMAT)
+        end
+
         it "has an author" do
           expect(form.author).to eq(user)
         end
@@ -60,7 +65,7 @@ module Decidim
 
       describe "validations" do
         context "when changeset is blank" do
-          let(:attributes) { { changeset: {}, document_id: document.id } }
+          let(:attributes) { { changeset: {}, document_id: document.id, render_format: RenderedBody::FORMAT } }
 
           it "is invalid" do
             expect(form).not_to be_valid
@@ -69,7 +74,7 @@ module Decidim
         end
 
         context "when changeset is not a hash" do
-          let(:attributes) { { changeset: "invalid", document_id: document.id } }
+          let(:attributes) { { changeset: "invalid", document_id: document.id, render_format: RenderedBody::FORMAT } }
 
           it "is invalid" do
             expect(form).not_to be_valid
@@ -87,7 +92,8 @@ module Decidim
                 lastNode: 2,
                 junk: "x" * 20_000
               },
-              document_id: document.id
+              document_id: document.id,
+              render_format: RenderedBody::FORMAT
             }
           end
 
@@ -106,7 +112,8 @@ module Decidim
                 firstNode: 1,
                 lastNode: 2
               },
-              document_id: document.id
+              document_id: document.id,
+              render_format: RenderedBody::FORMAT
             }
           end
 
@@ -125,7 +132,8 @@ module Decidim
                 firstNode: 1,
                 lastNode: 2
               },
-              document_id: document.id
+              document_id: document.id,
+              render_format: RenderedBody::FORMAT
             }
           end
 
@@ -136,7 +144,7 @@ module Decidim
         end
 
         context "when firstNode is zero" do
-          let(:attributes) { { changeset: { firstNode: 0, lastNode: 2 }, document_id: document.id } }
+          let(:attributes) { { changeset: { firstNode: 0, lastNode: 2 }, document_id: document.id, render_format: RenderedBody::FORMAT } }
 
           it "is invalid" do
             expect(form).not_to be_valid
@@ -145,7 +153,7 @@ module Decidim
         end
 
         context "when firstNode is not a number" do
-          let(:attributes) { { changeset: { firstNode: "not a number", lastNode: 2 }, document_id: document.id } }
+          let(:attributes) { { changeset: { firstNode: "not a number", lastNode: 2 }, document_id: document.id, render_format: RenderedBody::FORMAT } }
 
           it "is invalid" do
             expect(form).not_to be_valid
@@ -154,7 +162,7 @@ module Decidim
         end
 
         context "when firstNode has trailing characters" do
-          let(:attributes) { { changeset: { firstNode: "1abc", lastNode: 2 }, document_id: document.id } }
+          let(:attributes) { { changeset: { firstNode: "1abc", lastNode: 2 }, document_id: document.id, render_format: RenderedBody::FORMAT } }
 
           it "is invalid" do
             expect(form).not_to be_valid
@@ -163,7 +171,7 @@ module Decidim
         end
 
         context "when firstNode is an array" do
-          let(:attributes) { { changeset: { firstNode: [1], lastNode: 2 }, document_id: document.id } }
+          let(:attributes) { { changeset: { firstNode: [1], lastNode: 2 }, document_id: document.id, render_format: RenderedBody::FORMAT } }
 
           it "is invalid without raising an error" do
             expect { form.valid? }.not_to raise_error
@@ -173,7 +181,7 @@ module Decidim
         end
 
         context "when firstNode is a hash" do
-          let(:attributes) { { changeset: { firstNode: { "a" => 1 }, lastNode: 2 }, document_id: document.id } }
+          let(:attributes) { { changeset: { firstNode: { "a" => 1 }, lastNode: 2 }, document_id: document.id, render_format: RenderedBody::FORMAT } }
 
           it "is invalid without raising an error" do
             expect { form.valid? }.not_to raise_error
@@ -183,7 +191,7 @@ module Decidim
         end
 
         context "when firstNode is an oversized digit string" do
-          let(:attributes) { { changeset: { firstNode: "1#{"0" * 20_000}", lastNode: 2 }, document_id: document.id } }
+          let(:attributes) { { changeset: { firstNode: "1#{"0" * 20_000}", lastNode: 2 }, document_id: document.id, render_format: RenderedBody::FORMAT } }
 
           it "is invalid without raising an error" do
             expect { form.valid? }.not_to raise_error
@@ -193,7 +201,7 @@ module Decidim
         end
 
         context "when firstNode is greater than the maximum node id" do
-          let(:attributes) { { changeset: { firstNode: Suggestion::MAX_NODE_ID + 1, lastNode: 2 }, document_id: document.id } }
+          let(:attributes) { { changeset: { firstNode: Suggestion::MAX_NODE_ID + 1, lastNode: 2 }, document_id: document.id, render_format: RenderedBody::FORMAT } }
 
           it "is invalid" do
             expect(form).not_to be_valid
@@ -208,7 +216,8 @@ module Decidim
               lastNode: "2",
               original: ["original text"],
               replace: ["replacement text"],
-              document_id: document.id
+              document_id: document.id,
+              render_format: RenderedBody::FORMAT
             }
           end
           let(:first_node) { "1" }
@@ -247,7 +256,7 @@ module Decidim
         end
 
         context "when lastNode is zero" do
-          let(:attributes) { { changeset: { firstNode: 1, lastNode: 0 }, document_id: document.id } }
+          let(:attributes) { { changeset: { firstNode: 1, lastNode: 0 }, document_id: document.id, render_format: RenderedBody::FORMAT } }
 
           it "is invalid" do
             expect(form).not_to be_valid
@@ -264,7 +273,8 @@ module Decidim
                 firstNode: 1,
                 lastNode: 2
               },
-              document_id: document.id
+              document_id: document.id,
+              render_format: RenderedBody::FORMAT
             }
           end
 
@@ -283,7 +293,8 @@ module Decidim
                 firstNode: 1,
                 lastNode: 2
               },
-              document_id: document.id
+              document_id: document.id,
+              render_format: RenderedBody::FORMAT
             }
           end
 
@@ -302,7 +313,7 @@ module Decidim
               lastNode: 2
             }
           end
-          let(:direct_form) { described_class.new(changeset: symbol_changeset, document_id: document.id) }
+          let(:direct_form) { described_class.new(changeset: symbol_changeset, document_id: document.id, render_format: RenderedBody::FORMAT) }
 
           it "is invalid" do
             expect(direct_form).not_to be_valid
@@ -326,7 +337,8 @@ module Decidim
                 firstNode: 1,
                 lastNode: 2
               },
-              document_id: document.id
+              document_id: document.id,
+              render_format: RenderedBody::FORMAT
             }
           end
 
@@ -344,7 +356,8 @@ module Decidim
                 firstNode: "1",
                 lastNode: "2"
               },
-              document_id: document.id
+              document_id: document.id,
+              render_format: RenderedBody::FORMAT
             }
           end
 
@@ -362,12 +375,31 @@ module Decidim
                 firstNode: Suggestion::MAX_NODE_ID,
                 lastNode: Suggestion::MAX_NODE_ID.to_s
               },
-              document_id: document.id
+              document_id: document.id,
+              render_format: RenderedBody::FORMAT
             }
           end
 
           it "is valid" do
             expect(form).to be_valid
+          end
+        end
+
+        context "when the render format is missing" do
+          let(:attributes) { super().except(:render_format) }
+
+          it "is invalid" do
+            expect(form).not_to be_valid
+            expect(form.errors[:base]).to include("This page is outdated. Reload the page and try again.")
+          end
+        end
+
+        context "when the render format is outdated" do
+          let(:attributes) { super().merge(render_format: 0) }
+
+          it "is invalid" do
+            expect(form).not_to be_valid
+            expect(form.errors[:base]).to include("This page is outdated. Reload the page and try again.")
           end
         end
 

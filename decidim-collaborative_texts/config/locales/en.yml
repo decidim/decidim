@@ -169,6 +169,7 @@ en:
           changeset_too_large: The suggestion is too large.
           invalid_changeset: Changeset is invalid.
           invalid_nodes: Invalid selected nodes.
+          outdated_page: This page is outdated. Reload the page and try again.
           too_many_nodes: The suggestion affects too many nodes.
     components:
       collaborative_texts:

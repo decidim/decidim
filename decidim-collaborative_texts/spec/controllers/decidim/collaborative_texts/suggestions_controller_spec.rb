@@ -220,6 +220,7 @@ module Decidim
           {
             component_id: component.id,
             document_id: document.id,
+            render_format: RenderedBody::FORMAT,
             changeset: {
               firstNode: first_node,
               lastNode: "2",
@@ -257,6 +258,7 @@ module Decidim
               {
                 component_id: component.id,
                 document_id: document.id,
+                render_format: RenderedBody::FORMAT,
                 firstNode: first_node,
                 lastNode: "2",
                 original: ["Original text"],
@@ -314,6 +316,7 @@ module Decidim
               {
                 component_id: component.id,
                 document_id: document.id,
+                render_format: RenderedBody::FORMAT,
                 document: { document_id: other_document.id },
                 changeset: {
                   firstNode: "1",
@@ -337,6 +340,7 @@ module Decidim
               {
                 component_id: component.id,
                 document_id: document.id,
+                render_format: RenderedBody::FORMAT,
                 changeset: {
                   firstNode: "1",
                   lastNode: "2",
@@ -359,6 +363,7 @@ module Decidim
               {
                 component_id: component.id,
                 document_id: document.id,
+                render_format: RenderedBody::FORMAT,
                 changeset: "invalid"
               }
             end
@@ -376,6 +381,7 @@ module Decidim
               {
                 component_id: component.id,
                 document_id: document.id,
+                render_format: RenderedBody::FORMAT,
                 changeset: {
                   firstNode: "1#{"z" * 20_000}",
                   lastNode: "2",
@@ -391,6 +397,26 @@ module Decidim
               expect(response).to have_http_status(:unprocessable_content)
               body = response.parsed_body
               expect(body["message"]).to include("Changeset is invalid.")
+            end
+          end
+
+          context "when the render format is missing" do
+            let(:params) { super().except(:render_format) }
+
+            it "returns an error and does not create a suggestion" do
+              expect { post(:create, params:) }.not_to change(Suggestion, :count)
+              expect(response).to have_http_status(:unprocessable_content)
+              expect(response.parsed_body["message"]).to eq("There was a problem creating the suggestion. This page is outdated. Reload the page and try again.")
+            end
+          end
+
+          context "when the render format is outdated" do
+            let(:params) { super().merge(render_format: 0) }
+
+            it "returns an error and does not create a suggestion" do
+              expect { post(:create, params:) }.not_to change(Suggestion, :count)
+              expect(response).to have_http_status(:unprocessable_content)
+              expect(response.parsed_body["message"]).to eq("There was a problem creating the suggestion. This page is outdated. Reload the page and try again.")
             end
           end
 

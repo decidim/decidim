@@ -167,6 +167,7 @@ module Decidim
               author: user,
               document_version: document.current_version,
               changeset:,
+              render_format: RenderedBody::FORMAT,
               document:,
               current_user: user,
               current_organization: organization,

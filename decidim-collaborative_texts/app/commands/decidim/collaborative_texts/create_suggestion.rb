@@ -13,10 +13,10 @@ module Decidim
 
       # Record the render pipeline the suggestion was created against so
       # suggestions created before the format was tracked can be told apart.
-      # Merging the format here keeps the form object (which may be shared by
-      # concurrent callers) untouched.
+      # The form rejects submissions from pages rendered with another format,
+      # and the validated value is stored as received.
       def form_attribute_values
-        super.merge(render_format: RenderedBody::FORMAT)
+        super.merge(render_format: form.render_format)
       end
 
       # Lock the rows in the same order as Rollout (document first, then version) so concurrent

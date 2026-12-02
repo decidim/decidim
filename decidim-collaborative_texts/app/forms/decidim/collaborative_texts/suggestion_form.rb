@@ -20,9 +20,11 @@ module Decidim
       ]
       attribute :status, String, default: "pending"
       attribute :document_id, Integer
+      attribute :render_format, Integer
 
       validate :changes_exists
       validate :changeset_within_limits
+      validate :render_format_current
 
       alias author current_user
 
@@ -106,6 +108,17 @@ module Decidim
           errors.add(:base,
                      I18n.t("errors.changeset_too_large", scope: "decidim.collaborative_texts.suggestions"))
         end
+      end
+
+      # The client assigns node identifiers based on the render pipeline of the
+      # page it loaded. A page rendered before a format change numbers the
+      # nodes differently, so its submissions may point to other paragraphs
+      # even when the text still matches. Reject them instead of storing a
+      # suggestion that cannot be applied reliably.
+      def render_format_current
+        return if render_format == RenderedBody::FORMAT
+
+        errors.add(:base, I18n.t("errors.outdated_page", scope: "decidim.collaborative_texts.suggestions"))
       end
     end
   end

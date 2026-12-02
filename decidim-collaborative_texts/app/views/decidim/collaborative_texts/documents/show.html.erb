@@ -46,6 +46,7 @@
 
     <div id="collaborative-text-<%= document.id %>" data-collaborative-texts-document="<%= document.suggestions_enabled? %>"
          data-collaborative-texts-i18n="<%= document_i18n.to_json %>"
+         data-collaborative-texts-render-format="<%= Decidim::CollaborativeTexts::RenderedBody::FORMAT %>"
          data-collaborative-texts-suggestions-editor-template="#collaborative-texts-editor-template"
          data-collaborative-texts-suggestions-box-template="#collaborative-texts-suggestions-box-template"
          data-collaborative-texts-suggestions-box-item-template="#collaborative-texts-suggestions-box-item-template"
