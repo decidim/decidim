@@ -47,7 +47,7 @@ jobs:
     name: Check PR labels
     runs-on: ubuntu-24.04
     steps:
-      - uses: jesusvasquez333/verify-pr-label-action@v1.4.0
+      - uses: jesusvasquez333/verify-pr-label-action@657d111bbbe13e22bbd55870f1813c699bde1401 # v1.4.0
         with:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
           valid-labels: "type: feature, type: change, type: fix, type: removal, target: developer-experience, type: internal"
