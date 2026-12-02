@@ -88,6 +88,20 @@ class AddUniqueIndexToDecidimLikes < ActiveRecord::Migration[8.1]
     return unless column_exists?(table_name, :likes_count)
 
     resource_ids.each_slice(1_000) do |ids|
+      quoted_ids = ids.map { |id| quote(id) }.join(", ")
+
+      # Lock the resources before counting and rewriting their counters, and keep
+      # the lock until the transaction commits (see the ResetBudgetCounterCache
+      # data migration). Otherwise a concurrent like or unlike could commit its
+      # counter-cache increment between the count and this absolute write, and
+      # the increment would be overwritten with a stale value.
+      execute <<~SQL.squish
+        SELECT id FROM #{quote_table_name(table_name)}
+        WHERE id IN (#{quoted_ids})
+        ORDER BY id
+        FOR UPDATE
+      SQL
+
       execute <<~SQL.squish
         UPDATE #{quote_table_name(table_name)} AS resources
         SET likes_count = counted_likes.likes_count
@@ -95,7 +109,7 @@ class AddUniqueIndexToDecidimLikes < ActiveRecord::Migration[8.1]
           SELECT resource_id, COUNT(*) AS likes_count
           FROM decidim_likes
           WHERE resource_type = #{quote(resource_type)}
-            AND resource_id IN (#{ids.map { |id| quote(id) }.join(", ")})
+            AND resource_id IN (#{quoted_ids})
           GROUP BY resource_id
         ) AS counted_likes
         WHERE resources.id = counted_likes.resource_id

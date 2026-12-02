@@ -45,6 +45,40 @@ describe "AddUniqueIndexToDecidimLikes", type: :migration do
         expect(resource.reload.likes_count).to eq(1)
       end
 
+      it "locks the resources before rewriting their counters" do
+        queries = capture_queries { migration.migrate(:up) }
+
+        lock = queries.index { |sql| sql.include?("FOR UPDATE") }
+        write = queries.index { |sql| sql.include?("SET likes_count =") }
+
+        expect(lock).not_to be_nil
+        expect(write).not_to be_nil
+        expect(lock).to be < write
+      end
+
+      context "when a like is created while the counters are repaired" do
+        it "does not overwrite the concurrent counter-cache increment" do
+          ready = Queue.new
+          start = Queue.new
+
+          thread = Thread.new do
+            ActiveRecord::Base.connection_pool.with_connection do
+              ready.push(true)
+              start.pop
+              create(:like, resource: resource.class.find(resource.id), author: other_author)
+            end
+          end
+
+          ready.pop
+          start.push(true)
+
+          migration.migrate(:up)
+          thread.join
+
+          expect(resource.reload.likes_count).to eq(2)
+        end
+      end
+
       it "keeps the duplicated likes when repairing the counter fails" do
         allow(migration).to receive(:reset_likes_count).and_raise(ActiveRecord::StatementInvalid, "interrupted")
 
@@ -122,6 +156,15 @@ describe "AddUniqueIndexToDecidimLikes", type: :migration do
 
   def create_like(author:, created_at:)
     build(:like, resource:, author:, created_at:, updated_at: created_at).save!(validate: false)
+  end
+
+  def capture_queries
+    queries = []
+    subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") { |_, _, _, _, data| queries << data[:sql] }
+    yield
+    queries
+  ensure
+    ActiveSupport::Notifications.unsubscribe(subscriber)
   end
 
   def remove_likes_index
