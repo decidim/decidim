@@ -127,7 +127,19 @@ What to check when upgrading: if `DECIDIM_SYSTEM_ACCESSLIST_IPS` is set in produ
 
 You can read more about this change on PR [#17933](https://github.com/decidim/decidim/pull/17933).
 
-### 2.7. Sessions are stored to database
+### 2.7. Meeting embed domains are no longer added automatically to the CSP
+
+Meeting and live event pages no longer append the meeting embed URL to the `frame-src` directive of the Content Security Policy at request time. The meetings engine also no longer adds `player.twitch.tv` and `meet.jit.si` to the global `Decidim.content_security_policies_extra` configuration at boot. Both hosts are now part of the default `frame-src` directive, together with `'self'`, `www.youtube-nocookie.com` and `player.vimeo.com`.
+
+Decidim rewrites the common YouTube URL forms (`watch?v=ID`, `/embed/ID`, `/live/ID` and `/shorts/ID`) to `https://www.youtube-nocookie.com/embed/ID`, so they keep working with the default policy.
+
+For other services, or for URLs that Decidim does not rewrite (for example `https://www.youtube.com/@channel/live`), the iframe loads from the host written in the URL. Add that host to `frame-src` through `Decidim.content_security_policies_extra` in the initializer or through the organization's System panel, otherwise the browser blocks the embedded service.
+
+The default hosts are appended before the organization settings, so the System panel can add sources but cannot remove the defaults.
+
+You can read more about this change on PR [#18199](https://github.com/decidim/decidim/pull/18199).
+
+### 2.8. Sessions are stored to database
 
 As of this release, the user sessions are stored in the database, for improved security.
 
@@ -146,7 +158,7 @@ If your application already configures a session store, Decidim keeps that confi
 
 You can read more about this change on PR [#17611](https://github.com/decidim/decidim/pull/17611).
 
-### 2.8. [[TITLE OF THE ACTION]]
+### 2.9. [[TITLE OF THE ACTION]]
 
 You can read more about this change on PR [#XXXX](https://github.com/decidim/decidim/pull/XXXX).
 
@@ -211,20 +223,20 @@ If you are a developer or implementer, and you are upgrading your module or appl
 
 You can read more about this change on PR [#16889](https://github.com/decidim/decidim/pull/16889).
 
-### 5.2. [[TITLE OF THE CHANGE]]
+### 5.2. Participatory process 'steps' for 'phases'
 
-In order to [[REASONING (e.g. improve the maintenance of the code base)]] we have changed...
+In order to unify the terminology used across the platform, what used to be called "steps" in the context of participatory process are now called "phases" everywhere. .
 
-If you have used code as such:
+This affects the public API of the `decidim-participatory_processes` module and every component that stores per-step settings:
 
-```ruby
-# Explain the usage of the API as it was in the previous version
-result = 1 + 1 if before
-```
+- The `Decidim::ParticipatoryProcessStep` model is now `Decidim::ParticipatoryProcessPhase`.
+- The `allows_steps?` method is now `allows_phases?` (and `has_steps?` is now `has_phases?`), and `active_step` is now `active_phase`.
+- Component manifests declare per-phase settings with `settings(:phase)` instead of `settings(:step)`.
+- The component settings JSON keys `steps` and `default_step` are now `phases` and `default_phase`. This is handled automatically by the data migration when running `bin/rails data:migrate`.
+- The `decidim_participatory_process_steps` database table is renamed to `decidim_participatory_process_phases`, handled by `bin/rails db:migrate`.
+- The scheduled rake task `decidim_participatory_processes:change_active_step` is renamed to `decidim_participatory_processes:change_active_phase`. The old name is kept as a deprecated alias, but you should update your scheduler configuration.
+- Jobs queued before the upgrade still reference the old class names. Drain the `events` and `mailers` queues before stopping Sidekiq for the upgrade, and restart Sidekiq only after running `bin/rails db:migrate` and `bin/rails data:migrate`.
 
-You need to change it to:
+You can read more about this change on PR [#17781](https://github.com/decidim/decidim/pull/17781).
 
-```ruby
-# Explain the usage of the API as it is in the new version
-result = 1 + 1 if after
-```
+### 5.3. [[TITLE OF THE CHANGE]]
