@@ -1695,15 +1695,54 @@ describe "Editor" do
     expect(page).to have_css("[data-image-resizer-control]", count: 4)
   end
 
+  # Reads the width attribute of the image node from the editor state.
+  def image_width
+    page.execute_script(<<~JS, prosemirror_selector)
+      const editor = document.querySelector(arguments[0]).editor;
+      let width = null;
+      let found = false;
+
+      editor.state.doc.descendants((node) => {
+        if (!found && node.type.name === "image") {
+          found = true;
+          width = node.attrs.width;
+        }
+      });
+
+      if (!found) {
+        throw new Error("Cannot read the image width because the image is not in the document");
+      }
+
+      return width;
+    JS
+  end
+
+  # Restores the width attribute of the image node through the editor so that
+  # a retried drag starts from the same state as the first attempt.
+  def restore_image_width(width)
+    page.execute_script(<<~JS, prosemirror_selector, width)
+      const editor = document.querySelector(arguments[0]).editor;
+      editor.chain().focus().updateAttributes("image", { width: arguments[1] }).run();
+    JS
+
+    expect(image_width).to eq(width)
+  end
+
   # Drags one of the image resize controls and retries it until the given
-  # expectation passes, re-selecting the image node before every attempt.
+  # expectation passes. Before every attempt, the image node is re-selected
+  # and its width is restored, so repeated drags cannot accumulate resizes.
   def resize_image(control, mode:, direction:, amount:, &expectation)
+    starting_width = image_width
+
     drag(
       "[data-image-resizer-control='#{control}']",
       mode:,
       direction:,
       amount:,
-      prepare: -> { select_image_node },
+      prepare: lambda {
+        select_image_node
+        restore_image_width(starting_width)
+      },
       &expectation
     )
   end

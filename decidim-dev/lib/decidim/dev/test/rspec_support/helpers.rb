@@ -121,6 +121,10 @@ module Decidim
     # rendering work before every dispatch and before the expectation is
     # checked, and the optional `prepare` block is invoked before each attempt
     # to restore the state the drag depends on (such as the editor selection).
+    # As a retry repeats the same drag, `prepare` must also undo any state that
+    # the drag itself mutates (such as the width of a resized image). Otherwise
+    # repeated incorrect drags could satisfy an expectation meant for a single
+    # drag.
     #
     # The expectation is never loosened: if it does not pass after the last
     # attempt, its failure is raised.
