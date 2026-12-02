@@ -37,9 +37,10 @@ permissions:
   pull-requests: read
 
 concurrency:
-  # Pull requests cancel superseded runs on the same branch; pushes are keyed by commit
-  # so every push keeps its own type-spec coverage.
-  group: ${{ github.workflow }}-${{ github.head_ref || github.sha }}
+  # Pull requests cancel superseded runs on the same pull request (not the branch name,
+  # as forks can reuse it); pushes are keyed by commit so every push keeps its own
+  # type-spec coverage.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
