@@ -74,6 +74,31 @@ describe "AddUniqueIndexToDecidimLikes", type: :migration do
         create_like(author:, created_at: 1.day.ago)
       end.to raise_error(ActiveRecord::RecordNotUnique)
     end
+
+    context "when an invalid index with the expected name already exists" do
+      before do
+        create_like(author:, created_at: 2.days.ago)
+        create_like(author:, created_at: 1.day.ago)
+
+        expect do
+          connection.execute(<<~SQL.squish)
+            CREATE UNIQUE INDEX CONCURRENTLY #{index_name}
+            ON decidim_likes (#{index_columns.join(", ")})
+          SQL
+        end.to raise_error(ActiveRecord::RecordNotUnique)
+      end
+
+      it "replaces it with a valid unique index and deduplicates the likes" do
+        migration.migrate(:up)
+
+        index = connection.indexes(:decidim_likes).find { |candidate| candidate.name == index_name }
+
+        expect(index.valid).to be(true)
+        expect(index.unique).to be(true)
+        expect(index.columns).to eq(index_columns)
+        expect(Decidim::Like.where(resource:).count).to eq(1)
+      end
+    end
   end
 
   describe "#migrate :down" do
@@ -94,8 +119,10 @@ describe "AddUniqueIndexToDecidimLikes", type: :migration do
     connection.remove_index(:decidim_likes, name: index_name)
   end
 
+  # Always recreate the index so that a failed example cannot leave the test
+  # database with an invalid, non-unique or partial index under this name.
   def restore_likes_index
-    return if connection.index_exists?(:decidim_likes, name: index_name)
+    remove_likes_index
 
     connection.add_index(
       :decidim_likes,

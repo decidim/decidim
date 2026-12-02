@@ -9,7 +9,11 @@ class AddUniqueIndexToDecidimLikes < ActiveRecord::Migration[8.1]
   def up
     deduplicate_likes
 
-    return if index_exists?(:decidim_likes, name: INDEX_NAME)
+    index = indexes(:decidim_likes).find { |candidate| candidate.name == INDEX_NAME }
+
+    return if valid_unique_index?(index)
+
+    remove_index(:decidim_likes, name: INDEX_NAME, algorithm: :concurrently) if index
 
     add_index :decidim_likes, INDEX_COLUMNS, name: INDEX_NAME, unique: true, algorithm: :concurrently
   end
@@ -19,6 +23,19 @@ class AddUniqueIndexToDecidimLikes < ActiveRecord::Migration[8.1]
   end
 
   private
+
+  # An interrupted CREATE INDEX CONCURRENTLY leaves an invalid index behind, and
+  # the name is also reused by a historical non-unique index. The index is only
+  # considered in place when it is valid, unique, not partial and covers the
+  # expected columns in the expected order.
+  def valid_unique_index?(index)
+    return false unless index
+
+    index.valid &&
+      index.unique &&
+      index.where.blank? &&
+      index.columns == INDEX_COLUMNS.map(&:to_s)
+  end
 
   # Removes the duplicated likes keeping the oldest one for each resource and
   # author combination, and resets the likes counter of the affected resources.
