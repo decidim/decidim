@@ -39,37 +39,45 @@ class AddUniqueIndexToDecidimLikes < ActiveRecord::Migration[8.1]
 
   # Removes the duplicated likes keeping the oldest one for each resource and
   # author combination, and resets the likes counter of the affected resources.
+  # The deletion and the counter repair share a transaction, so an interrupted
+  # run cannot commit the deletions without repairing their counters.
   def deduplicate_likes
-    affected_resources = select_rows(<<~SQL.squish)
-      SELECT DISTINCT resource_type, resource_id
-      FROM decidim_likes
-      GROUP BY resource_type, resource_id, decidim_author_type, decidim_author_id
-      HAVING COUNT(*) > 1
-    SQL
-    return if affected_resources.empty?
+    transaction do
+      affected_resources = delete_duplicated_likes
 
-    execute <<~SQL.squish
-      DELETE FROM decidim_likes
-      WHERE id IN (
-        SELECT id
-        FROM (
-          SELECT id,
-                 ROW_NUMBER() OVER (
-                   PARTITION BY resource_type, resource_id, decidim_author_type, decidim_author_id
-                   ORDER BY created_at, id
-                 ) AS duplicate_number
-          FROM decidim_likes
-        ) AS ranked_likes
-        WHERE duplicate_number > 1
+      affected_resources
+        .reject { |resource_type, _resource_id| resource_type.blank? }
+        .group_by(&:first)
+        .each do |resource_type, resources|
+          reset_likes_count(resource_type, resources.map(&:last))
+        end
+    end
+  end
+
+  # Deletes the duplicated likes and returns the distinct resources they
+  # belonged to, so the counter repair cannot miss them when a previous run
+  # was interrupted after deleting the rows.
+  def delete_duplicated_likes
+    select_rows(<<~SQL.squish)
+      WITH deleted_likes AS (
+        DELETE FROM decidim_likes
+        WHERE id IN (
+          SELECT id
+          FROM (
+            SELECT id,
+                   ROW_NUMBER() OVER (
+                     PARTITION BY resource_type, resource_id, decidim_author_type, decidim_author_id
+                     ORDER BY created_at, id
+                   ) AS duplicate_number
+            FROM decidim_likes
+          ) AS ranked_likes
+          WHERE duplicate_number > 1
+        )
+        RETURNING resource_type, resource_id
       )
+      SELECT DISTINCT resource_type, resource_id
+      FROM deleted_likes
     SQL
-
-    affected_resources
-      .reject { |resource_type, _resource_id| resource_type.blank? }
-      .group_by(&:first)
-      .each do |resource_type, resources|
-        reset_likes_count(resource_type, resources.map(&:last))
-      end
   end
 
   def reset_likes_count(resource_type, resource_ids)

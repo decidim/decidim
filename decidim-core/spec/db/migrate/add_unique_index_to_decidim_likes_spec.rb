@@ -25,6 +25,10 @@ describe "AddUniqueIndexToDecidimLikes", type: :migration do
         create_like(author:, created_at: 2.days.ago)
       end
 
+      # The duplicated likes survive the rolled back migration, so they must be
+      # removed before the unique index is restored.
+      after { Decidim::Like.where(resource:).delete_all }
+
       it "keeps the oldest like" do
         oldest_like = Decidim::Like.where(resource:).order(:created_at, :id).first
 
@@ -39,6 +43,13 @@ describe "AddUniqueIndexToDecidimLikes", type: :migration do
         migration.migrate(:up)
 
         expect(resource.reload.likes_count).to eq(1)
+      end
+
+      it "keeps the duplicated likes when repairing the counter fails" do
+        allow(migration).to receive(:reset_likes_count).and_raise(ActiveRecord::StatementInvalid, "interrupted")
+
+        expect { migration.migrate(:up) }.to raise_error(ActiveRecord::StatementInvalid)
+        expect(Decidim::Like.where(resource:).count).to eq(2)
       end
     end
 
