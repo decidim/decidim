@@ -390,6 +390,23 @@ module Decidim::AssetRouter
               it_behaves_like "no blob attachments fetched"
             end
           end
+
+          context "when the provided host is nil" do
+            let(:expected_host_url) { "http://localhost:#{default_port}" }
+            let(:options) { { host: nil } }
+
+            it_behaves_like "representation redirect URL"
+
+            context "and the default host cannot be resolved" do
+              let(:expected_host_url) { "http://#{organization.host}:#{default_port}" }
+
+              before do
+                allow(Rails.env).to receive(:local?).and_return(false)
+              end
+
+              it_behaves_like "representation redirect URL"
+            end
+          end
         end
 
         it_behaves_like "working router with variant"
@@ -613,6 +630,14 @@ module Decidim::AssetRouter
             let(:track_variants) { false }
 
             it_behaves_like "working storage service router with variant"
+
+            # One call happens with the storage router calling its own
+            # `asset_exist?` method and the other one happens in active storage
+            # when `asset.processed?` is called by the storage router.
+            it "calls service.exist? twice" do
+              expect(asset.service).to receive(:exist?).twice.with(asset.key).and_call_original
+              subject
+            end
           end
         end
       end

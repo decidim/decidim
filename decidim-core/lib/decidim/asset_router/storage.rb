@@ -130,6 +130,7 @@ module Decidim
         # options also may not be set, in which case fetching the organization
         # is needed.
         default_options = remote? ? remote_storage_options : routes.default_url_options
+        opts = opts.except(:host) unless opts[:host]
         options = default_options.merge(opts)
 
         if options[:host].blank?
@@ -290,7 +291,8 @@ module Decidim
           elsif current_host_available?
             # The `.except(:host)` part is to prevent `host: nil` overriding the
             # current URL options.
-            representation_url(**ActiveStorage::Current.url_options, **options.except(:host))
+            opts = { **ActiveStorage::Current.url_options, **options.except(:host) }
+            variant_url(**opts) || rails_representation_url(**opts)
           else
             representation_url(**options, only_path: true)
           end
@@ -390,9 +392,14 @@ module Decidim
       # @return [Boolean] A boolean answering the question "does this asset
       # exist at the storage service?".
       def asset_exist?
-        return false if asset.key.blank?
+        return @asset_exist if instance_variable_defined?(:@asset_exist)
 
-        blob.service.exist?(asset.key)
+        @asset_exist =
+          if asset.key.blank?
+            false
+          else
+            blob.service.exist?(asset.key)
+          end
       end
 
       # Determines if the configured storage service is the disk service.
