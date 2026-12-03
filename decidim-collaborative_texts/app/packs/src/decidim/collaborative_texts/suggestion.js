@@ -36,6 +36,7 @@ export default class Suggestion {
     this.commentsRequestId = 0;
     this.commentsUrl = entry.commentsUrl;
     this.url = entry.suggestionUrl;
+    this.commentsCount = entry.commentsCount || 0;
     this.commentsComponent = null;
     this.applied = false;
     this.isFirst = false;
@@ -224,6 +225,7 @@ export default class Suggestion {
   _createBoxItem() {
     this.boxItems = this.boxWrapper.querySelector(".collaborative-texts-suggestions-box-items");
     this.itemsCounts = this.boxWrapper.querySelectorAll(".collaborative-texts-suggestions-box-items-count");
+    this.commentsCounts = this.boxWrapper.querySelectorAll(".collaborative-texts-suggestions-box-comments-count");
     this.item = window.document.createElement("div");
     this.item.classList.add("collaborative-texts-suggestions-box-item");
     this.item.innerHTML = this.templates.suggestionsBoxItem.innerHTML.replaceAll("{{ID}}", this.id).replaceAll("{{PROFILE}}", this.authorCell);
@@ -242,11 +244,20 @@ export default class Suggestion {
     this.itemsCounts.forEach((item) => {
       item.textContent = this._suggestionsCount();
     });
+    this.commentsCounts.forEach((item) => {
+      item.textContent = this._boxCommentsCount();
+    });
     this._updateBoxCommentsLink();
   }
 
   _suggestionsCount() {
     return this.boxItems.querySelectorAll(".collaborative-texts-suggestions-box-item").length;
+  }
+
+  _boxCommentsCount() {
+    return this.suggestionsList.suggestions.
+      filter((suggestion) => suggestion.boxWrapper === this.boxWrapper).
+      reduce((total, suggestion) => total + Number(suggestion.commentsCount || 0), 0);
   }
 
   // Link to the dedicated snippet page once the section has too many suggestions for inline comments

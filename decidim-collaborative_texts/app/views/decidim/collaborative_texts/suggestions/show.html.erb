@@ -8,6 +8,7 @@
 <%
   section_suggestions = suggestion.section_suggestions
   suggestion_threads = section_suggestions.suggestions_only
+  comments_threads = [suggestion] + section_suggestions.to_a.reject { |item| item.id == suggestion.id }
   comments_tab = params[:tab] == "comments"
 %>
 
@@ -31,12 +32,12 @@
       <ul class="tab-x-container tabs-2 py-5">
         <li>
           <button type="button" id="trigger-suggestions" class="tab-x" data-controls="panel-suggestions" data-open="<%= "true" unless comments_tab %>">
-            <%= icon "edit-line", class: "text-gray fill-current" %><%= t("decidim.collaborative_texts.suggestions.show.suggestions") %>
+            <%= icon "edit-line", class: "text-gray fill-current" %><%= t("decidim.collaborative_texts.suggestions.show.suggestions_tab", count: suggestion_threads.count) %>
           </button>
         </li>
         <li>
           <button type="button" id="trigger-comments" class="tab-x" data-controls="panel-comments" data-open="<%= "true" if comments_tab %>">
-            <%= icon "chat-1-line", class: "text-gray fill-current" %><%= t("decidim.collaborative_texts.suggestions.show.comments") %>
+            <%= icon "chat-1-line", class: "text-gray fill-current" %><%= t("decidim.collaborative_texts.suggestions.show.comments_tab", count: section_suggestions.sum(:comments_count)) %>
           </button>
         </li>
       </ul>
@@ -45,7 +46,14 @@
         <%= render "decidim/collaborative_texts/suggestions/suggestions_panel", section_suggestions: suggestion_threads, suggestion: %>
       </div>
       <div id="panel-comments" class="py-8">
-        <%= cell("decidim/comments/comments", suggestion) %>
+        <div class="flex flex-col gap-8">
+          <% comments_threads.each do |item| %>
+            <div id="suggestion-comments-<%= item.id %>">
+              <h3 class="h5 mb-4"><%= item.author.name %></h3>
+              <%= cell("decidim/comments/comments", item) %>
+            </div>
+          <% end %>
+        </div>
       </div>
     </div>
   </section>

@@ -106,6 +106,9 @@ en:
           draft: In review
           not_accepting_suggestions: Not accepting suggestions
         comment: Comment
+        comments_count:
+          one: "%{count} comment"
+          other: "%{count} comments"
         consolidate:
           confirm: This action will consolidate all accepted suggestions into a new version of the document. Non-accepted suggestions will be transferred to the new version for further review. This action will maintain the suggestions enabled status.
           new: Consolidate accepted suggestions
@@ -167,11 +170,11 @@ en:
           invalid_nodes: Invalid selected nodes.
         show:
           back: Back to the text
-          comments: Comments
+          comments_tab: Comments (%{count})
           link: View full interaction
           original: Original text
           suggested: Suggested change
-          suggestions: Suggestions
+          suggestions_tab: Suggestions (%{count})
     components:
       collaborative_texts:
         actions:
