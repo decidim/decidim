@@ -1787,7 +1787,6 @@ sk:
       no_stats: Zatiaľ tu nie sú žiadne štatistiky.
       pages_count: Stránky
       participants_count: Účastníci
-      participants_count_tooltip: Počet jedinečných používateľov, ktorí interagovali v tomto priestore podaním návrhov, účasťou na stretnutiach, hlasovaním alebo zapojením sa do diskusií.
       surveys_count: Prieskumy
       users_count: Účastníci
       users_count_tooltip: Celkový počet používateľov, ktorí sa zaregistrovali a potvrdili svoj účet prostredníctvom e-mailu.
