@@ -131,6 +131,9 @@ en:
           one: "%{count} suggestion"
           other: "%{count} suggestions"
         toggle: Show/hide suggestions
+        tooltip:
+          comment: Comment
+          suggestion: Add suggestion
       documents:
         filters:
           all: All
@@ -164,9 +167,11 @@ en:
           invalid_nodes: Invalid selected nodes.
         show:
           back: Back to the text
+          comments: Comments
           link: View full interaction
           original: Original text
           suggested: Suggested change
+          suggestions: Suggestions
     components:
       collaborative_texts:
         actions:
