@@ -147,6 +147,23 @@ module Decidim::Assemblies
         queries
       end
 
+      def attachment_queries
+        queries = []
+        callback = lambda do |_name, _start, _finish, _id, payload|
+          sql = payload[:sql]
+          next unless sql&.match?(/SELECT .*FROM "decidim_content_block_attachments"/)
+
+          # The per attachment lookups done while saving the duplicated block are
+          # single record queries that cannot be eager loaded, so only the
+          # association loads are counted here.
+          queries << sql unless sql.match?(/"name" =/)
+        end
+
+        ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { yield }
+
+        queries
+      end
+
       it "eager loads the organization instead of querying it per content block" do
         # Resolve the lazily created records outside of the measured blocks, so
         # that only the queries done by the command are counted.
@@ -158,6 +175,19 @@ module Decidim::Assemblies
 
         create_list(:content_block, 2, organization:, scope_name: :assembly_homepage, scoped_resource_id: assembly.id)
         many_queries = organization_queries { duplicate("assembly-2") }
+
+        expect(many_queries.size).to eq(few_queries.size)
+      end
+
+      it "eager loads the attachments instead of querying them per content block" do
+        assembly
+        user
+
+        create_list(:content_block, 2, organization:, scope_name: :assembly_homepage, scoped_resource_id: assembly.id)
+        few_queries = attachment_queries { duplicate("assembly-3") }
+
+        create_list(:content_block, 2, organization:, scope_name: :assembly_homepage, scoped_resource_id: assembly.id)
+        many_queries = attachment_queries { duplicate("assembly-4") }
 
         expect(many_queries.size).to eq(few_queries.size)
       end

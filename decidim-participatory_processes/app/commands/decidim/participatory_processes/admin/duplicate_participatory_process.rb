@@ -111,7 +111,7 @@ module Decidim
 
         def duplicate_landing_page_blocks
           blocks = Decidim::ContentBlock.where(scoped_resource_id: @participatory_process.id, scope_name: "participatory_process_homepage",
-                                               organization: @participatory_process.organization).includes(:organization)
+                                               organization: @participatory_process.organization).includes(:organization, :attachments)
           return if blocks.blank?
 
           blocks.each do |block|
