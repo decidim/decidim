@@ -401,6 +401,10 @@ export default class extends Controller {
       return;
     }
 
+    // Invalidate pending searches and outstanding responses
+    this.requestId += 1;
+    this.performRemoteSearch?.cancel();
+
     this.isActive = false;
     this.currentMentionStart = null;
     this.selectedIndex = -1;
@@ -411,7 +415,7 @@ export default class extends Controller {
 
   debounce(callback, wait) {
     let timeout = null;
-    return (...args) => {
+    const debounced = (...args) => {
       if (timeout) {
         clearTimeout(timeout);
       }
@@ -420,6 +424,15 @@ export default class extends Controller {
         Reflect.apply(callback, this, args)
       }, wait);
     };
+
+    debounced.cancel = () => {
+      if (timeout) {
+        clearTimeout(timeout);
+        timeout = null;
+      }
+    };
+
+    return debounced;
   }
 
   get initialized() {

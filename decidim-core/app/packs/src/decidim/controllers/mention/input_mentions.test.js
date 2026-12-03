@@ -217,6 +217,61 @@ describe("MentionController", () => {
     expect(suggestions.classList.contains("hidden")).toBe(true);
   });
 
+  it("cancels the pending debounced search when dismissed", async () => {
+    await connectController();
+
+    mockElement.value = "Hello @do";
+    mockElement.setSelectionRange(mockElement.value.length, mockElement.value.length);
+    mockElement.dispatchEvent(new Event("input", { bubbles: true }));
+
+    // Dismiss before the debounce delay elapses
+    mockElement.value = "Hello @do ";
+    mockElement.setSelectionRange(mockElement.value.length, mockElement.value.length);
+    mockElement.dispatchEvent(new Event("input", { bubbles: true }));
+
+    await waitForDebounce();
+
+    const suggestions = document.querySelector(".editor-suggestions");
+    expect(fetch).not.toHaveBeenCalled();
+    expect(suggestions.classList.contains("hidden")).toBe(true);
+  });
+
+  it("does not reopen suggestions when a response arrives after dismissal", async () => {
+    await connectController();
+
+    let resolveRequest = null;
+    fetch.mockReturnValueOnce(new Promise((resolve) => {
+      resolveRequest = resolve;
+    }));
+
+    mockElement.value = "Hello @do";
+    mockElement.setSelectionRange(mockElement.value.length, mockElement.value.length);
+    mockElement.dispatchEvent(new Event("input", { bubbles: true }));
+    await waitForDebounce();
+
+    // Dismiss while the request is still in flight
+    mockElement.value = "Hello @do ";
+    mockElement.setSelectionRange(mockElement.value.length, mockElement.value.length);
+    mockElement.dispatchEvent(new Event("input", { bubbles: true }));
+
+    resolveRequest({
+      ok: true,
+      json: () => Promise.resolve({
+        data: {
+          users: [
+            { nickname: "@doe_john", name: "John Doe", avatarUrl: "", __typename: "User" }
+          ]
+        }
+      })
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const suggestions = document.querySelector(".editor-suggestions");
+    expect(suggestions.classList.contains("hidden")).toBe(true);
+    expect(suggestions.querySelectorAll(".editor-suggestions-item").length).toBe(0);
+    expect(controller.isActive).toBe(false);
+  });
+
   it("cleans up on disconnect", async () => {
     await connectController();
 
