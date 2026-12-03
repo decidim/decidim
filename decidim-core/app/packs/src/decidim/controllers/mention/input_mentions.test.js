@@ -26,7 +26,7 @@ describe("MentionController", () => {
 
     document.body.innerHTML = `
       <div class="mention-container">
-        <input data-no_results="No users found" data-search_prompt="Type to search participants" data-controller="mention" />
+        <input data-no_results="No users found" data-search-prompt="Busca participantes" data-controller="mention" />
       </div>
     `;
 
@@ -122,7 +122,7 @@ describe("MentionController", () => {
     const promptItem = suggestions.querySelector(".editor-suggestions-item");
 
     expect(promptItem).toBeInstanceOf(HTMLButtonElement);
-    expect(promptItem.textContent).toBe("Type to search participants");
+    expect(promptItem.textContent).toBe("Busca participantes");
     expect(promptItem.disabled).toBe(true);
     expect(suggestions.classList.contains("hidden")).toBe(false);
   });
