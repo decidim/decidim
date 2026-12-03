@@ -59,12 +59,6 @@ test_patterns = [
   "**/spec_*.*",
 ]
 
-# Brakeman unsafe deserialization: StreamingCSV only loads the rows it dumped itself
-# into its own Tempfile, so no external input reaches Marshal.load.
-[[ignore]]
-rules = ["brakeman:BRAKE0025"]
-file_patterns = ["decidim-core/lib/decidim/exporters/streaming_csv.rb"]
-
 [smells]
 mode = "comment"
 

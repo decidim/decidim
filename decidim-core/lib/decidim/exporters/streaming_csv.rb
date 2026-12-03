@@ -64,6 +64,7 @@ module Decidim
         @spool.flush
         @spool.rewind
         until @spool.eof?
+          # qlty-ignore: brakeman:BRAKE0025
           row = Marshal.load(@spool) # rubocop:disable Security/MarshalLoad -- only reads the rows spooled above
           io << ::CSV.generate_line(headers.map { |header| row[header] }, col_sep: @col_sep)
         end
