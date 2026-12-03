@@ -69,15 +69,25 @@ jobs:
               - "decidim-dev/**"
               - "decidim-participatory_processes/**"
               - "decidim-verifications/**"
+            # Includes runtime dependency paths so dependency changes rerun this module's type specs.
             decidim-accountability:
               - "decidim-accountability/**"
+              - "decidim-assemblies/**"
+              - "decidim-proposals/**"
             decidim-assemblies:
               - "decidim-assemblies/**"
+            # Includes runtime dependency paths so dependency changes rerun this module's type specs.
             decidim-blogs:
+              - "decidim-assemblies/**"
               - "decidim-blogs/**"
+            # Includes runtime dependency paths so dependency changes rerun this module's type specs.
             decidim-budgets:
+              - "decidim-assemblies/**"
               - "decidim-budgets/**"
+              - "decidim-proposals/**"
+            # Includes runtime dependency paths so dependency changes rerun this module's type specs.
             decidim-collaborative_texts:
+              - "decidim-assemblies/**"
               - "decidim-collaborative_texts/**"
             decidim-comments:
               - "decidim-comments/**"
@@ -88,7 +98,9 @@ jobs:
               - "decidim-meetings/**"
             decidim-core:
               - "decidim-core/**"
+            # Includes runtime dependency paths so dependency changes rerun this module's type specs.
             decidim-debates:
+              - "decidim-assemblies/**"
               - "decidim-debates/**"
             decidim-dev:
               - "decidim-dev/**"
@@ -98,14 +110,17 @@ jobs:
               - "decidim-initiatives/**"
             # Includes runtime dependency paths so dependency changes rerun this module's type specs.
             decidim-meetings:
+              - "decidim-assemblies/**"
               - "decidim-forms/**"
               - "decidim-meetings/**"
+              - "decidim-proposals/**"
             decidim-pages:
               - "decidim-pages/**"
             decidim-participatory_processes:
               - "decidim-participatory_processes/**"
             # Includes runtime dependency paths so dependency changes rerun this module's type specs.
             decidim-proposals:
+              - "decidim-assemblies/**"
               - "decidim-meetings/**"
               - "decidim-proposals/**"
             # Includes runtime dependency paths so dependency changes rerun this module's type specs.
