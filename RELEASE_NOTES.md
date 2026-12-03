@@ -141,6 +141,10 @@ Existing proposal answer templates are migrated automatically by the `RenameProp
 
 You can read more about this change on PR [#17995](https://github.com/decidim/decidim/pull/17995).
 
+### 2.8. [[TITLE OF THE ACTION]]
+
+You can read more about this change on PR [#XXXX](https://github.com/decidim/decidim/pull/XXXX).
+
 ## 3. One time actions
 
 These are one time actions that need to be done after the code is updated in the production database.
