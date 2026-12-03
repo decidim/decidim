@@ -1,3 +1,4 @@
+/* eslint max-lines: ["error", 350] */
 /* global global, jest */
 /**
  * @jest-environment jsdom
@@ -286,6 +287,29 @@ describe("MentionController", () => {
     const suggestions = document.querySelector(".editor-suggestions");
     expect(suggestions.classList.contains("hidden")).toBe(true);
     expect(suggestions.querySelectorAll(".editor-suggestions-item").length).toBe(0);
+    expect(controller.isActive).toBe(false);
+  });
+
+  it("keeps a single debounced search after reconnecting the controller", async () => {
+    await connectController();
+
+    controller.disconnect();
+    controller.connect();
+
+    mockElement.value = "Hello @do";
+    mockElement.setSelectionRange(mockElement.value.length, mockElement.value.length);
+    mockElement.dispatchEvent(new Event("input", { bubbles: true }));
+    await waitForDebounce();
+
+    // The search starts after the debounce delay, not after a nested delay
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    controller.hideSuggestions();
+    await waitForDebounce();
+
+    const suggestions = document.querySelector(".editor-suggestions");
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(suggestions.classList.contains("hidden")).toBe(true);
     expect(controller.isActive).toBe(false);
   });
 

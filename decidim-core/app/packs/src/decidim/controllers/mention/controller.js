@@ -53,7 +53,9 @@ export default class extends Controller {
     document.body.append(this.suggestion);
     this.suggestion.addEventListener("mousedown", (event) => event.preventDefault());
 
-    this.performRemoteSearch = this.debounce(this.performRemoteSearch.bind(this), this.options.debounceDelay);
+    if (!this.performRemoteSearch.cancel) {
+      this.performRemoteSearch = this.debounce(this.performRemoteSearch.bind(this), this.options.debounceDelay);
+    }
   }
 
   setupEventListeners() {
