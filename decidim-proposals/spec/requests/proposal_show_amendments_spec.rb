@@ -34,7 +34,7 @@ RSpec.describe "Proposal show with amendments" do
     expect(response.parsed_body.css("#amendment-list .card__list").size).to eq(amendments_count)
   end
 
-  it "eager loads the component for the emendations instead of querying it per emendation" do
+  it "eager loads the component and the taxonomies for the emendations instead of querying them per emendation" do
     create_list(:proposal_amendment, 2, amendable: proposal)
     few_queries = count_queries { render_show(2) }
 
@@ -42,5 +42,6 @@ RSpec.describe "Proposal show with amendments" do
     many_queries = count_queries { render_show(4) }
 
     expect(queries_for(many_queries, "decidim_components").size).to eq(queries_for(few_queries, "decidim_components").size)
+    expect(queries_for(many_queries, "decidim_taxonomies").size).to eq(queries_for(few_queries, "decidim_taxonomies").size)
   end
 end
