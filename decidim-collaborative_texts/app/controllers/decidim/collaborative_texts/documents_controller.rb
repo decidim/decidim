@@ -42,8 +42,14 @@ module Decidim
         @document ||= document_collection.find_by(id: params[:id])
       end
 
+      # Returns the component documents with the associations the views render
+      # eager loaded, so each card and author cell does not query them per record.
       def document_collection
-        collection = Document.includes(:component, :document_versions, :coauthorships).where(component: current_component)
+        collection = Document.includes(
+          :component,
+          :document_versions,
+          { coauthorships: { author: [:organization, { avatar_attachment: :blob }] } }
+        ).where(component: current_component)
         current_user&.admin? ? collection : collection.published
       end
 
