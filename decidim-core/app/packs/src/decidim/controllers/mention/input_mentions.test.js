@@ -236,6 +236,23 @@ describe("MentionController", () => {
     expect(suggestions.classList.contains("hidden")).toBe(true);
   });
 
+  it("cancels the pending debounced search when the query drops below two characters", async () => {
+    await connectController();
+    mockElement.value = "Hello @do";
+    mockElement.setSelectionRange(mockElement.value.length, mockElement.value.length);
+    mockElement.dispatchEvent(new Event("input", { bubbles: true }));
+    // Backspace before the debounce delay elapses
+    mockElement.value = "Hello @d";
+    mockElement.setSelectionRange(mockElement.value.length, mockElement.value.length);
+    mockElement.dispatchEvent(new Event("input", { bubbles: true }));
+    await waitForDebounce();
+
+    const suggestions = document.querySelector(".editor-suggestions");
+    expect(fetch).not.toHaveBeenCalled();
+    expect(suggestions.querySelector(".editor-suggestions-item").textContent).toBe("Busca participantes");
+    expect(suggestions.classList.contains("hidden")).toBe(false);
+  });
+
   it("does not reopen suggestions when a response arrives after dismissal", async () => {
     await connectController();
 

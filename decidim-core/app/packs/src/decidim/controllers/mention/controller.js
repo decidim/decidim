@@ -99,8 +99,9 @@ export default class extends Controller {
     this.currentMentionStart = trigger.start;
 
     if (trigger.query.length < 2) {
-      // Invalidate any pending debounced searches
+      // Invalidate and cancel any pending debounced searches
       this.requestId += 1;
+      this.performRemoteSearch?.cancel();
       this.showMessage(this.options.searchPromptMessage);
       return;
     }
