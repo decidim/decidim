@@ -26,7 +26,7 @@ describe("MentionController", () => {
 
     document.body.innerHTML = `
       <div class="mention-container">
-        <input data-no_results="No users found" data-search-prompt="Busca participantes" data-controller="mention" />
+        <input data-no-results="No se encontraron usuarios" data-search-prompt="Busca participantes" data-controller="mention" />
       </div>
     `;
 
@@ -184,7 +184,7 @@ describe("MentionController", () => {
     expect(suggestions.style.left).toMatch(/\d+px/);
   });
 
-  it("shows no results message when API returns empty list", async () => {
+  it("shows translated no results message when API returns empty list", async () => {
     await connectController();
 
     fetch.mockResolvedValueOnce({
@@ -199,7 +199,7 @@ describe("MentionController", () => {
 
     const noResultsItem = document.querySelector(".editor-suggestions-item");
     expect(noResultsItem).toBeInstanceOf(HTMLButtonElement);
-    expect(noResultsItem.textContent).toBe("No users found");
+    expect(noResultsItem.textContent).toBe("No se encontraron usuarios");
     expect(noResultsItem.disabled).toBe(true);
   });
 
