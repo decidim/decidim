@@ -631,11 +631,8 @@ module Decidim::AssetRouter
 
             it_behaves_like "working storage service router with variant"
 
-            # One call happens with the storage router calling its own
-            # `asset_exist?` method and the other one happens in active storage
-            # when `asset.processed?` is called by the storage router.
-            it "calls service.exist? twice" do
-              expect(asset.service).to receive(:exist?).twice.with(asset.key).and_call_original
+            it "calls service.exist? only once" do
+              expect(asset.service).to receive(:exist?).once.with(asset.key).and_call_original
               subject
             end
           end

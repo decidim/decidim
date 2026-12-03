@@ -278,9 +278,13 @@ module Decidim
           return representation_url if representation_url.present?
 
           # Checking this before calling `variant_url` would potentially cause
-          # `storage.exist?` being called two times as `asset.processed?` calls
-          # it and also the `asset_exist?` calls that in the variant_url method.
-          ensure_current_host(**options) if !disk_service? && !asset.send(:processed?)
+          # `storage.exist?` being called two times as `asset_exist?` calls that
+          # in the variant_url method.
+          #
+          # The intention is to ensure the host if the asset does not exist
+          # which means that the variant has not been processed yet and it needs
+          # to be served through the Rails variant or representation URL.
+          ensure_current_host(**options) if !disk_service? && !asset_exist?
 
           # In case the representation has not been processed yet, it may not have
           # a representation URL yet and it therefore needs to be served through
