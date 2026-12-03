@@ -16,6 +16,31 @@ module Decidim
         export_data = subject.export
         expect(export_data.read).to match("%PDF-1.5")
       end
+
+      context "when a response has attachments" do
+        let(:questionnaire) { create(:questionnaire) }
+        let(:organization) { questionnaire.questionnaire_for.organization }
+        let(:files_question) { create(:questionnaire_question, questionnaire:, question_type: :files) }
+        let(:response) { create(:response, :with_attachments, questionnaire:, question: files_question, body: nil) }
+        let(:participants) { [[response]] }
+
+        it "includes absolute private download links" do
+          subject.export
+
+          links = subject.send(:document).pages.flat_map do |page|
+            page[:Annots].to_a.filter_map { |annotation| annotation[:A]&.[](:URI) }
+          end
+
+          expected_urls = response.attachments.map do |attachment|
+            Decidim::Core::Engine.routes.url_helpers.private_download_url(
+              Decidim::PrivateDownload.for(attachment, attachment_name: :file).token,
+              host: organization.host
+            )
+          end
+
+          expect(links.uniq).to match_array(expected_urls)
+        end
+      end
     end
   end
 end
