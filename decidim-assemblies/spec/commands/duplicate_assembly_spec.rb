@@ -122,6 +122,47 @@ module Decidim::Assemblies
       end
     end
 
+    describe "query efficiency" do
+      def duplicate(slug)
+        duplicate_form = instance_double(
+          Admin::AssemblyDuplicateForm,
+          invalid?: false,
+          title: { en: "title" },
+          slug:,
+          duplicate_components?: false
+        )
+
+        described_class.new(duplicate_form, assembly, user).call
+      end
+
+      def organization_queries
+        queries = []
+        callback = lambda do |_name, _start, _finish, _id, payload|
+          sql = payload[:sql]
+          queries << sql if sql&.match?(/FROM "decidim_organizations"/)
+        end
+
+        ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { yield }
+
+        queries
+      end
+
+      it "eager loads the organization instead of querying it per content block" do
+        # Resolve the lazily created records outside of the measured blocks, so
+        # that only the queries done by the command are counted.
+        assembly
+        user
+
+        create_list(:content_block, 2, organization:, scope_name: :assembly_homepage, scoped_resource_id: assembly.id)
+        few_queries = organization_queries { duplicate("assembly-1") }
+
+        create_list(:content_block, 2, organization:, scope_name: :assembly_homepage, scoped_resource_id: assembly.id)
+        many_queries = organization_queries { duplicate("assembly-2") }
+
+        expect(many_queries.size).to eq(few_queries.size)
+      end
+    end
+
     context "when duplicate_components exists" do
       let(:duplicate_components) { true }
 
