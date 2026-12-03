@@ -40,6 +40,9 @@ module Decidim
       # called several times to export many collections into the same CSV.
       #
       # collection - An ActiveRecord::Relation (loaded in batches) or an Array.
+      #
+      # If loading or serializing a record fails, the spool file is removed before
+      # raising the error, as `write_to` will not be called.
       def add(collection)
         each_record(collection) do |resource|
           serialized = @serializer.new(resource).run
@@ -52,6 +55,9 @@ module Decidim
         end
 
         self
+      rescue StandardError
+        @spool.close!
+        raise
       end
 
       # Public: Writes the CSV to the given IO and removes the spool file.
