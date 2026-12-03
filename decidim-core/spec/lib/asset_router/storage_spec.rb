@@ -13,6 +13,8 @@ module Decidim::AssetRouter
     let(:organization) { create(:organization) }
 
     describe "#url" do
+      include_context "without ENV hostname"
+
       subject { router.url(**options) }
 
       let(:options) { {} }

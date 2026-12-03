@@ -20,6 +20,8 @@ module Decidim
       end
 
       context "when image is attached" do
+        include_context "without ENV hostname"
+
         it "returns an URL including with the default domain" do
           expect(subject.hero_image_url).to match(%r{\Ahttp://localhost:#{Capybara.server_port}})
           expect(subject.hero_image_url).to be_blob_url(process.hero_image.blob)

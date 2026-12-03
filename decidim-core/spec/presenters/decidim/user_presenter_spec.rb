@@ -117,6 +117,8 @@ module Decidim
     end
 
     describe "#avatar_url" do
+      include_context "without ENV hostname"
+
       subject { described_class.new(user).avatar_url }
 
       before { allow(Rails.env).to receive(:local?).and_return(false) }
