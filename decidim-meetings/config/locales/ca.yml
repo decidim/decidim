@@ -376,6 +376,7 @@ ca:
           form:
             address_help: 'Adreça: que farà servir per Geocoder per a trobar la localització'
             disclaimer: 'Descàrrec de responsabilitat: en utilitzar un sistema d''inscripcions extern, ets conscient que les organitzadores de %{organization} no són responsables de les dades proporcionades per les usuàries al servei extern.'
+            iframe_embed_type_html: 'Només alguns serveis permeten incrustar-se en una reunió o en un esdeveniment en directe des dels dominis següents: %{domains}. L''amfitrió des del qual l''iframe es carrega realment també ha de ser permès a la directiva frame-src de la Política de Seguretat de Contingut configurada per a l''organització; pot diferir del domini que s''indica aquí quan Decidim no reescriu l''URL.'
             location_help: 'Localització: missatge dirigit a les participants indicant el lloc on trobar-se'
             location_hints_help: 'Detalls d''ubicació: informació addicional. Exemple: la planta de l''edifici si es tracta d''una reunió presencial, o la contrasenya de la reunió si es tracta d''una reunió en línia amb accés restringit.'
             online_meeting_url_help: 'Enllaç: permetre que les participants es connectin directament a la teva trobada'
@@ -599,6 +600,7 @@ ca:
           address_help: 'Adreça: que farà servir per Geocoder per a trobar la localització'
           available_slots_help: Deixa-ho a 0 si les places disponibles són il·limitades
           disclaimer: 'Descàrrec de responsabilitat: en utilitzar un sistema d''inscripcions extern, ets conscient que les organitzadores de %{organization} no són responsables de les dades proporcionades per les usuàries al servei extern.'
+          iframe_embed_type_html: 'Només alguns serveis permeten incrustar-se en una reunió o en un esdeveniment en directe des dels dominis següents: %{domains}. L''amfitrió des del qual l''iframe es carrega realment també ha de ser permès a la directiva frame-src de la Política de Seguretat de Contingut configurada per a l''organització; pot diferir del domini que s''indica aquí quan Decidim no reescriu l''URL.'
           location_help: 'Localització: missatge dirigit a les participants indicant el lloc on trobar-se'
           location_hints_help: 'Detalls d''ubicació: informació addicional. Exemple: la planta de l''edifici si es tracta d''una reunió presencial, o la contrasenya de la reunió si es tracta d''una reunió en línia amb accés restringit.'
           online_meeting_url_help: 'Enllaç: permetre que les participants es connectin directament a la teva trobada'
@@ -851,6 +853,7 @@ ca:
         proposal_meeting: 'Trobades relacionades:'
     statistics:
       attendees_count: Assistents a la reunió
+      attendees_count_tooltip: El número total d'assistents a les trobades celebrades en el marc d'aquest procés participatiu.
       meetings_count: Trobades
       meetings_count_tooltip: El nombre de trobades que han tingut lloc, tant si van ser presencials, digitals o mixtes.
       participatory_space_meetings_count: Trobades
