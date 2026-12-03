@@ -17,7 +17,7 @@
 
     <% if questionnaire.description.present? %>
       <div class="text-left editor-content">
-        <%= decidim_sanitize_editor_admin translated_attribute questionnaire.description %>
+        <%= decidim_sanitize_editor_admin(translated_attribute(questionnaire.description)) %>
       </div>
     <% end %>
   </div>
