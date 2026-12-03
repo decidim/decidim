@@ -1742,7 +1742,6 @@ cs:
       no_stats: Zatím nejsou žádné statistiky.
       pages_count: Stránky
       participants_count: Účastníci
-      participants_count_tooltip: Počet jedinečných uživatelů, kteří v této oblasti spolupracovali předložením návrhů, účastí na zasedáních, hlasováním nebo připojením k diskusím.
       surveys_count: Průzkumy
       users_count: Účastníci
       users_count_tooltip: Celkový počet uživatelů, kteří se přihlásili a potvrdili svůj účet e-mailem.
