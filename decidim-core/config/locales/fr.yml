@@ -1577,7 +1577,7 @@ fr:
       no_stats: Il n'y a pas encore de statistiques.
       pages_count: Pages
       participants_count: Participants
-      participants_count_tooltip: Le nombre d'utilisateurs uniques qui ont interagi dans cet espace en soumettant des propositions, en assistant à des réunions, en votant ou en participant à des discussions.
+      participants_count_tooltip: Le nombre de participants qui ont interagi dans cet espace en soumettant des propositions, en participant à des réunions, en votant ou en participant à des discussions.
       surveys_count: Enquêtes
       users_count: Participants
       users_count_tooltip: Le nombre total d'utilisateurs qui se sont inscrits et ont confirmé leur compte par e-mail.
