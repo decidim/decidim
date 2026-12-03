@@ -55,7 +55,7 @@ module Decidim
           nickname: "",
           confirmed_at: Time.current,
           accepted_tos_version: Time.current,
-          decidim_organization_id: mapped_author.decidim_organization_id
+          decidim_organization_id: dummy_author_organization_id(mapped_author)
         )
       end
 
@@ -83,6 +83,14 @@ module Decidim
         return if !author || !organization
 
         errors.add(:author, :invalid) unless author == organization || (author.respond_to?(:organization) && author.organization == organization)
+      end
+
+      # The dummy author needs an organization. User entities have the
+      # `decidim_organization_id` attribute; other author types, such as
+      # resources (e.g. a meeting), resolve it through their component or
+      # through the record they belong to.
+      def dummy_author_organization_id(mapped_author)
+        mapped_author.try(:decidim_organization_id) || mapped_author.try(:organization)&.id || try(:organization)&.id
       end
     end
   end

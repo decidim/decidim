@@ -28,11 +28,14 @@ module Decidim
     end
 
     def author_is_follower
-      return unless author.is_a?(Decidim::User)
+      return unless decidim_author_type == Decidim::UserBaseEntity.name
       return unless coauthorable.is_a?(Decidim::Followable)
 
-      # The author method can return a dummy user record if the author is not visible.
-      mapped_author = Decidim::User.find(decidim_author_id)
+      # The author method can return a dummy user record if the author is not
+      # visible, so the follow is created from the mapped record instead.
+      mapped_author = Decidim::UserBaseEntity.find(decidim_author_id)
+      return unless mapped_author.is_a?(Decidim::User)
+
       Decidim::Follow.find_or_create_by!(followable: coauthorable, user: mapped_author)
     end
   end
