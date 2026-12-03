@@ -256,8 +256,8 @@ export default class Suggestion {
 
   _boxCommentsCount() {
     return this.suggestionsList.suggestions.
-      filter((suggestion) => suggestion.boxWrapper === this.boxWrapper).
-      reduce((total, suggestion) => total + Number(suggestion.commentsCount || 0), 0);
+      filter((suggestion) => suggestion !== this && suggestion.boxWrapper === this.boxWrapper).
+      reduce((total, suggestion) => total + Number(suggestion.commentsCount || 0), Number(this.commentsCount || 0));
   }
 
   // Link to the dedicated snippet page once the section has too many suggestions for inline comments
