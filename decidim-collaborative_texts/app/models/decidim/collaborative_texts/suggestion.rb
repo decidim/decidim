@@ -9,6 +9,10 @@ module Decidim
       include Decidim::Traceable
       include Decidim::Authorable
 
+      # The keys allowed in a changeset. Shared by the form validation and the
+      # presenter sanitization.
+      CHANGESET_KEYS = %w(original replace firstNode lastNode).freeze
+
       # Upper bounds for participant-supplied suggestions. They keep the
       # render-time sanitization bounded for both new and legacy records.
       MAX_CHANGESET_NODES = 1_000

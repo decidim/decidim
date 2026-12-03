@@ -5,8 +5,6 @@ module Decidim
     class SuggestionForm < Decidim::Form
       include JsonbAttributes
 
-      CHANGESET_KEYS = %w(original replace firstNode lastNode).freeze
-
       mimic :document
 
       # Keep the node identifiers as strings because the client sends them as
@@ -63,7 +61,7 @@ module Decidim
       end
 
       def valid_changeset_shape?(changeset)
-        (changeset.keys - CHANGESET_KEYS).empty? &&
+        (changeset.keys - Suggestion::CHANGESET_KEYS).empty? &&
           %w(original replace).all? do |key|
             !changeset.has_key?(key) || string_array?(changeset[key])
           end
