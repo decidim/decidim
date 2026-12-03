@@ -1742,7 +1742,6 @@ sv:
       no_stats: Det finns ingen statistik ännu.
       pages_count: Sidor
       participants_count: Deltagare
-      participants_count_tooltip: Antalet unika användare som varit aktiva i processen genom att lägga förslag, delta i möten, rösta eller delta i diskussioner.
       surveys_count: Enkäter
       users_count: Deltagare
       users_count_tooltip: Det totala antalet användare som har registrerat sig och bekräftat sitt konto via e-post.
