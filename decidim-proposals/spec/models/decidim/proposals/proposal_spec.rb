@@ -24,6 +24,48 @@ module Decidim
       it { is_expected.to be_versioned }
       it { is_expected.to act_as_paranoid }
 
+      describe "#identities" do
+        let(:meetings_component) { create(:component, manifest_name: :meetings, participatory_space: component.participatory_space) }
+
+        context "when the coauthor is a visible meeting" do
+          let(:meeting) { create(:meeting, component: meetings_component) }
+
+          before do
+            proposal.coauthorships.destroy_all
+            proposal.add_coauthor(meeting)
+          end
+
+          it "returns the meeting as it is" do
+            expect(proposal.identities).to eq([meeting])
+          end
+
+          it "returns the meeting through the coauthorship identity" do
+            expect(proposal.coauthorships.first.identity).to eq(meeting)
+          end
+        end
+
+        context "when the coauthor is a private meeting" do
+          let(:meeting) { create(:meeting, component: meetings_component, private_meeting: true, transparent: false) }
+
+          before do
+            proposal.coauthorships.destroy_all
+          end
+
+          it "does not expose the private meeting as the identity" do
+            proposal.add_coauthor(meeting)
+
+            identity = proposal.identities.first
+            expect(identity).to be_a(Decidim::User)
+            expect(identity.id).to eq(0)
+            expect(identity.decidim_organization_id).to eq(organization.id)
+          end
+
+          it "does not create a follow for the private meeting" do
+            expect { proposal.add_coauthor(meeting) }.not_to change(Decidim::Follow, :count)
+          end
+        end
+      end
+
       describe "query efficiency" do
         def count_queries
           queries = []
