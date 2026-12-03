@@ -832,6 +832,7 @@ fr:
         proposal_meeting: 'Rencontres associées :'
     statistics:
       attendees_count: Participants à la rencontre
+      attendees_count_tooltip: Le nombre total de participants aux réunions tenues dans cet espace participatif.
       meetings_count: Rencontres
       meetings_count_tooltip: Le nombre de rencontres qui ont eu lieu, à la fois en ligne et en présentiel.
       participatory_space_meetings_count: Rencontres
