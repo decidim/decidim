@@ -1732,7 +1732,6 @@ gl:
       no_stats: Aínda non hai estatísticas.
       pages_count: Páxinas
       participants_count: Participantes
-      participants_count_tooltip: O número de persoas participantes únicas que interactuaron neste espazo presentando propostas, asistindo a reunións, votando ou participando en debates.
       surveys_count: Enquisas
       users_count: Participantes
       users_count_tooltip: O número total de persoas participantes que se rexistraron e confirmaron a súa conta por correo electrónico.
