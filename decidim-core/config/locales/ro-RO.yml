@@ -1523,7 +1523,6 @@ ro:
       no_stats: Nu există statistici încă.
       pages_count: Pagini
       participants_count: Participanți
-      participants_count_tooltip: Numărul de utilizatori unici care au interacționat în acest spațiu prin prezentarea de propuneri, participarea la întâlniri, votarea sau participarea la discuții.
       surveys_count: Sondaje
       users_count: Participanți
       users_count_tooltip: Numărul total de utilizatori care s-au înregistrat și și-au confirmat contul prin e-mail.
