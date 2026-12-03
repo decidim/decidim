@@ -162,6 +162,11 @@ en:
         errors:
           blank_changeset: Changeset cannot be blank.
           invalid_nodes: Invalid selected nodes.
+        show:
+          back: Back to the text
+          link: View full interaction
+          original: Original text
+          suggested: Suggested change
     components:
       collaborative_texts:
         actions:
