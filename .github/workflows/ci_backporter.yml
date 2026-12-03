@@ -1,7 +1,23 @@
 name: Backport
 on:
+  # `pull_request_target` is required here: this job writes to the base repository
+  # (it pushes the backport branch and opens the backport PR) with
+  # ACTION_BACKPORTER_PAT, which a fork-triggered `pull_request` run cannot access and
+  # where the GITHUB_TOKEN is read-only.
+  #
+  # No code from the pull request is executed: the checkout below is pinned to the base
+  # branch and the tool comes from RubyGems, so only trusted code runs.
+  #
+  # This justification is what the Actions event policy that allows
+  # `pull_request_target` for this file is based on.
+  #
+  # @see https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target
   pull_request_target:
     types: ["labeled", "unlabeled", "closed"]
+
+permissions:
+  # Least privilege: every write this job performs goes through ACTION_BACKPORTER_PAT.
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -39,6 +55,8 @@ jobs:
         )
       )
     steps:
+      # Trusted code only. Never point this at the pull request head or the fork
+      # repository: with the PAT in this job that turns it into a pwn request.
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -48,12 +66,20 @@ jobs:
         with:
           ruby-version: ${{ env.RUBY_VERSION }}
           bundler-cache: true
-      - run: gem install decidim-maintainers_toolbox
+      # Pinned so whatever RubyGems serves cannot run under the backporter PAT; bump
+      # deliberately. Note that `bundler-cache` can only be restored, never written, on
+      # this event.
+      - run: gem install decidim-maintainers_toolbox -v 0.7.1
         name: Install toolbox
       - run: |
           git config user.name "decidim-bot"
           git config user.email "23476292+decidim-bot@users.noreply.github.com"
         name: Setting git
-      - run: decidim-action-backporter --github-token=${{ secrets.ACTION_BACKPORTER_PAT }} --pull_request_id=${{ github.event.pull_request.number }}
+      # Passed through the environment instead of interpolated into the command line:
+      # the gem builds a `system(...)` call from these values.
+      - run: decidim-action-backporter --github-token="${BACKPORTER_TOKEN}" --pull_request_id="${BACKPORTER_PR_ID}"
         name: Create
         shell: "bash"
+        env:
+          BACKPORTER_TOKEN: ${{ secrets.ACTION_BACKPORTER_PAT }}
+          BACKPORTER_PR_ID: ${{ github.event.pull_request.number }}

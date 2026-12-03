@@ -564,15 +564,15 @@ en:
             no_taxonomy_filters_found: No taxonomy filters found.
             resources_permissions_enabled: Resources permissions enabled
             taxonomy_filters: Select filters for the component
-          step:
+          phase:
             amendment_creation_enabled: Amendment creation enabled
             amendment_promotion_enabled: Amendment promotion enabled
             amendment_reaction_enabled: Amendment reaction enabled
             amendments_visibility: Amendment visibility
             comments_blocked: Comments blocked
-            dummy_step_attribute1: Dummy Step Attribute 1
-            dummy_step_attribute2: Dummy Step Attribute 2
-            dummy_step_translatable_text: Dummy Step Translatable Text
+            dummy_phase_attribute1: Dummy Step Attribute 1
+            dummy_phase_attribute2: Dummy Step Attribute 2
+            dummy_phase_translatable_text: Dummy Step Translatable Text
       pagination:
         page_title: "%{component_name} - Page %{current_page} of %{total_pages}"
     contact: Contact
@@ -1748,7 +1748,7 @@ en:
       no_stats: There are no statistics yet.
       pages_count: Pages
       participants_count: Participants
-      participants_count_tooltip: The number of unique users who have interacted in this space by submitting proposals, attending meetings, voting, or joining discussions.
+      participants_count_tooltip: The number of participants who have interacted in this space by submitting proposals, attending meetings, voting, or joining discussions.
       surveys_count: Surveys
       users_count: Participants
       users_count_tooltip: The total number of users who have signed up and confirmed their account via email.
