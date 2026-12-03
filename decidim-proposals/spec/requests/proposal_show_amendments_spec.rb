@@ -34,7 +34,11 @@ RSpec.describe "Proposal show with amendments" do
     expect(response.parsed_body.css("#amendment-list .card__list").size).to eq(amendments_count)
   end
 
-  it "eager loads the component and the taxonomies for the emendations instead of querying them per emendation" do
+  def preloaded_amendments_queries(queries)
+    queries_for(queries, "decidim_amendments").grep(/IN \(/)
+  end
+
+  it "eager loads the emendation associations the cards render instead of querying them per emendation" do
     create_list(:proposal_amendment, 2, amendable: proposal)
     few_queries = count_queries { render_show(2) }
 
@@ -43,5 +47,11 @@ RSpec.describe "Proposal show with amendments" do
 
     expect(queries_for(many_queries, "decidim_components").size).to eq(queries_for(few_queries, "decidim_components").size)
     expect(queries_for(many_queries, "decidim_taxonomies").size).to eq(queries_for(few_queries, "decidim_taxonomies").size)
+    expect(queries_for(many_queries, "decidim_proposals_proposals").size).to eq(queries_for(few_queries, "decidim_proposals_proposals").size)
+
+    # `Decidim::Amendable#amendment` still resolves the amendment with `find_by`,
+    # which cannot be eager loaded, so only the preloaded association is counted.
+    expect(preloaded_amendments_queries(few_queries).size).to eq(1)
+    expect(preloaded_amendments_queries(many_queries).size).to eq(1)
   end
 end
