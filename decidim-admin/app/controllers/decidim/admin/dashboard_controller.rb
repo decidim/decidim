@@ -28,28 +28,29 @@ module Decidim
                  .order(created_at: :desc)
                  .first(5)
 
-          preload_resource_components(logs)
+          preload_resource_associations(logs)
           logs
         end
       end
 
       # Private: `resource` is a polymorphic association, so Rails cannot eager
-      # load the `component` of the resources together with it, even though the
-      # log presenters need it (and the space and organization behind it) to
-      # build the path to each logged resource. Grouping the loaded resources by
-      # type keeps the loading to one query per resource type instead of one
-      # query per log.
-      def preload_resource_components(logs)
+      # load the associations the log presenters need together with it, even
+      # though they use them to build the path to each logged resource. Grouping
+      # the loaded resources by type keeps the loading to one query per resource
+      # type instead of one query per log.
+      def preload_resource_associations(logs)
         logs.group_by(&:resource_type).each do |resource_type, group|
           klass = resource_type.safe_constantize
-          next unless klass.respond_to?(:reflect_on_association) && klass.reflect_on_association(:component)
+          next unless klass.respond_to?(:reflect_on_association)
 
-          records = group.map(&:resource).compact
-          next if records.empty?
+          associations = []
+          associations << { component: { participatory_space: :organization } } if klass.reflect_on_association(:component)
+          associations.concat(Array(klass.try(:log_resource_associations)))
+          next if associations.empty?
 
           ActiveRecord::Associations::Preloader.new(
-            records:,
-            associations: { component: { participatory_space: :organization } }
+            records: group.map(&:resource).compact,
+            associations:
           ).call
         end
       end
