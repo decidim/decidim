@@ -6,7 +6,7 @@ module Decidim
       include Decidim::FormFactory
       include Decidim::AjaxPermissionHandler
 
-      helper_method :documents, :document
+      helper_method :documents, :document, :suggestion
 
       def index
         enforce_permission_to(:read, :collaborative_text, document:)
@@ -17,8 +17,7 @@ module Decidim
       def show
         enforce_permission_to(:read, :collaborative_text, document:)
 
-        query = { suggestionId: suggestion.id, commentId: params[:commentId] }.compact
-        redirect_to Decidim::ResourceLocatorPresenter.new(document).path(query)
+        return redirect_to_document unless suggestion.comments_page?
       end
 
       def comments
@@ -46,6 +45,11 @@ module Decidim
 
       private
 
+      def redirect_to_document
+        query = { suggestionId: suggestion.id, commentId: params[:commentId] }.compact
+        redirect_to Decidim::ResourceLocatorPresenter.new(document).path(query)
+      end
+
       def suggestions_for(version)
         router = Decidim::EngineRouter.main_proxy(current_component)
 
@@ -53,7 +57,8 @@ module Decidim
           suggestion.presenter.safe_json.merge(
             profileHtml: cell("decidim/author", suggestion.author.presenter).to_s.strip,
             commentableGid: suggestion.to_signed_global_id.to_s,
-            commentsUrl: router.comments_suggestion_path(suggestion)
+            commentsUrl: router.comments_suggestion_path(suggestion),
+            suggestionUrl: router.suggestion_path(suggestion)
           )
         end
       end

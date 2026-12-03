@@ -23,6 +23,18 @@
     }
   }
 
+  &-snippet {
+    @apply bg-gray-5 rounded p-4;
+
+    &-original {
+      @apply text-gray-2 line-through;
+    }
+
+    &-change {
+      @apply border-l-4 border-secondary pl-4;
+    }
+  }
+
   &-hidden:not(&-highlight-shown),
   &-highlight-hidden {
     @apply hidden;

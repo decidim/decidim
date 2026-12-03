@@ -1,0 +1,50 @@
+<% provide(:title, document.title) %>
+
+<% add_decidim_meta_tags(
+  title: document.title,
+  url: suggestion_url(suggestion),
+  resource: document) %>
+
+<%
+  section_suggestions = suggestion.section_suggestions
+%>
+
+<%= render layout: "layouts/decidim/shared/layout_two_col", locals: { columns: 10, large: true, reference: resource_reference(document) } do %>
+  <section class="layout-main__section">
+    <%= link_to document_path(document), class: "button button__sm button__text-secondary" do %>
+      <%= icon "arrow-left-line" %>
+      <span><%= t("decidim.collaborative_texts.suggestions.show.back") %></span>
+    <% end %>
+
+    <h1 class="title-decorator my-12"><%= document.title %></h1>
+
+    <div class="collaborative-texts-snippet">
+      <p class="h6 text-gray-2"><%= t("decidim.collaborative_texts.suggestions.show.original") %></p>
+      <div class="collaborative-texts-snippet-original">
+        <%= collaborative_texts_snippet(suggestion.document_version, section_suggestions) %>
+      </div>
+    </div>
+
+    <% section_suggestions.each do |item| %>
+      <div class="collaborative-texts-snippet-suggestion">
+        <div class="mt-8"><%= cell("decidim/author", item.author.presenter) %></div>
+
+        <% if item.changeset["replace"].present? %>
+          <p class="h6 text-gray-2 mt-4"><%= t("decidim.collaborative_texts.suggestions.show.suggested") %></p>
+          <div class="collaborative-texts-snippet-change">
+            <%= collaborative_texts_suggestion_change(item) %>
+          </div>
+        <% end %>
+
+        <div class="mt-8">
+          <%= cell("decidim/comments/comments", item) %>
+        </div>
+      </div>
+    <% end %>
+  </section>
+<% end %>
+
+<% append_javascript_pack_tag("decidim_emoji") %>
+<% append_javascript_pack_tag("decidim_comments", defer: false) %>
+<% append_stylesheet_pack_tag("decidim_comments") %>
+<% append_stylesheet_pack_tag("decidim_collaborative_texts") %>

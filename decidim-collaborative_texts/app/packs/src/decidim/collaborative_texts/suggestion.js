@@ -1,5 +1,7 @@
 /* eslint-disable max-lines */
 
+const COMMENTS_PAGE_THRESHOLD = 3;
+
 export default class Suggestion {
   constructor(suggestionsList, entry) {
     this.id = entry.id;
@@ -33,6 +35,7 @@ export default class Suggestion {
     this.commentsLoading = false;
     this.commentsRequestId = 0;
     this.commentsUrl = entry.commentsUrl;
+    this.url = entry.suggestionUrl;
     this.commentsComponent = null;
     this.applied = false;
     this.isFirst = false;
@@ -237,14 +240,41 @@ export default class Suggestion {
       }
     }
     this.itemsCounts.forEach((item) => {
-      item.textContent = this.boxItems.childElementCount;
+      item.textContent = this._suggestionsCount();
     });
+    this._updateBoxCommentsLink();
+  }
+
+  _suggestionsCount() {
+    return this.boxItems.querySelectorAll(".collaborative-texts-suggestions-box-item").length;
+  }
+
+  // Link to the dedicated snippet page once the section has too many suggestions for inline comments
+  _updateBoxCommentsLink() {
+    const existing = this.boxItems.querySelector(".button.button__sm.button__text-secondary");
+    if (!this.url || this._suggestionsCount() < COMMENTS_PAGE_THRESHOLD) {
+      if (existing) {
+        existing.remove();
+      }
+      return;
+    }
+
+    const link = existing || window.document.createElement("a");
+    link.className = "button button__sm button__text-secondary";
+    link.href = this.url;
+    link.textContent = this.suggestionsList.i18n.commentsPage;
+    this.boxItems.appendChild(link);
   }
 
   // Only one suggestion can show its comments at a time
   toggleComments() {
     if (this.commentsButton.getAttribute("aria-expanded") === "true") {
       return this.closeComments();
+    }
+
+    if (this.url && this._suggestionsCount() >= COMMENTS_PAGE_THRESHOLD) {
+      window.location.href = this.url;
+      return this;
     }
 
     this.suggestionsList.suggestions.forEach((suggestion) => {

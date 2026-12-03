@@ -11,6 +11,9 @@ module Decidim
       include Decidim::Resourceable
       include Decidim::Comments::Commentable
 
+      # shortcut: the same threshold is checked in suggestion.js, keep them in sync if it changes
+      COMMENTS_PAGE_THRESHOLD = 3
+
       after_save :update_document_counters
 
       enum :status, [:pending, :accepted, :rejected]
@@ -53,6 +56,17 @@ module Decidim
         return Decidim::User.none unless author.is_a?(Decidim::User)
 
         Decidim::User.where(id: author.id)
+      end
+
+      # Suggestions targeting the same section are grouped together in the document view
+      def section_suggestions
+        document_version.suggestions
+                        .where("changeset->>'firstNode' = ?", changeset["firstNode"].to_s)
+                        .order(:created_at, :id)
+      end
+
+      def comments_page?
+        section_suggestions.count >= COMMENTS_PAGE_THRESHOLD
       end
 
       private
