@@ -1721,7 +1721,7 @@ ja:
       no_stats: 統計情報はまだありません。
       pages_count: ページ
       participants_count: 参加者
-      participants_count_tooltip: 提案の提出、会議への参加、投票、ディスカッションへの参加などを通じて、このスペースで何らかのやり取りを行ったユニークユーザーの数です。
+      participants_count_tooltip: 提案の提出、ミーティングへの出席、投票、またはディスカッションへの参加を通じて、このスペースで交流した参加者数。
       surveys_count: 調査
       users_count: 参加者
       users_count_tooltip: メールでアカウントを確認してサインアップを完了したユーザーの総数です。
