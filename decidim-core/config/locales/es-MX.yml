@@ -1742,7 +1742,7 @@ es-MX:
       no_stats: No hay estadísticas aún.
       pages_count: Páginas
       participants_count: Participantes
-      participants_count_tooltip: El número de usuarios únicos que han interactuado en este espacio presentando propuestas, asistiendo a encuentros, dando apoyo a propuestas, votando a proyectos o uniéndose a debates.
+      participants_count_tooltip: El número de participantes que han interactuado en este espacio presentando propuestas, asistiendo a encuentros, dando apoyo a propuestas, votando a proyectos o uniéndose a debates.
       surveys_count: Encuestas
       users_count: Participantes
       users_count_tooltip: El número total de usuarias que se han registrado y confirmado su cuenta por correo electrónico.
