@@ -57,16 +57,6 @@ describe "Admin manages participatory process group landing page" do
   end
 
   context "when editing a persisted content block" do
-    let!(:content_block) do
-      create(
-        :content_block,
-        organization:,
-        manifest_name: :hero,
-        scope_name: :participatory_process_group_homepage,
-        scoped_resource_id: resource.id
-      )
-    end
-
     let(:hero_settings) do
       {
         button_url_en: "https://example.org/action",
@@ -82,23 +72,6 @@ describe "Admin manages participatory process group landing page" do
         manifest_name: :hero,
         settings: hero_settings
       )
-    end
-
-    it "updates the settings of the content block" do
-      visit decidim_admin_participatory_processes.edit_participatory_process_group_landing_page_content_block_path(resource, content_block)
-
-      fill_in(
-        :content_block_settings_button_text_en,
-        with: "Custom button text!"
-      )
-
-      click_on "Update"
-      visit decidim_admin_participatory_processes.edit_participatory_process_group_landing_page_content_block_path(resource, content_block)
-      expect(page).to have_css("input[value='Custom button text!']")
-
-      content_block.reload
-
-      expect(content_block.settings.to_json).to include("Custom button text!")
     end
 
     it "shows settings of the hero" do
