@@ -85,6 +85,19 @@ describe "AddUniqueIndexToDecidimLikes", type: :migration do
         expect { migration.migrate(:up) }.to raise_error(ActiveRecord::StatementInvalid)
         expect(Decidim::Like.where(resource:).count).to eq(2)
       end
+
+      context "when the duplicated likes are gone when repairing the counters" do
+        it "resets the likes counter of the resource to zero" do
+          allow(migration).to receive(:delete_duplicated_likes) do
+            Decidim::Like.where(resource:).delete_all
+            [[resource.class.name, resource.id]]
+          end
+
+          migration.migrate(:up)
+
+          expect(resource.reload.likes_count).to eq(0)
+        end
+      end
     end
 
     context "when there are likes from different authors" do

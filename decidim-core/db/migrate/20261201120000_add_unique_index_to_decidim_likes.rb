@@ -102,17 +102,17 @@ class AddUniqueIndexToDecidimLikes < ActiveRecord::Migration[8.1]
         FOR UPDATE
       SQL
 
+      # Count with a correlated subquery instead of grouping the remaining likes,
+      # so a resource whose likes were all removed concurrently is reset to 0.
       execute <<~SQL.squish
         UPDATE #{quote_table_name(table_name)} AS resources
-        SET likes_count = counted_likes.likes_count
-        FROM (
-          SELECT resource_id, COUNT(*) AS likes_count
+        SET likes_count = (
+          SELECT COUNT(*)
           FROM decidim_likes
-          WHERE resource_type = #{quote(resource_type)}
-            AND resource_id IN (#{quoted_ids})
-          GROUP BY resource_id
-        ) AS counted_likes
-        WHERE resources.id = counted_likes.resource_id
+          WHERE decidim_likes.resource_type = #{quote(resource_type)}
+            AND decidim_likes.resource_id = resources.id
+        )
+        WHERE resources.id IN (#{quoted_ids})
       SQL
     end
   end
