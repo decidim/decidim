@@ -79,6 +79,10 @@ fr-CA:
         password_confirmation: Confirmation du mot de passe
         remember_me: Retenir le mot de passe
     models:
+      decidim:
+        history:
+          one: Historique
+          other: Historique
       decidim/amendment:
         one: Amendement
         other: Amendements
@@ -1466,6 +1470,8 @@ fr-CA:
         success: Cette ressource a été masquée.
       parent_hidden:
         report_details: La ressource parente a été masquée
+    resource:
+      controls_label: Contrôles de la ressource
     resource_autocomplete:
       help: Tapez pour rechercher des propositions
     scopes:
@@ -1571,7 +1577,7 @@ fr-CA:
       no_stats: Il n'y a pas encore de statistiques.
       pages_count: Pages
       participants_count: Participant·e·s
-      participants_count_tooltip: Le nombre d'utilisateurs uniques qui ont interagi dans cet espace en soumettant des propositions, en assistant à des réunions, en votant ou en participant à des discussions.
+      participants_count_tooltip: Le nombre de participants qui ont interagi dans cet espace en soumettant des propositions, en participant à des réunions, en votant ou en participant à des discussions.
       surveys_count: Enquêtes
       users_count: Participant·e·s
       users_count_tooltip: Le nombre total d'utilisateurs qui se sont inscrits et ont confirmé leur compte par e-mail.
