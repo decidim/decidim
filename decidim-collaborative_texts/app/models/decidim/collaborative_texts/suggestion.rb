@@ -14,6 +14,8 @@ module Decidim
       # shortcut: the same threshold is checked in suggestion.js, keep them in sync if it changes
       COMMENTS_PAGE_THRESHOLD = 3
 
+      scope :suggestions_only, -> { where("COALESCE(changeset->>'comment_only', 'false') != 'true'") }
+
       after_save :update_document_counters
 
       enum :status, [:pending, :accepted, :rejected]
@@ -65,15 +67,19 @@ module Decidim
                         .order(:created_at, :id)
       end
 
+      def comment_only?
+        ActiveModel::Type::Boolean.new.cast(changeset["comment_only"])
+      end
+
       def comments_page?
-        section_suggestions.count >= COMMENTS_PAGE_THRESHOLD
+        section_suggestions.suggestions_only.count >= COMMENTS_PAGE_THRESHOLD
       end
 
       private
 
       def update_document_counters
         # Increment the counter cache for the document
-        document.update_column(:suggestions_count, document.suggestions.count) # rubocop:disable Rails/SkipsModelValidations
+        document.update_column(:suggestions_count, document.suggestions.suggestions_only.count) # rubocop:disable Rails/SkipsModelValidations
       end
     end
   end

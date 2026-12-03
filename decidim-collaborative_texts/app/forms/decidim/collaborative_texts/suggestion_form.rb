@@ -11,7 +11,8 @@ module Decidim
         [:original, Array[String]],
         [:replace, Array[String]],
         [:firstNode, Integer],
-        [:lastNode, Integer]
+        [:lastNode, Integer],
+        [:comment_only, Boolean]
       ]
       attribute :status, String, default: "pending"
       attribute :document_id, Integer

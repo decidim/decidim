@@ -66,6 +66,7 @@ Decidim.register_component(:collaborative_texts) do |component|
       documents_constraint[:id] = resource_id if resource_id.present?
 
       Decidim::CollaborativeTexts::Suggestion
+        .suggestions_only
         .joins(:document)
         .where(decidim_collaborative_texts_documents: documents_constraint)
         .includes(:document_version, document: [:component])

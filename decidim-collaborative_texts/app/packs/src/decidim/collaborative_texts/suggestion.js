@@ -273,7 +273,7 @@ export default class Suggestion {
     }
 
     if (this.url && this._suggestionsCount() >= COMMENTS_PAGE_THRESHOLD) {
-      window.location.href = this.url;
+      window.location.href = `${this.url}?tab=comments`;
       return this;
     }
 

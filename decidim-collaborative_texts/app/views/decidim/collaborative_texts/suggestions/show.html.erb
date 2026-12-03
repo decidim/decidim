@@ -7,6 +7,8 @@
 
 <%
   section_suggestions = suggestion.section_suggestions
+  suggestion_threads = section_suggestions.suggestions_only
+  comments_tab = params[:tab] == "comments"
 %>
 
 <%= render layout: "layouts/decidim/shared/layout_two_col", locals: { columns: 10, large: true, reference: resource_reference(document) } do %>
@@ -25,22 +27,27 @@
       </div>
     </div>
 
-    <% section_suggestions.each do |item| %>
-      <div class="collaborative-texts-snippet-suggestion">
-        <div class="mt-8"><%= cell("decidim/author", item.author.presenter) %></div>
+    <div class="layout-main__section" data-controller="accordion" data-multiselectable="false" data-collapsible="false">
+      <ul class="tab-x-container tabs-2 py-5">
+        <li>
+          <button type="button" id="trigger-suggestions" class="tab-x" data-controls="panel-suggestions" data-open="<%= "true" unless comments_tab %>">
+            <%= icon "edit-line", class: "text-gray fill-current" %><%= t("decidim.collaborative_texts.suggestions.show.suggestions") %>
+          </button>
+        </li>
+        <li>
+          <button type="button" id="trigger-comments" class="tab-x" data-controls="panel-comments" data-open="<%= "true" if comments_tab %>">
+            <%= icon "chat-1-line", class: "text-gray fill-current" %><%= t("decidim.collaborative_texts.suggestions.show.comments") %>
+          </button>
+        </li>
+      </ul>
 
-        <% if item.changeset["replace"].present? %>
-          <p class="h6 text-gray-2 mt-4"><%= t("decidim.collaborative_texts.suggestions.show.suggested") %></p>
-          <div class="collaborative-texts-snippet-change">
-            <%= collaborative_texts_suggestion_change(item) %>
-          </div>
-        <% end %>
-
-        <div class="mt-8">
-          <%= cell("decidim/comments/comments", item) %>
-        </div>
+      <div id="panel-suggestions" class="py-8">
+        <%= render "decidim/collaborative_texts/suggestions/suggestions_panel", section_suggestions: suggestion_threads, suggestion: %>
       </div>
-    <% end %>
+      <div id="panel-comments" class="py-8">
+        <%= cell("decidim/comments/comments", suggestion) %>
+      </div>
+    </div>
   </section>
 <% end %>
 

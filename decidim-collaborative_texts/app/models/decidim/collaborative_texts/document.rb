@@ -98,7 +98,7 @@ module Decidim
       end
 
       def has_suggestions?
-        current_version.suggestions.any?
+        current_version.suggestions.suggestions_only.any?
       end
 
       def suggestions_enabled?

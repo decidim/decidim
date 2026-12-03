@@ -17,7 +17,7 @@ module Decidim
       def show
         enforce_permission_to(:read, :collaborative_text, document:)
 
-        return redirect_to_document unless suggestion.comments_page?
+        return redirect_to_document unless params[:full] || suggestion.comments_page?
       end
 
       def comments
@@ -31,8 +31,11 @@ module Decidim
         @form = form(SuggestionForm).from_params(params)
 
         CreateSuggestion.call(@form) do
-          on(:ok) do
-            render json: { message: I18n.t("suggestions.create.success", scope: "decidim.collaborative_texts") }
+          on(:ok) do |created|
+            render json: {
+              message: I18n.t("suggestions.create.success", scope: "decidim.collaborative_texts"),
+              url: Decidim::EngineRouter.main_proxy(current_component).suggestion_path(created)
+            }
           end
 
           on(:invalid) do
@@ -53,7 +56,7 @@ module Decidim
       def suggestions_for(version)
         router = Decidim::EngineRouter.main_proxy(current_component)
 
-        version.suggestions.includes(author: [:organization, { avatar_attachment: :blob }]).map do |suggestion|
+        version.suggestions.suggestions_only.includes(author: [:organization, { avatar_attachment: :blob }]).map do |suggestion|
           suggestion.presenter.safe_json.merge(
             profileHtml: cell("decidim/author", suggestion.author.presenter).to_s.strip,
             commentableGid: suggestion.to_signed_global_id.to_s,

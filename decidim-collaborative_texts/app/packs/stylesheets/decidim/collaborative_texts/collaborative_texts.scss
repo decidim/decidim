@@ -35,6 +35,14 @@
     }
   }
 
+  &-interaction-suggestion {
+    @apply block bg-gray-5 rounded p-4;
+
+    &.is-selected {
+      @apply outline outline-2 outline-secondary;
+    }
+  }
+
   &-hidden:not(&-highlight-shown),
   &-highlight-hidden {
     @apply hidden;
@@ -333,5 +341,17 @@
         }
       }
     }
+  }
+}
+
+.collaborative-texts-tooltip-actions {
+  @apply flex items-center gap-2;
+
+  button {
+    @apply inline-flex items-center gap-1 cursor-pointer hover:underline;
+  }
+
+  svg {
+    @apply fill-current;
   }
 }
