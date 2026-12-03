@@ -1739,7 +1739,7 @@ ca-IT:
       no_stats: Encara no hi ha estadístiques.
       pages_count: Pàgines
       participants_count: Participants
-      participants_count_tooltip: El nombre d'usuàries úniques que han interactuat en aquest espai presentant propostes, assistint a trobades, donant suport a propostes, votant projectes o unint-se a debats.
+      participants_count_tooltip: El nombre de participants que han interactuat en aquest espai presentant propostes, assistint a trobades, donant suport a propostes, votant projectes o unint-se a debats.
       surveys_count: Enquestes
       users_count: Participants
       users_count_tooltip: El nombre total d'usuàries que s'han registrat i confirmat el vostre compte per correu electrònic.
