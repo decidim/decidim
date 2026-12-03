@@ -1743,7 +1743,6 @@ de:
       no_stats: Es gibt noch keine Statistiken.
       pages_count: Seiten
       participants_count: Teilnehmer
-      participants_count_tooltip: Die Anzahl der eindeutigen Benutzenden, die sich innerhalb dieses Raums eingebracht haben, indem sie Vorschläge eingereicht oder an Meetings, Abstimmungen oder Diskussionen teilgenommen haben.
       surveys_count: Umfragen
       users_count: Benutzer
       users_count_tooltip: Die Gesamtzahl der Benutzenden, die sich angemeldet und ihr Konto per E-Mail bestätigt haben.
