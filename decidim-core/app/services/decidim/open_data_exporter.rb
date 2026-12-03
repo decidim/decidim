@@ -28,104 +28,88 @@ module Decidim
     def export
       dirname = File.dirname(path)
       FileUtils.mkdir_p(dirname) unless File.directory?(dirname)
+
       if resource.nil?
-        File.binwrite(path, data_for_all_resources)
+        write_all_resources
       else
-        File.write(path, data_for_resource(resource))
+        File.open(path, "wb") { |file| csv_for_resource(resource).write_to(file) }
       end
+
+      File.size(path)
     end
 
     private
 
-    def data_for_all_resources
-      buffer = Zip::OutputStream.write_buffer do |out|
-        core_data_manifests.each do |manifest|
-          add_file_to_output(out, format(FILE_NAME_PATTERN, { host: organization.host, entity: manifest.name }), data_for_core(manifest).read)
-        end
-        open_data_component_manifests.each do |manifest|
-          add_file_to_output(out, format(FILE_NAME_PATTERN, { host: organization.host, entity: manifest.name }), data_for_component(manifest).read)
-        end
-        open_data_participatory_space_manifests.each do |manifest|
-          add_file_to_output(out, format(FILE_NAME_PATTERN, { host: organization.host, entity: manifest.name }), data_for_participatory_space(manifest).read)
-        end
+    def write_all_resources
+      Zip::OutputStream.open(path) do |zip|
+        core_data_manifests.each { |manifest| write_entry(zip, manifest, csv_for_core(manifest)) }
+        open_data_component_manifests.each { |manifest| write_entry(zip, manifest, csv_for_component(manifest)) }
+        open_data_participatory_space_manifests.each { |manifest| write_entry(zip, manifest, csv_for_participatory_space(manifest)) }
 
-        add_file_to_output(out, "README.md", readme)
-        add_file_to_output(out, "LICENSE.md", license)
+        zip.put_next_entry("README.md")
+        zip << readme
+        zip.put_next_entry("LICENSE.md")
+        zip << license
       end
-
-      buffer.string
     end
 
-    def data_for_core(export_manifest)
-      collection = export_manifest.collection.call(organization)
-      exporter = Decidim::Exporters::CSV.new(collection, export_manifest.serializer)
-
-      get_help_definition(:core, exporter, export_manifest, collection.count) unless collection.empty?
-
-      exporter.export
+    def write_entry(zip, manifest, csv)
+      zip.put_next_entry(format(Decidim::OpenDataExporter::FILE_NAME_PATTERN, { host: organization.host, entity: manifest.name }))
+      csv.write_to(zip)
     end
 
-    def data_for_resource(resource)
+    def csv_for_resource(resource)
       export_manifest = (core_data_manifests + open_data_component_manifests + open_data_participatory_space_manifests)
-                        .select { |manifest| manifest.name == resource.to_sym }.first
+                        .find { |manifest| manifest.name == resource.to_sym }
 
       case export_manifest.respond_to?(:manifest) && export_manifest.manifest
       when Decidim::ComponentManifest
-        data_for_component(export_manifest).read
+        csv_for_component(export_manifest)
       when Decidim::ParticipatorySpaceManifest
-        data_for_participatory_space(export_manifest).read
+        csv_for_participatory_space(export_manifest)
       else
-        data_for_core(export_manifest).read
+        csv_for_core(export_manifest)
       end
     end
 
-    def data_for_component(export_manifest, col_sep = Decidim.default_csv_col_sep)
-      headers = []
-      collection = []
+    def csv_for_core(export_manifest)
+      csv = Decidim::Exporters::StreamingCSV.new(export_manifest.serializer)
+      ActiveRecord::Base.uncached { csv.add(export_manifest.collection.call(organization)) }
+
+      register_help_definition(:core, csv, export_manifest)
+    end
+
+    def csv_for_component(export_manifest)
+      csv = Decidim::Exporters::StreamingCSV.new(open_data_serializer_for(export_manifest))
       ActiveRecord::Base.uncached do
         components.where(manifest_name: export_manifest.manifest.name).includes(:participatory_space).unscope(:order).find_each do |component|
-          export_manifest.collection.call(component).find_in_batches(batch_size: 100) do |batch|
-            serializer = export_manifest.open_data_serializer.nil? ? export_manifest.serializer : export_manifest.open_data_serializer
-            exporter = Decidim::Exporters::CSV.new(batch, serializer)
-            headers.push(*exporter.headers)
-            exported = exporter.export
-            tmpdir = Dir::Tmpname.create(export_manifest.name.to_s) do
-              # just get an empty file name
-            end
-            filename = File.join(tmpdir, "#{component.id}.csv")
-            Dir.mkdir(tmpdir)
-            File.write(filename, exported.read)
-
-            collection.push(filename)
-
-            collection_count = exported.read.split("\n").count - 1
-            get_help_definition(:components, exporter, export_manifest, collection_count) unless collection.empty?
-          end
+          csv.add(export_manifest.collection.call(component))
         end
       end
 
-      headers.uniq!
-
-      data = CSV.generate_line(headers, col_sep:)
-      collection.each do |content|
-        CSV.foreach(content, headers: true, col_sep:) do |row|
-          data << CSV.generate_line(row.values_at(*headers), col_sep:)
-        end
-        File.unlink(content)
-      end
-      Decidim::Exporters::ExportData.new(data, "csv")
+      register_help_definition(:components, csv, export_manifest)
     end
 
-    def data_for_participatory_space(export_manifest)
-      collection = participatory_spaces.filter { |space| space.manifest.name == export_manifest.manifest.name }.flat_map do |participatory_space|
-        export_manifest.collection.call(participatory_space, nil)
+    def csv_for_participatory_space(export_manifest)
+      csv = Decidim::Exporters::StreamingCSV.new(open_data_serializer_for(export_manifest))
+      ActiveRecord::Base.uncached do
+        participatory_spaces.each do |participatory_space|
+          next unless participatory_space.manifest.name == export_manifest.manifest.name
+
+          csv.add(export_manifest.collection.call(participatory_space, nil))
+        end
       end
 
-      serializer = export_manifest.open_data_serializer.nil? ? export_manifest.serializer : export_manifest.open_data_serializer
-      exporter = Decidim::Exporters::CSV.new(collection, serializer)
-      get_help_definition(:spaces, exporter, export_manifest, collection.count) unless collection.empty?
+      register_help_definition(:spaces, csv, export_manifest)
+    end
 
-      exporter.export
+    def open_data_serializer_for(export_manifest)
+      export_manifest.open_data_serializer.nil? ? export_manifest.serializer : export_manifest.open_data_serializer
+    end
+
+    def register_help_definition(manifest_type, csv, export_manifest)
+      get_help_definition(manifest_type, csv, export_manifest, csv.count) if csv.count.positive?
+      csv
     end
 
     def get_help_definition(manifest_type, exporter, export_manifest, collection_count)
@@ -212,11 +196,6 @@ module Decidim
       license_file << I18n.t("body_1_html", scope: "decidim.open_data.index.license", organization_name: translated_attribute(organization.name), link_database:, link_contents:)
 
       license_file
-    end
-
-    def add_file_to_output(output, file_name, string)
-      output.put_next_entry(file_name)
-      output.write string
     end
 
     def core_data_manifests
