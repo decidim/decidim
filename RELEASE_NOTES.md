@@ -131,7 +131,7 @@ You can read more about this change on PR [#17933](https://github.com/decidim/de
 
 You can read more about this change on PR [#XXXX](https://github.com/decidim/decidim/pull/XXXX).
 
-### 2.6. Proposal states renamed to proposal statuses
+### 2.7. Proposal states renamed to proposal statuses
 
 Proposals now use "status"/"statuses" instead of "state"/"states".
 
