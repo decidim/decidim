@@ -267,6 +267,7 @@ module Decidim
       # path URL is requested or if the asset variant has not been processed yet
       # and is not therefore yet stored at the storage service.
       #
+      # @param options [Hash] Options for building the URL
       # @return [String] The representation URL for the image variant
       def representation_url(**options)
         return rails_representation_url(**options) if options[:only_path] || remote?
@@ -286,22 +287,31 @@ module Decidim
           # to be served through the Rails variant or representation URL.
           ensure_current_host(**options) if !disk_service? && !asset_exist?
 
-          # In case the representation has not been processed yet, it may not have
-          # a representation URL yet and it therefore needs to be served through
-          # the local representation URL for the first time (or until it has been
-          # processed).
-          if options[:host]
-            rails_representation_url(**options)
-          elsif current_host_available?
-            # The `.except(:host)` part is to prevent `host: nil` overriding the
-            # current URL options.
-            opts = { **ActiveStorage::Current.url_options, **options.except(:host) }
-            variant_url(**opts) || rails_representation_url(**opts)
-          else
-            representation_url(**options, only_path: true)
-          end
+          resolve_representation_url(**options)
         ensure
           ActiveStorage::Current.url_options = orig_url_options
+        end
+      end
+
+      # Resolves the representation URL for the `representation_url` method.
+      # Separated to avoid making the `representation_url` method too complex.
+      #
+      # @param options [Hash] Options for building the URL
+      # @return [String] The representation URL for the image variant
+      def resolve_representation_url(**options)
+        # In case the representation has not been processed yet, it may not have
+        # a representation URL yet and it therefore needs to be served through
+        # the local representation URL for the first time (or until it has been
+        # processed).
+        if options[:host]
+          rails_representation_url(**options)
+        elsif current_host_available?
+          # The `.except(:host)` part is to prevent `host: nil` overriding the
+          # current URL options.
+          opts = { **ActiveStorage::Current.url_options, **options.except(:host) }
+          variant_url(**opts) || rails_representation_url(**opts)
+        else
+          representation_url(**options, only_path: true)
         end
       end
 
