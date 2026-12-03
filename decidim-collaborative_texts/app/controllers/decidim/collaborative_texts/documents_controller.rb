@@ -44,11 +44,20 @@ module Decidim
 
       # Returns the component documents with the associations the views render
       # eager loaded, so each card and author cell does not query them per record.
+      # The avatar URL resolves the blob's attachments and the record they belong to,
+      # so they are preloaded together with the avatar.
       def document_collection
         collection = Document.includes(
           :component,
           :document_versions,
-          { coauthorships: { author: [:organization, { avatar_attachment: :blob }] } }
+          {
+            coauthorships: {
+              author: [
+                :organization,
+                { avatar_attachment: { blob: { attachments: :record } } }
+              ]
+            }
+          }
         ).where(component: current_component)
         current_user&.admin? ? collection : collection.published
       end
