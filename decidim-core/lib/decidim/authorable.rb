@@ -55,7 +55,7 @@ module Decidim
           nickname: "",
           confirmed_at: Time.current,
           accepted_tos_version: Time.current,
-          decidim_organization_id: dummy_author_organization_id(mapped_author)
+          decidim_organization_id: author_organization_id(mapped_author)
         )
       end
 
@@ -89,7 +89,7 @@ module Decidim
       # `decidim_organization_id` attribute; other author types, such as
       # resources (e.g. a meeting), resolve it through their component or
       # through the record they belong to.
-      def dummy_author_organization_id(mapped_author)
+      def author_organization_id(mapped_author)
         mapped_author.try(:decidim_organization_id) || mapped_author.try(:organization)&.id || try(:organization)&.id
       end
     end
