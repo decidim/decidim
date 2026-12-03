@@ -34,6 +34,20 @@ module Decidim
         expect(link.at_css(".editor-mention span").text).to eq(title.to_s)
       end
 
+      context "when the proposal no longer exists and plain text is rendered" do
+        subject { renderer.render(plain: true) }
+
+        before { proposal.really_destroy! }
+
+        it "removes the Global ID" do
+          expect(subject).to eq("<p></p>")
+        end
+
+        it "does not raise an exception" do
+          expect { renderer.render(plain: true) }.not_to raise_error
+        end
+      end
+
       context "when using URLs in the editor" do
         let(:content) do
           <<~HTML.squish
