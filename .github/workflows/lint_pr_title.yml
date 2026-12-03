@@ -1,0 +1,33 @@
+name: "[CI] Lint PR title"
+on:
+  # `pull_request` is enough for this job: it only reads the PR title and posts a
+  # check, so it does not need the privileged token or secrets that
+  # `pull_request_target` grants. Keeping it here keeps the workflow that must write
+  # labels as small as possible.
+  pull_request:
+    branches-ignore:
+      - "chore/l10n*"
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check_title:
+    name: Check PR title
+    runs-on: ubuntu-24.04
+    steps:
+      # Pinned to the commit `@master` currently points at, so the action cannot change
+      # under this workflow (latest tag is v1.0.2, master is one commit ahead of it).
+      - uses: deepakputhraya/action-pr-title@077bddd7bdabd0d2b1b25ed0754c7e62e184d7ee
+        with:
+          disallowed_prefixes: "feat/,feature/,fix/,chore/,build/,ci/,refactor/,docs/,wip/,fix:"
+          prefix_case_sensitive: false
+          regex: "^[A-Z].+"
+          min_length: 5
+          max_length: 100
