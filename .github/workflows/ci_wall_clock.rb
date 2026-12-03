@@ -126,7 +126,7 @@ abort "No completed jobs found." if rows.empty?
 
 starts = rows.map { |row| row[:start] }
 ends = rows.map { |row| row[:end] }
-run_creates = all_runs.filter_map { |run| parse_ts(run["created_at"]) }
+run_creates = runs.filter_map { |run| parse_ts(run["created_at"]) }
 
 wall = minutes_between(starts.min, ends.max)
 commit_to_done = minutes_between(run_creates.min, ends.max)
