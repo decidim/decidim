@@ -7,24 +7,25 @@ bg:
         decidim_scope_id: Сфера
         has_address: Има адрес
         scope_id: Обхват
-        state: Състояние
+        status: Статус
         title: Заглавие
       proposal:
         address: Адрес
         answer: Отговор
         answered_at: Отговорено като
         body: Основен текст
+        decidim_proposals_proposal_status_id: Статус
         decidim_scope_id: Сфера
         has_address: Има адрес
         scope_id: Обхват
-        state: Състояние
+        status: Статус
         title: Заглавие
       proposal_answer:
         answer: Отговор
         cost: Разход
         cost_report: Доклад за разходите
         execution_period: Период на изпълнение
-      proposal_state:
+      proposal_status:
         announcement_title: Заглавие на отговора
         bg_color: Цвят на фона
         colors:
@@ -92,20 +93,17 @@ bg:
             values:
               'false': Предложения
               'true': Изменения
-          state_eq:
+          proposal_status_id_eq:
+            label: Статус
+          status_eq:
+            label: Статус
             values:
-              accepted: Прието
-              evaluating: Оценяване
-              not_answered: Не отговорено
               published: Публикувано
-              rejected: Отхвърлено
               validating: Техническа проверка
-              withdrawn: Оттеглено
-          with_any_state:
+          with_any_status:
             label: Отговорено
             values:
-              state_not_published: Не отговорено
-              state_published: Отговорено
+              status_published: Отговорено
     components:
       proposals:
         actions:
@@ -223,17 +221,9 @@ bg:
           email_subject: Ново предложение „%{resource_title}“ беше добавено в(ъв) %{participatory_space_title}
           notification_title: Предложениетоl <a href="%{resource_path}">%{resource_title}</a> е добавено към %{participatory_space_title} от %{author}.
           notification_title_official: Официалното предложение <a href="%{resource_path}">%{resource_title}</a> е добавено към %{participatory_space_title}.
-        proposal_state_changed:
-          affected_user:
-            email_intro: 'Предложението „%{resource_title}“ беше отхвърлено. Можете да прочетете отговора на тази страница:'
-            email_outro: Получавате това известие, защото сте автор на %{resource_title}".
-            email_subject: Вашето предложение е променило състоянието си
-            notification_title: Вашето предложение <a href="%{resource_path}">%{resource_title}</a> промени състоянието си на „%{state}“.
+        proposal_status_changed:
           follower:
-            email_intro: 'Предложението „%{resource_title}“ промени състоянието си на „%{state}“. Можете да прочетете отговора на тази страница:'
             email_outro: Получавате това известие, защото следвате "%{resource_title}". Може да премахнете следването чрез предната връзка.
-            email_subject: Предложение, което следвате, е променило състоянието си (%{state})
-            notification_title: Вашето предложение <a href="%{resource_path}">%{resource_title}</a> промени състоянието си на „%{state}“.
         voting_enabled:
           email_intro: 'Можете да гласувате за предложения в %{participatory_space_title}! Започнете да участвате в тази страница:'
           email_outro: Получавате това известие, защото следвате %{participatory_space_title}. Може да прекратите известията чрез предходния линк.
@@ -280,13 +270,11 @@ bg:
     proposals:
       actions:
         answer_proposal: Отговор на предложение
-        delete_proposal_state_confirm: Сигурен ли сте че искате да изтриете това състояние?
-        destroy: Изтрий състояние
         edit_proposal: Редактиране на предложение
-        edit_proposal_state: Редактиране на състояние
+        edit_proposal_status: Редактирай на статуса
         import: Импортиране на предложения от друг компонент
         new: Ново предложение
-        new_proposal_state: Нов статус
+        new_proposal_status: Нов статус
         participatory_texts: Текстове на участници
         show: Показване на предложението
         title: Активности
@@ -358,21 +346,14 @@ bg:
             note: Бележка
             submit: Подаване
           title: Лични бележки
-        proposal_states:
+        proposal_statuses:
           create:
-            error: Грешка при създаване на състоянието
             success: Статусът е създаден успешно
           destroy:
             success: Статусът е изтрит успешно
           edit:
             title: Редактирай на статуса
-            update: Актуализация
-          form:
-            preview: Преглед
-          index:
-            title: Статуси
           new:
-            create: Създаване
             title: Нов статус
           update:
             error: Грешка при актуализиране на статуса
@@ -451,9 +432,6 @@ bg:
           meetings: Срещи
           official: Официално
           participants: Участници
-        filter_state_values:
-          all: Всички
-          not_answered: Не отговорено
         filter_type_values:
           all: Всички
           amendments: Изменения
@@ -479,10 +457,10 @@ bg:
             official_proposal: Официално предложение
             published_answer: Публикуван отговор
             published_at: Публикувано на
-            state: Статус
+            status: Статус
             title: Заглавие
             votes: Гласове
-        proposal_state:
+        proposal_status:
           css_class: CSS-клас
           title: Статус
       new:
@@ -518,7 +496,7 @@ bg:
           related_to: Свързано с
           scope: Обхват
           search: Търсене
-          state: Статус
+          status: Статус
           type: Тип
           voted: Гласувано
         index:
