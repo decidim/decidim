@@ -5,7 +5,6 @@ eu:
         description: Deskribapena
         title: Izenburua
         total_budget: Aurrekontua guztira
-        weight: Kokapenaren hurrenkera
       pabulib_rules:
         equalshares:
           help: Akzio Berdinen Metodo (MEES) amaierarik gabe. EAetan, boto-emaile bakoitza aurrekontuaren zati birtual berdinarekin hasten da, eta proiektu bat hautatzen da bere aldekoek elkarrekin ordaindu dezaketenean.
@@ -208,7 +207,6 @@ eu:
             actions: Ekintzak
             cancel: Ezeztatu
             change_budget: Aldatu aurrekontua
-            change_selected: Aldatu hautatutako egoera
             change_taxonomies: Aldatu taxonomiak
             deselect_implementation: Gauzatzekoetatik ezabatu
             finished_orders: Amaitutako babesak
@@ -238,7 +236,6 @@ eu:
               selected: 'Proiektu hauek jada hautatuak izan ziren martxan jartzeko: %{errored}.'
               unselected: 'Proiektu horiek dagoeneko ez ziren aukeratu inplementaziotik: %{errored}.'
             select_a_project: Mesedez, hautatu proiektu bat.
-            select_a_selection: Mesedez, hautatu ezarpen-egoera bat.
             success:
               selected: "Proiektu hauek arrakastaz\nProiektu hauek zuzen aukeratu dira inplementatzeko: %{successful}."
               unselected: 'Proiektu hauek inplementaziotik zuzen ezabatu dira: %{successful}.'
@@ -256,8 +253,6 @@ eu:
             default_budget: Aurrekontu lehenetsia
             no_components: Ez dago proposamen osagairik parte hartzeko espazio honetan proposamenak proiektuetara inportatzeko.
             origin_component_id: Jatorrizko osagaia
-            proposal_states: Proposamenen egoera
-            proposal_states_help: Hautatu proposamen-egoera bat edo gehiago, proiektuetara inportatzeko. Bat ere hautatzen ez baduzu, osagai honetako beste aurrekontu batzuetan inportatu ez diren argitaratutako proposamen guztiak inportatuko dituzu.
             select_component: Mesedez, osagaia hautatu
             title: Inportatu proiektuetarako proposamenak
         reminders:
