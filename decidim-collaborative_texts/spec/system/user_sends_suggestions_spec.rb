@@ -140,10 +140,10 @@ describe "User adds suggestions" do
           find(".collaborative-texts-editor-container").send_keys("Edited ")
 
           click_on "Suggest changes"
-          boxes = page.all(".collaborative-texts-suggestions-box")
-          expect(boxes.count).to eq 2
+          expect(page).to have_css(".collaborative-texts-suggestions-box", count: 2)
           expect(page).to have_text("1 suggestions", count: 2)
 
+          boxes = page.all(".collaborative-texts-suggestions-box")
           boxes.each { |box| box.find("button[data-controls]").click }
 
           expect(page).to have_text("Edited Second paragraph", count: 1)

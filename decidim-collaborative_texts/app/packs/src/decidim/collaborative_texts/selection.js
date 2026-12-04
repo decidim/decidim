@@ -123,8 +123,8 @@ class Selection {
       if (!this.tooltipController) {
         return;
       }
-      this.tooltipController.showTooltip();
       this._bindTooltipActions(this.tooltipController.tooltip);
+      this.tooltipController.showTooltip();
     });
 
     return this;
@@ -138,10 +138,10 @@ class Selection {
     }
 
     if (this._relatedSuggestion()) {
-      suggestionButton.classList.add("hidden");
+      suggestionButton.remove();
       const separator = tooltip.querySelector(".collaborative-texts-tooltip-separator");
       if (separator) {
-        separator.classList.add("hidden");
+        separator.remove();
       }
     }
 
