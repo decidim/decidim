@@ -5,7 +5,6 @@ ca-IT:
         description: Descripció
         title: Títol
         total_budget: Pressupost total
-        weight: Ordre de posició
       pabulib_rules:
         equalshares:
           help: Mètode de Equal Shares (MES), repartiment equitatiu sense finalització. En el MES, cada votant inicia amb una quota virtual igual del pressupost, i un projecte s'aprova quan els seus partidaris tenen fons suficients per pagar-lo conjuntament.
@@ -257,8 +256,8 @@ ca-IT:
             default_budget: Pressupost per defecte
             no_components: No hi ha cap component de propostes en aquest espai de participació des del que importar les propostes a projectes.
             origin_component_id: Component d'origen
-            proposal_states: Estats de resposta a la proposta
-            proposal_states_help: Selecciona un o més estats de resposta de les propostes a importar com a projectes. Si no seleccioneu cap estat de resposta, s'importaran totes les propostes publicades que encara no hagin estat importades a altres pressupostos d'aquest mateix component.
+            proposal_statuses: Estats de les propostes
+            proposal_statuses_help: Selecciona un o més estats de les propostes a importar com a projectes. Si no seleccioneu cap estat de resposta, s'importaran totes les propostes publicades que encara no hagin estat importades a altres pressupostos d'aquest mateix component.
             select_component: Selecciona un component
             title: Importa propostes a projectes
         reminders:
@@ -492,10 +491,14 @@ ca-IT:
               all: 'Votar a tots: permet a les participants votar a tots els pressupostos.'
               one: 'Votar a un: permet a les participants votar a qualsevol pressupost, però només a un.'
           phase:
+            announcement: Anunci/Avís
             comments_blocked: Comentaris bloquejats
             highlighted_heading: Capçalera destacada
+            landing_page_content: Pàgina d'inici dels pressupostos
             list_heading: Títol de la llista
+            more_information_modal: Finestra modal de "Més informació"
             show_votes: Mostra els suports
+            title: Títol
             votes: Votació
             votes_choices:
               disabled: Votació inhabilitada
