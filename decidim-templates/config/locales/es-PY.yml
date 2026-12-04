@@ -71,8 +71,8 @@ es-PY:
           index:
             component_constraint: Añadir restricción
             confirm_delete: '¿Seguro que quieres eliminar esta plantilla?'
-            missing_state: Falta el estado
-            proposal_state_id: Estado interno
+            missing_status: Falta el estado
+            proposal_status_id: Estado interno
             title: Respuestas a propuestas
           new:
             title: Nueva plantilla de respuesta a propuesta
