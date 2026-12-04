@@ -68,7 +68,7 @@ hu:
             values:
               accepted: Elfogadva
               evaluating: Értékelés
-              not_answered: Megválaszolatlan
+              not_answered: Nem megválaszolt
               published: Közzétéve
               rejected: Elutasítva
               validating: Műszaki érvényesítés
@@ -76,7 +76,7 @@ hu:
           with_any_state:
             label: Megválaszolt
             values:
-              state_not_published: Megválaszolatlan
+              state_not_published: Nem megválaszolt
               state_published: Megválaszolt
     components:
       proposals:
@@ -178,6 +178,12 @@ hu:
           email_subject: Új javaslat "%{resource_title}" hozzáadva az %{participatory_space_title}
           notification_title: 'A(z) <a href="%{resource_path}">%{resource_title}</a> című javaslat hozzáadva ehhez: %{participatory_space_title}.'
           notification_title_official: 'A(z) <a href="%{resource_path}">%{resource_title}</a> című hivatalos javaslat hozzáadva ehhez: %{participatory_space_title}.'
+        proposal_state_changed:
+          affected_user:
+            email_outro: Ezt az értesítést megkapta, mert a "%{resource_title}" szerzője.
+        proposal_state_changed_for_authors:
+          affected_user:
+            email_outro: Ezt az értesítést megkapta, mert a "%{resource_title}" szerzője.
         voting_enabled:
           email_intro: 'Szavazhatsz a javaslatokról itt: %{participatory_space_title}! Láss munkának ezen az oldalon:'
           email_outro: 'Ezt az értesítést azért kaptad, mert ezt követed: "%{participatory_space_title}". Az értesítéseket a következő linkre kattintva kapcsolhatod ki.'
@@ -286,8 +292,12 @@ hu:
         proposal_states:
           create:
             success: Állapot frissítése sikeresen
+          edit:
+            update: frissítés
+          form:
+            preview: Előnézet
           new:
-            create: Létrehoz
+            create: Létrehozás
         proposals:
           answer:
             success: Javaslat megválaszolása sikeres.
