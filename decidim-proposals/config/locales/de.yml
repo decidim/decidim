@@ -131,7 +131,7 @@ de:
             label: Status
             values:
               accepted: Angenommen
-              evaluating: In Bearbeitung
+              evaluating: In Bewertung
               not_answered: Unbeantwortet
               published: Veröffentlicht
               rejected: Abgelehnt
@@ -371,10 +371,10 @@ de:
             notification_title: Der Status des Vorschlags <a href="%{resource_path}">%{resource_title}</a> hat sich zu "%{state}" geändert.
         proposal_state_changed_for_authors:
           affected_user:
-            email_intro: 'Der Status des Vorschlags "%{resource_title}" wurde auf "%{state}" geändert. Die Antwort finden Sie auf dieser Seite:'
-            email_outro: Sie haben diese Benachrichtigung erhalten, weil Sie Autor/in von "%{resource_title}" sind.
-            email_subject: Der Status Ihres Vorschlags wurde geändert (%{state})
-            notification_title: Der Status Ihres Vorschlags <a href="%{resource_path}">%{resource_title}</a> wurde auf "%{state}" geändert.
+            email_intro: 'Der Status des Vorschlags "%{resource_title}" wurde zu "%{state}" geändert. Sie können die Antwort auf dieser Seite lesen:'
+            email_outro: Sie haben diese Benachrichtigung erhalten, weil Sie ein Autor von "%{resource_title}" sind.
+            email_subject: Der Status Ihres Vorschlags hat sich geändert (%{state})
+            notification_title: Der Status Ihres Vorschlags <a href="%{resource_path}">%{resource_title}</a> hat sich zu "%{state}" geändert.
         proposal_update_taxonomies:
           email_intro: 'Ein Admin hat die Klassifizierung Ihres Vorschlags „%{resource_title}“ aktualisiert. Auf der folgenden Seite ansehen:'
           email_outro: Sie haben diese Benachrichtigung erhalten, weil Sie diesen Vorschlag verfasst haben.
