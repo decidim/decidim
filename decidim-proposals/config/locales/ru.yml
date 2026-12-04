@@ -39,6 +39,17 @@ ru:
   decidim:
     admin:
       filters:
+        proposals:
+          state_eq:
+            values:
+              accepted: Принято
+              evaluating: Рассматривается
+              not_answered: Без ответов
+              rejected: Отклонено
+              withdrawn: Отозван
+          with_any_state:
+            values:
+              state_not_published: Без ответов
         search_placeholder:
           id_string_or_title_cont: Искать %{collection} по ID или названию
     components:
@@ -108,6 +119,11 @@ ru:
             note: Примечание
             submit: Отправить
           title: Частные примечания
+        proposal_states:
+          form:
+            preview: Предпросмотр
+          new:
+            create: Внести
         proposals:
           index:
             actions: Действия
