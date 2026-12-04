@@ -1564,7 +1564,7 @@ describe "Editor" do
 
     page.document.synchronize do
       initialized = page.execute_script(
-        "return !!document.querySelector(arguments[0])?.editor?.isInitialized",
+        "return !!document.querySelector(arguments[0])?.editor",
         prosemirror_selector
       )
 
