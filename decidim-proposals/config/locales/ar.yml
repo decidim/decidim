@@ -7,7 +7,7 @@ ar:
         decidim_scope_id: نطاق
         has_address: لديه عنوان
         scope_id: نطاق
-        state: حالة
+        status: الحالة
         title: عنوان
       import_participatory_text:
         document: مستند
@@ -16,12 +16,13 @@ ar:
         answer: إجابة
         answered_at: أجاب في
         body: الجسم
+        decidim_proposals_proposal_status_id: الحالة
         decidim_scope_id: النطاق
         has_address: لديه عنوان
         latitude: خط العرض
         longitude: خط الطول
         scope_id: نطاق
-        state: حالة
+        status: الحالة
         title: عنوان
       proposal_answer:
         answer: إجابة
@@ -93,14 +94,13 @@ ar:
             values:
               'false': اقتراحات
               'true': تعديلات
-          state_eq:
+          proposal_status_id_eq:
+            label: الحالة
+          status_eq:
+            label: الحالة
             values:
-              accepted: تم قبوله
-              evaluating: قيد التقييم
               published: تم نشره
-              rejected: تم رفضه
               validating: تحقق تقني
-              withdrawn: تم السحب
     components:
       proposals:
         actions:
@@ -371,9 +371,6 @@ ar:
           meetings: اجتماعات
           official: الرسمية
           participants: المشاركون
-        filter_state_values:
-          all: الكل
-          not_answered: بلا جواب
         filter_type_values:
           all: الكل
           amendments: تعديلات
@@ -396,9 +393,11 @@ ar:
             official_proposal: الاقتراح الرسمي
             published_answer: الإجابة المنشورة
             published_at: نشرت في
-            state: الحالة
+            status: الحالة
             title: عنوان
             votes: الأصوات
+        proposal_status:
+          title: الحالة
       participatory_text_proposal:
         alternative_title: لا توجد نصوص تشاركية في الوقت الحالي
         buttons:
@@ -427,7 +426,7 @@ ar:
           related_to: متعلق ب
           scope: نطاق
           search: بحث
-          state: الحالة
+          status: الحالة
           type: نوع
         index:
           click_here: عرض جميع الاقتراحات
