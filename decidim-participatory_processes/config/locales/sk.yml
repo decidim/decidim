@@ -50,6 +50,11 @@ sk:
       participatory_process_phase:
         cta_path: Cesta k akcii
         cta_text: Text výzvy na akciu
+        description: Popis
+        end_date: Dátum ukončenia
+        short_description: Krátky popis
+        start_date: Dátum začatia
+        title: Názov
       participatory_process_user_role:
         email: E-mailom
         name: názov
@@ -141,6 +146,11 @@ sk:
             title: Názov
           name: Skupina procesov
         participatory_process_phase:
+          fields:
+            actions: Akcie
+            end_date: Dátum ukončenia
+            start_date: Dátum začatia
+            title: Názov
           name: Participatívne krok procesu
         participatory_process_user_role:
           fields:
@@ -195,6 +205,10 @@ sk:
             active_phase: Aktívnu fázu nie je možné odstrániť.
             last_phase: Poslednú fázu procesu nie je možné odstrániť.
           success: Úspešný krok procesu bol úspešne zmazaný.
+        edit:
+          update: Aktualizovať
+        new:
+          create: Vytvoriť
         ordering:
           error: Došlo k chybe pri novom usporiadaní týchto krokov procesu participácie.
         update:
