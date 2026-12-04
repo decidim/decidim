@@ -195,11 +195,11 @@ shared_examples "manage process components" do
             all("input[type=checkbox]").last.click
           end
 
-          within "#panel-step_settings" do
+          within "#panel-phase_settings" do
             fill_in_i18n_editor(
-              "component_step_settings_#{step_id}_dummy_step_translatable_text",
-              "#step-#{step_id}-settings-dummy_step_translatable_text-tabs",
-              en: "Dummy Text for Step"
+              "component_phase_settings_#{phase_id}_dummy_phase_translatable_text",
+              "#phase-#{phase_id}-settings-dummy_phase_translatable_text-tabs",
+              en: "Dummy Text for Phase"
             )
             all("input[type=checkbox]").first.click
           end

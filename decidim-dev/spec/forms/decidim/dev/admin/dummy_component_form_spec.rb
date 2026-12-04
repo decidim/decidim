@@ -5,7 +5,7 @@ require "spec_helper"
 describe Decidim::Dev::Admin::DummyComponentForm do
   let(:form) { described_class.from_params(params).with_context(context) }
   let(:organization) { build(:organization) }
-  let(:participatory_space) { create(:participatory_process, :with_steps, organization:) }
+  let(:participatory_space) { create(:participatory_process, :with_phases, organization:) }
   let(:manifest) { Decidim.find_component_manifest("dummy") }
   let(:params) do
     {
@@ -13,8 +13,8 @@ describe Decidim::Dev::Admin::DummyComponentForm do
       manifest:,
       participatory_space:,
       settings: Decidim::Component.build_settings(manifest, :global, base_global_settings.merge(global_settings), organization),
-      step_settings: participatory_space.steps.to_h do |step|
-        [step.id.to_s, Decidim::Component.build_settings(manifest, :step, base_step_settings.merge(step_settings), organization)]
+      phase_settings: participatory_space.phases.to_h do |phase|
+        [phase.id.to_s, Decidim::Component.build_settings(manifest, :phase, base_phase_settings.merge(phase_settings), organization)]
       end
     }
   end
@@ -24,12 +24,12 @@ describe Decidim::Dev::Admin::DummyComponentForm do
     }
   end
   let(:global_settings) { {} }
-  let(:base_step_settings) do
+  let(:base_phase_settings) do
     {
       dummy_step_translatable_text: { en: "Text" }
     }
   end
-  let(:step_settings) { {} }
+  let(:phase_settings) { {} }
   let(:context) do
     {
       current_organization: organization
