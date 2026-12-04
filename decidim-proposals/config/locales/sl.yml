@@ -18,3 +18,7 @@ sl:
               accepted: Sprejeto
               published: Objavljeno
               rejected: Zavrnjen
+    proposals:
+      answers:
+        accepted: Sprejeto
+        rejected: Zavrnjen

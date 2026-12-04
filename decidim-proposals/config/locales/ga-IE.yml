@@ -46,6 +46,11 @@ ga:
           amend: Leasaigh
           comment: Tabhair Trácht
         name: Moltaí
+        settings:
+          step:
+            default_sort_order_options:
+              random: Randamach
+              recent: Is Déanaí
     events:
       proposals:
         coauthor_invited:
@@ -79,6 +84,13 @@ ga:
           form:
             note: Nóta
             submit: Deimhnigh
+        proposal_states:
+          edit:
+            update: Nuashonraigh
+          form:
+            preview: Réamhamharc
+          new:
+            create: Cruthaigh
         proposals:
           edit:
             update: Nuashonraigh

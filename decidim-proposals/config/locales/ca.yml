@@ -130,19 +130,19 @@ ca:
           state_eq:
             label: Estat
             values:
-              accepted: Acceptades
+              accepted: Acceptada
               evaluating: En avaluació
-              not_answered: Sense resposta
+              not_answered: No resposta
               published: Publicades
               rejected: Rebutjada
               validating: Validació tècnica
-              withdrawn: Retirades
+              withdrawn: Retirada
           taxonomies_part_of_contains:
             label: Taxonomia
           with_any_state:
             label: Amb resposta
             values:
-              state_not_published: Sense resposta
+              state_not_published: No resposta
               state_published: Amb resposta
       tooltips:
         cannot_edit_proposal_info: No es pot editar aquesta proposta perquè ha estat creada per un participant o ha rebut algun vot
@@ -237,7 +237,7 @@ ca:
             comments_blocked: Comentaris bloquejats
             creation_enabled: Les participants poden crear propostes
             creation_enabled_readonly: Aquesta opció es desactiva quan actives la funcionalitat de Textos Participatius. Per a pujar propostes com a text participatiu fes clic al botó de Textos Participatius i segueix les instruccions.
-            default_sort_order: Ordre per defecte de propostes
+            default_sort_order: Ordre de propostes per defecte
             default_sort_order_help: '''Per defecte'' vol dir que si els suports estan habilitats, les propostes es mostraran aleatòriament, i si els suports estan bloquejats, aleshores es mostraran de més a menys suports.'
             default_sort_order_options:
               automatic: Per defecte
@@ -245,12 +245,12 @@ ca:
               most_followed: Amb més seguidores
               most_liked: Amb més "M'agrada"
               most_voted: Amb més suports
-              random: Aleatòriament
-              recent: Recents
+              random: Aleatori
+              recent: Recent
               with_more_authors: Amb més autores
             likes_blocked: '"M''agrada" desactivats'
             likes_enabled: '"M''agrada" activats'
-            proposal_answering_enabled: Resposta a propostes activada
+            proposal_answering_enabled: Resposta a propostes habilitada
             publish_answers_immediately: Publica les respostes a les propostes immediatament
             publish_answers_immediately_help_html: 'Tingues present que si respons alguna proposta sense que això estigui habilitat, l''hauràs de publicar-les manualment seleccionant-les i fent servir l''acció de publicar. Per a més informació sobre el funcionament, consulta la <a href="https://docs.decidim.org/en/admin/components/proposals/answers#_publication" target="_blank">pàgina de documentació de les respostes a les propostes</a>.'
             votes_blocked: Suports bloquejats
@@ -361,7 +361,7 @@ ca:
         proposal_state_changed:
           affected_user:
             email_intro: 'La proposta "%{resource_title}" ha canviat d''estat a "%{state}". Pots llegir la resposta en aquesta pàgina:'
-            email_outro: Has rebut aquesta notificació perquè vas presentar la proposta "%{resource_title}".
+            email_outro: Has rebut aquesta notificació perquè vas presentar aquesta proposta "%{resource_title}".
             email_subject: La teva proposta ha canviat el seu estat (%{state})
             notification_title: La teva proposta <a href="%{resource_path}">%{resource_title}</a>ha canviat el seu estat a "%{state}".
           follower:
@@ -372,9 +372,9 @@ ca:
         proposal_state_changed_for_authors:
           affected_user:
             email_intro: 'La proposta "%{resource_title}" ha canviat d''estat a "%{state}". Pots llegir la resposta en aquesta pàgina:'
-            email_outro: Has rebut aquesta notificació perquè tens l’autoria de "%{resource_title}".
+            email_outro: Has rebut aquesta notificació perquè vas presentar aquesta proposta "%{resource_title}".
             email_subject: La teva proposta ha canviat el seu estat (%{state})
-            notification_title: La teva proposta <a href="%{resource_path}">%{resource_title}</a> ha canviat el seu estat a "%{state}".
+            notification_title: La teva proposta <a href="%{resource_path}">%{resource_title}</a>ha canviat el seu estat a "%{state}".
         proposal_update_taxonomies:
           email_intro: 'Una administradora ha actualitzat les taxonomies de la teva proposta "%{resource_title}", fes-hi una ullada:'
           email_outro: Has rebut aquesta notificació perquè ets l'autora de la proposta.
@@ -611,7 +611,7 @@ ca:
           index:
             title: Estats
           new:
-            create: Crear
+            create: Crea
             title: Nou estat
           update:
             error: Hi ha hagut un error actualitzant l'estat
