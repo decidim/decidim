@@ -6,16 +6,17 @@ lv:
         body: Pamatteksts
         decidim_scope_id: Darbības tvērums
         has_address: Ir adrese
-        state: Stāvoklis
+        status: Statuss
         title: Nosaukums
       proposal:
         address: Adrese
         answer: Atbilde
         answered_at: Atbildēts
         body: Pamatteksts
+        decidim_proposals_proposal_status_id: Statuss
         decidim_scope_id: Darbības tvērums
         has_address: Ir adrese
-        state: Stāvoklis
+        status: Statuss
         title: Nosaukums
       proposal_answer:
         answer: Atbilde
@@ -53,6 +54,13 @@ lv:
         one: Piezīme
         other: Piezīmes
   decidim:
+    admin:
+      filters:
+        proposals:
+          proposal_status_id_eq:
+            label: Statuss
+          status_eq:
+            label: Statuss
     components:
       proposals:
         actions:
@@ -268,9 +276,6 @@ lv:
           all: Visi
           meetings: Sanāksmes
           official: Oficiālā
-        filter_state_values:
-          all: Visi
-          not_answered: Nav atbildēts
         filter_type_values:
           all: Visi
           amendments: Grozījumi
@@ -289,9 +294,11 @@ lv:
             official_proposal: Oficiālais priekšlikums
             published_answer: Publicētā atbilde
             published_at: Publicēts plkst.
-            state: Statuss
+            status: Statuss
             title: Nosaukums
             votes: Balsis
+        proposal_status:
+          title: Statuss
       participatory_text_proposal:
         alternative_title: Pašlaik nav neviena līdzdalības teksta
         buttons:
@@ -315,7 +322,7 @@ lv:
           related_to: Saistīts ar
           scope: Darbības tvērums
           search: Meklēt
-          state: Statuss
+          status: Statuss
           type: Veids
         index:
           count:
