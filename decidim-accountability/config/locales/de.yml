@@ -69,8 +69,8 @@ de:
             new_items_proposals:
               one: 1 Vorschlag wird importiert
               other: "%{count} Vorschläge werden importiert"
-            proposal_state: Vorschlagsstatus
-            select_state: Status auswählen
+            proposal_status: Vorschlagsstatus
+            select_status: Status auswählen
           form:
             create: Importieren
             no_components: Es gibt keine Komponenten, die in diesen Beteiligungsbereich importiert werden können.
