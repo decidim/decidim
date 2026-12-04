@@ -5,7 +5,6 @@ sv:
         description: Beskrivning
         title: Titel
         total_budget: Total budget
-        weight: Position i listan
       pabulib_rules:
         equalshares:
           help: Metoden med lika andelar (MES) utan komplettering. Med MES får varje deltagare inledningsvis en lika stor virtuell andel av budgeten. Ett projekt väljs när de som stöder det tillsammans har råd med det.
@@ -209,7 +208,6 @@ sv:
             actions: Åtgärder
             cancel: Avbryt
             change_budget: Ändra budget
-            change_selected: Ändra status
             change_taxonomies: Ändra kategorier
             deselect_implementation: Välj bort från genomförande
             finished_orders: Avslutade omröstningar
@@ -239,7 +237,6 @@ sv:
               selected: 'De här projekten har redan valts för genomförande: %{errored}.'
               unselected: 'Projekten har redan valts bort för genomförande: %{errored}.'
             select_a_project: Välj ett projekt.
-            select_a_selection: Välj status för genomförandet.
             success:
               selected: 'Projekten har valts för genomförande: %{successful}.'
               unselected: 'Projekten har valts bort från genomförande: %{successful}.'
@@ -257,8 +254,6 @@ sv:
             default_budget: Förvald budget
             no_components: Det finns inga andra förslagskomponenter med förslag i deltagarutrymmet som kan importeras till projekt.
             origin_component_id: Ursprungskomponent
-            proposal_states: Status för förslag
-            proposal_states_help: Välj en eller flera statusar att importera till projekt. Om du inte väljer något importeras alla publicerade förslag som inte redan har importerats till andra budgetar från komponenten.
             select_component: Välj en komponent
             title: Importera förslag till projekt
         reminders:
