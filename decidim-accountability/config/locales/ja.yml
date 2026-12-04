@@ -66,8 +66,8 @@ ja:
               other: "選択した %{count} 件のプロジェクトがインポートされます"
             new_items_proposals:
               other: "%{count} 件の提案がインポートされます"
-            proposal_state: 提案状況
-            select_state: ステータスを選択
+            proposal_status: 提案状況
+            select_status: ステータスを選択
           form:
             create: インポート
             no_components: この参加スペースにはインポートできるコンポーネントがありません。
