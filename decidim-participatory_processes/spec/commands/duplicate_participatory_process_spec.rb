@@ -130,6 +130,79 @@ module Decidim::ParticipatoryProcesses
       end
     end
 
+    describe "query efficiency" do
+      def duplicate(slug)
+        duplicate_form = instance_double(
+          Admin::ParticipatoryProcessDuplicateForm,
+          invalid?: false,
+          title: { en: "title" },
+          slug:,
+          duplicate_phases?: false,
+          duplicate_components?: false,
+          current_user:
+        )
+
+        described_class.new(duplicate_form, participatory_process).call
+      end
+
+      def organization_queries
+        queries = []
+        callback = lambda do |_name, _start, _finish, _id, payload|
+          sql = payload[:sql]
+          queries << sql if sql&.match?(/FROM "decidim_organizations"/)
+        end
+
+        ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { yield }
+
+        queries
+      end
+
+      def attachment_queries
+        queries = []
+        callback = lambda do |_name, _start, _finish, _id, payload|
+          sql = payload[:sql]
+          next unless sql&.match?(/SELECT .*FROM "decidim_content_block_attachments"/)
+
+          # The per attachment lookups done while saving the duplicated block are
+          # single record queries that cannot be eager loaded, so only the
+          # association loads are counted here.
+          queries << sql unless sql.match?(/"name" =/)
+        end
+
+        ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { yield }
+
+        queries
+      end
+
+      it "eager loads the organization instead of querying it per content block" do
+        # Resolve the lazily created records outside of the measured blocks, so
+        # that only the queries done by the command are counted.
+        participatory_process
+        current_user
+
+        create_list(:content_block, 2, organization: participatory_process.organization, scope_name: :participatory_process_homepage, scoped_resource_id: participatory_process.id)
+        few_queries = organization_queries { duplicate("process-1") }
+
+        create_list(:content_block, 2, organization: participatory_process.organization, scope_name: :participatory_process_homepage, scoped_resource_id: participatory_process.id)
+        many_queries = organization_queries { duplicate("process-2") }
+
+        expect(many_queries.size).to eq(few_queries.size)
+      end
+
+      it "eager loads the attachments instead of querying them per content block" do
+        participatory_process
+        current_user
+
+        create_list(:content_block, 2, organization: participatory_process.organization, scope_name: :participatory_process_homepage, scoped_resource_id: participatory_process.id)
+        few_queries = attachment_queries { duplicate("process-3") }
+
+        create_list(:content_block, 2, organization: participatory_process.organization, scope_name: :participatory_process_homepage, scoped_resource_id: participatory_process.id)
+        many_queries = attachment_queries { duplicate("process-4") }
+
+        expect(many_queries.size).to eq(few_queries.size)
+      end
+    end
+
     context "when duplicate_phases exists" do
       let(:duplicate_phases) { true }
 
