@@ -7,17 +7,18 @@ nl:
         decidim_scope_id: Scope
         has_address: Heeft adres
         scope_id: Bereik
-        state: Staat
+        status: Staat
         title: Titel
       proposal:
         address: Adres
         answer: Antwoord
         answered_at: Beantwoord op
         body: Body
+        decidim_proposals_proposal_status_id: Staat
         decidim_scope_id: Scope
         has_address: Heeft adres
         scope_id: Bereik
-        state: Status
+        status: Staat
         title: Titel
       proposal_answer:
         answer: Antwoord
@@ -63,6 +64,13 @@ nl:
         one: Notitie
         other: Notes
   decidim:
+    admin:
+      filters:
+        proposals:
+          proposal_status_id_eq:
+            label: Staat
+          status_eq:
+            label: Staat
     components:
       proposals:
         actions:
@@ -316,9 +324,6 @@ nl:
           meetings: vergaderingen
           official: Officieel
           participants: Deelnemers
-        filter_state_values:
-          all: Alle
-          not_answered: Nog niet beantwoord
         filter_type_values:
           all: Alle
           amendments: wijzigingen
@@ -338,9 +343,11 @@ nl:
             official_proposal: Officieel voorstel
             published_answer: Gepubliceerd antwoord
             published_at: Gepubliceerd op
-            state: Staat
+            status: Staat
             title: Titel
             votes: Stemmen
+        proposal_status:
+          title: Staat
       participatory_text_proposal:
         alternative_title: Er zijn op dit moment geen participatieve teksten
         buttons:
@@ -367,7 +374,7 @@ nl:
           related_to: Gerelateerd aan
           scope: Scope
           search: Zoeken
-          state: Status
+          status: Staat
           type: Type
           voted: Gestemd
         index:
