@@ -68,6 +68,6 @@ Gem::Specification.new do |s|
   s.add_dependency "spring", "~> 4.0"
   s.add_dependency "spring-watcher-listen", "~> 2.0"
   s.add_dependency "w3c_rspec_validators", "~> 0.3.0"
-  s.add_dependency "webmock", "~> 3.18"
+  s.add_dependency "webmock", ">= 3.18", "< 5.0"
   s.add_dependency "wisper-rspec", "~> 1.0"
 end
