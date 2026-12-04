@@ -41,6 +41,8 @@ sk:
           announcement: Oznámenie
           global:
             announcement: Oznámenie
+          phase:
+            announcement: Oznámenie
     events:
       surveys:
         survey_closed:
