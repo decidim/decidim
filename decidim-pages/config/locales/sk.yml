@@ -16,6 +16,8 @@ sk:
         settings:
           global:
             announcement: Oznámenie
+          phase:
+            announcement: Oznámenie
     open_data:
       help:
         pages:
