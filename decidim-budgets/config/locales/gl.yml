@@ -5,7 +5,6 @@ gl:
         description: Descripción
         title: Título
         total_budget: Orzamento total
-        weight: Orde de posición
       pabulib_rules:
         equalshares:
           help: Método de cotas iguais (MES) sen completado. No MES, cada persoa participante comeza cunha cota virtual igual do orzamento e selecciónase un proxecto cando as persoas que o apoian poden asumilo conxuntamente.
@@ -206,7 +205,6 @@ gl:
             actions: Accións
             cancel: Cancelar
             change_budget: Cambiar orzamento
-            change_selected: Cambiar estado de selección
             change_taxonomies: Cambiar taxonomías
             deselect_implementation: Retirar da execución
             finished_orders: Apoios rematados
@@ -236,7 +234,6 @@ gl:
               selected: 'Estes proxectos xa estaban seleccionados para execución: %{errored}.'
               unselected: 'Estes proxectos xa estaban retirados da execución: %{errored}.'
             select_a_project: Selecciona un proxecto.
-            select_a_selection: Selecciona un estado de execución.
             success:
               selected: 'Estes proxectos seleccionáronse correctamente para execución: %{successful}.'
               unselected: 'Estes proxectos retiráronse correctamente da execución: %{successful}.'
@@ -254,8 +251,6 @@ gl:
             default_budget: Orzamento predeterminado
             no_components: Non existen outros compoñentes de proposta neste espazo participativo para importar as propostas en proxectos.
             origin_component_id: Compoñente de orixe
-            proposal_states: Estados das propostas
-            proposal_states_help: Selecciona un ou máis estados das propostas para importalas como proxectos. Se non seleccionas ningún, importaranse todas as propostas publicadas deste compoñente que aínda non fosen importadas noutros orzamentos.
             select_component: Selecciona un compoñente
             title: Importa propostas a proxectos
         reminders:
