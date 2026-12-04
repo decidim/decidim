@@ -20,7 +20,7 @@ let wasMobile = isMobileScreen();
 
 const syncAddCommentCard = function () {
   const mobile = isMobileScreen();
-  if (mobile == wasMobile) {
+  if (mobile === wasMobile) {
     return;
   }
 
