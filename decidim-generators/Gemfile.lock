@@ -389,7 +389,7 @@ GEM
     doc2text (0.4.11)
       nokogiri (~> 1.19)
       rubyzip (~> 3.2)
-    doorkeeper (5.9.9)
+    doorkeeper (5.9.10)
       railties (>= 5)
     doorkeeper-i18n (5.2.9)
       doorkeeper (>= 5.2)
