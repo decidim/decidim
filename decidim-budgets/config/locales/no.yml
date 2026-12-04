@@ -5,7 +5,6 @@
         description: Beskrivelse
         title: Tittel
         total_budget: Totalt budsjett
-        weight: Prioritert rekkefølge
       project:
         budget_amount: Budsjettbeløp
         description: Beskrivelse
