@@ -75,7 +75,7 @@ describe "User adds suggestions" do
         expect(page).to have_css(".collaborative-texts-suggestions-box", count: 1)
         within(".collaborative-texts-suggestions-box") do
           expect(page).to have_text("1 suggestions")
-          click_on(/1 suggestions/)
+          click_on("1 suggestions", exact: false)
           expect(page).to have_text("Replace: A new content")
         end
         expect(page).to have_text("A new content", count: 1)
@@ -105,18 +105,18 @@ describe "User adds suggestions" do
         within(".collaborative-texts-editor-container") do
           expect(page).to have_text("Second paragraph")
         end
-        select_text("#ct-node-2 b")
+        select_text("#ct-node-5")
         click_on "Add suggestion"
         expect(page).to have_no_text("A selection is active")
         expect(page).to have_button("Suggest changes", disabled: true)
         within(".collaborative-texts-editor-container") do
-          expect(page).to have_text("First paragraph")
+          expect(page).to have_text("Third paragraph")
         end
         find(".collaborative-texts-editor-container").send_keys("Edited ")
         select_text("#ct-node-3")
         expect(page).to have_text("A selection is active")
         within(".collaborative-texts-editor-container") do
-          expect(page).to have_text("Edited First paragraph")
+          expect(page).to have_text("Edited Third paragraph")
         end
 
         click_on "Suggest changes"
@@ -140,15 +140,19 @@ describe "User adds suggestions" do
           find(".collaborative-texts-editor-container").send_keys("Edited ")
 
           click_on "Suggest changes"
-          expect(page).to have_css(".collaborative-texts-suggestions-box", count: 2)
+          boxes = page.all(".collaborative-texts-suggestions-box")
+          expect(boxes.count).to eq 2
           expect(page).to have_text("1 suggestions", count: 2)
+
+          boxes.each { |box| box.find("button[data-controls]").click }
+
           expect(page).to have_text("Edited Second paragraph", count: 1)
           expect(page).to have_text("A new content", count: 1)
         end
 
         it "does not offer to add a second suggestion for the same section" do
           click_on document.title
-          click_on(/1 suggestions/)
+          click_on("1 suggestions", exact: false)
 
           select_text("#ct-node-2 b")
 
@@ -165,7 +169,7 @@ describe "User adds suggestions" do
 
           it "opens the full interaction page on the comments tab" do
             click_on document.title
-            click_on(/1 suggestions/)
+            click_on("1 suggestions", exact: false)
 
             expect(page).to have_link("View full interaction")
             click_on "Comment"

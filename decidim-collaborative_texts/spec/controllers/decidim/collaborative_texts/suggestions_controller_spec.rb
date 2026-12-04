@@ -146,7 +146,7 @@ module Decidim
             }
           }
         end
-        let(:first_node) { "1" }
+        let(:first_node) { "9" }
 
         it "returns an error when user is not signed in" do
           post(:create, params:)
