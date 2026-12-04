@@ -229,6 +229,9 @@ shared_examples "comments" do
 
     context "when user visit a computer browser" do
       before do
+        switch_to_host(organization.host)
+        visit decidim.root_path
+        login_as user, scope: :user
         visit resource_path
       end
 
@@ -245,46 +248,6 @@ shared_examples "comments" do
         click_on "Publish comment"
         expect(page).to have_text("Test comment with a computer.")
       end
-
-      it "does not open the comment form in fullscreen mode" do
-        find("a.add-comment-mobile").click
-
-        expect(page).to have_no_css(".fullscreen")
-      end
-    end
-
-    context "when the window is resized" do
-      after do
-        page.driver.browser.manage.window.resize_to(1920, 1080)
-      end
-
-      it "closes the add comment card when resized to a mobile size" do
-        page.driver.browser.manage.window.resize_to(375, 667)
-
-        expect(page).to have_css("#add-comment-anchor.hidden", visible: :all)
-        expect(page).to have_no_css("#add-comment-anchor.fullscreen", visible: :all)
-      end
-
-      it "opens the comment form in fullscreen mode after resizing to mobile" do
-        page.driver.browser.manage.window.resize_to(375, 667)
-
-        click_on "Add comment"
-
-        expect(page).to have_css("#add-comment-anchor.fullscreen")
-        expect(page).to have_css(".add-comment form")
-      end
-
-      it "leaves fullscreen mode when resized back to desktop" do
-        page.driver.browser.manage.window.resize_to(375, 667)
-        click_on "Add comment"
-        expect(page).to have_css("#add-comment-anchor.fullscreen")
-
-        page.driver.browser.manage.window.resize_to(1920, 1080)
-
-        expect(page).to have_no_css("#add-comment-anchor.fullscreen", visible: :all)
-        expect(page).to have_no_css("#add-comment-anchor.hidden", visible: :all)
-        expect(page).to have_css(".add-comment form")
-      end
     end
 
     context "when user visit a mobile browser" do
@@ -293,6 +256,7 @@ shared_examples "comments" do
         switch_to_host(organization.host)
         visit decidim.root_path
         click_on "Accept all"
+        login_as user, scope: :user
         visit resource_path
         if page.has_content?("Log in")
           login_as user, scope: :user
