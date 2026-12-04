@@ -34,6 +34,8 @@ sk:
         settings:
           global:
             announcement: Oznámenie
+          phase:
+            announcement: Oznámenie
     elections:
       actions:
         confirm_delete_election: Naozaj chcete vymazať tieto voľby?
