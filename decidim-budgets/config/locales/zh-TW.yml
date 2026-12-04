@@ -5,7 +5,6 @@ zh-TW:
         description: 說明
         title: 標題
         total_budget: 總預算
-        weight: 排序位置
       project:
         budget_amount: 預算金額
         description: 說明
@@ -70,7 +69,6 @@ zh-TW:
           index:
             actions: 操作
             cancel: 撤銷
-            change_selected: 更改所選狀態
             deselect_implementation: 從實施中取消選擇
             finished_orders: 已完成投票
             pending_orders: 待審核投票
@@ -85,7 +83,6 @@ zh-TW:
             success: 專案更新成功。
           update_selected:
             select_a_project: 請選擇一個專案
-            select_a_selection: 請選擇實施狀態。
         proposals_imports:
           create:
             invalid: 將提案匯入專案時出現問題。
