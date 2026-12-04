@@ -69,8 +69,8 @@ tr:
             new_items_proposals:
               one: 1 önerge içe aktarılacak
               other: "%{count} önerge içe aktarılacak"
-            proposal_state: Önerge durumu
-            select_state: Durum seç
+            proposal_status: Önerge durumu
+            select_status: Durum seç
           form:
             create: İçe aktar
             no_components: Bu katılımcı alanda içe aktaracak bir bileşen bulunmamaktadır.
