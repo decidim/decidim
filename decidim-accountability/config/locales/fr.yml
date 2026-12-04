@@ -69,8 +69,8 @@ fr:
             new_items_proposals:
               one: 1 proposition sera importée
               other: "%{count} propositions seront importées"
-            proposal_state: Statut de la proposition
-            select_state: Sélectionnez le statut
+            proposal_status: Statut de la proposition
+            select_status: Sélectionnez le statut
           form:
             create: Importer
             no_components: Il n'y a aucun composant dans cet espace participatif à importer.
