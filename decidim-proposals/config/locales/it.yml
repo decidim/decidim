@@ -7,17 +7,18 @@ it:
         decidim_scope_id: Scopo
         has_address: Ha un indirizzo
         scope_id: Ambito
-        state: Stato
+        status: Stato
         title: Titolo
       proposal:
         address: Indirizzo
         answer: Risposta
         answered_at: Risposto a
         body: Corpo del testo
+        decidim_proposals_proposal_status_id: Stato
         decidim_scope_id: Ambito
         has_address: Ha un indirizzo
         scope_id: Ambito
-        state: Stato
+        status: Stato
         title: Titolo
       proposal_answer:
         answer: Risposta
@@ -77,14 +78,13 @@ it:
             values:
               'false': Proposte
               'true': Emendamenti
-          state_eq:
+          proposal_status_id_eq:
+            label: Stato
+          status_eq:
+            label: Stato
             values:
-              accepted: Accettato
-              evaluating: Valutato
               published: Pubblicato
-              rejected: Rifiutato
               validating: Convalida Tecnica
-              withdrawn: Ritirato
     components:
       proposals:
         actions:
@@ -324,9 +324,6 @@ it:
           meetings: Incontri
           official: Ufficiale
           participants: Utenti
-        filter_state_values:
-          all: Tutti
-          not_answered: Non risposto
         filter_type_values:
           all: Tutti
           amendments: Modifiche
@@ -348,9 +345,11 @@ it:
             official_proposal: Proposta dell'Amministrazione
             published_answer: Risposta pubblicata
             published_at: Pubblicato a
-            state: Stato
+            status: Stato
             title: Titolo
             votes: Voti
+        proposal_status:
+          title: Stato
       participatory_text_proposal:
         alternative_title: Al momento non ci sono testi di partecipazione
         buttons:
@@ -377,7 +376,7 @@ it:
           related_to: Associata a
           scope: Scopo
           search: Cerca
-          state: Stato
+          status: Stato
           type: genere
           voted: Votata
         index:
