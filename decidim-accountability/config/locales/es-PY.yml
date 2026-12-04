@@ -69,8 +69,8 @@ es-PY:
             new_items_proposals:
               one: Se importará 1 propuesta
               other: "Se importarán %{count} propuestas"
-            proposal_state: Estado de la propuesta
-            select_state: Seleccionar estado
+            proposal_status: Estado de la propuesta
+            select_status: Seleccionar estado
           form:
             create: Importar
             no_components: No hay componentes para importar en este espacio de participación.
