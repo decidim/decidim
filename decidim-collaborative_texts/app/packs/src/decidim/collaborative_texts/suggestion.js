@@ -1,3 +1,7 @@
+/* eslint-disable max-lines */
+
+const COMMENTS_PAGE_THRESHOLD = 3;
+
 export default class Suggestion {
   constructor(suggestionsList, entry) {
     this.id = entry.id;
@@ -27,6 +31,13 @@ export default class Suggestion {
     this.boxWrapper = null;
     this.highlightWrapper = null;
     this.changesWrapper = null;
+    this.commentsLoaded = false;
+    this.commentsLoading = false;
+    this.commentsRequestId = 0;
+    this.commentsUrl = entry.commentsUrl;
+    this.url = entry.suggestionUrl;
+    this.commentsCount = entry.commentsCount || 0;
+    this.commentsComponent = null;
     this.applied = false;
     this.isFirst = false;
     this.valid = this.nodes.length > 0 && this.firstNode && this.lastNode && Array.isArray(this.replace);
@@ -158,6 +169,7 @@ export default class Suggestion {
   }
 
   destroy() {
+    this.closeComments();
     if (this.item) {
       this.item.remove();
       this.item = null;
@@ -213,11 +225,15 @@ export default class Suggestion {
   _createBoxItem() {
     this.boxItems = this.boxWrapper.querySelector(".collaborative-texts-suggestions-box-items");
     this.itemsCounts = this.boxWrapper.querySelectorAll(".collaborative-texts-suggestions-box-items-count");
+    this.commentsCounts = this.boxWrapper.querySelectorAll(".collaborative-texts-suggestions-box-comments-count");
     this.item = window.document.createElement("div");
     this.item.classList.add("collaborative-texts-suggestions-box-item");
     this.item.innerHTML = this.templates.suggestionsBoxItem.innerHTML.replaceAll("{{ID}}", this.id).replaceAll("{{PROFILE}}", this.authorCell);
     this.text = this.item.querySelector(".collaborative-texts-suggestions-box-item-text");
     this.text.innerHTML = this.summary;
+    this.content = this.item.querySelector(".collaborative-texts-suggestions-box-item-content");
+    this.commentsButton = this.item.querySelector(".collaborative-texts-suggestions-box-item-comments-button");
+    this.commentsContainer = this.item.querySelector(".collaborative-texts-suggestions-box-item-comments");
     this.boxItems.appendChild(this.item);
     if (!this.doc.dataset.collaborativeTextsRolloutUrl) {
       this.dropdown = this.item.querySelector('[data-controller="dropdown"]');
@@ -226,8 +242,138 @@ export default class Suggestion {
       }
     }
     this.itemsCounts.forEach((item) => {
-      item.textContent = this.boxItems.childElementCount;
+      item.textContent = this._suggestionsCount();
     });
+    this.commentsCounts.forEach((item) => {
+      item.textContent = this._boxCommentsCount();
+    });
+    this._updateBoxCommentsLink();
+  }
+
+  _suggestionsCount() {
+    return this.boxItems.querySelectorAll(".collaborative-texts-suggestions-box-item").length;
+  }
+
+  _boxCommentsCount() {
+    return this.suggestionsList.suggestions.
+      filter((suggestion) => suggestion !== this && suggestion.boxWrapper === this.boxWrapper).
+      reduce((total, suggestion) => total + Number(suggestion.commentsCount || 0), Number(this.commentsCount || 0));
+  }
+
+  // Link to the dedicated snippet page once the section has too many comments for inline comments
+  _updateBoxCommentsLink() {
+    const existing = this.boxItems.querySelector(".button.button__sm.button__text-secondary");
+    if (!this.url || this._boxCommentsCount() < COMMENTS_PAGE_THRESHOLD) {
+      if (existing) {
+        existing.remove();
+      }
+      return;
+    }
+
+    const link = existing || window.document.createElement("a");
+    link.className = "button button__sm button__text-secondary";
+    link.href = `${this.url}?tab=comments`;
+    link.textContent = this.suggestionsList.i18n.commentsPage;
+    this.boxItems.appendChild(link);
+  }
+
+  // Only one suggestion can show its comments at a time
+  toggleComments() {
+    if (this.commentsButton.getAttribute("aria-expanded") === "true") {
+      return this.closeComments();
+    }
+
+    if (this.url && this._boxCommentsCount() >= COMMENTS_PAGE_THRESHOLD) {
+      window.location.href = `${this.url}?tab=comments`;
+      return this;
+    }
+
+    this.suggestionsList.suggestions.forEach((suggestion) => {
+      if (suggestion !== this) {
+        suggestion.closeComments();
+      }
+    });
+
+    this.commentsButton.setAttribute("aria-expanded", "true");
+    this.commentsContainer.classList.remove("hidden");
+    this._loadComments();
+    return this;
+  }
+
+  closeComments() {
+    if (!this.commentsButton || !this.commentsContainer) {
+      return this;
+    }
+
+    this.commentsButton.setAttribute("aria-expanded", "false");
+    this.commentsContainer.classList.add("hidden");
+    this.commentsRequestId += 1;
+    this.commentsLoading = false;
+    this.commentsLoaded = false;
+    this._unmountComments();
+    this.commentsContainer.innerHTML = "";
+    return this;
+  }
+
+  // Load and mount the comments cell on first use
+  _loadComments() {
+    if (this.commentsLoaded || this.commentsLoading || !this.commentsUrl) {
+      return;
+    }
+
+    this.commentsLoading = true;
+    const requestId = this.commentsRequestId;
+
+    fetch(this.commentsUrl, {
+      headers: {
+        "X-Requested-With": "XMLHttpRequest"
+      }
+    }).
+      then((response) => {
+        if (!response.ok) {
+          throw new Error(response.statusText);
+        }
+        return response.text();
+      }).
+      then((html) => {
+        if (requestId !== this.commentsRequestId) {
+          return;
+        }
+        this.commentsContainer.innerHTML = html;
+        this._mountComments();
+        this.commentsLoaded = true;
+      }).
+      catch((error) => {
+        if (requestId === this.commentsRequestId) {
+          console.error("Error loading comments:", error);
+        }
+      }).
+      finally(() => {
+        if (requestId === this.commentsRequestId) {
+          this.commentsLoading = false;
+        }
+      });
+  }
+
+  _mountComments() {
+    const element = this.commentsContainer.querySelector("[data-decidim-comments]");
+    if (!element || !window.$ || !window.Decidim || !window.Decidim.CommentsComponent) {
+      return;
+    }
+
+    const $element = window.$(element);
+    this.commentsComponent = new window.Decidim.CommentsComponent($element, $element.data("decidim-comments"));
+    this.commentsComponent.mountComponent();
+    $element.data("comments", this.commentsComponent);
+  }
+
+  _unmountComments() {
+    if (!this.commentsComponent) {
+      return;
+    }
+
+    this.commentsComponent.unmountComponent();
+    this.commentsComponent = null;
   }
 
   _resetDropdown() {
@@ -235,9 +381,14 @@ export default class Suggestion {
   }
 
   _bindEvents() {
-    this.item.addEventListener("mouseenter", this.highlight.bind(this));
-    this.item.addEventListener("mouseleave", this.blur.bind(this));
+    if (this.content) {
+      this.content.addEventListener("mouseenter", this.highlight.bind(this));
+      this.content.addEventListener("mouseleave", this.blur.bind(this));
+    }
     this.item.querySelector(".button-apply").addEventListener("click", this.apply.bind(this));
     this.item.querySelector(".button-restore").addEventListener("click", this.restore.bind(this));
+    if (this.commentsButton && this.commentsContainer) {
+      this.commentsButton.addEventListener("click", this.toggleComments.bind(this));
+    }
   }
 }

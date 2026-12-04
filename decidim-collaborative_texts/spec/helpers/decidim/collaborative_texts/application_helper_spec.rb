@@ -19,7 +19,7 @@ module Decidim
 
       describe "#document_i18n" do
         it "returns the expected i18n keys with translations" do
-          expect(helper.document_i18n.keys).to contain_exactly(:consolidateConfirm, :rolloutConfirm, :selectionActive)
+          expect(helper.document_i18n.keys).to contain_exactly(:commentsPage, :consolidateConfirm, :rolloutConfirm, :selectionActive)
         end
       end
     end

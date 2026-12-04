@@ -1,0 +1,66 @@
+<% provide(:title, document.title) %>
+
+<% add_decidim_meta_tags(
+  title: document.title,
+  url: suggestion_url(suggestion),
+  resource: document) %>
+
+<%
+  section_suggestions = suggestion.section_suggestions
+  suggestion_threads = section_suggestions.suggestions_only
+  comments_threads = [suggestion] + section_suggestions.to_a.reject { |item| item.id == suggestion.id }
+  comments_tab = params[:tab] == "comments"
+%>
+
+<%= render layout: "layouts/decidim/shared/layout_two_col", locals: { columns: 10, large: true, reference: resource_reference(document) } do %>
+  <section class="layout-main__section">
+    <%= link_to document_path(document), class: "button button__sm button__text-secondary" do %>
+      <%= icon "arrow-left-line" %>
+      <span><%= t("decidim.collaborative_texts.suggestions.show.back") %></span>
+    <% end %>
+
+    <h1 class="title-decorator my-12"><%= document.title %></h1>
+
+    <div class="collaborative-texts-snippet">
+      <p class="h6 text-gray-2"><%= t("decidim.collaborative_texts.suggestions.show.original") %></p>
+      <div class="collaborative-texts-snippet-original">
+        <%= collaborative_texts_snippet(suggestion.document_version, section_suggestions) %>
+      </div>
+    </div>
+
+    <div class="layout-main__section" data-controller="accordion" data-multiselectable="false" data-collapsible="false">
+      <ul class="tab-x-container tabs-2 py-5">
+        <li>
+          <button type="button" id="trigger-suggestions" class="tab-x" data-controls="panel-suggestions" data-open="<%= "true" unless comments_tab %>">
+            <%= icon "edit-line", class: "text-gray fill-current" %><%= t("decidim.collaborative_texts.suggestions.show.suggestions_tab", count: suggestion_threads.count) %>
+          </button>
+        </li>
+        <li>
+          <button type="button" id="trigger-comments" class="tab-x" data-controls="panel-comments" data-open="<%= "true" if comments_tab %>">
+            <%= icon "chat-1-line", class: "text-gray fill-current" %><%= t("decidim.collaborative_texts.suggestions.show.comments_tab", count: section_suggestions.sum(:comments_count)) %>
+          </button>
+        </li>
+      </ul>
+
+      <div id="panel-suggestions" class="py-8">
+        <%= render "decidim/collaborative_texts/suggestions/suggestions_panel", section_suggestions: suggestion_threads, suggestion: %>
+      </div>
+      <div id="panel-comments" class="py-8">
+        <div class="flex flex-col gap-8">
+          <% comments_threads.each do |item| %>
+            <div id="suggestion-comments-<%= item.id %>">
+              <h3 class="h5 mb-4"><%= item.author.name %></h3>
+              <%= cell("decidim/comments/comments", item) %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
+<% end %>
+
+<% append_javascript_pack_tag("decidim_emoji") %>
+<% append_javascript_pack_tag("decidim_comments", defer: false) %>
+<% append_javascript_pack_tag("decidim_collaborative_texts") %>
+<% append_stylesheet_pack_tag("decidim_comments") %>
+<% append_stylesheet_pack_tag("decidim_collaborative_texts") %>

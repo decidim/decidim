@@ -23,6 +23,26 @@
     }
   }
 
+  &-snippet {
+    @apply bg-gray-5 rounded p-4;
+
+    &-original {
+      @apply text-gray-2 line-through;
+    }
+
+    &-change {
+      @apply border-l-4 border-secondary pl-4;
+    }
+  }
+
+  &-interaction-suggestion {
+    @apply block bg-gray-5 rounded p-4;
+
+    &.is-selected {
+      @apply outline outline-2 outline-secondary;
+    }
+  }
+
   &-hidden:not(&-highlight-shown),
   &-highlight-hidden {
     @apply hidden;
@@ -145,6 +165,12 @@
       }
     }
 
+    &:has([aria-hidden="false"]):has(
+        .collaborative-texts-suggestions-box-item-comments:not(.hidden)
+      ) {
+      @apply z-[20];
+    }
+
     &:has(.applied) {
       .icon-applied {
         @apply inline-block;
@@ -170,7 +196,7 @@
     &-item {
       @apply p-2 pr-0 mb-4 rounded w-full;
 
-      &:hover {
+      &:has(.collaborative-texts-suggestions-box-item-content:hover) {
         @apply bg-white drop-shadow relative z-[1];
       }
 
@@ -201,6 +227,42 @@
 
     &-item-header {
       @apply flex items-center justify-between;
+    }
+
+    &-item-actions {
+      @apply flex items-center justify-start mt-2;
+    }
+
+    &-item-comments-button {
+      @apply flex items-center gap-2 p-0 text-secondary;
+
+      svg {
+        @apply w-4 h-4 fill-secondary;
+      }
+    }
+
+    &-item-comments {
+      @apply relative z-10 mt-4 bg-gray-5;
+
+      .comments__header {
+        @apply hidden;
+      }
+
+      .comment-order-by {
+        @apply hidden;
+      }
+
+      .comment:has([id*="dropdown-menu"][aria-hidden="false"]) {
+        @apply relative z-20;
+
+        .comment__header {
+          @apply relative z-30;
+        }
+      }
+
+      .dropdown {
+        @apply bg-white;
+      }
     }
 
     [data-controller="accordion"] {
@@ -283,5 +345,17 @@
         }
       }
     }
+  }
+}
+
+.collaborative-texts-tooltip-actions {
+  @apply flex items-center gap-2;
+
+  button {
+    @apply inline-flex items-center gap-1 cursor-pointer hover:underline;
+  }
+
+  svg {
+    @apply fill-current;
   }
 }
