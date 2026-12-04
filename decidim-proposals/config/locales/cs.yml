@@ -7,7 +7,7 @@ cs:
         decidim_scope_id: Rozsah
         has_address: Má adresu
         scope_id: Oblast působnosti
-        state: Stav
+        status: Stav
         title: Titul
       evaluation_assignment:
         admin_log:
@@ -19,20 +19,20 @@ cs:
         answer: Odpovědět
         answered_at: Odpovězeno na
         body: Tělo
-        decidim_proposals_proposal_state_id: Stav
+        decidim_proposals_proposal_status_id: Stav
         decidim_scope_id: Rozsah
         has_address: Má adresu
         latitude: Zeměpisná šířka
         longitude: Zeměpisná délka
         scope_id: Oblast působnosti
-        state: Stav
+        status: Stav
         title: Titul
       proposal_answer:
         answer: Odpovědět
         cost: Náklady
         cost_report: Přehled nákladů
         execution_period: Období provádění
-      proposal_state:
+      proposal_status:
         announcement_title: Hlavička odpovědi
         bg_color: Barva pozadí
         colors:
@@ -132,28 +132,21 @@ cs:
             values:
               'false': Návrhy
               'true': Pozměňovací návrhy
-          proposal_state_id_eq:
+          proposal_status_id_eq:
             label: Stav
-          state_eq:
+          status_eq:
             label: Stav
             values:
-              accepted: Přijato
-              evaluating: Hodnocení
-              not_answered: Nezodpovězeno
               published: Publikováno
-              rejected: Zamítnuto
               validating: Technické ověření
-              withdrawn: Odebráno
           taxonomies_part_of_contains:
             label: Taxonomie
-          with_any_state:
+          with_any_status:
             label: Odpovězeno
             values:
-              state_not_published: Nezodpovězeno
-              state_published: Odpovězeno
+              status_published: Odpovězeno
       tooltips:
         cannot_edit_proposal_info: Tento návrh nelze upravit, protože je vytvořen účastníkem nebo obdržel nějaký hlas
-        deleted_proposal_states_info: Tento stav návrhu nelze odstranit, protože k němu jsou přiřazeny návrhy
         deleted_proposals_info: Tento návrh nelze odstranit
     application:
       geocoding:
@@ -336,17 +329,9 @@ cs:
           email_subject: Nový návrh "%{resource_title}" byl přidán k %{participatory_space_title}
           notification_title: Návrh <a href="%{resource_path}">%{resource_title}</a> byl přidán do %{participatory_space_title} uživatelem %{author}.
           notification_title_official: Oficiální návrh <a href="%{resource_path}">%{resource_title}</a> byl přidán do %{participatory_space_title}.
-        proposal_state_changed:
-          affected_user:
-            email_intro: 'Návrh "%{resource_title}" změnil svůj stav na "%{state}". Odpověď si můžete přečíst na této stránce:'
-            email_outro: Obdrželi jste toto oznámení, protože jste autorem "%{resource_title}".
-            email_subject: Váš návrh změnil svůj stav (%{state})
-            notification_title: Váš návrh <a href="%{resource_path}">%{resource_title}</a> změnil svůj stav na "%{state}".
+        proposal_status_changed:
           follower:
-            email_intro: 'Návrh "%{resource_title}" změnil svůj stav na "%{state}". Odpověď si můžete přečíst na této stránce:'
             email_outro: Toto oznámení jste obdrželi, protože sledujete "%{resource_title}". Můžete sledování odhlásit na předchozím odkazu.
-            email_subject: Návrh, který sledujete, změnil stav (%{state})
-            notification_title: Návrh <a href="%{resource_path}">%{resource_title}</a> změnil svůj stav na "%{state}".
         proposal_update_taxonomies:
           email_intro: 'Administrátor aktualizoval taxonomie vašeho návrhu "%{resource_title}", podívejte se na tuto stránku:'
           email_outro: Obdrželi jste toto oznámení, protože jste autorem návrhu.
@@ -434,8 +419,7 @@ cs:
           published_at: Datum, kdy byl tento návrh zveřejněn
           reference: Jedinečný identifikátor zdroje na této platformě
           related_proposals: Návrhy související s tímto návrhem
-          state: Stav tohoto návrhu (např. "přijato")
-          state_published_at: Časové razítko stavu návrhu při zveřejnění
+          status: Stav tohoto návrhu (např. "přijato")
           taxonomies: Taxonomie, do kterých tento návrh patří
           title: Název návrhu
           updated_at: Datum poslední aktualizace návrhu
@@ -451,15 +435,13 @@ cs:
         answer_proposal: Odpověď na návrh
         cancel_coauthor_invitation: Zrušit pozvánku spoluautora
         cancel_coauthor_invitation_confirm: Opravdu chcete zrušit pozvánku spoluautora?
-        delete_proposal_state_confirm: Opravdu chcete odstranit tento stav?
-        destroy: Odstranit stav
         edit_proposal: Upravit návrh
-        edit_proposal_state: Upravit stav
+        edit_proposal_status: Upravit status
         import: Import z jiné součásti
         mark_as_coauthor: Označit jako spoluautora
         mark_as_coauthor_confirm: Opravdu chcete tohoto uživatele označit jako spoluautora? Příjemce obdrží oznámení, aby přijal nebo odmítl pozvánku.
         new: Nový návrh
-        new_proposal_state: Nový status
+        new_proposal_status: Nový status
         participatory_texts: Participující texty
         show: Zobrazit návrh
         title: Akce
@@ -487,13 +469,6 @@ cs:
             subject: Návrhy byly úspěšně importovány
         imports:
           help:
-            answers: |
-              Importovaný dokument by měl obsahovat tyto názvy sloupců v případě souborů CSV nebo Excel, nebo názvy klíčů v případě JSON souborů (ostatní sloupce budou ignorovány):
-              <ul>
-              <li><b>id:</b> ID návrhu na odpověď</li>
-              <li><b>state:</b> Jeden z "přijatých", "vyhodnocení" nebo "odmítnuto"</li>
-              <li><b>answer/en:</b> Odpověď v angličtině. Bude to záviset na konfiguraci jazyka vaší platformy.</li>
-              </ul>
             proposals: |
               Soubor musí mít následující názvy sloupců v případě souborů CSV nebo Excel, nebo názvy klíčů pro JSON soubory:
               <ul>
@@ -569,21 +544,14 @@ cs:
             error: Při vytváření poznámky k tomuto návrhu došlo k chybě.
             success: Odpověď na návrh byla úspěšně vytvořena.
           title: Soukromé poznámky
-        proposal_states:
+        proposal_statuses:
           create:
-            error: Chyba při vytváření stavu
             success: Status byl úspěšně vytvořen
           destroy:
             success: Status byl úspěšně odstraněn
           edit:
             title: Upravit status
-            update: Aktualizovat
-          form:
-            preview: Náhled
-          index:
-            title: Statusy
           new:
-            create: Vytvořit
             title: Nový status
           update:
             error: Chyba při aktualizaci statusu
@@ -664,7 +632,7 @@ cs:
             create: Návrhy na dovoz
             no_components: V tomto účastnickém prostoru neexistují žádné jiné komponenty návrhu, které by mohly importovat návrhy.
             select_component: Vyberte součást
-            select_states: Importovat pouze návrhy s těmito stavy. Pokud není vybrán žádný, budou importovány všechny návrhy.
+            select_statuses: Importovat pouze návrhy s těmito stavy. Pokud není vybrán žádný, budou importovány všechny návrhy.
             title: Importovat návrhy z jiné komponenty
         proposals_merges:
           create:
@@ -701,9 +669,6 @@ cs:
           meetings: Setkání
           official: Oficiální
           participants: Účastníci
-        filter_state_values:
-          all: Vše
-          not_answered: Nezodpovězeno
         filter_type_values:
           all: Vše
           amendments: Změny
@@ -758,13 +723,13 @@ cs:
             official_proposal: Oficiální návrh
             published_answer: Publikovaná odpověď
             published_at: Publikováno v
-            state: Stav
+            status: Stav
             taxonomies: Taxonomie
             title: Titul
             votes: Hlasy
-        proposal_state:
+        proposal_status:
           css_class: Třída CSS
-          title: Status
+          title: Stav
       new:
         limit_reached: Nelze vytvořit nové návrhy, protože jste překročili limit.
       participatory_text_proposal:
@@ -801,7 +766,7 @@ cs:
           related_to: Související s
           scope: Rozsah
           search: Vyhledávání
-          state: Stav
+          status: Stav
           taxonomy_filters: Filtry
           type: Typ
           voted: Hlasováno
