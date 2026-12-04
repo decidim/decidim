@@ -86,7 +86,7 @@ lt:
           state_eq:
             values:
               accepted: Priimta
-              evaluating: Vertinamas
+              evaluating: Vertinama
               not_answered: Neatsakyta
               published: Paskelbta
               rejected: Atmesta
@@ -212,6 +212,12 @@ lt:
           email_subject: '%{participatory_space_title} pridėtas naujas pasiūlymas „%{resource_title}“'
           notification_title: '%{participatory_space_title} pridėtas pasiūlymas <a href="%{resource_path}">%{resource_title}</a>.'
           notification_title_official: Erdvėje %{participatory_space_title} pridėtas oficialus pasiūlymas <a href="%{resource_path}">%{resource_title}</a>.
+        proposal_state_changed:
+          affected_user:
+            email_outro: Šį pranešimą gavote dėl to, kad esate „%{resource_title}“ autorius.
+        proposal_state_changed_for_authors:
+          affected_user:
+            email_outro: Šį pranešimą gavote dėl to, kad esate „%{resource_title}“ autorius.
         voting_enabled:
           email_outro: Šį pranešimą gavote dėl to, kad sekate %{participatory_space_title}. Jeigu nebenorite gauti pranešimų, spustelėkite ankstesnę nuorodą.
     gamification:
@@ -322,6 +328,13 @@ lt:
             note: Pastaba
             submit: Pateikti
           title: Privačios pastabos
+        proposal_states:
+          edit:
+            update: Atnaujinti
+          form:
+            preview: Peržiūra
+          new:
+            create: Sukurti
         proposals:
           answer:
             success: Į pasiūlymą atsakyta.
