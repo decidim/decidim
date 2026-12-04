@@ -37,6 +37,19 @@ uk:
         many: Голосів
         other: Голосів
   decidim:
+    admin:
+      filters:
+        proposals:
+          state_eq:
+            values:
+              accepted: Прийнято
+              evaluating: Розглядається
+              not_answered: Без відповідей
+              rejected: Відхилено
+              withdrawn: Відкликана
+          with_any_state:
+            values:
+              state_not_published: Без відповідей
     components:
       proposals:
         actions:
@@ -104,6 +117,11 @@ uk:
             note: Примітка
             submit: Надіслати
           title: Приватні примітки
+        proposal_states:
+          form:
+            preview: Попередній перегляд
+          new:
+            create: Внести
         proposals:
           index:
             actions: Дії
