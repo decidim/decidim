@@ -7,7 +7,7 @@ gl:
         decidim_scope_id: Ámbito
         has_address: Ten enderezo
         scope_id: Ámbito
-        state: Estado
+        status: Estado
         title: Título
       evaluation_assignment:
         admin_log:
@@ -19,19 +19,19 @@ gl:
         answer: Resposta
         answered_at: Respondeu en
         body: Corpo
-        decidim_proposals_proposal_state_id: Estado
+        decidim_proposals_proposal_status_id: Estado
         decidim_scope_id: Ámbito
         has_address: Ten enderezo
         longitude: Lonxitude
         scope_id: Ámbito
-        state: Estado
+        status: Estado
         title: Título
       proposal_answer:
         answer: Resposta
         cost: Custo
         cost_report: Informe de custos
         execution_period: Período de execución
-      proposal_state:
+      proposal_status:
         announcement_title: Cabeceira da resposta
         bg_color: Cor de fondo
         colors:
@@ -123,28 +123,21 @@ gl:
             values:
               'false': Propostas
               'true': Emendas
-          proposal_state_id_eq:
+          proposal_status_id_eq:
             label: Estado
-          state_eq:
+          status_eq:
             label: Estado
             values:
-              accepted: Aceptada
-              evaluating: En avaliación
-              not_answered: Sen responder
               published: Publicadas
-              rejected: Rexeitada
               validating: Validación técnica
-              withdrawn: Retiradas
           taxonomies_part_of_contains:
             label: Taxonomía
-          with_any_state:
+          with_any_status:
             label: Respondida
             values:
-              state_not_published: Sen responder
-              state_published: Respondida
+              status_published: Respondida
       tooltips:
         cannot_edit_proposal_info: Non se pode editar esta proposta porque foi creada por unha persoa participante ou xa recibiu algún apoio
-        deleted_proposal_states_info: Non se pode eliminar este estado porque hai propostas asignadas a el
         deleted_proposals_info: Non se pode eliminar esta proposta
     application:
       geocoding:
@@ -342,23 +335,9 @@ gl:
           email_subject: Nova proposta "%{resource_title}" engadida a %{participatory_space_title}
           notification_title: '%{author} engadiu a proposta <a href="%{resource_path}">%{resource_title}</a> a %{participatory_space_title}.'
           notification_title_official: A proposta oficial <a href="%{resource_path}">%{resource_title}</a> engadiuse a %{participatory_space_title}.
-        proposal_state_changed:
-          affected_user:
-            email_intro: 'A proposta «%{resource_title}» cambiou o seu estado a «%{state}». Podes consultar a resposta nesta páxina:'
-            email_outro: Recibiches esta notificación porque formas parte da autoría de «%{resource_title}».
-            email_subject: A túa proposta cambiou de estado (%{state})
-            notification_title: A túa proposta <a href="%{resource_path}">%{resource_title}</a> cambiou o seu estado a «%{state}».
+        proposal_status_changed:
           follower:
-            email_intro: 'A proposta «%{resource_title}» cambiou o seu estado a «%{state}». Podes consultar a resposta nesta páxina:'
             email_outro: Recibiches esta notificación porque segues «%{resource_title}». Podes deixar de seguila desde a ligazón anterior.
-            email_subject: Unha proposta que segues cambiou de estado (%{state})
-            notification_title: A proposta <a href="%{resource_path}">%{resource_title}</a> cambiou o seu estado a «%{state}».
-        proposal_state_changed_for_authors:
-          affected_user:
-            email_intro: 'A proposta «%{resource_title}» cambiou o seu estado a «%{state}». Podes consultar a resposta nesta páxina:'
-            email_outro: Recibiches esta notificación porque formas parte da autoría de «%{resource_title}».
-            email_subject: A túa proposta cambiou de estado (%{state})
-            notification_title: A túa proposta <a href="%{resource_path}">%{resource_title}</a> cambiou o seu estado a «%{state}».
         proposal_update_taxonomies:
           email_intro: 'O equipo de administración actualizou as taxonomías da túa proposta «%{resource_title}». Consúltaa nesta páxina:'
           email_outro: Recibiches esta notificación porque es a persoa autora da proposta.
@@ -446,8 +425,7 @@ gl:
           published_at: A data na que se publicou esta proposta
           reference: O identificador único do recurso nesta plataforma
           related_proposals: As propostas relacionadas con esta proposta
-          state: O estado desta proposta (por exemplo, «Aceptada»)
-          state_published_at: A marca de tempo do estado da proposta cando se publicou
+          status: O estado desta proposta (por exemplo, «Aceptada»)
           taxonomies: As taxonomías ás que pertence esta proposta
           title: O título da proposta
           updated_at: A data da última actualización da proposta
@@ -463,15 +441,13 @@ gl:
         answer_proposal: Responder á proposta
         cancel_coauthor_invitation: Cancelar invitación de coautoría
         cancel_coauthor_invitation_confirm: Seguro que queres cancelar a invitación de coautoría?
-        delete_proposal_state_confirm: Seguro que queres eliminar este estado?
-        destroy: Eliminar estado
         edit_proposal: Editar proposta
-        edit_proposal_state: Editar estado
+        edit_proposal_status: Editar estado
         import: Importar dende outro compoñente
         mark_as_coauthor: Marcar como coautoría
         mark_as_coauthor_confirm: Seguro que queres marcar esta persoa participante como coautoría? A persoa destinataria recibirá unha notificación para aceptar ou rexeitar a invitación.
         new: Nova proposta
-        new_proposal_state: Novo estado
+        new_proposal_status: Novo estado
         participatory_texts: Textos participativos
         show: Amosar proposta
         title: Accións
@@ -503,13 +479,6 @@ gl:
             subject: As propostas importáronse correctamente
         imports:
           help:
-            answers: |
-              O documento de importación debe conter os seguintes nomes de columna no caso de ficheiros CSV ou Excel, ou nomes de clave no caso de ficheiros JSON (ignoraranse as demais columnas):
-              <ul>
-              <li><b>id:</b> ID da proposta que se vai responder</li>
-              <li><b>state:</b> Un de "accepted", "evaluating" ou "rejected"</li>
-              <li><b>answer/en:</b> Resposta en lingua inglesa. Isto dependerá da configuración de idiomas da plataforma.</li>
-              </ul>
             proposals: |
               O ficheiro debe conter os seguintes nomes de columna no caso de ficheiros CSV ou Excel, ou nomes de clave no caso de ficheiros JSON:
               <ul>
@@ -580,21 +549,14 @@ gl:
             error: Produciuse un problema ao crear a resposta a esta nota da proposta.
             success: A resposta á nota da proposta creouse correctamente.
           title: Notas privadas
-        proposal_states:
+        proposal_statuses:
           create:
-            error: Erro ao crear o estado
             success: O estado creouse correctamente
           destroy:
             success: O estado eliminouse correctamente
           edit:
             title: Editar estado
-            update: Actualizar
-          form:
-            preview: Vista previa
-          index:
-            title: Estados
           new:
-            create: Crear
             title: Novo estado
           update:
             error: Produciuse un erro ao actualizar o estado
@@ -678,7 +640,7 @@ gl:
             create: Propostas de importación
             no_components: Non existen outros compoñentes de proposta neste espazo participativo para importar as propostas.
             select_component: Selecciona un compoñente
-            select_states: Importar só propostas con estes estados. Se non seleccionas ningún, importaranse todas as propostas.
+            select_statuses: Importar só propostas con estes estados. Se non seleccionas ningún, importaranse todas as propostas.
             title: Importar propostas doutro compoñente
         proposals_merges:
           create:
@@ -718,9 +680,6 @@ gl:
           meetings: Reunións
           official: Oficial
           participants: Participantes
-        filter_state_values:
-          all: Todo
-          not_answered: Non respondeu
         filter_type_values:
           all: Todo
           amendments: Enmendas
@@ -777,11 +736,11 @@ gl:
             official_proposal: Proposta oficial
             published_answer: Resposta publicada
             published_at: Publicado en
-            state: Estado
+            status: Estado
             taxonomies: Taxonomías
             title: Título
             votes: Apoios
-        proposal_state:
+        proposal_status:
           css_class: Clase CSS
           title: Estado
       new:
@@ -820,7 +779,7 @@ gl:
           related_to: Relacionado con
           scope: Ámbito
           search: Busca
-          state: Estado
+          status: Estado
           taxonomy_filters: Filtros
           type: Tipo
           voted: Apoiada
