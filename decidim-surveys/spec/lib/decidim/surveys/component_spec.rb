@@ -98,6 +98,15 @@ describe "Surveys component" do # rubocop:disable RSpec/DescribeClass
         expect(collection).to be_empty
       end
     end
+
+    context "when the component has both published and unpublished surveys" do
+	  let!(:published_response) { published_response_for(create(:survey, :published, component:)) }
+	  let!(:unpublished_response) { published_response_for(create(:survey, component:)) }
+	
+	  it "exports only the responses of the published surveys" do
+	    expect(collection).to contain_exactly(published_response)
+	  end
+	end
   end
 
   describe "surveys_count stat" do
