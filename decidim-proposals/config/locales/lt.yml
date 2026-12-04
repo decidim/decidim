@@ -7,17 +7,18 @@ lt:
         decidim_scope_id: Apimtis
         has_address: Turi adresą
         scope_id: Apimtis
-        state: Būsena
+        status: Būsena
         title: Pavadinimas
       proposal:
         address: Adresas
         answer: Atsakyti
         answered_at: Atsakyta
         body: Pagrindinė dalis
+        decidim_proposals_proposal_status_id: Būsena
         decidim_scope_id: Apimtis
         has_address: Turi adresą
         scope_id: Apimtis
-        state: Būsena
+        status: Būsena
         title: Pavadinimas
       proposal_answer:
         answer: Atsakymas
@@ -82,20 +83,17 @@ lt:
             values:
               'false': Pasiūlymai
               'true': Pataisos
-          state_eq:
+          proposal_status_id_eq:
+            label: Būsena
+          status_eq:
+            label: Būsena
             values:
-              accepted: Priimta
-              evaluating: Vertinamas
-              not_answered: Neatsakyta
               published: Paskelbta
-              rejected: Atmesta
               validating: Techninis patvirtinimas
-              withdrawn: Atsiimta
-          with_any_state:
+          with_any_status:
             label: Atsakyta
             values:
-              state_not_published: Neatsakyta
-              state_published: Atsakyta
+              status_published: Atsakyta
     components:
       proposals:
         actions:
@@ -380,9 +378,6 @@ lt:
           meetings: Susitikimai
           official: Oficialūs
           participants: Dalyviai
-        filter_state_values:
-          all: Visi
-          not_answered: Neatsakyta
         filter_type_values:
           all: Visi
           amendments: Pakeitimai
@@ -408,9 +403,11 @@ lt:
             official_proposal: Oficialus pasiūlymas
             published_answer: Paskelbtas atsakymas
             published_at: Paskelbta
-            state: Būsena
+            status: Būsena
             title: Pavadinimas
             votes: Balsai
+        proposal_status:
+          title: Būsena
       new:
         limit_reached: Naujų pasiūlymų rengti negalite, nes viršijote nustatytą ribą.
       participatory_text_proposal:
@@ -439,7 +436,7 @@ lt:
           related_to: Susiję su
           scope: Apimtis
           search: Ieškoti
-          state: Būsena
+          status: Būsena
           type: Tipas
         index:
           click_here: Žiūrėti visus pasiūlymus
