@@ -7,17 +7,18 @@ zh-TW:
         decidim_scope_id: 範圍
         has_address: 有地址
         scope_id: 範圍
-        state: 狀態
+        status: 狀態
         title: 標題
       proposal:
         address: 地址
         answer: 回答
         answered_at: 回答
         body: 內容
+        decidim_proposals_proposal_status_id: 狀態
         decidim_scope_id: 範圍
         has_address: 有地址
         scope_id: 範圍
-        state: 狀態
+        status: 狀態
         title: 標題
       proposal_answer:
         answer: 回答
@@ -73,14 +74,13 @@ zh-TW:
             values:
               'false': 提案
               'true': 修正案
-          state_eq:
+          proposal_status_id_eq:
+            label: 狀態
+          status_eq:
+            label: 狀態
             values:
-              accepted: 已接受
-              evaluating: 評估
               published: 已發佈
-              rejected: 已拒絕
               validating: 技術驗證
-              withdrawn: 已撤回
     components:
       proposals:
         actions:
@@ -359,9 +359,6 @@ zh-TW:
           meetings: 會議
           official: 官方
           participants: 參與者
-        filter_state_values:
-          all: 全部
-          not_answered: 未回答
         filter_type_values:
           all: 全部
           amendments: 修正案
@@ -384,9 +381,11 @@ zh-TW:
             official_proposal: 正式提案
             published_answer: 已發布的回答
             published_at: 發佈於
-            state: 狀態
+            status: 狀態
             title: 標題
             votes: 投票
+        proposal_status:
+          title: 狀態
       new:
         limit_reached: 你已經超過了提案數量的限制，因此無法創建新的提案。
       participatory_text_proposal:
@@ -415,7 +414,7 @@ zh-TW:
           related_to: 相關於
           scope: 範圍
           search: 搜尋
-          state: 狀態
+          status: 狀態
           type: 類別
         index:
           click_here: 檢視所有提案
