@@ -130,19 +130,19 @@ ca:
           state_eq:
             label: Estat
             values:
-              accepted: Acceptades
+              accepted: Acceptada
               evaluating: En avaluació
-              not_answered: Sense resposta
+              not_answered: No resposta
               published: Publicades
               rejected: Rebutjada
               validating: Validació tècnica
-              withdrawn: Retirades
+              withdrawn: Retirada
           taxonomies_part_of_contains:
             label: Taxonomia
           with_any_state:
             label: Amb resposta
             values:
-              state_not_published: Sense resposta
+              state_not_published: No resposta
               state_published: Amb resposta
         search_placeholder:
           id_string_or_title_cont: Cerca %{collection} per ID o títol
@@ -363,7 +363,7 @@ ca:
         proposal_state_changed:
           affected_user:
             email_intro: 'La proposta "%{resource_title}" ha canviat d''estat a "%{state}". Pots llegir la resposta en aquesta pàgina:'
-            email_outro: Has rebut aquesta notificació perquè vas presentar la proposta "%{resource_title}".
+            email_outro: Has rebut aquesta notificació perquè vas presentar aquesta proposta "%{resource_title}".
             email_subject: La teva proposta ha canviat el seu estat (%{state})
             notification_title: La teva proposta <a href="%{resource_path}">%{resource_title}</a>ha canviat el seu estat a "%{state}".
           follower:
@@ -608,7 +608,7 @@ ca:
           index:
             title: Estats
           new:
-            create: Crear
+            create: Crea
             title: Nou estat
           update:
             error: Hi ha hagut un error actualitzant l'estat
