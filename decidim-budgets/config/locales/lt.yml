@@ -5,7 +5,6 @@ lt:
         description: Aprašymas
         title: Pavadinimas
         total_budget: Visas biudžetas
-        weight: Vieta eilėje
       project:
         budget_amount: Biudžeto dydis
         description: Aprašymas
@@ -73,7 +72,6 @@ lt:
           index:
             actions: Veiksmai
             cancel: Atšaukti
-            change_selected: Keisti pasirinktą būseną
             deselect_implementation: Nebepasirinkti įgyvendinimui
             finished_orders: Baigti balsavimai
             pending_orders: Balsai laukiantys patvirtinimo
@@ -88,7 +86,6 @@ lt:
             success: Projektas atnaujintas.
           update_selected:
             select_a_project: Pasirinkite projektą.
-            select_a_selection: Prašau pasirinkite įgyvendinimo būseną.
         proposals_imports:
           create:
             invalid: Importuojant pasiūlymus į projektus kilo problema.
