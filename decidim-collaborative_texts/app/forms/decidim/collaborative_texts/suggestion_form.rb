@@ -18,6 +18,7 @@ module Decidim
       attribute :document_id, Integer
 
       validate :changes_exists
+      validate :single_suggestion_per_section
 
       alias author current_user
 
@@ -37,6 +38,15 @@ module Decidim
           errors.add(:base,
                      I18n.t("errors.invalid_nodes", scope: "decidim.collaborative_texts.suggestions"))
         end
+      end
+
+      def single_suggestion_per_section
+        return if comment_only
+
+        exists = document_version.suggestions
+                                 .suggestions_only
+                                 .exists?(["changeset->>'firstNode' = ?", firstNode.to_s])
+        errors.add(:base, I18n.t("errors.suggestion_exists", scope: "decidim.collaborative_texts.suggestions")) if exists
       end
     end
   end

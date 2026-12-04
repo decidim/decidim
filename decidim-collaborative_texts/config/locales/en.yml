@@ -168,6 +168,7 @@ en:
         errors:
           blank_changeset: Changeset cannot be blank.
           invalid_nodes: Invalid selected nodes.
+          suggestion_exists: Only one suggestion is allowed per section.
         show:
           back: Back to the text
           comments_tab: Comments (%{count})
