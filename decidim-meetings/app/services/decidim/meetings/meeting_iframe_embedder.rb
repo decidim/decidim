@@ -8,6 +8,19 @@ module Decidim
     # in the live event. For some services it is required to transform a bit
     # the structure of the URL.
     class MeetingIframeEmbedder
+      # Hosts for which a single leading "www." or "m." prefix is stripped when
+      # normalizing hostnames.
+      PREFIX_STRIPPABLE_HOSTS = %w(youtube.com twitch.tv).freeze
+
+      # YouTube URL paths whose last segment is the video id and that can be
+      # rewritten directly to an embed URL.
+      YOUTUBE_EMBED_PATH = %r{\A/(?:embed|live|shorts)/([^/]+)\z}
+
+      # YouTube video ids only contain alphanumeric characters, hyphens and
+      # underscores. Anything else (e.g. HTML or CSP payloads) is rejected so
+      # that it is never interpolated into the embed URL.
+      YOUTUBE_VIDEO_ID_REGEXP = /\A[A-Za-z0-9_-]+\z/
+
       # Public: Initializes the service.
       # online_meeting_service_url - A String containing the url of the online meeting
       def initialize(online_meeting_service_url)
@@ -17,10 +30,10 @@ module Decidim
       def embed_transformed_url(request_host)
         return nil if parsed_online_meeting_uri.nil?
 
-        case parsed_online_meeting_uri.host
-        when "www.youtube.com"
+        case normalized_hostname
+        when "youtube.com"
           transform_youtube_url(parsed_online_meeting_uri)
-        when "www.twitch.tv"
+        when "twitch.tv"
           transform_twitch_url(parsed_online_meeting_uri, request_host)
         else
           online_meeting_service_url
@@ -30,7 +43,7 @@ module Decidim
       def embeddable?
         return nil if parsed_online_meeting_uri.nil?
 
-        embeddable_services.include?(parsed_online_meeting_uri.host)
+        normalized_embeddable_services.include?(normalized_hostname)
       end
 
       def embed_code(request_host)
@@ -41,7 +54,7 @@ module Decidim
             <!-- <iframe
               allow="camera; microphone; fullscreen; display-capture; autoplay"
               loading="lazy"
-              src="#{embed_transformed_url(request_host)}"
+              src="#{CGI.escapeHTML(embed_transformed_url(request_host).to_s)}"
               style="height: 100%; width: 100%; border: 0px;"></iframe> -->
           </div>
         HTML
@@ -55,19 +68,46 @@ module Decidim
         @embeddable_services ||= Meetings.embeddable_services
       end
 
+      def normalized_embeddable_services
+        @normalized_embeddable_services ||= embeddable_services.map { |service| normalize_hostname(service) }
+      end
+
+      def normalized_hostname
+        @normalized_hostname ||= normalize_hostname(parsed_online_meeting_uri.host)
+      end
+
+      # Strips a single leading "www." or "m." only when the remaining host is
+      # youtube.com or twitch.tv. Any other host is returned unchanged so that
+      # it is matched exactly. Only one prefix is removed so that multi-prefix
+      # hosts (e.g. "www.m.youtube.com") are not considered equivalent.
+      def normalize_hostname(hostname)
+        stripped_hostname = hostname.to_s.sub(/\A(?:www|m)\./, "")
+
+        PREFIX_STRIPPABLE_HOSTS.include?(stripped_hostname) ? stripped_hostname : hostname.to_s
+      end
+
       # YouTube transformation consists on:
-      # 1. extract the video id from the parameter v
+      # 1. extract the video id from the path (embed, live or shorts) or from the
+      #    parameter v
       # 2. Create a new URL using the domain youtube-nocookie.com, converting it to an embed
-      #    and appending the video id
+      #    and appending the video id. Path-based URLs keep their original query string.
       def transform_youtube_url(uri)
-        return online_meeting_service_url if uri.query.blank?
+        video_id, query = youtube_video_id_and_query(uri)
 
-        parsed_query = CGI.parse(uri.query)
-        video_id = parsed_query.has_key?("v") ? CGI.parse(uri.query).fetch("v")&.first : nil
+        return online_meeting_service_url if video_id.blank? || !video_id.match?(YOUTUBE_VIDEO_ID_REGEXP)
 
-        return online_meeting_service_url if video_id.blank?
+        "https://www.youtube-nocookie.com/embed/#{video_id}#{query}"
+      end
 
-        "https://www.youtube-nocookie.com/embed/#{video_id}"
+      def youtube_video_id_and_query(uri)
+        video_id = uri.path.to_s[YOUTUBE_EMBED_PATH, 1]
+
+        if video_id.present?
+          query = uri.query.present? ? "?#{uri.query}" : ""
+          return [video_id, query]
+        end
+
+        [CGI.parse(uri.query.to_s)["v"]&.first, ""]
       end
 
       # Twitch transformation consists on:

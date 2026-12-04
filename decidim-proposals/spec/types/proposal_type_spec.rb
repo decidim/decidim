@@ -44,8 +44,8 @@ module Decidim
         before do
           component.update!(
             settings: { proposal_answering_enabled: true },
-            step_settings: {
-              component.participatory_space.active_step.id => {
+            phase_settings: {
+              component.participatory_space.active_phase.id => {
                 proposal_answering_enabled: true,
                 answers_with_costs: true
               }
@@ -166,11 +166,11 @@ module Decidim
         end
       end
 
-      describe "state" do
-        let(:query) { "{ state }" }
+      describe "status" do
+        let(:query) { "{ status }" }
 
-        it "returns the proposal's state" do
-          expect(response["state"]).to eq(model.state)
+        it "returns the proposal's status" do
+          expect(response["status"]).to eq(model.status)
         end
       end
 
@@ -276,7 +276,7 @@ module Decidim
       end
 
       context "when participatory space is restricted" do
-        let(:participatory_space) { create(:participatory_process, :with_steps, :restricted, organization: current_organization) }
+        let(:participatory_space) { create(:participatory_process, :with_phases, :restricted, organization: current_organization) }
         let(:current_component) { create(:proposal_component, participatory_space:) }
         let(:model) { create(:proposal, component: current_component) }
         let(:query) { "{ id }" }
@@ -296,7 +296,7 @@ module Decidim
       end
 
       context "when participatory space is not published" do
-        let(:participatory_space) { create(:participatory_process, :with_steps, :unpublished, organization: current_organization) }
+        let(:participatory_space) { create(:participatory_process, :with_phases, :unpublished, organization: current_organization) }
         let(:current_component) { create(:proposal_component, participatory_space:) }
         let(:model) { create(:proposal, component: current_component) }
         let(:query) { "{ id }" }

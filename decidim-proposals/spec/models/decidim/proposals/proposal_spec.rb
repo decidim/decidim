@@ -245,7 +245,7 @@ module Decidim
         let(:proposal) { build(:proposal, :accepted) }
 
         it { is_expected.to be_answered }
-        it { is_expected.to be_published_state }
+        it { is_expected.to be_published_status }
         it { is_expected.to be_accepted }
       end
 
@@ -253,7 +253,7 @@ module Decidim
         let(:proposal) { build(:proposal, :rejected) }
 
         it { is_expected.to be_answered }
-        it { is_expected.to be_published_state }
+        it { is_expected.to be_published_status }
         it { is_expected.to be_rejected }
       end
 
@@ -304,6 +304,64 @@ module Decidim
           it "returns nil" do
             expect(proposal.maximum_votes).to be_nil
           end
+        end
+      end
+
+      describe "#maximum_votes_reached?" do
+        before do
+          component[:settings]["global"] = { threshold_per_proposal: 10 }
+          component.save!
+        end
+
+        it "uses the database count of final votes instead of the counter cache" do
+          create_list(:proposal_vote, 10, proposal:)
+          proposal.proposal_votes_count = 0
+
+          expect(proposal.maximum_votes_reached?).to be(true)
+        end
+
+        it "uses the database count even when the votes association is preloaded" do
+          proposal.votes.load
+          create_list(:proposal_vote, 10, proposal:)
+          proposal.proposal_votes_count = 0
+
+          expect(proposal.maximum_votes_reached?).to be(true)
+        end
+
+        it "does not count temporary votes" do
+          create_list(:proposal_vote, 9, proposal:)
+          create(:proposal_vote, proposal:, temporary: true)
+
+          expect(proposal.maximum_votes_reached?).to be(false)
+        end
+
+        it "uses the precomputed final votes count when available" do
+          create_list(:proposal_vote, 10, proposal:)
+          proposal.update!(proposal_votes_count: 0)
+
+          proposals = described_class.where(id: proposal.id)
+          described_class.preload_final_votes_counts(proposals)
+
+          expect(proposals.first.maximum_votes_reached?).to be(true)
+        end
+
+        it "ignores a stale counter cache when computing the threshold" do
+          proposal.update!(proposal_votes_count: 10)
+
+          expect(proposal.maximum_votes_reached?).to be(false)
+        end
+
+        it "discards the precomputed final votes count when the record is reloaded" do
+          create_list(:proposal_vote, 10, proposal:)
+
+          proposals = described_class.where(id: proposal.id)
+          described_class.preload_final_votes_counts(proposals)
+          preloaded_proposal = proposals.first
+          expect(preloaded_proposal.maximum_votes_reached?).to be(true)
+
+          Decidim::Proposals::ProposalVote.where(proposal:).delete_all
+
+          expect(preloaded_proposal.reload.maximum_votes_reached?).to be(false)
         end
       end
 
@@ -425,17 +483,17 @@ module Decidim
       context "when answer is not published" do
         let(:proposal) { create(:proposal, :accepted_not_published, component:) }
 
-        it "has accepted as the internal state" do
-          expect(proposal.internal_state).to eq("accepted")
+        it "has accepted as the internal status" do
+          expect(proposal.internal_status).to eq("accepted")
         end
 
-        it "has not_answered as public state" do
-          expect(proposal.state).to be_nil
+        it "has not_answered as public status" do
+          expect(proposal.status).to be_nil
         end
 
         it { is_expected.not_to be_accepted }
         it { is_expected.to be_answered }
-        it { is_expected.not_to be_published_state }
+        it { is_expected.not_to be_published_status }
       end
 
       describe "#with_evaluation_assigned_to" do
@@ -537,9 +595,18 @@ module Decidim
         end
       end
 
+      describe ".searchable_arguments" do
+        it "only eager loads associations that exist" do
+          described_class.searchable_arguments.each do |argument|
+            association = argument.is_a?(Hash) ? argument.keys.first : argument
+            expect(described_class.reflect_on_association(association)).to be_present
+          end
+        end
+      end
+
       describe ".ransackable_attributes" do
-        it "allows sorting by state_published" do
-          expect(described_class.ransackable_attributes).to include("state_published")
+        it "allows sorting by status_published" do
+          expect(described_class.ransackable_attributes).to include("status_published")
         end
 
         it "allows sorting by evaluation_assignments_count" do

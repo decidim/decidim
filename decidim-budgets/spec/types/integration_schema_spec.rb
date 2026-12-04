@@ -52,7 +52,6 @@ describe "Decidim::Api::QueryType" do
             id
           }
           versionsCount
-          weight
         }
       }
     )
@@ -101,8 +100,7 @@ describe "Decidim::Api::QueryType" do
       "updatedAt" => budget.updated_at.to_time.iso8601,
       "url" => Decidim::EngineRouter.main_proxy(budget.component).budget_url(budget),
       "versions" => [],
-      "versionsCount" => 0,
-      "weight" => budget.weight
+      "versionsCount" => 0
     }
   end
 
@@ -161,8 +159,7 @@ describe "Decidim::Api::QueryType" do
         "updatedAt" => budget.updated_at.to_time.iso8601,
         "url" => Decidim::EngineRouter.main_proxy(budget.component).budget_url(budget),
         "versions" => [],
-        "versionsCount" => 0,
-        "weight" => budget.weight
+        "versionsCount" => 0
       }
     end
 
@@ -190,7 +187,6 @@ describe "Decidim::Api::QueryType" do
                 id
               }
               versionsCount
-              weight
             }
           }
         }
@@ -258,14 +254,13 @@ describe "Decidim::Api::QueryType" do
         "updatedAt" => budget.updated_at.to_time.iso8601,
         "url" => Decidim::EngineRouter.main_proxy(budget.component).budget_url(budget),
         "versions" => [],
-        "versionsCount" => 0,
-        "weight" => budget.weight
+        "versionsCount" => 0
       }
     end
     let(:process_space_factory) { :participatory_process }
 
     context "when space is published" do
-      let!(:participatory_process) { create(process_space_factory, :published, :with_steps, organization: current_organization) }
+      let!(:participatory_process) { create(process_space_factory, :published, :with_phases, organization: current_organization) }
 
       context "when component is published" do
         let!(:current_component) { create(component_factory, :published, participatory_space: participatory_process) }
@@ -300,7 +295,6 @@ describe "Decidim::Api::QueryType" do
             id
           }
           versionsCount
-          weight
         }
       }
     )
@@ -348,7 +342,7 @@ describe "Decidim::Api::QueryType" do
     end
 
     context "when space is published but restricted" do
-      let!(:participatory_process) { create(process_space_factory, :published, :restricted, :with_steps, organization: current_organization) }
+      let!(:participatory_process) { create(process_space_factory, :published, :restricted, :with_phases, organization: current_organization) }
 
       context "when component is published" do
         let!(:current_component) { create(component_factory, :published, participatory_space: participatory_process) }
@@ -460,7 +454,6 @@ describe "Decidim::Api::QueryType" do
             id
           }
           versionsCount
-          weight
         }
       }
     )
@@ -546,7 +539,7 @@ describe "Decidim::Api::QueryType" do
     end
 
     context "when space is unpublished" do
-      let(:participatory_process) { create(process_space_factory, :unpublished, :with_steps, organization: current_organization) }
+      let(:participatory_process) { create(process_space_factory, :unpublished, :with_phases, organization: current_organization) }
 
       context "when component is published" do
         let!(:current_component) { create(component_factory, :published, participatory_space: participatory_process) }

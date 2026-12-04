@@ -35,20 +35,22 @@ module Decidim
         enforce_permission_to :read, :proposal
 
         if component_settings.participatory_texts_enabled?
-          @proposals = Decidim::Proposals::Proposal
-                       .where(component: current_component)
-                       .published
-                       .not_hidden
-                       .only_amendables
-                       .includes(:taxonomies, :attachments, :coauthorships)
-                       .order(position: :asc)
+          proposals = Decidim::Proposals::Proposal
+                      .where(component: current_component)
+                      .published
+                      .not_hidden
+                      .only_amendables
+                      .includes(:taxonomies, :attachments, :coauthorships, :resource_permission)
+          @proposals = proposals.order(position: :asc)
+          @proposals = Decidim::Proposals::Proposal.preload_final_votes_counts(@proposals) if component_settings.threshold_per_proposal.positive?
           render "decidim/proposals/proposals/participatory_texts/participatory_text"
         else
           @proposals = search.result
 
           @proposals = reorder(@proposals)
           @proposals = paginate(@proposals)
-          @proposals = @proposals.includes(:component, :coauthorships, :attachments)
+          @proposals = @proposals.includes(:component, :coauthorships, :attachments, :resource_permission)
+          @proposals = Decidim::Proposals::Proposal.preload_final_votes_counts(@proposals) if component_settings.threshold_per_proposal.positive?
         end
       end
 
@@ -188,12 +190,12 @@ module Decidim
       private
 
       def search_collection
-        chosen_state = params.fetch(:filter, {}).fetch(:with_availability, {})
+        chosen_status = params.fetch(:filter, {}).fetch(:with_availability, {})
         Proposal.includes(:taxonomies, :amended, :amendable)
                 .where(component: current_component)
                 .published
                 .not_hidden
-                .with_availability(chosen_state)
+                .with_availability(chosen_status)
       end
 
       def default_filter_params
@@ -202,16 +204,16 @@ module Decidim
           with_any_origin: nil,
           activity: "all",
           with_any_taxonomies: nil,
-          with_any_state: default_states,
+          with_any_status: default_statuses,
           related_to: "",
           type: "all"
         }
       end
 
-      def default_states
+      def default_statuses
         [
-          Decidim::Proposals::ProposalState.where(component: current_component).pluck(:token).map(&:to_s),
-          %w(state_not_published)
+          Decidim::Proposals::ProposalStatus.where(component: current_component).pluck(:token).map(&:to_s),
+          %w(status_not_published)
         ].flatten - ["rejected"]
       end
 
