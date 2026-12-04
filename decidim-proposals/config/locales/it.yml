@@ -80,12 +80,16 @@ it:
               'true': Emendamenti
           state_eq:
             values:
-              accepted: Accettato
-              evaluating: Valutato
+              accepted: Accettata
+              evaluating: Valutare
+              not_answered: Non risposto
               published: Pubblicato
-              rejected: Rifiutato
+              rejected: Rifiutata
               validating: Convalida Tecnica
               withdrawn: Ritirato
+          with_any_state:
+            values:
+              state_not_published: Non risposto
     components:
       proposals:
         actions:
@@ -181,6 +185,12 @@ it:
           email_intro: La proposta "%{resource_title}" è stata aggiunta a "%{participatory_space_title}" che stai seguendo.
           email_outro: Hai ricevuto questa notifica perché stai seguendo "%{participatory_space_title}". Puoi smettere di seguirlo dal link precedente.
           email_subject: Nuova proposta "%{resource_title}" aggiunta a %{participatory_space_title}
+        proposal_state_changed:
+          affected_user:
+            email_outro: Hai ricevuto questa notifica perché sei un autore di "%{resource_title}".
+        proposal_state_changed_for_authors:
+          affected_user:
+            email_outro: Hai ricevuto questa notifica perché sei un autore di "%{resource_title}".
         voting_enabled:
           email_outro: Hai ricevuto questa notifica perché stai seguendo %{participatory_space_title}. È possibile interrompere la ricezione di notifiche facendo clich su pulsante Smetti di seguire nella pagina del processo o del contenuto che stai seguendo.
     gamification:
@@ -273,6 +283,13 @@ it:
             note: Nota
             submit: Invia
           title: Note private
+        proposal_states:
+          edit:
+            update: Aggiornare
+          form:
+            preview: Anteprima
+          new:
+            create: Crea
         proposals:
           edit:
             title: Aggiorna proposta
