@@ -7,7 +7,7 @@ ca:
         decidim_scope_id: Àmbit
         has_address: Té adreça
         scope_id: Àmbit
-        state: Estat
+        status: Estat
         title: Títol
       evaluation_assignment:
         admin_log:
@@ -19,20 +19,20 @@ ca:
         answer: Respondre
         answered_at: Respost el
         body: Descripció
-        decidim_proposals_proposal_state_id: Estat
+        decidim_proposals_proposal_status_id: Estat
         decidim_scope_id: Àmbit
         has_address: Té adreça
         latitude: Latitud
         longitude: Longitud
         scope_id: Àmbit
-        state: Estat
+        status: Estat
         title: Títol
       proposal_answer:
         answer: Resposta
         cost: Cost
         cost_report: Informe de cost
         execution_period: Període d'execució
-      proposal_state:
+      proposal_status:
         announcement_title: Encapçalament de la resposta
         bg_color: Color de fons
         colors:
@@ -124,28 +124,28 @@ ca:
             values:
               'false': Propostes
               'true': Esmenes
-          proposal_state_id_eq:
+          proposal_status_id_eq:
             label: Estat
-          state_eq:
+          status_eq:
             label: Estat
             values:
               accepted: Acceptades
               evaluating: En avaluació
               not_answered: Sense resposta
               published: Publicades
-              rejected: Rebutjada
+              rejected: Rebutjades
               validating: Validació tècnica
               withdrawn: Retirades
           taxonomies_part_of_contains:
             label: Taxonomia
-          with_any_state:
+          with_any_status:
             label: Amb resposta
             values:
-              state_not_published: Sense resposta
-              state_published: Amb resposta
+              status_not_published: Sense resposta
+              status_published: Amb resposta
       tooltips:
         cannot_edit_proposal_info: No es pot editar aquesta proposta perquè ha estat creada per un participant o ha rebut algun vot
-        deleted_proposal_states_info: No es pot eliminar aquest estat de resposta perquè hi ha propostes assignades a aquest estat
+        deleted_proposal_statuses_info: No es pot eliminar aquest estat perquè hi ha propostes assignades a aquest estat
         deleted_proposals_info: No es pot esborrar aquesta proposta
     application:
       geocoding:
@@ -357,23 +357,23 @@ ca:
           email_subject: Nova proposta "%{resource_title}" afegida a %{participatory_space_title}
           notification_title: '%{author} ha afegit la proposta <a href="%{resource_path}">%{resource_title}</a> a %{participatory_space_title}.'
           notification_title_official: S'ha afegit la proposta oficial <a href="%{resource_path}">%{resource_title}</a> a %{participatory_space_title}.
-        proposal_state_changed:
+        proposal_status_changed:
           affected_user:
-            email_intro: 'La proposta "%{resource_title}" ha canviat d''estat a "%{state}". Pots llegir la resposta en aquesta pàgina:'
-            email_outro: Has rebut aquesta notificació perquè vas presentar la proposta "%{resource_title}".
-            email_subject: La teva proposta ha canviat el seu estat (%{state})
-            notification_title: La teva proposta <a href="%{resource_path}">%{resource_title}</a>ha canviat el seu estat a "%{state}".
-          follower:
-            email_intro: 'La proposta "%{resource_title}" ha canviat d''estat a "%{state}". Pots llegir la resposta en aquesta pàgina:'
-            email_outro: Has rebut aquesta notificació perquè estàs seguint l'espai "%{resource_title}". Pots deixar de seguir-ho des de l'enllaç anterior.
-            email_subject: Una proposta que segueixes ha canviat el seu estat (%{state})
-            notification_title: La proposta <a href="%{resource_path}">%{resource_title}</a> ha canviat el seu estat a "%{state}".
-        proposal_state_changed_for_authors:
-          affected_user:
-            email_intro: 'La proposta "%{resource_title}" ha canviat d''estat a "%{state}". Pots llegir la resposta en aquesta pàgina:'
+            email_intro: 'La proposta "%{resource_title}" ha canviat d''estat a "%{status}". Pots llegir la resposta en aquesta pàgina:'
             email_outro: Has rebut aquesta notificació perquè tens l’autoria de "%{resource_title}".
-            email_subject: La teva proposta ha canviat el seu estat (%{state})
-            notification_title: La teva proposta <a href="%{resource_path}">%{resource_title}</a> ha canviat el seu estat a "%{state}".
+            email_subject: La teva proposta ha canviat el seu estat (%{status})
+            notification_title: La teva proposta <a href="%{resource_path}">%{resource_title}</a> ha canviat el seu estat a "%{status}".
+          follower:
+            email_intro: 'La proposta "%{resource_title}" ha canviat d''estat a "%{status}". Pots llegir la resposta en aquesta pàgina:'
+            email_outro: Has rebut aquesta notificació perquè estàs seguint l'espai "%{resource_title}". Pots deixar de seguir-ho des de l'enllaç anterior.
+            email_subject: Una proposta que segueixes ha canviat el seu estat (%{status})
+            notification_title: La proposta <a href="%{resource_path}">%{resource_title}</a> ha canviat el seu estat a "%{status}".
+        proposal_status_changed_for_authors:
+          affected_user:
+            email_intro: 'La proposta "%{resource_title}" ha canviat d''estat a "%{status}". Pots llegir la resposta en aquesta pàgina:'
+            email_outro: Has rebut aquesta notificació perquè tens l’autoria de "%{resource_title}".
+            email_subject: La teva proposta ha canviat el seu estat (%{status})
+            notification_title: La teva proposta <a href="%{resource_path}">%{resource_title}</a> ha canviat el seu estat a "%{status}".
         proposal_update_taxonomies:
           email_intro: 'Una administradora ha actualitzat les taxonomies de la teva proposta "%{resource_title}", fes-hi una ullada:'
           email_outro: Has rebut aquesta notificació perquè ets l'autora de la proposta.
@@ -461,8 +461,8 @@ ca:
           published_at: La data en què es va publicar aquesta proposta
           reference: L'identificador únic del recurs a aquesta plataforma
           related_proposals: Les propostes relacionades amb aquesta proposta
-          state: 'L''estat d''aquesta proposta (per exemple: "Acceptada")'
-          state_published_at: Un segell de temps del moment en què es va publicar la proposta
+          status: 'L''estat d''aquesta proposta (per exemple: "Acceptada")'
+          status_published_at: Un segell de temps del moment en què es va publicar l'estat de la proposta
           taxonomies: Les taxonomies a les quals pertany aquesta proposta
           title: El títol de la proposta
           updated_at: La data de la darrera actualització de la proposta
@@ -478,15 +478,15 @@ ca:
         answer_proposal: Respondre a la proposta
         cancel_coauthor_invitation: Cancel·lar la invitació de coautoria
         cancel_coauthor_invitation_confirm: Segur que vols cancel·lar la invitació de coautoria?
-        delete_proposal_state_confirm: Segur que vols esborrar aquest estat?
-        destroy: Esborrar estat
+        delete_proposal_status_confirm: Segur que vols suprimir aquest estat?
+        destroy: Suprimir l'estat
         edit_proposal: Edita la proposta
-        edit_proposal_state: Editar estat
+        edit_proposal_status: Editar estat
         import: Importar des d'un altre component
         mark_as_coauthor: Marcar com a coautora
         mark_as_coauthor_confirm: Segur que vols marcar aquesta usuària com a coautora? La participant rebrà una notificació per acceptar o rebutjar la invitació.
         new: Nova proposta
-        new_proposal_state: Nou estat
+        new_proposal_status: Nou estat
         participatory_texts: Textos participatius
         show: Veure proposta
         title: Accions
@@ -522,7 +522,7 @@ ca:
               El document d'importació ha d'incloure els següents noms de columna en cas d'arxius CSV o Excel o noms de claus en el cas d'arxius JSON (s'ignoraran altres columnes):
               <ul>
               <li><b>id:</b> ID de la proposta a respondre</li>
-              <li>state<b>:</b> Un d'aquests "acceptada", "en avaluació" o "rebutjada"</li>
+              <li>state<b>:</b> Un d'aquests "acceptada", "en avaluació" o "rebutjada". També s'accepta el nom de columna heretada "estat".</li>
               <li><b>answer/ca</b> Resposta en català. Això dependrà de la configuració d'idioma predeterminat a la teva plataforma.</li>
               </ul>
             proposals: |
@@ -596,7 +596,7 @@ ca:
             error: S'ha produït un error en crear aquesta resposta a la nota privada.
             success: La resposta a la nota privada s'ha creat amb èxit.
           title: Notes privades
-        proposal_states:
+        proposal_statuses:
           create:
             error: Error en crear l'estat
             success: Estat creat correctament
@@ -606,7 +606,7 @@ ca:
             title: Editar estat
             update: Actualizar
           form:
-            preview: Previsualitzar
+            preview: Previsualització
           index:
             title: Estats
           new:
@@ -694,7 +694,7 @@ ca:
             create: Importa propostes
             no_components: No hi ha cap altre component de propostes en aquest espai de participació des d'on importar-les.
             select_component: Escull un component
-            select_states: Importa només les propostes amb aquests estats. Si no s'ha seleccionat cap estat, s'importaran totes les propostes.
+            select_statuses: Importa només les propostes amb aquests estats. Si no s'ha seleccionat cap estat, s'importaran totes les propostes.
             title: Importar projectes des d'un altre component
         proposals_merges:
           create:
@@ -734,9 +734,9 @@ ca:
           meetings: Trobades
           official: Oficial
           participants: Participants
-        filter_state_values:
+        filter_status_values:
           all: Tots
-          not_answered: No resposta
+          not_answered: Sense resposta
         filter_type_values:
           all: Totes
           amendments: Esmenes
@@ -793,11 +793,11 @@ ca:
             official_proposal: Proposta oficial
             published_answer: Resposta publicada
             published_at: Publicat a
-            state: Estat
+            status: Estat
             taxonomies: Taxonomies
             title: Títol
             votes: Suports
-        proposal_state:
+        proposal_status:
           css_class: Classe CSS
           title: Estat
       new:
@@ -836,7 +836,7 @@ ca:
           related_to: Relacionat amb
           scope: Àmbit
           search: Cerca
-          state: Estat
+          status: Estat
           taxonomy_filters: Filtres
           type: Tipus
           voted: Has donat suport
