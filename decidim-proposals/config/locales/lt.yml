@@ -86,7 +86,7 @@ lt:
           state_eq:
             values:
               accepted: Priimta
-              evaluating: Vertinamas
+              evaluating: Vertinama
               not_answered: Neatsakyta
               published: Paskelbta
               rejected: Atmesta
@@ -154,14 +154,14 @@ lt:
             comments_blocked: Komentarai užblokuoti
             creation_enabled: Dalyviai gali kurti pasiūlymus
             creation_enabled_readonly: Šis nustatymas išjungiamas, kai suaktyvinate Dalyvaujančių Tekstų funkciją. Norėdami įkelti pasiūlymus kaip dalyvaujamąjį tekstą, spustelėkite mygtuką Dalyvaujantys Tekstai ir vadovaukitės instrukcijomis.
-            default_sort_order: Numatytasis pasiūlymų rūšiavimas
+            default_sort_order: Numatytas pasiūlymų rikiavimas
             default_sort_order_options:
               most_commented: Labiausiai komentuojamas
               most_followed: Labiausiai sekamas
-              random: Atsitiktinis
+              random: Atsitiktinai
               recent: Naujausi
               with_more_authors: Turintys daug autorių
-            proposal_answering_enabled: Atsakymas į pasiūlymą suaktyvintas
+            proposal_answering_enabled: Atsakymas į pasiūlymą aktyvintas
             publish_answers_immediately: Skelbti atsakymus į pasiūlymius nedelsiant
             publish_answers_immediately_help_html: 'Atminkite, kad jei atsakysite į bet kurį pasiūlymą neįjungę šio funkcijos, turėsite atsakymus paskelbti rankiniu būdu, pasirinkdami ir naudodami paskelbimo veiksmą. Norėdami gauti daugiau informacijos apie tai, kaip tai veikia, aplankykite <a href="https://docs.decidim.org/en/admin/components/proposals/answers#_publication" target="_blank">pasiūlymų atsakymų dokumentacijos puslapį</a >.'
     events:
@@ -212,6 +212,9 @@ lt:
           email_subject: '%{participatory_space_title} pridėtas naujas pasiūlymas „%{resource_title}“'
           notification_title: '%{participatory_space_title} pridėtas pasiūlymas <a href="%{resource_path}">%{resource_title}</a>.'
           notification_title_official: Erdvėje %{participatory_space_title} pridėtas oficialus pasiūlymas <a href="%{resource_path}">%{resource_title}</a>.
+        proposal_state_changed:
+          affected_user:
+            email_outro: Šį pranešimą gavote dėl to, kad esate „%{resource_title}“ autorius.
         voting_enabled:
           email_outro: Šį pranešimą gavote dėl to, kad sekate %{participatory_space_title}. Jeigu nebenorite gauti pranešimų, spustelėkite ankstesnę nuorodą.
     gamification:
@@ -322,6 +325,13 @@ lt:
             note: Pastaba
             submit: Pateikti
           title: Privačios pastabos
+        proposal_states:
+          edit:
+            update: Atnaujinti
+          form:
+            preview: Peržiūra
+          new:
+            create: Sukurti
         proposals:
           answer:
             success: Į pasiūlymą atsakyta.

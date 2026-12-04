@@ -81,10 +81,14 @@ tr:
             values:
               accepted: Kabul Edildi
               evaluating: Değerlendiriliyor
+              not_answered: Cevaplanmadı
               published: Yayınlanan
               rejected: Reddedildi
               validating: Teknik doğrulama
               withdrawn: Geri çekildi
+          with_any_state:
+            values:
+              state_not_published: Cevaplanmadı
     components:
       proposals:
         actions:
@@ -129,6 +133,12 @@ tr:
             announcement: Duyuru
             answers_with_costs: Teklif yanıtlarında maliyetleri etkinleştirin
             comments_blocked: Yorumlar engellendi
+            default_sort_order_options:
+              most_commented: En çok yorum yapılan
+              most_followed: En çok takip edilen
+              random: Rastgele
+              recent: En son
+              with_more_authors: Daha fazla yazarlı
             proposal_answering_enabled: Teklif yanıtlama etkin
             publish_answers_immediately: Teklif yanıtlarını hemen yayınlayın
     events:
@@ -167,7 +177,7 @@ tr:
         proposal_state_changed:
           affected_user:
             email_intro: '"%{resource_title}" teklifinin durumu "%{state}" olarak değiştirildi. Yanıtı bu sayfada okuyabilirsiniz:'
-            email_outro: Bu bildirimi %{resource_title} yazarı olduğunuz için aldınız".
+            email_outro: Bu bildirimi, "%{resource_title}" ın bir yazarı olduğunuz için aldınız.
             email_subject: Teklifinizin durumu (%{state}) olarak değiştirilmiştir.
             notification_title: <a href="%{resource_path}">%{resource_title</a> teklifinizin durumu "%{state}" olarak değiştirildi.
           follower:
@@ -276,13 +286,13 @@ tr:
             success: Durum başarıyla silindi
           edit:
             title: Durumu Düzenle
-            update: Güneclleme
+            update: Güncelle
           form:
-            preview: Ön İzleme
+            preview: Ön izleme
           index:
             title: Durumlar
           new:
-            create: Oluşturma
+            create: Oluştur
             title: Yeni Durum
           update:
             error: Ddurum Güncelleme Hatası
