@@ -7,17 +7,18 @@ pt:
         decidim_scope_id: Âmbito
         has_address: Tem endereço
         scope_id: Âmbito
-        state: Estado
+        status: Estado
         title: Título
       proposal:
         address: Endereço
         answer: Responder
         answered_at: Respondido em
         body: Corpo
+        decidim_proposals_proposal_status_id: Estado
         decidim_scope_id: Âmbito
         has_address: Tem endereço
         scope_id: Âmbito
-        state: Estado
+        status: Estado
         title: Título
       proposal_answer:
         answer: Responder
@@ -71,14 +72,13 @@ pt:
             values:
               'false': Propostas
               'true': Revisões
-          state_eq:
+          proposal_status_id_eq:
+            label: Estado
+          status_eq:
+            label: Estado
             values:
-              accepted: Aceite
-              evaluating: Em avaliação
               published: Publicado
-              rejected: Rejeitado
               validating: Validação técnica
-              withdrawn: Retirado
     components:
       proposals:
         actions:
@@ -316,9 +316,6 @@ pt:
           all: Todos
           meetings: Reuniões
           official: Oficial
-        filter_state_values:
-          all: Todos
-          not_answered: Não respondido
         filter_type_values:
           all: Todos
           amendments: Modificações
@@ -338,9 +335,11 @@ pt:
             official_proposal: Proposta oficial
             published_answer: Resposta publicada
             published_at: Publicado em
-            state: Estado
+            status: Estado
             title: Título
             votes: Votos
+        proposal_status:
+          title: Estado
       participatory_text_proposal:
         alternative_title: Não há textos participativos neste momento
         buttons:
@@ -367,7 +366,7 @@ pt:
           related_to: Relacionado com
           scope: Âmbito
           search: Pesquisar
-          state: Estado
+          status: Estado
           type: Tipo
         index:
           click_here: Ver todas as propostas
