@@ -69,8 +69,8 @@ el:
             new_items_proposals:
               one: 1 πρόταση θα εισαχθεί
               other: "%{count} προτάσεις θα εισαχθούν"
-            proposal_state: Κατάσταση πρότασης
-            select_state: Επιλέξτε κατάσταση
+            proposal_status: Κατάσταση πρότασης
+            select_status: Επιλέξτε κατάσταση
           form:
             create: Εισαγωγή
             no_components: Δεν υπάρχουν στοιχεία σε αυτόν τον συμμετοχικό χώρο για εισαγωγή.
