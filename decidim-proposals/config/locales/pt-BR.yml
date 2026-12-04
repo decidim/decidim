@@ -124,7 +124,7 @@ pt-BR:
               'true': Emendas
           state_eq:
             values:
-              accepted: Aceitou
+              accepted: Aceitaram
               evaluating: Avaliando
               not_answered: Não respondido
               published: Publicado
@@ -581,9 +581,9 @@ pt-BR:
             success: Status excluído com sucesso
           edit:
             title: Editar status
-            update: Atualização
+            update: Atualizar
           form:
-            preview: Pré-visualizar
+            preview: Previsualização
           index:
             title: Status
           new:
