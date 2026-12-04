@@ -332,7 +332,9 @@ sk:
           title: Upraviť súčasť
           update: Aktualizovať
         form:
+          default_phase_settings: Predvolené nastavenia fázy
           global_settings: Globálne nastavenia
+          phase_settings: Nastavenia fázy
         hide:
           success: Komponent bol úspešne skrytý z ponuky.
         index:
