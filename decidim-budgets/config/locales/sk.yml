@@ -5,7 +5,6 @@ sk:
         description: Popis
         title: Názov
         total_budget: Celkový rozpočet
-        weight: Pozícia v poradí
       pabulib_rules:
         equalshares:
           help: Metóda rovnakých podielov (MES) bez doplnenia. V metóde MES začína každý hlasujúci s rovnakým virtuálnym podielom z rozpočtu a projekt je vybraný vtedy, keď si ho jeho podporovatelia môžu spoločne dovoliť.
@@ -261,8 +260,8 @@ sk:
             default_budget: Predvolený rozpočet
             no_components: V tomto participatívnom priestore nie sú žiadne ďalšie súčasti návrhov pre import návrhov do projektov.
             origin_component_id: Pôvodný komponent
-            proposal_states: Stavy návrhov
-            proposal_states_help: Vyberte jeden alebo viacero stavov návrhov na import do projektov. Ak nevyberiete žiadny, importujú sa všetky zverejnené návrhy, ktoré ešte neboli importované do iných rozpočtov z tohto komponentu.
+            proposal_statuses: Stavy návrhov
+            proposal_statuses_help: Vyberte jeden alebo viac stavov návrhov, ktoré sa importujú do projektov. Ak nevyberiete žiadny, importujú sa všetky zverejnené návrhy, ktoré ešte neboli importované do iných rozpočtov z tohto komponentu.
             select_component: Prosíme, zvoľte súčasť
             title: Importovať návrhy do projektov
         reminders:
@@ -512,10 +511,14 @@ sk:
               all: 'Hlasovať vo všetkých: umožňuje účastníkom hlasovať vo všetkých rozpočtoch.'
               one: 'Hlasovať v jednom: umožňuje účastníkom hlasovať v akomkoľvek rozpočte, ale iba v jednom.'
           phase:
+            announcement: Oznámenie
             comments_blocked: Zablokované komentáre
             highlighted_heading: Zvýraznený nadpis
+            landing_page_content: Úvodná stránka rozpočtov
             list_heading: Nadpis zoznamu
+            more_information_modal: Okno s ďalšími informáciami
             show_votes: Zobraziť hlasy
+            title: Názov
             votes: Hlasovanie
             votes_choices:
               disabled: Hlasovanie zakázané
