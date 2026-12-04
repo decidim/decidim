@@ -139,10 +139,10 @@ sk:
             label: Stav
             values:
               accepted: Prijaté
-              evaluating: Hodnotí sa
+              evaluating: Hodnotené
               not_answered: Nezodpovedané
               published: Zverejnené
-              rejected: Zamietnuté
+              rejected: Odmietnuté
               validating: Technické overenie
               withdrawn: Stiahnuté
           taxonomies_part_of_contains:
@@ -369,7 +369,7 @@ sk:
         proposal_state_changed:
           affected_user:
             email_intro: 'Návrh „%{resource_title}“ zmenil svoj stav na „%{state}“. Odpoveď si môžete prečítať na tejto stránke:'
-            email_outro: Toto upozornenie ste dostali, pretože ste autorom „%{resource_title}“.
+            email_outro: Toto oznámenie ste dostali, pretože ste autorom položky "%{resource_title}".
             email_subject: Váš návrh zmenil svoj stav (%{state})
             notification_title: Váš návrh <a href="%{resource_path}">%{resource_title}</a> zmenil svoj stav na „%{state}“.
           follower:
@@ -380,7 +380,7 @@ sk:
         proposal_state_changed_for_authors:
           affected_user:
             email_intro: 'Návrh „%{resource_title}“ zmenil svoj stav na „%{state}“. Odpoveď si môžete prečítať na tejto stránke:'
-            email_outro: Toto upozornenie ste dostali, pretože ste autorom „%{resource_title}“.
+            email_outro: Toto oznámenie ste dostali, pretože ste autorom položky "%{resource_title}".
             email_subject: Váš návrh zmenil svoj stav (%{state})
             notification_title: Váš návrh <a href="%{resource_path}">%{resource_title}</a> zmenil svoj stav na „%{state}“.
         proposal_update_taxonomies:
@@ -619,7 +619,7 @@ sk:
             success: Stav bol úspešne odstránený
           edit:
             title: Upraviť stav
-            update: Aktualizovať
+            update: Aktualizácia
           form:
             preview: Náhľad
           index:
