@@ -38,6 +38,7 @@ sk:
           phase:
             likes_blocked: Lajky zablokované
             likes_enabled: Lajky povolené
+            readonly_phase_attribute: Atribút fázy len na čítanie
     dummy:
       admin:
         exports:
