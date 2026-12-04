@@ -42,7 +42,7 @@ describe "Admin edits documents" do
     {
       firstNode: "5",
       lastNode: "5",
-      original: [""],
+      original: ["<p>Third paragraph</p>"],
       replace: ["<p>Third paragraph</p>", "<p>Added content</p>"]
     }
   end
@@ -52,6 +52,22 @@ describe "Admin edits documents" do
     login_as user, scope: :user
     visit_component
     click_on document.title
+    wait_for_suggestions_to_load
+  end
+
+  # The suggestions are fetched and rendered with JavaScript after the page
+  # loads. The boxes are positioned with a CSS transition, so we need to wait
+  # until they are connected and positioned before interacting with them.
+  def wait_for_suggestions_to_load
+    expect(page).to have_css(".collaborative-texts-suggestions-box-item-dropdown[aria-expanded]", count: 3, visible: :all)
+    expect(page).to have_css(".collaborative-texts-suggestions-box[style*='top']", count: 2, visible: :all)
+    sleep 0.5 # Wait for the 300ms position transition to finish
+  end
+
+  # The order in which the suggestions are returned by the API is not
+  # guaranteed, so we need to find them by their summary.
+  def suggestions_box_item(summary)
+    find(".collaborative-texts-suggestions-box-item", text: summary)
   end
 
   it "can apply a suggestion" do
@@ -70,7 +86,9 @@ describe "Admin edits documents" do
     expect(page).to have_no_button("Consolidate accepted suggestions")
 
     click_on "2 suggestions"
-    click_on "Suggestion controls", match: :first
+    within suggestions_box_item("Replace: A new content") do
+      click_on "Suggestion controls"
+    end
     click_on "Apply"
     expect(page).to have_no_text("Third paragraph")
     expect(page).to have_text("A new content")
@@ -79,7 +97,7 @@ describe "Admin edits documents" do
     expect(page).to have_button("Consolidate accepted suggestions")
 
     click_on "2 suggestions"
-    within ".collaborative-texts-suggestions-box-item:last-child" do
+    within suggestions_box_item("Add: Third paragraph Added content") do
       click_on "Suggestion controls"
     end
     click_on "Apply"
@@ -96,7 +114,7 @@ describe "Admin edits documents" do
     expect(page).to have_text("A meaningful content")
 
     click_on "2 suggestions"
-    all(".collaborative-texts-suggestions-box-item-dropdown").first.hover
+    suggestions_box_item("Replace: A new content").hover
     expect(page).to have_no_text("A meaningful content")
     expect(page).to have_text("Second title", count: 1) # TOC is not rendered on hover
     expect(page).to have_text("A new content")
@@ -104,13 +122,17 @@ describe "Admin edits documents" do
 
   it "can cancel applied suggestions" do
     click_on "2 suggestions"
-    click_on "Suggestion controls", match: :first
+    within suggestions_box_item("Replace: A new content") do
+      click_on "Suggestion controls"
+    end
     click_on "Apply"
     expect(page).to have_no_text("Third paragraph")
     expect(page).to have_text("A new content")
 
     click_on "2 suggestions"
-    click_on "Suggestion controls", match: :first
+    within suggestions_box_item("Replace: A new content") do
+      click_on "Suggestion controls"
+    end
     click_on "Restore"
     expect(page).to have_text("Third paragraph")
     expect(page).to have_no_text("A new content")

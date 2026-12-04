@@ -15,6 +15,8 @@ describe "Admin creates documents" do
   it "creates a new document" do
     click_on "New text"
 
+    expect(page).to have_text("Only text formatting is supported. Images, videos, and embedded content such as iframes are not supported.")
+
     fill_in "Title", with: title
     fill_in_editor :document_body, with: body
     click_on "Create"
