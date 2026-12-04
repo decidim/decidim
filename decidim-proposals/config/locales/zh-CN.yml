@@ -62,10 +62,14 @@ zh-CN:
             values:
               accepted: 已接受
               evaluating: 评价
+              not_answered: 未回答
               published: 已发布
               rejected: 已拒绝
               validating: 技术验证
               withdrawn: 取出
+          with_any_state:
+            values:
+              state_not_published: 未回答
     components:
       proposals:
         actions:
@@ -146,6 +150,9 @@ zh-CN:
           email_intro: 提议 "%{resource_title}" 已被添加到"%{participatory_space_title}"，您正在关注它。
           email_outro: 您收到此通知是因为您正在关注 "%{participatory_space_title}"。您可以停止收到跟随上一个链接的通知。
           email_subject: 新提议 "%{resource_title}" 已添加到 %{participatory_space_title}
+        proposal_state_changed:
+          affected_user:
+            email_outro: 您收到此通知是因为您是"%{resource_title} "的作者。
         voting_enabled:
           email_outro: 您收到此通知是因为您正在关注 %{participatory_space_title}。您可以停止收到跟随上一个链接的通知。
     gamification:
@@ -231,6 +238,13 @@ zh-CN:
             note: 说明
             submit: 提交
           title: 私人笔记
+        proposal_states:
+          edit:
+            update: 更新
+          form:
+            preview: 预览
+          new:
+            create: 创建
         proposals:
           edit:
             title: 更新提议
