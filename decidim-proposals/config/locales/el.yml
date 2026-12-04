@@ -7,17 +7,18 @@ el:
         decidim_scope_id: Πεδίο εφαρμογής
         has_address: Έχει διεύθυνση
         scope_id: Πεδίο εφαρμογής
-        state: Κατάσταση
+        status: Κατάσταση
         title: Τίτλος
       proposal:
         address: Διεύθυνση
         answer: Απάντηση
         answered_at: Απαντήθηκε στις
         body: Σώμα
+        decidim_proposals_proposal_status_id: Κατάσταση
         decidim_scope_id: Πεδίο εφαρμογής
         has_address: Έχει διεύθυνση
         scope_id: Πεδίο εφαρμογής
-        state: Κατάσταση
+        status: Κατάσταση
         title: Τίτλος
       proposal_answer:
         answer: Απάντηση
@@ -76,20 +77,17 @@ el:
             values:
               'false': Προτάσεις
               'true': Τροποποιήσεις
-          state_eq:
+          proposal_status_id_eq:
+            label: Κατάσταση
+          status_eq:
+            label: Κατάσταση
             values:
-              accepted: Έγινε αποδοχή
-              evaluating: Υπό αξιολόγηση
-              not_answered: Δεν απαντήθηκε
               published: Δημοσιεύτηκε
-              rejected: Απορρίφθηκε
               validating: Τεχνική επικύρωση
-              withdrawn: Αποσύρθηκε
-          with_any_state:
+          with_any_status:
             label: Απαντήθηκε
             values:
-              state_not_published: Δεν απαντήθηκε
-              state_published: Απαντήθηκε
+              status_published: Απαντήθηκε
     components:
       proposals:
         actions:
@@ -370,9 +368,6 @@ el:
           meetings: Συσκέψεις
           official: Επίσημη
           participants: Συμμετέχοντες
-        filter_state_values:
-          all: Όλα
-          not_answered: Δεν απαντήθηκε
         filter_type_values:
           all: Όλα
           amendments: Τροποποιήσεις
@@ -395,9 +390,11 @@ el:
             official_proposal: Επίσημη πρόταση
             published_answer: Δημοσιευμένη απάντηση
             published_at: Δημοσιεύτηκε στις
-            state: Κατάσταση
+            status: Κατάσταση
             title: Τίτλος
             votes: Ψήφοι
+        proposal_status:
+          title: Κατάσταση
       new:
         limit_reached: Δεν μπορείτε να δημιουργήσετε νέες προτάσεις δεδομένου ότι έχετε υπερβεί το όριο.
       participatory_text_proposal:
@@ -426,7 +423,7 @@ el:
           related_to: Σχετίζεται με
           scope: Πεδίο εφαρμογής
           search: Αναζήτηση
-          state: Κατάσταση
+          status: Κατάσταση
           type: Τύπος
         index:
           click_here: Δείτε όλες τις προτάσεις
