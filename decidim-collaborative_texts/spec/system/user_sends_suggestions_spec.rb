@@ -100,6 +100,7 @@ describe "User adds suggestions" do
         expect(page).to have_text("To suggest changes, select or double-click")
 
         select_text("#ct-node-3")
+        click_on "Add suggestion"
         expect(page).to have_button("Suggest changes", disabled: true)
         within(".collaborative-texts-editor-container") do
           expect(page).to have_text("Second paragraph")
@@ -134,6 +135,7 @@ describe "User adds suggestions" do
           click_on document.title
 
           select_text("#ct-node-2 b")
+          click_on "Add suggestion"
           find(".collaborative-texts-editor-container").send_keys("Edited ")
 
           click_on "Suggest changes"

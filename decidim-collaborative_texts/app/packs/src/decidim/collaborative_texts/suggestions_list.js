@@ -9,6 +9,7 @@ export default class SuggestionsList {
     this.suggestions = [];
     this.linkedCommentId = null;
     this.linkedCommentsContainer = null;
+    this.linkedCommentsTimeout = null;
     this._fetchSuggestions();
     this._bindEvents();
   }
@@ -109,24 +110,27 @@ export default class SuggestionsList {
     suggestion.toggleComments();
   }
 
-  _onCommentsLoaded(event) {
+  _onCommentsLoaded() {
     if (!this.linkedCommentId) {
       return;
     }
 
-    // Individual comment insertions fire this event before the page is complete
-    if (!event.detail || !event.detail.complete) {
-      return;
-    }
+    // Wait for the burst of comment insertions before deciding whether the target is available
+    clearTimeout(this.linkedCommentsTimeout);
+    this.linkedCommentsTimeout = setTimeout(() => {
+      if (!this.linkedCommentId) {
+        return;
+      }
 
-    const target = window.document.getElementById(`comment_${this.linkedCommentId}`) || this.linkedCommentsContainer;
-    if (!target) {
-      return;
-    }
+      const target = window.document.getElementById(`comment_${this.linkedCommentId}`) || this.linkedCommentsContainer;
+      if (!target) {
+        return;
+      }
 
-    target.scrollIntoView({ behavior: "smooth", block: "center" });
-    this.linkedCommentId = null;
-    this.linkedCommentsContainer = null;
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      this.linkedCommentId = null;
+      this.linkedCommentsContainer = null;
+    }, 100);
   }
 
   _bindEvents() {

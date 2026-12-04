@@ -244,6 +244,10 @@
     &-item-comments {
       @apply relative z-10 mt-4 bg-gray-5;
 
+      .comments__header {
+        @apply hidden;
+      }
+
       .comment-order-by {
         @apply hidden;
       }

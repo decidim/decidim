@@ -223,7 +223,7 @@ describe("SuggestionsList", () => {
     expect(suggestion.commentsContainer.querySelector("[data-decidim-comments]")).not.toBe(null);
   });
 
-  it("waits for the completed page before scrolling to the linked comment", async () => {
+  it("scrolls to the linked comment when present", async () => {
     window.history.pushState({}, "", "/?suggestionId=102&commentId=456");
     const containerScroll = jest.fn();
     suggestion.commentsContainer.scrollIntoView = containerScroll;
@@ -234,17 +234,13 @@ describe("SuggestionsList", () => {
     expect(suggestion.commentsButton.getAttribute("aria-expanded")).toBe("true");
     expect(suggestion.commentsContainer.querySelector("[data-decidim-comments]")).not.toBe(null);
 
-    window.document.dispatchEvent(new CustomEvent("comments:loaded", { detail: { commentsIds: [999] } }));
-    expect(containerScroll).not.toHaveBeenCalled();
-    expect(suggestionsList.linkedCommentId).toBe("456");
-
     const target = document.createElement("div");
     target.id = "comment_456";
     const targetScroll = jest.fn();
     target.scrollIntoView = targetScroll;
     suggestion.commentsContainer.appendChild(target);
 
-    window.document.dispatchEvent(new CustomEvent("comments:loaded", { detail: { commentsIds: [999, 456], complete: true } }));
+    window.document.dispatchEvent(new CustomEvent("comments:loaded", { detail: { commentsIds: [999, 456] } }));
     expect(targetScroll).toHaveBeenCalled();
     expect(containerScroll).not.toHaveBeenCalled();
     expect(suggestionsList.linkedCommentId).toBe(null);
@@ -258,7 +254,7 @@ describe("SuggestionsList", () => {
     suggestionsList._openLinkedComments();
     await new Promise(process.nextTick);
 
-    window.document.dispatchEvent(new CustomEvent("comments:loaded", { detail: { commentsIds: [999], complete: true } }));
+    window.document.dispatchEvent(new CustomEvent("comments:loaded", { detail: { commentsIds: [999] } }));
     expect(scrollIntoView).toHaveBeenCalled();
     expect(suggestionsList.linkedCommentId).toBe(null);
   });
