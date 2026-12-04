@@ -69,8 +69,8 @@ fi:
             new_items_proposals:
               one: 1 ehdotus tuodaan
               other: "%{count} ehdotusta tuodaan"
-            proposal_state: Ehdotuksen tila
-            select_state: Valitse tila
+            proposal_status: Ehdotuksen tila
+            select_status: Valitse tila
           form:
             create: Tuo
             no_components: Tässä osallistumistilassa ei ole yhtään tuotavaa komponenttia.
