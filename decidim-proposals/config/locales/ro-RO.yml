@@ -7,7 +7,7 @@ ro:
         decidim_scope_id: Domeniu de interes
         has_address: Are adresă
         scope_id: Domeniu de interes
-        state: Stadiu
+        status: Stadiu
         title: Titlu
       evaluation_assignment:
         admin_log:
@@ -17,10 +17,11 @@ ro:
         answer: Răspuns
         answered_at: Răspuns la
         body: Conținut
+        decidim_proposals_proposal_status_id: Stadiu
         decidim_scope_id: Domeniu de interes
         has_address: Are adresă
         scope_id: Domeniu de interes
-        state: Stadiu
+        status: Stadiu
         title: Titlu
       proposal_answer:
         answer: Răspuns
@@ -85,14 +86,13 @@ ro:
             values:
               'false': Propuneri
               'true': Amendamente
-          state_eq:
+          proposal_status_id_eq:
+            label: Stadiu
+          status_eq:
+            label: Stadiu
             values:
-              accepted: Acceptat
-              evaluating: În evaluare
               published: Publicat
-              rejected: Respins
               validating: Validarea tehnică
-              withdrawn: Retras
     components:
       proposals:
         actions:
@@ -364,7 +364,7 @@ ro:
             create: Importă propuneri
             no_components: Nu există alte componente de propunere în acest spațiu participativ din care să se importe propunerile.
             select_component: Te rugăm selectează o componentă
-            select_states: Importați doar propunerile cu aceste statusuri. Dacă nu este selectat, toate propunerile vor fi importate.
+            select_statuses: Importați doar propunerile cu aceste statusuri. Dacă nu este selectat, toate propunerile vor fi importate.
         proposals_merges:
           create:
             success: Propunerile au fost combinate cu succes într-o propunere nouă.
@@ -399,9 +399,6 @@ ro:
           meetings: Întâlniri
           official: Oficial
           participants: Participanți
-        filter_state_values:
-          all: Toate
-          not_answered: Fără răspuns
         filter_type_values:
           all: Toate
           amendments: Amendamente
@@ -428,9 +425,11 @@ ro:
             official_proposal: Propunere oficială
             published_answer: Răspuns publicat
             published_at: Publicat la
-            state: Stadiu
+            status: Stadiu
             title: Titlu
             votes: Voturi
+        proposal_status:
+          title: Stadiu
       participatory_text_proposal:
         alternative_title: Nu există niciun text participativ în acest moment
         buttons:
@@ -461,7 +460,7 @@ ro:
           related_to: Asociate cu
           scope: Domeniu de interes
           search: Caută
-          state: Stadiu
+          status: Stadiu
           type: Tip
         index:
           click_here: Afișează toate propunerile
