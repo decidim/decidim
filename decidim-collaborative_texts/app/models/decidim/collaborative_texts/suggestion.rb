@@ -72,7 +72,7 @@ module Decidim
       end
 
       def comments_page?
-        section_suggestions.suggestions_only.count >= COMMENTS_PAGE_THRESHOLD
+        section_suggestions.sum(:comments_count) >= COMMENTS_PAGE_THRESHOLD
       end
 
       private

@@ -260,10 +260,10 @@ export default class Suggestion {
       reduce((total, suggestion) => total + Number(suggestion.commentsCount || 0), Number(this.commentsCount || 0));
   }
 
-  // Link to the dedicated snippet page once the section has too many suggestions for inline comments
+  // Link to the dedicated snippet page once the section has too many comments for inline comments
   _updateBoxCommentsLink() {
     const existing = this.boxItems.querySelector(".button.button__sm.button__text-secondary");
-    if (!this.url || this._suggestionsCount() < COMMENTS_PAGE_THRESHOLD) {
+    if (!this.url || this._boxCommentsCount() < COMMENTS_PAGE_THRESHOLD) {
       if (existing) {
         existing.remove();
       }
@@ -272,7 +272,7 @@ export default class Suggestion {
 
     const link = existing || window.document.createElement("a");
     link.className = "button button__sm button__text-secondary";
-    link.href = this.url;
+    link.href = `${this.url}?tab=comments`;
     link.textContent = this.suggestionsList.i18n.commentsPage;
     this.boxItems.appendChild(link);
   }
@@ -283,7 +283,7 @@ export default class Suggestion {
       return this.closeComments();
     }
 
-    if (this.url && this._suggestionsCount() >= COMMENTS_PAGE_THRESHOLD) {
+    if (this.url && this._boxCommentsCount() >= COMMENTS_PAGE_THRESHOLD) {
       window.location.href = `${this.url}?tab=comments`;
       return this;
     }

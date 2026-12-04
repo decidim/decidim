@@ -137,6 +137,14 @@ class Selection {
       return;
     }
 
+    if (this._relatedSuggestion()) {
+      suggestionButton.classList.add("hidden");
+      const separator = tooltip.querySelector(".collaborative-texts-tooltip-separator");
+      if (separator) {
+        separator.classList.add("hidden");
+      }
+    }
+
     suggestionButton.addEventListener("click", () => {
       this.removeTooltip().wrap().showEditor();
     });
