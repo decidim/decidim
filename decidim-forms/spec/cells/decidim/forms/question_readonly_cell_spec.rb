@@ -29,7 +29,7 @@ describe Decidim::Forms::QuestionReadonlyCell, type: :cell do
     end
 
     it "renders the title-and-description description" do
-      expect(subject.call).to have_text(decidim_sanitize(translated(model.description), strip_tags: true))
+      expect(subject.call).to have_text(strip_tags(translated(model.description)))
     end
 
     it "renders the title-and-description type" do

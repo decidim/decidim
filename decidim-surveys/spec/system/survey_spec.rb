@@ -195,6 +195,7 @@ describe "Respond a survey" do
     context "when the survey is open" do
       let(:callout_failure) { "There was a problem responding the survey." }
       let(:callout_success) { "Survey successfully responded." }
+      let!(:questionnaire) { create(:questionnaire) }
 
       before do
         survey.update!(allow_responses: true, starts_at: 1.week.ago, ends_at: 1.day.from_now)
