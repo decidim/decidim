@@ -130,9 +130,9 @@ es:
           state_eq:
             label: Estado
             values:
-              accepted: Aceptadas
+              accepted: Aceptada
               evaluating: En evaluación
-              not_answered: Sin respuesta
+              not_answered: No contestada
               published: Publicada
               rejected: Rechazada
               validating: Validación técnica
@@ -142,7 +142,7 @@ es:
           with_any_state:
             label: Respondidas
             values:
-              state_not_published: Sin respuesta
+              state_not_published: No contestada
               state_published: Respondidas
         search_placeholder:
           id_string_or_title_cont: Buscar %{collection} por ID o título
