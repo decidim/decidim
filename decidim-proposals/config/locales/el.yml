@@ -80,7 +80,7 @@ el:
           state_eq:
             values:
               accepted: Έγινε αποδοχή
-              evaluating: Υπό αξιολόγηση
+              evaluating: Αξιολόγηση...
               not_answered: Δεν απαντήθηκε
               published: Δημοσιεύτηκε
               rejected: Απορρίφθηκε
@@ -206,6 +206,9 @@ el:
           email_subject: Η νέα πρόταση «%{resource_title}» προστέθηκε στον χώρο συμμετοχής %{participatory_space_title}
           notification_title: Η πρόταση <a href="%{resource_path}">%{resource_title}</a> έχει προστεθεί στο %{participatory_space_title} από %{author}.
           notification_title_official: Η επίσημη πρόταση <a href="%{resource_path}">%{resource_title}</a> έχει προστεθεί στο %{participatory_space_title}.
+        proposal_state_changed:
+          affected_user:
+            email_outro: Λάβατε αυτήν την ειδοποίηση επειδή είστε συντάκτης του στοιχείου «%{resource_title}».
         voting_enabled:
           email_outro: Λάβατε αυτήν την ειδοποίηση επειδή ακολουθείτε τον χώρο συμμετοχής %{participatory_space_title}. Μπορείτε να διακόψετε τη λήψη ειδοποιήσεων ακολουθώντας τον προηγούμενο σύνδεσμο.
     gamification:
@@ -312,6 +315,13 @@ el:
             note: Σημείωση
             submit: Υποβολή
           title: Ιδιωτικές σημειώσεις
+        proposal_states:
+          edit:
+            update: Ενημέρωση
+          form:
+            preview: Προεπισκόπηση
+          new:
+            create: Δημιουργία
         proposals:
           answer:
             success: Η πρόταση απαντήθηκε επιτυχώς.
