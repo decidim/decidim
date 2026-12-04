@@ -67,6 +67,7 @@ describe "Editor" do
         <!doctype html>
         <html lang="en">
         <head>
+          <meta charset="utf-8">
           <title>Editor Test</title>
           <!--
             The CSRF token has to exist on the page for the image uploads to
@@ -276,7 +277,12 @@ describe "Editor" do
       within prosemirror_selector do
         find("a").double_click
       end
+      # The native double-click selects only the word under the cursor, which is
+      # not necessarily the whole link, so set the selection explicitly to the
+      # link range to keep the edit deterministic.
+      select_first_link
       within "[data-dialog][aria-hidden='false']" do
+        expect(page).to have_field("Link URL", with: "https://decidim.org")
         fill_in "Link URL", with: "https://docs.decidim.org"
         select "Default (same tab)", from: "Target"
         find("button[data-action='save']").click
@@ -1572,6 +1578,24 @@ describe "Editor" do
     end
   end
 
+  # Selects the first link of the editor content. The browser's native word
+  # selection (double click) does not include the trailing punctuation, so the
+  # selection cannot be relied on when the whole link is expected to be updated.
+  def select_first_link
+    page.execute_script(<<~JS, prosemirror_selector)
+      const editor = document.querySelector(arguments[0]).editor;
+      let link = null;
+
+      editor.state.doc.descendants((node, pos) => {
+        if (link === null && node.isText && node.marks.some((mark) => mark.type.name === "link")) {
+          link = { from: pos, to: pos + node.nodeSize };
+        }
+      });
+
+      editor.chain().focus().setTextSelection(link).run();
+    JS
+  end
+
   # Moves the cursor inside the first link of the editor content. Moving the
   # cursor with native key events is racy because the DOM selection and the
   # editor state are synchronized asynchronously, which can make some key
@@ -1601,8 +1625,18 @@ describe "Editor" do
     expect(page).to have_no_css("#{prosemirror_selector} .editor-content-image img[width]", visible: :all)
   end
 
+  # The hidden input is only updated by the editor's `update` event, which is
+  # dispatched asynchronously after the transaction (the input dialogs resolve
+  # their promises in a deferred task), so the value has to be read through a
+  # synchronizing block instead of asserted on a single immediate read.
   def expect_value(html)
-    expect(input.value).to eq(html.strip.gsub(/\n\s*/, ""))
+    expected = html.strip.gsub(/\n\s*/, "")
+
+    page.document.synchronize do
+      actual = input.value
+
+      raise Capybara::ExpectationNotMet, "expected value: #{expected}\n         got value: #{actual}" unless actual == expected
+    end
   end
 
   def click_toggle(type)
