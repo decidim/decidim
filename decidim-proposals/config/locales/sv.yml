@@ -7,7 +7,7 @@ sv:
         decidim_scope_id: Indelning
         has_address: Har adress
         scope_id: Indelning
-        state: Status
+        status: Status
         title: Titel
       evaluation_assignment:
         admin_log:
@@ -19,20 +19,20 @@ sv:
         answer: Svar
         answered_at: Besvarad
         body: Innehåll
-        decidim_proposals_proposal_state_id: Status
+        decidim_proposals_proposal_status_id: Status
         decidim_scope_id: Indelning
         has_address: Har adress
         latitude: Latitud
         longitude: Longitud
         scope_id: Indelning
-        state: Status
+        status: Status
         title: Titel
       proposal_answer:
         answer: Svar
         cost: Kostnad
         cost_report: Kostnadsrapport
         execution_period: Genomförandeperiod
-      proposal_state:
+      proposal_status:
         announcement_title: Rubrik på svar
         bg_color: Bakgrundsfärg
         colors:
@@ -124,28 +124,21 @@ sv:
             values:
               'false': Förslag
               'true': Ändringsförslag
-          proposal_state_id_eq:
+          proposal_status_id_eq:
             label: Status
-          state_eq:
+          status_eq:
             label: Status
             values:
-              accepted: Accepterat
-              evaluating: Utvärderas
-              not_answered: Ej besvarade
               published: Publicerade
-              rejected: Avvisade
               validating: Teknisk validering
-              withdrawn: Återkallade
           taxonomies_part_of_contains:
             label: Kategori
-          with_any_state:
+          with_any_status:
             label: Besvarade
             values:
-              state_not_published: Ej besvarade
-              state_published: Besvarade
+              status_published: Besvarade
       tooltips:
         cannot_edit_proposal_info: Det går inte att redigera förslaget eftersom det är skapat av en deltagare eller för att det redan har fått röster
-        deleted_proposal_states_info: Det går inte ta bort statusen eftersom det finns förslag som är kopplade till det
         deleted_proposals_info: Det går inte att ta bort förslaget
     application:
       geocoding:
@@ -343,23 +336,9 @@ sv:
           email_subject: Nytt förslag "%{resource_title}" lades till %{participatory_space_title}
           notification_title: Förslaget <a href="%{resource_path}">%{resource_title}</a> har lagts till %{participatory_space_title} av %{author}.
           notification_title_official: Förslaget <a href="%{resource_path}">%{resource_title}</a> har lagts till i %{participatory_space_title}.
-        proposal_state_changed:
-          affected_user:
-            email_intro: 'Förslaget "%{resource_title}" har ändrat status till "%{state}". Du kan läsa svaret här:'
-            email_outro: Du har fått det här meddelandet eftersom du förslagslämnare av %{resource_title}".
-            email_subject: Ditt förslag har ändrat status (%{state})
-            notification_title: Ditt förslag <a href="%{resource_path}">%{resource_title}</a> har ändrat status till "%{state}".
+        proposal_status_changed:
           follower:
-            email_intro: 'Förslaget "%{resource_title}" har ändrat status till "%{state}". Du kan läsa svaret här:'
             email_outro: Du har fått det här meddelande eftersom du följer "%{resource_title}". Du kan sluta följa det från föregående länk.
-            email_subject: Ett förslag som du följer har ändrat status (%{state})
-            notification_title: Förslaget <a href="%{resource_path}">%{resource_title}</a> har ändrat status till "%{state}".
-        proposal_state_changed_for_authors:
-          affected_user:
-            email_intro: 'Förslaget "%{resource_title}" har ändrat status till "%{state}". Du kan läsa svaret här:'
-            email_outro: Du har fått det här meddelandet eftersom du har skrivit %{resource_title}".
-            email_subject: Ditt förslag har ändrat status (%{state})
-            notification_title: Ditt förslag <a href="%{resource_path}">%{resource_title}</a> har ändrat status till "%{state}".
         proposal_update_taxonomies:
           email_intro: 'En administratör har uppdaterat kategorierna för ditt förslag "%{resource_title}", ta en titt på följande sida:'
           email_outro: Du har fått det här meddelandet eftersom du har skrivit förslaget.
@@ -447,8 +426,7 @@ sv:
           published_at: Publiceringsdatum för förslaget
           reference: Unikt id för innehållet på plattformen
           related_proposals: Relaterade förslag
-          state: Status för förslaget (t.ex. "godkänd")
-          state_published_at: En tidsstämpel för förslaget när det publicerades
+          status: Status för förslaget (t.ex. "godkänd")
           taxonomies: Förslagets kategorier
           title: Förslagets titel
           updated_at: Datum när förslaget uppdaterades
@@ -464,15 +442,13 @@ sv:
         answer_proposal: Besvara förslag
         cancel_coauthor_invitation: Avbryt inbjudan till medförfattare
         cancel_coauthor_invitation_confirm: Är du säker på att du vill avbryta inbjudan till medförfattaren?
-        delete_proposal_state_confirm: Är du säker på att du vill ta bort den här statusen?
-        destroy: Ta bort status
         edit_proposal: Redigera förslag
-        edit_proposal_state: Redigera status
+        edit_proposal_status: Redigera status
         import: Importera förslag från en annan komponent
         mark_as_coauthor: Markera som medförfattare
         mark_as_coauthor_confirm: Är du säker på att du vill markera den här användaren som medförfattare? Mottagaren kommer att få ett meddelande om att acceptera eller avböja inbjudan.
         new: Nytt förslag
-        new_proposal_state: Ny status
+        new_proposal_status: Ny status
         participatory_texts: Kollaborativa texter
         show: Visa förslag
         title: Åtgärder
@@ -504,13 +480,6 @@ sv:
             subject: Förslagen har importerats
         imports:
           help:
-            answers: |
-              Importdokumentet ska innehålla följande kolumnnamn vid CSV eller Excel-filer, eller nyckelnamn vid JSON-filer (andra kolumner kommer att ignoreras):
-              <ul>
-              <li><b>id:</b> ID för förslaget att svara</li>
-              <li><b>state:</b> En av "godkänd", "utvärderas", eller "avvisad"</li>
-              <li><b>answer/sv:</b> Svar på en svenska, beroende på din plattforms språkkonfiguration.</li>
-              </ul>
             proposals: |
               Filen måste ha följande kolumnnamn för CSV eller Excel-filer, eller nyckelnamn för JSON-filer:
               <ul>
@@ -582,21 +551,14 @@ sv:
             error: Det gick inte att skapa en anteckningen till förslaget.
             success: Förslagsanteckning skapades.
           title: Privata anteckningar
-        proposal_states:
+        proposal_statuses:
           create:
-            error: Det gick inte att skapa status
             success: Statusen skapades
           destroy:
             success: Statusen raderades
           edit:
             title: Redigera status
-            update: Uppdatera
-          form:
-            preview: Förhandsgranska
-          index:
-            title: Statusar
           new:
-            create: Skapa
             title: Ny status
           update:
             error: Fel vid uppdatering av status
@@ -680,7 +642,7 @@ sv:
             create: Importera förslag
             no_components: Det finns inga andra förslagskomponenter i detta deltagarutrymme att importera förslagen från.
             select_component: Välj en komponent
-            select_states: Importera endast förslag med den här statusen. Om ingen status väljs kommer alla förslag att importeras.
+            select_statuses: Importera endast förslag med den här statusen. Om ingen status väljs kommer alla förslag att importeras.
             title: Importera förslag från en annan komponent
         proposals_merges:
           create:
@@ -720,9 +682,6 @@ sv:
           meetings: Möten
           official: Officiella
           participants: Deltagare
-        filter_state_values:
-          all: Alla
-          not_answered: Ej besvarade
         filter_type_values:
           all: Alla
           amendments: Ändringsförslag
@@ -779,11 +738,11 @@ sv:
             official_proposal: Officiellt förslag
             published_answer: Publicerat svar
             published_at: Publicerad
-            state: Status
+            status: Status
             taxonomies: Kategorier
             title: Titel
             votes: Röster
-        proposal_state:
+        proposal_status:
           css_class: CSS-klass
           title: Status
       new:
@@ -822,7 +781,7 @@ sv:
           related_to: Relaterade till
           scope: Indelning
           search: Sök
-          state: Status
+          status: Status
           taxonomy_filters: Filter
           type: Typ
           voted: Röstat på
