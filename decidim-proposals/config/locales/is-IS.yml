@@ -6,7 +6,6 @@ is-IS:
         answered_at: Svarað á
         body: Líkami
         has_address: Hefur heimilisfang
-        state: Ríki
         title: Titill
       proposal_answer:
         answer: Svara
@@ -94,8 +93,6 @@ is-IS:
       application_helper:
         filter_origin_values:
           official: Opinber
-        filter_state_values:
-          not_answered: Ekki svarað
       models:
         proposal:
           fields:
