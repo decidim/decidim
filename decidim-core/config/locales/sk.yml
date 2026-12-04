@@ -408,13 +408,13 @@ sk:
           help_text: Skontrolujte zmeny a prijmite alebo zamietnite túto zmenu. Oznámenie bude zaslané jeho autorovi (autorom).
         announcement:
           accepted: |-
-            | - Tento pozmeňujúci návrh pre %{amendable_type} %{amendable_link} bol prijala dňa <strong>%{announcement_date} </strong>.
+            Tento pozmeňujúci návrh k %{amendable_type} %{proposal_link} bol prijatý dňa <strong>%{date}</strong>.
           evaluating: |-
-            | - Táto zmena pre hodnotenie %{amendable_type} %{amendable_link} sa hodnotí.
+            Tento pozmeňujúci návrh k %{amendable_type} %{proposal_link} sa posudzuje.
           promoted: Presadzovanie ako %{amendable_type}.
-          rejected: Táto zmena pre %{amendable_type} %{amendable_link} bola zamietnutá na <strong>%{announcement_date} </strong>.
+          rejected: Tento pozmeňujúci návrh k %{amendable_type} %{proposal_link} bol zamietnutý dňa <strong>%{date}</strong>.
           withdrawn: |-
-            | - Táto zmena pre číslo %{amendable_type} %{amendable_link} bola autorom stiahnutá.
+            Tento pozmeňujúci návrh k %{amendable_type} %{proposal_link} autor stiahol.
       name: Pozmeňujúci návrh
       new:
         send: Vytvoriť
@@ -928,12 +928,12 @@ sk:
           affected_user:
             email_intro: 'Nová zmena bola vytvorená pre hodnotu%{amendable_title}. Môžete ju vidieť z tejto stránky: '
             email_outro: Toto oznámenie ste dostali, pretože ste autorom %{amendable_title}.
-            email_subject: Nový pozmeňovací návrh pre %{Amendable_title}
+            email_subject: Nový pozmeňujúci návrh k %{amendable_title}
             notification_title: Bol vytvorený nový pozmeňovací návrh pre <a href="%{amendable_path}">%{amendable_title} </a>.
           follower:
             email_intro: 'Nová zmena bola vytvorená pre %{amendable_title}. Môžete ju vidieť z tejto stránky: '
             email_outro: Toto oznámenie ste dostali, pretože sledujete %{amendable_title}. Po kliknutí na predchádzajúcu odkaz môžete prestať prijímať oznámenia.
-            email_subject: Nový pozmeňovací návrh pre %{Amendable_title}
+            email_subject: Nový pozmeňujúci návrh k %{amendable_title}
             notification_title: Bol vytvorený nový pozmeňovací návrh pre <a href="%{amendable_path}">%{amendable_title} </a>.
         amendment_promoted:
           affected_user:
@@ -1531,7 +1531,7 @@ sk:
         title: Otvorené dáta
       not_available_yet: Súbory Open Data ešte nie sú k dispozícii. Skúste to znova za pár minút.
     pad_iframe:
-      disclaimer: Obsah tejto podložky sú napísané registrovanými užívateľmi a vyjadrujú ich názory. %{Organization} nemôže byť zodpovedný za jeho obsah.
+      disclaimer: Obsah tohto dokumentu píšu registrovaní používatelia a vyjadruje ich názory. %{organization} nezodpovedá za jeho obsah.
       explanation: Použite tento blok na spoločné písanie poznámok počas stretnutia, aby bolo neskôr jednoduchšie spísať zápisnicu.
       pad: Podložka
     pages:
@@ -1787,6 +1787,7 @@ sk:
       no_stats: Zatiaľ tu nie sú žiadne štatistiky.
       pages_count: Stránky
       participants_count: Účastníci
+      participants_count_tooltip: Počet účastníkov, ktorí sa v tomto priestore zapojili podaním návrhov, účasťou na stretnutiach, hlasovaním alebo zapojením sa do diskusií.
       surveys_count: Prieskumy
       users_count: Účastníci
       users_count_tooltip: Celkový počet používateľov, ktorí sa zaregistrovali a potvrdili svoj účet prostredníctvom e-mailu.
