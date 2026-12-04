@@ -7,17 +7,18 @@
         decidim_scope_id: Tema
         has_address: Har adresse
         scope_id: Tema
-        state: Delstat
+        status: Status
         title: Tittel
       proposal:
         address: Adresse
         answer: Svar
         answered_at: Besvart på
         body: Tekst
+        decidim_proposals_proposal_status_id: Status
         decidim_scope_id: Tema
         has_address: Har adresse
         scope_id: Tema
-        state: Delstat
+        status: Status
         title: Tittel
       proposal_answer:
         answer: Svar
@@ -71,14 +72,13 @@
             values:
               'false': Forslag
               'true': Endringer
-          state_eq:
+          proposal_status_id_eq:
+            label: Status
+          status_eq:
+            label: Status
             values:
-              accepted: Aksepterte
-              evaluating: Vurderer
               published: Publisert
-              rejected: Avvist
               validating: Teknisk validering
-              withdrawn: Tilbakekalt
     components:
       proposals:
         actions:
@@ -320,9 +320,6 @@
           all: Alle
           meetings: Møter
           official: Offisiell
-        filter_state_values:
-          all: Alle
-          not_answered: Ikke besvart
         filter_type_values:
           all: Alle
           amendments: Endringer
@@ -341,9 +338,11 @@
             notes: Merknader
             official_proposal: Offisielt forslag
             published_at: Publisert på
-            state: Status
+            status: Status
             title: Tittel
             votes: Stemmer
+        proposal_status:
+          title: Status
       participatory_text_proposal:
         alternative_title: Det er ingen deltakende tekster for øyeblikket
         buttons:
@@ -367,7 +366,7 @@
           related_to: Relatert til
           scope: Tema
           search: Søk
-          state: Status
+          status: Status
           type: Type
         index:
           count:
