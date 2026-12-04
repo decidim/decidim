@@ -1,13 +1,16 @@
 ru:
   activemodel:
     attributes:
+      collaborative_draft:
+        status: Cостояние
       proposal:
         answer: Ответить
         answered_at: 'Получен ответ:'
         body: Основной текст
+        decidim_proposals_proposal_status_id: Cостояние
         has_address: Имеет адрес
         scope_id: Охват
-        state: Cостояние
+        status: Cостояние
         title: Заголовок
       proposal_answer:
         answer: Ответить
@@ -36,6 +39,13 @@ ru:
         many: Голосов
         other: Голосов
   decidim:
+    admin:
+      filters:
+        proposals:
+          proposal_status_id_eq:
+            label: Cостояние
+          status_eq:
+            label: Cостояние
     components:
       proposals:
         actions:
@@ -127,8 +137,6 @@ ru:
       application_helper:
         filter_origin_values:
           official: Служебные
-        filter_state_values:
-          not_answered: Без ответов
       create:
         error: При попытке сохранить это предложение произошли ошибки.
         success: Предложение успешно создано. Сохранено как черновик.
@@ -143,9 +151,11 @@ ru:
             notes: Примечания
             official_proposal: Служебное предложение
             published_at: 'Обнародовано:'
-            state: Cостояние
+            status: Cостояние
             title: Заголовок
             votes: Голоса
+        proposal_status:
+          title: Cостояние
       proposals:
         edit:
           back: Вернуться
@@ -160,7 +170,7 @@ ru:
           origin: Источник
           related_to: Связано с
           search: Поиск
-          state: Cостояние
+          status: Cостояние
           voted: Проголосованные
         index:
           new_proposal: Внести предложение
