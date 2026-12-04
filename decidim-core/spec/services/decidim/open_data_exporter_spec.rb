@@ -295,4 +295,99 @@ describe Decidim::OpenDataExporter do
       end
     end
   end
+
+  describe "streamed CSV files" do
+    subject(:exporter) { described_class.new(organization, path, resource) }
+
+    let(:tmpdir) { Dir.mktmpdir }
+    let(:path) { File.join(tmpdir, "open-data.#{resource.nil? ? "zip" : "csv"}") }
+    let(:resource) { nil }
+
+    let(:participatory_process) { create(:participatory_process, :published, organization:) }
+    let(:proposals_components) { create_list(:proposal_component, 2, :published, participatory_space: participatory_process) }
+    let(:proposals_manifest) { Decidim.find_component_manifest(:proposals).export_manifests.find { |manifest| manifest.name == :proposals } }
+    let(:users_manifest) { Decidim.open_data_manifests.find { |manifest| manifest.name == :users } }
+
+    # The CSV that Decidim::Exporters::CSV generates for the same records, loading them all in memory.
+    def expected_csv(records, serializer)
+      Decidim::Exporters::CSV.new(records, serializer).export.read
+    end
+
+    def expected_users_csv
+      expected_csv(users_manifest.collection.call(organization).order(:id).to_a, users_manifest.serializer)
+    end
+
+    def expected_proposals_csv
+      records = proposals_components.flat_map { |component| proposals_manifest.collection.call(component).order(:id).to_a }
+      expected_csv(records, proposals_manifest.serializer)
+    end
+
+    before do
+      create_list(:user, 3, :confirmed, organization:)
+      create(:user, :confirmed, organization:, about: "=cmd", nickname: "formula_like")
+      create(:user, organization:) # not confirmed, not exported
+      proposals_components.each { |component| create_list(:proposal, 2, :published, component:) }
+
+      # Several batches per collection
+      stub_const("Decidim::Exporters::StreamingCSV::BATCH_SIZE", 2)
+    end
+
+    after { FileUtils.rm_rf(tmpdir) }
+
+    context "when exporting a core resource" do
+      let(:resource) { "users" }
+
+      it "writes the same CSV as Decidim::Exporters::CSV and returns its size" do
+        expect(exporter.export).to eq(File.size(path))
+        expect(File.read(path)).to eq(expected_users_csv)
+      end
+    end
+
+    context "when exporting a component resource from several components" do
+      let(:resource) { "proposals" }
+
+      it "writes the same CSV as Decidim::Exporters::CSV" do
+        exporter.export
+
+        expect(File.read(path)).to eq(expected_proposals_csv)
+      end
+    end
+
+    context "when exporting a participatory space resource" do
+      let(:resource) { "participatory_processes" }
+
+      it "writes one row per public participatory process" do
+        participatory_process
+        exporter.export
+
+        rows = CSV.read(path, headers: true, col_sep: Decidim.default_csv_col_sep)
+        expect(rows.map { |row| row["id"] }).to eq([participatory_process.id.to_s])
+      end
+    end
+
+    context "when exporting all the resources" do
+      let(:entries) do
+        Zip::File.open(path) { |zip| zip.entries.to_h { |entry| [entry.name, entry.get_input_stream.read.force_encoding(Encoding::UTF_8)] } }
+      end
+
+      def entry_name(name)
+        format(Decidim::OpenDataExporter::FILE_NAME_PATTERN, host: organization.host, entity: name)
+      end
+
+      it "writes a ZIP with every open data CSV, README and LICENSE" do
+        expect(exporter.export).to eq(File.size(path))
+
+        expect(entries.keys).to include(entry_name(:users), entry_name(:proposals), entry_name(:participatory_processes), "README.md", "LICENSE.md")
+        expect(entries[entry_name(:users)]).to eq(expected_users_csv)
+        expect(entries[entry_name(:proposals)]).to eq(expected_proposals_csv)
+      end
+
+      it "documents the number of exported records in the README" do
+        exporter.export
+
+        users_count = users_manifest.collection.call(organization).count
+        expect(entries["README.md"]).to include("### users (#{users_count} resources)").and include("### proposals (4 resources)")
+      end
+    end
+  end
 end
