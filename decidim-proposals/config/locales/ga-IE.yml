@@ -84,6 +84,13 @@ ga:
           form:
             note: Nóta
             submit: Deimhnigh
+        proposal_states:
+          edit:
+            update: Nuashonraigh
+          form:
+            preview: Réamhamharc
+          new:
+            create: Cruthaigh
         proposals:
           edit:
             update: Nuashonraigh
