@@ -7,7 +7,7 @@ de:
         decidim_scope_id: Umfang
         has_address: Hat eine Adresse
         scope_id: Bereich
-        state: Status
+        status: Status
         title: Titel
       evaluation_assignment:
         admin_log:
@@ -19,20 +19,20 @@ de:
         answer: Antworten
         answered_at: Beantwortet bei
         body: Haupttext
-        decidim_proposals_proposal_state_id: Status
+        decidim_proposals_proposal_status_id: Status
         decidim_scope_id: Umfang
         has_address: Hat eine Adresse
         latitude: Breitengrad
         longitude: Längengrad
         scope_id: Bereich
-        state: Status
+        status: Status
         title: Titel
       proposal_answer:
         answer: Antworten
         cost: Kosten
         cost_report: Kostenbericht
         execution_period: Ausführungszeitraum
-      proposal_state:
+      proposal_status:
         announcement_title: Antwort-Überschrift
         bg_color: Hintergrundfarbe
         colors:
@@ -124,28 +124,21 @@ de:
             values:
               'false': Vorschläge
               'true': Änderungen
-          proposal_state_id_eq:
+          proposal_status_id_eq:
             label: Status
-          state_eq:
+          status_eq:
             label: Status
             values:
-              accepted: Angenommen
-              evaluating: In Bearbeitung
-              not_answered: Unbeantwortet
               published: Veröffentlicht
-              rejected: Abgelehnt
               validating: Technische Validierung
-              withdrawn: Zurückgezogen
           taxonomies_part_of_contains:
             label: Klassifizierung
-          with_any_state:
+          with_any_status:
             label: Beantwortet
             values:
-              state_not_published: Unbeantwortet
-              state_published: Beantwortet
+              status_published: Beantwortet
       tooltips:
         cannot_edit_proposal_info: Dieser Vorschlag kann nicht bearbeitet werden, da er von einem Teilnehmenden erstellt wurde oder bereits Stimmen erhalten hat
-        deleted_proposal_states_info: Dieser Vorschlagsstatus kann nicht gelöscht werden, da ihm Vorschläge zugewiesen sind
         deleted_proposals_info: Dieser Vorschlag kann nicht gelöscht werden
     application:
       geocoding:
@@ -343,23 +336,9 @@ de:
           email_subject: Neuer Vorschlag "%{resource_title}" zu %{participatory_space_title} hinzugefügt
           notification_title: Der Vorschlag <a href="%{resource_path}">%{resource_title}</a> wurde von %{author} zu %{participatory_space_title} hinzugefügt.
           notification_title_official: Der offizielle Vorschlag <a href="%{resource_path}">%{resource_title}</a> wurde zu %{participatory_space_title} hinzugefügt.
-        proposal_state_changed:
-          affected_user:
-            email_intro: 'Der Status des Vorschlags "%{resource_title}" wurde zu "%{state}" geändert. Sie können die Antwort auf dieser Seite lesen:'
-            email_outro: Sie haben diese Benachrichtigung erhalten, weil Sie ein Autor von "%{resource_title}" sind.
-            email_subject: Der Status Ihres Vorschlags hat sich geändert (%{state})
-            notification_title: Der Status Ihres Vorschlags <a href="%{resource_path}">%{resource_title}</a> hat sich zu "%{state}" geändert.
+        proposal_status_changed:
           follower:
-            email_intro: 'Der Status Ihres Vorschlags "%{resource_title}" wurde zu "%{state}" geändert. Sie können die Antwort auf dieser Seite lesen:'
             email_outro: Sie haben diese Benachrichtigung erhalten, weil Sie "%{resource_title}" folgen. Falls Sie keine solchen Benachrichtigungen mehr erhalten möchten, besuchen Sie den obigen Link.
-            email_subject: Der Status eines Vorschlags, dem Sie folgen, hat sich geändert (%{state})
-            notification_title: Der Status des Vorschlags <a href="%{resource_path}">%{resource_title}</a> hat sich zu "%{state}" geändert.
-        proposal_state_changed_for_authors:
-          affected_user:
-            email_intro: 'Der Status des Vorschlags "%{resource_title}" wurde auf "%{state}" geändert. Die Antwort finden Sie auf dieser Seite:'
-            email_outro: Sie haben diese Benachrichtigung erhalten, weil Sie Autor/in von "%{resource_title}" sind.
-            email_subject: Der Status Ihres Vorschlags wurde geändert (%{state})
-            notification_title: Der Status Ihres Vorschlags <a href="%{resource_path}">%{resource_title}</a> wurde auf "%{state}" geändert.
         proposal_update_taxonomies:
           email_intro: 'Ein Admin hat die Klassifizierung Ihres Vorschlags „%{resource_title}“ aktualisiert. Auf der folgenden Seite ansehen:'
           email_outro: Sie haben diese Benachrichtigung erhalten, weil Sie diesen Vorschlag verfasst haben.
@@ -447,8 +426,7 @@ de:
           published_at: Das Datum, an dem dieser Vorschlag veröffentlicht wurde
           reference: Die eindeutige Bezeichnung der Ressource auf dieser Plattform
           related_proposals: Mit diesem Vorschlag verknüpfte Vorschläge
-          state: Der Status dieses Vorschlags (z.B. "Akzeptiert")
-          state_published_at: Ein Zeitstempel des Status des Vorschlags bei Veröffentlichung
+          status: Der Status dieses Vorschlags (z.B. "Akzeptiert")
           taxonomies: Die Klassifizierungen, zu denen dieser Vorschlag gehört
           title: Titel des Vorschlags
           updated_at: Datum der letzten Aktualisierung des Vorschlags
@@ -464,15 +442,13 @@ de:
         answer_proposal: Vorschlag beantworten
         cancel_coauthor_invitation: Einladung zur Mitverfassung zurückziehen
         cancel_coauthor_invitation_confirm: Sind Sie sicher, dass Sie die Einladung zur Mitverfassung zurückziehen möchten?
-        delete_proposal_state_confirm: Möchten Sie diesen Status wirklich löschen?
-        destroy: Status löschen
         edit_proposal: Vorschlag bearbeiten
-        edit_proposal_state: Status bearbeiten
+        edit_proposal_status: Status bearbeiten
         import: Importieren von einer anderen Komponente
         mark_as_coauthor: Als mitverfassende Person markieren
         mark_as_coauthor_confirm: Sind Sie sicher, dass Sie diese Person als Mitverfassende markieren möchten? Die empfangende Person erhält eine Benachrichtigung, womit sie die Einladung annehmen oder ablehnen kann.
         new: Neuer Vorschlag
-        new_proposal_state: Neuer Status
+        new_proposal_status: Neuer Status
         participatory_texts: Partizipative Texte
         show: Vorschlag anzeigen
         title: Aktionen
@@ -504,13 +480,6 @@ de:
             subject: Die Vorschläge wurden erfolgreich importiert
         imports:
           help:
-            answers: |
-              Das Importdokument sollte die folgenden Spaltennamen bei CSV- oder Excel-Dateien enthalten bzw. Schlüsselnamen im Falle von JSON-Dateien:
-              <ul>
-              <li><b>id:</b> ID des Vorschlages zur Beantwortung</li>
-              <li><b>state:</b> Einer von "akzeptiert", "in Bearbeitung" oder "abgelehnt"</li>
-              <li><b>answer/de:</b> Antwort in Deutscher Sprache. Dies hängt von der Sprachkonfiguration Ihrer Plattform ab.</li>
-              </ul>
             proposals: |
               Die Datei muss bei CSV- oder Excel-Dateien die folgenden Spaltennamen haben bzw. Schlüsselnamen bei JSON-Dateien:
               <ul>
@@ -582,21 +551,14 @@ de:
             error: Beim Erstellen der Antwort zu dieser Vorschlagsnotiz ist ein Fehler aufgetreten.
             success: Antwort auf die Vorschlagsnotiz erfolgreich erstellt.
           title: Private Notizen
-        proposal_states:
+        proposal_statuses:
           create:
-            error: Fehler beim Erstellen des Status
             success: Status erfolgreich erstellt
           destroy:
             success: Status erfolgreich gelöscht
           edit:
             title: Status bearbeiten
-            update: Aktualisieren
-          form:
-            preview: Vorschau
-          index:
-            title: Status
           new:
-            create: Erstellen
             title: Neuer Status
           update:
             error: Fehler beim Aktualisieren des Status
@@ -680,7 +642,7 @@ de:
             create: Vorschläge importieren
             no_components: In diesem partizipatorischen Bereich gibt es keine weiteren Vorschlagskomponenten, aus denen die Vorschläge importiert werden könnten.
             select_component: Bitte wählen Sie eine Komponente aus
-            select_states: Importiert nur Vorschläge mit diesen Status. Wenn keiner ausgewählt ist, werden alle Vorschläge importiert.
+            select_statuses: Importiert nur Vorschläge mit diesen Status. Wenn keiner ausgewählt ist, werden alle Vorschläge importiert.
             title: Vorschläge aus einer anderen Komponente importieren
         proposals_merges:
           create:
@@ -720,9 +682,6 @@ de:
           meetings: Meetings
           official: Offiziell
           participants: Teilnehmer
-        filter_state_values:
-          all: Alle
-          not_answered: Unbeantwortet
         filter_type_values:
           all: Alle
           amendments: Änderungsanträge
@@ -779,11 +738,11 @@ de:
             official_proposal: Offizieller Vorschlag
             published_answer: Veröffentlichte Antwort
             published_at: Veröffentlicht am
-            state: Status
+            status: Status
             taxonomies: Klassifizierungen
             title: Titel
             votes: Stimmen
-        proposal_state:
+        proposal_status:
           css_class: CSS-Klasse
           title: Status
       new:
@@ -822,7 +781,7 @@ de:
           related_to: Bezüglich
           scope: Umfang
           search: Suche
-          state: Status
+          status: Status
           taxonomy_filters: Filter
           type: Art
           voted: Gewählt
