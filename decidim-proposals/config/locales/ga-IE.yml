@@ -6,15 +6,16 @@ ga:
         body: Corp
         decidim_scope_id: Scóip
         scope_id: Scóip
-        state: Staid
+        status: Stádas
         title: Teideal
       proposal:
         address: Seoladh
         answer: Freagra
         body: Corp
+        decidim_proposals_proposal_status_id: Stádas
         decidim_scope_id: Scóip
         scope_id: Scóip
-        state: Staid
+        status: Stádas
         title: Teideal
       proposal_answer:
         answer: Freagra
@@ -35,10 +36,10 @@ ga:
             label: Cineál
             values:
               'false': Moltaí
-          state_eq:
-            values:
-              accepted: Glactha
-              rejected: Diúltaithe
+          proposal_status_id_eq:
+            label: Stádas
+          status_eq:
+            label: Stádas
     components:
       proposals:
         actions:
@@ -102,8 +103,6 @@ ga:
           all: Uile
           meetings: Cruinnithe
           official: Oifigiúil
-        filter_state_values:
-          all: Uile
         filter_type_values:
           all: Uile
           proposals: Moltaí
@@ -113,9 +112,11 @@ ga:
             comments: Tráchtanna
             id: ID
             notes: Nótaí
-            state: Stádas
+            status: Stádas
             title: Teideal
             votes: Vótaí
+        proposal_status:
+          title: Stádas
       participatory_text_proposal:
         buttons:
           amend: Leasaigh
@@ -132,7 +133,7 @@ ga:
           origin: Bunús
           scope: Scóip
           search: Cuardaigh
-          state: Stádas
+          status: Stádas
           type: Cineál
         new:
           send: Lean ar aghaidh
