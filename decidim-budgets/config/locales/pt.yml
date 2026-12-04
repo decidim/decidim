@@ -5,7 +5,6 @@ pt:
         description: Descrição
         title: Título
         total_budget: Orçamento total
-        weight: Posição de ordenamento
       project:
         budget_amount: Valor do orçamento
         description: Descrição
