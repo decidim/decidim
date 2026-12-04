@@ -7,7 +7,7 @@ es-PY:
         decidim_scope_id: Ámbito
         has_address: Tiene dirección
         scope_id: Ámbito
-        state: Estado
+        status: Estado
         title: Título
       evaluation_assignment:
         admin_log:
@@ -19,20 +19,20 @@ es-PY:
         answer: Respuesta
         answered_at: Respondido
         body: Cuerpo
-        decidim_proposals_proposal_state_id: Estado
+        decidim_proposals_proposal_status_id: Estado
         decidim_scope_id: Ámbito
         has_address: Tiene dirección
         latitude: Latitud
         longitude: Longitud
         scope_id: Ámbito
-        state: Estado
+        status: Estado
         title: Título
       proposal_answer:
         answer: Respuesta
         cost: Coste
         cost_report: Informe de coste
         execution_period: Período de ejecución
-      proposal_state:
+      proposal_status:
         announcement_title: Encabezado de la respuesta
         bg_color: Color de fondo
         colors:
@@ -124,9 +124,9 @@ es-PY:
             values:
               'false': Propuestas
               'true': Enmiendas
-          proposal_state_id_eq:
+          proposal_status_id_eq:
             label: Estado
-          state_eq:
+          status_eq:
             label: Estado
             values:
               accepted: Aceptadas
@@ -138,14 +138,14 @@ es-PY:
               withdrawn: Retiradas
           taxonomies_part_of_contains:
             label: Taxonomía
-          with_any_state:
+          with_any_status:
             label: Respondidas
             values:
-              state_not_published: Sin respuesta
-              state_published: Respondidas
+              status_not_published: Sin respuesta
+              status_published: Respondidas
       tooltips:
         cannot_edit_proposal_info: No se puede editar esta propuesta ya que ha sido creada por un participante o ha recibido algún voto
-        deleted_proposal_states_info: No se puede eliminar este estado de respuesta porque hay propuestas asignadas a este estado
+        deleted_proposal_statuses_info: No se puede eliminar este estado porque hay propuestas asignadas a este estado
         deleted_proposals_info: No se puede eliminar esta propuesta
     application:
       geocoding:
@@ -164,6 +164,7 @@ es-PY:
         settings:
           global:
             amendments_enabled: Enmiendas habilitadas
+            amendments_enabled_help: Si está activo, configura las opciones de enmiendas para cada fase.
             amendments_wizard_help_text: Asistente de ayuda de las enmiendas
             announcement: Anuncio
             attachments_allowed: Permitir archivos adjuntos
@@ -230,12 +231,25 @@ es-PY:
               all: Las enmiendas son visibles para todos
               participants: Las enmiendas son visibles sólo para sus autoras
             amendments_visibility_help: Si se selecciona la opción "Las enmiendas son visibles sólo para sus autoras", las participantes deberán iniciar sesión para ver las enmiendas realizadas.
+            announcement: Anuncio/Aviso
             answers_with_costs: Habilitar coste en las respuestas a propuestas
             comments_blocked: Comentarios bloqueados
             creation_enabled: Las participantes pueden crear propuestas
             creation_enabled_readonly: Esta opción se desactiva cuando activas la funcionalidad de Textos Participativos. Para subir propuestas como texto participativo haz clic en el botón Textos Participativos y sigue las instrucciones.
+            default_sort_order: Ordenación por defecto de las propuestas
+            default_sort_order_help: '''Automático'' significa que si los apoyos están habilitados, las propuestas se mostrarán en orden aleatorio, y si los apoyos están bloqueados, se ordenarán de más a menos apoyos.'
+            default_sort_order_options:
+              automatic: Automático
+              most_commented: Más comentadas
+              most_followed: Más seguidas
+              most_liked: Con más "Me gusta"
+              most_voted: Con más apoyos
+              random: Aleatoriamente
+              recent: Recientes
+              with_more_authors: Con más autoras
             likes_blocked: '"Me gusta" desactivados'
             likes_enabled: '"Me gusta" activados'
+            proposal_answering_enabled: Respuesta a propuestas habilitada
             publish_answers_immediately: Publicar respuestas a las propuestas inmediatamente
             publish_answers_immediately_help_html: 'Ten en cuenta que si respondes a alguna propuesta sin que esto esté habilitado, tendrás que publicarlas manualmente seleccionándolas y utilizando la acción de publicar. Para más información sobre el funcionamiento, consulta la <a href="https://docs.decidim.org/en/admin/components/proposals/answers#_publication" target="_blank">página de documentación de respuestas a las propuestas</a>.'
             votes_blocked: Apoyos bloqueados
@@ -343,23 +357,23 @@ es-PY:
           email_subject: Nueva propuesta "%{resource_title}" añadida a %{participatory_space_title}
           notification_title: '%{author} ha añadido la propuesta <a href="%{resource_path}">%{resource_title}</a> a %{participatory_space_title}.'
           notification_title_official: Se ha añadido la propuesta oficial <a href="%{resource_path}">%{resource_title}</a> en %{participatory_space_title}.
-        proposal_state_changed:
+        proposal_status_changed:
           affected_user:
-            email_intro: 'La propuesta "%{resource_title}" ha cambiado su estado a "%{state}". Puedes leer la respuesta en esta página:'
+            email_intro: 'La propuesta "%{resource_title}" ha cambiado su estado a "%{status}". Puedes leer la respuesta en esta página:'
             email_outro: Has recibido esta notificación porque presentaste la propuesta "%{resource_title}".
-            email_subject: Tu propuesta ha cambiado su estado (%{state})
-            notification_title: Tu propuesta <a href="%{resource_path}">%{resource_title}</a> ha cambiado su estado a "%{state}".
+            email_subject: Tu propuesta ha cambiado su estado (%{status})
+            notification_title: Tu propuesta <a href="%{resource_path}">%{resource_title}</a> ha cambiado su estado a "%{status}".
           follower:
-            email_intro: 'La propuesta "%{resource_title}" ha cambiado su estado a "%{state}". Puedes leer la respuesta en esta página:'
+            email_intro: 'La propuesta "%{resource_title}" ha cambiado su estado a "%{status}". Puedes leer la respuesta en esta página:'
             email_outro: Has recibido esta notificación porque estás siguiendo el espacio "%{resource_title}". Puedes dejar de seguirlo desde el enlace anterior.
-            email_subject: Una propuesta que sigues ha cambiado su estado (%{state})
-            notification_title: La propuesta <a href="%{resource_path}">%{resource_title}</a> ha cambiado su estado a "%{state}".
-        proposal_state_changed_for_authors:
+            email_subject: Una propuesta que sigues ha cambiado su estado (%{status})
+            notification_title: La propuesta <a href="%{resource_path}">%{resource_title}</a> ha cambiado su estado a "%{status}".
+        proposal_status_changed_for_authors:
           affected_user:
-            email_intro: 'La propuesta "%{resource_title}" ha cambiado su estado a "%{state}". Puedes leer la respuesta en esta página:'
+            email_intro: 'La propuesta "%{resource_title}" ha cambiado su estado a "%{status}". Puedes leer la respuesta en esta página:'
             email_outro: Has recibido esta notificación porque tienes la autoría de "%{resource_title}".
-            email_subject: Tu propuesta ha cambiado su estado (%{state})
-            notification_title: Tu propuesta <a href="%{resource_path}">%{resource_title}</a> ha cambiado su estado a "%{state}".
+            email_subject: Tu propuesta ha cambiado su estado (%{status})
+            notification_title: Tu propuesta <a href="%{resource_path}">%{resource_title}</a> ha cambiado su estado a "%{status}".
         proposal_update_taxonomies:
           email_intro: 'Una administradora ha actualizado las taxonomías de tu propuesta "%{resource_title}", puedes comprobarlo en esta página:'
           email_outro: Recibiste esta notificación porque eres la autora de la propuesta.
@@ -447,8 +461,8 @@ es-PY:
           published_at: La fecha en que se publicó esta propuesta
           reference: El identificador único del recurso en esta plataforma
           related_proposals: Las propuestas relacionadas con esta propuesta
-          state: El estado de esta propuesta (por ejemplo, "Aceptado")
-          state_published_at: Un sello de tiempo del momento en que se publicó la proposta
+          status: El estado de esta propuesta (por ejemplo, "Aceptado")
+          status_published_at: Un sello de tiempo del momento en que se publicó el estado de la propuesta
           taxonomies: Las taxonomías a las que pertenece esta propuesta
           title: El título de la propuesta
           updated_at: La fecha de última actualización de la propuesta
@@ -464,15 +478,15 @@ es-PY:
         answer_proposal: Responder a la propuesta
         cancel_coauthor_invitation: Cancelar la invitación de coautoría
         cancel_coauthor_invitation_confirm: '¿Seguro que deseas cancelar la invitación de coautoría?'
-        delete_proposal_state_confirm: '¿Seguro que quieres borrar este estado?'
-        destroy: Borrar estado
+        delete_proposal_status_confirm: '¿Seguro que deseas eliminar este estado?'
+        destroy: Eliminar el estado
         edit_proposal: Editar propuesta
-        edit_proposal_state: Editar estado
+        edit_proposal_status: Editar estado
         import: Importar desde otro componente
         mark_as_coauthor: Marcar como coautora
         mark_as_coauthor_confirm: '¿Seguro que quieres marcar a esta usuaria como coautora? La participatinte recibirá una notificación para aceptar o rechazar la invitación.'
         new: Nueva propuesta
-        new_proposal_state: Nuevo estado
+        new_proposal_status: Nuevo estado
         participatory_texts: Textos participativos
         show: Ver propuesta
         title: Acciones
@@ -508,7 +522,7 @@ es-PY:
               El documento de importación debe contener los siguientes nombres de columna en caso de archivos CSV o Excel. o nombres de claves en caso de archivos JSON (se ignorarán otras columnas):
               <ul>
               <li><b>id:</b> ID de la propuesta a responder</li>
-              <li>estado<b>:</b> Uno de estos "aceptada", "en evaluación" o "rechazada"</li>
+              <li>estado<b>:</b> Uno de estos "aceptada", "en evaluación" o "rechazada". También se acepta el nombre de columna heredado «estado».</li>
               <li><b>respuesta/en:</b> Respuesta en idioma inglés. Esto dependerá de la configuración de idioma predeterminado de tu plataforma.</li>
               </ul>
             proposals: |
@@ -582,7 +596,7 @@ es-PY:
             error: Se ha producido un error al crear esta respuesta en la nota privada.
             success: La respuesta a la nota privada se ha creado con éxito.
           title: Notas privadas
-        proposal_states:
+        proposal_statuses:
           create:
             error: Error al crear el estado
             success: Estado creado correctamente
@@ -592,7 +606,7 @@ es-PY:
             title: Editar estado
             update: Actualizar
           form:
-            preview: Previsualizar
+            preview: Previsualización
           index:
             title: Estados
           new:
@@ -680,7 +694,7 @@ es-PY:
             create: Importar propuestas
             no_components: No hay otros componentes propuesta en este espacio participativo desde el que importar.
             select_component: Por favor selecciona un componente
-            select_states: Importar solo propuestas con estos estados. Si no se selecciona ningún estado, todas las propuestas serán importadas.
+            select_statuses: Importar solo propuestas con estos estados. Si no se selecciona ningún estado, todas las propuestas serán importadas.
             title: Importar propuestas desde otro componente
         proposals_merges:
           create:
@@ -720,9 +734,9 @@ es-PY:
           meetings: Reuniones
           official: Oficial
           participants: Participantes
-        filter_state_values:
+        filter_status_values:
           all: Todos
-          not_answered: No contestada
+          not_answered: Sin respuesta
         filter_type_values:
           all: Todos
           amendments: Enmiendas
@@ -779,11 +793,11 @@ es-PY:
             official_proposal: Propuesta oficial
             published_answer: Respuesta publicada
             published_at: Publicado el
-            state: Estado
+            status: Estado
             taxonomies: Taxonomías
             title: Título
             votes: Votos
-        proposal_state:
+        proposal_status:
           css_class: Clase CSS
           title: Estado
       new:
@@ -822,7 +836,7 @@ es-PY:
           related_to: Relacionado con
           scope: Ámbito
           search: Buscar
-          state: Estado
+          status: Estado
           taxonomy_filters: Filtros
           type: Tipo
           voted: Votado
