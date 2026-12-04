@@ -6,17 +6,18 @@ hu:
         body: Szöveg
         decidim_scope_id: Hatáskör
         has_address: Van lakcíme
-        state: Állapot
+        status: Állapot
         title: Cím
       proposal:
         address: Cím
         answer: Válasz
         answered_at: 'Megválaszolva:'
         body: Szöveg
+        decidim_proposals_proposal_status_id: Állapot
         decidim_scope_id: Hatáskör
         has_address: Van lakcíme
         scope_id: Hatáskör
-        state: Állapot
+        status: Állapot
         title: Cím
       proposal_answer:
         answer: Válasz
@@ -63,20 +64,17 @@ hu:
             values:
               'false': Javaslatok
               'true': Módosítások
-          state_eq:
+          proposal_status_id_eq:
+            label: Állapot
+          status_eq:
+            label: Állapot
             values:
-              accepted: Elfogadva
-              evaluating: Értékelés
-              not_answered: Megválaszolatlan
               published: Közzétéve
-              rejected: Elutasítva
               validating: Műszaki érvényesítés
-              withdrawn: Visszavonva
-          with_any_state:
+          with_any_status:
             label: Megválaszolt
             values:
-              state_not_published: Megválaszolatlan
-              state_published: Megválaszolt
+              status_published: Megválaszolt
     components:
       proposals:
         actions:
@@ -272,11 +270,9 @@ hu:
             note: Jegyzet
             submit: Küldés
           title: Privát jegyzetek
-        proposal_states:
+        proposal_statuses:
           create:
             success: Állapot frissítése sikeresen
-          new:
-            create: Létrehoz
         proposals:
           answer:
             success: Javaslat megválaszolása sikeres.
@@ -344,9 +340,6 @@ hu:
           meetings: Találkozók
           official: Hivatalos
           participants: Résztvevők
-        filter_state_values:
-          all: Minden
-          not_answered: Nem megválaszolt
         filter_type_values:
           all: Minden
           amendments: Módosítások
@@ -369,9 +362,11 @@ hu:
             official_proposal: Hivatalos javaslat
             published_answer: Közzétett válasz
             published_at: 'Közzétéve:'
-            state: Állapot
+            status: Állapot
             title: Cím
             votes: Szavazatok
+        proposal_status:
+          title: Állapot
       participatory_text_proposal:
         alternative_title: Jelenleg nincsenek részvételi szövegek
         buttons:
@@ -395,7 +390,7 @@ hu:
           related_to: Kapcsolódó
           scope: Hatáskör
           search: Keresés
-          state: Állapot
+          status: Állapot
           type: Típus
           voted: Szavazott
         index:
