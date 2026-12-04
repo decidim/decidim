@@ -7,7 +7,7 @@ fi-pl:
         decidim_scope_id: Teema
         has_address: Ehdotuksella on sijainti
         scope_id: Teema
-        state: Tila
+        status: Tila
         title: Ehdotuksen nimi
       evaluation_assignment:
         admin_log:
@@ -19,20 +19,20 @@ fi-pl:
         answer: Vastaus
         answered_at: Vastattu osoitteessa
         body: Ehdotuksen kuvaus
-        decidim_proposals_proposal_state_id: Tila
+        decidim_proposals_proposal_status_id: Tila
         decidim_scope_id: Teema
         has_address: Ehdotuksella on sijainti
         latitude: Leveysaste
         longitude: Pituusaste
         scope_id: Teema
-        state: Tila
+        status: Tila
         title: Ehdotuksen nimi
       proposal_answer:
         answer: Vastaa
         cost: Kustannusarvio
         cost_report: Kustannusraportti
         execution_period: Toteutusjakso
-      proposal_state:
+      proposal_status:
         announcement_title: Vastauksen otsikko
         bg_color: Taustaväri
         colors:
@@ -124,28 +124,21 @@ fi-pl:
             values:
               'false': Ehdotukset
               'true': Muutokset
-          proposal_state_id_eq:
+          proposal_status_id_eq:
             label: Tila
-          state_eq:
+          status_eq:
             label: Tila
             values:
-              accepted: Hyväksytty
-              evaluating: Arvioitavana
-              not_answered: Ei vastattu
               published: Julkaistu
-              rejected: Hylätty
               validating: Teknisessä validoinnissa
-              withdrawn: Peruutettu
           taxonomies_part_of_contains:
             label: Luokittelu
-          with_any_state:
+          with_any_status:
             label: Vastattu
             values:
-              state_not_published: Ei vastattu
-              state_published: Vastattu
+              status_published: Vastattu
       tooltips:
         cannot_edit_proposal_info: Tätä ehdotusta ei voi muokata, koska se on osallistujan luoma tai sitä on jo äänestetty
-        deleted_proposal_states_info: Tätä ehdotusten tilaa ei voi poistaa, koska kyseinen tila on määritetty joillekin ehdotuksille
         deleted_proposals_info: Tätä ehdotusta ei voi poistaa
     application:
       geocoding:
@@ -164,6 +157,7 @@ fi-pl:
         settings:
           global:
             amendments_enabled: Muutokset käytössä
+            amendments_enabled_help: Jos käytössä, määritä asetukset kullekin vaiheelle.
             amendments_wizard_help_text: Muutoksen luonnin ohjeteksti
             announcement: Ilmoitus
             attachments_allowed: Salli liitteet
@@ -230,12 +224,25 @@ fi-pl:
               all: Muutokset ovat näkyvillä kaikille
               participants: Muutokset ovat näkyvillä ainoastaan niiden laatijoille
             amendments_visibility_help: Jos asetus "Muutokset ovat näkyvillä ainoastaan niiden laatijoille" on määritetty, osallistujien tulee kirjautua sisään nähdäkseen tehdyt muutokset.
+            announcement: Ilmoitus
             answers_with_costs: Ota käyttöön kustannusarviointi ehdotusten vastauksissa
             comments_blocked: Kommentit on estetty
             creation_enabled: Osallistujat voivat luoda ehdotuksia
             creation_enabled_readonly: Tämä asetus on pois päältä, kun olet ottanut ehdotusaineistot käyttöön. Voit ladata uusia ehdotusaineistoja siirtymällä ehdotusaineistot-osioon ja seuraamalla kyseisen osion ohjeistusta.
+            default_sort_order: Ehdotusten oletusjärjestys
+            default_sort_order_help: Automaattinen tarkoittaa, että mikäli äänet ovat käytössä, ehdotukset näytetään satunnaisessa järjestyksessä ja mikäli äänet on estetty, ehdotukset järjestetään eniten ääniä saaneet ensin.
+            default_sort_order_options:
+              automatic: Automaattinen
+              most_commented: Eniten kommentoidut
+              most_followed: Eniten seuratut
+              most_liked: Eniten tykätyt
+              most_voted: Eniten ääniä saaneet ensin
+              random: Satunnainen
+              recent: Viimeisimmät ensin
+              with_more_authors: Eniten laatijoita
             likes_blocked: Tykkäykset estetty
             likes_enabled: Tykkäykset käytössä
+            proposal_answering_enabled: Ehdotuksiin vastaaminen sallittu
             publish_answers_immediately: Julkaise ehdotusten vastaukset heti
             publish_answers_immediately_help_html: 'Huomioithan, että jos vastaat mihin tahansa ehdotukseen ilman tätä asetusta, sinun on julkaistava vastaukset manuaalisesti valitsemalla vastaukset sisältävät ehdotukset ja käyttämällä julkaisutoimintoa. Lisätietoja, miten tämä toimii, löytyy <a href="https://docs.decidim.org/en/admin/components/proposals/answers#_publication" target="_blank">dokumentaation osiosta ehdotuksiin vastaaminen</a>.'
             votes_blocked: Äänestys estetty
@@ -343,23 +350,9 @@ fi-pl:
           email_subject: Uusi ehdotus "%{resource_title}" lisätty kohteeseen %{participatory_space_title}
           notification_title: '%{author} on lisännyt ehdotuksen <a href="%{resource_path}">%{resource_title}</a> osallistumistilaan %{participatory_space_title}.'
           notification_title_official: Virallinen ehdotus <a href="%{resource_path}">%{resource_title}</a> on lisätty osallistumistilaan %{participatory_space_title}.
-        proposal_state_changed:
-          affected_user:
-            email_intro: 'Ehdotuksen "%{resource_title}" tilaksi on muutettu "%{state}". Voit lukea vastauksen täältä:'
-            email_outro: Tämä ilmoitus on lähetetty sinulle, koska olet luonut kohteen "%{resource_title}".
-            email_subject: Ehdotuksesi tila on muuttunut (%{state})
-            notification_title: Ehdotuksesi <a href="%{resource_path}">%{resource_title}</a> tilaksi on muutettu "%{state}".
+        proposal_status_changed:
           follower:
-            email_intro: 'Ehdotuksesi "%{resource_title}" tilaksi on muutettu "%{state}". Voit lukea vastauksen täältä:'
             email_outro: Tämä ilmoitus on lähetetty sinulle, koska seuraat kohdetta "%{resource_title}". Voit lopettaa sen seuraamisen edellä esitetyn linkin kautta.
-            email_subject: Seuraamasi ehdotuksen tila on muuttunut (%{state})
-            notification_title: Ehdotuksen <a href="%{resource_path}">%{resource_title}</a> tilaksi on muutettu "%{state}".
-        proposal_state_changed_for_authors:
-          affected_user:
-            email_intro: 'Ehdotuksesi "%{resource_title}" tilaksi on muutettu "%{state}". Voit lukea vastauksen täältä:'
-            email_outro: Tämä ilmoitus on lähetetty sinulle, koska olet laatinut kohteen "%{resource_title}".
-            email_subject: Ehdotuksesi tila on muuttunut (%{state})
-            notification_title: Ehdotuksesi <a href="%{resource_path}">%{resource_title}</a> tilaksi on muutettu "%{state}".
         proposal_update_taxonomies:
           email_intro: 'Hallintakäyttäjä on muuttanut ehdotuksesi "%{resource_title}" luokitteluja, voit tarkastaa muutoksen tältä sivulta:'
           email_outro: Tämä ilmoitus on lähetetty sinulle, koska olet ehdotuksen laatija.
@@ -447,8 +440,7 @@ fi-pl:
           published_at: Ehdotuksen julkaisun ajankohta
           reference: Tämän ehdotuksen yksilöivä tunniste tällä alustalla
           related_proposals: Muut ehdotukset, jotka liittyvät tähän ehdotukseen
-          state: Ehdotuksen tila (esim. "Hyväksytty")
-          state_published_at: Ehdotuksen julkaisun ajankohta
+          status: Ehdotuksen tila (esim. "Hyväksytty")
           taxonomies: Tälle ehdotukselle määritetyt luokittelut
           title: Ehdotuksen otsikko
           updated_at: Ehdotuksen viimeisimmän päivityksen ajankohta
@@ -464,15 +456,13 @@ fi-pl:
         answer_proposal: Vastaa ehdotukseen
         cancel_coauthor_invitation: Peru kutsu laatijaksi
         cancel_coauthor_invitation_confirm: Haluatko varmasti perua kutsun laatijaksi?
-        delete_proposal_state_confirm: Haluatko varmasti poistaa tämän tilan?
-        destroy: Poista tila
         edit_proposal: Muokkaa ehdotusta
-        edit_proposal_state: Muokkaa tilaa
+        edit_proposal_status: Muokkaa tilaa
         import: Tuo toisesta komponentista
         mark_as_coauthor: Merkitse laatijaksi
         mark_as_coauthor_confirm: Haluatko varmasti merkitä tämän osallistujan laatijaksi? Hänelle lähetetään kutsu, jonka avulla hän voi joko hyväksyä tai hylätä pyyntösi.
         new: Uusi ehdotus
-        new_proposal_state: Uusi tila
+        new_proposal_status: Uusi tila
         participatory_texts: Ehdotusaineistot
         show: Näytä ehdotus
         title: Toiminnot
@@ -504,13 +494,6 @@ fi-pl:
             subject: Ehdotusten tuonti onnistui.
         imports:
           help:
-            answers: |
-              CSV- tai Excel-tuontitiedostossa on oltava seuraavat sarakenimet ja JSON-tuontitiedostossa vastaavat avainten nimet (muut sarakkeet tai nimikkeet jätetään huomiotta):
-              <ul>
-              <li><b>id:</b> Vastattavan ehdotuksen yksilöivä ID-tunniste</li>
-              <li><b>state:</b> Jokin vaihtoehdoista "accepted", "evaluating" tai "rejected"</li>
-              <li><b>answer/fi:</b> Vastaus suomeksi. Tämän sarakkeen nimi riippuu alustalle määritetyistä kielistä.</li>
-              </ul>
             proposals: |
               CSV- tai Excel-tiedostossa on oltava seuraavat sarakenimet ja JSON-tiedostossa vastaavat avainten nimet:
               <ul>
@@ -582,21 +565,14 @@ fi-pl:
             error: Muistiinpanon vastauksen luonti ehdotukselle epäonnistui.
             success: Muistiinpanon vastauksen luonti ehdotukselle onnistui.
           title: Omat muistiinpanot
-        proposal_states:
+        proposal_statuses:
           create:
-            error: Tilan luonti epäonnistui
             success: Tilan luonti onnistui
           destroy:
             success: Tilan poisto onnistui
           edit:
             title: Muokkaa tilaa
-            update: Päivitä
-          form:
-            preview: Esikatsele
-          index:
-            title: Tilat
           new:
-            create: Luo
             title: Uusi tila
           update:
             error: Tilan päivitys epäonnistui
@@ -680,7 +656,7 @@ fi-pl:
             create: Tuo ehdotuksia
             no_components: Tässä osallisuustilassa ei ole muita ehdotuskomponentteja ehdotusten tuomiseksi.
             select_component: Valitse komponentti
-            select_states: Tuo ainoastaan ehdotukset, joilla on nämä tilat. Jos yhtään tilaa ei ole valittuna, kaikki ehdotukset tuodaan.
+            select_statuses: Tuo ainoastaan ehdotukset, joilla on nämä tilat. Jos yhtään tilaa ei ole valittuna, kaikki ehdotukset tuodaan.
             title: Tuo ehdotuksia toisesta komponentista
         proposals_merges:
           create:
@@ -720,9 +696,6 @@ fi-pl:
           meetings: Tapaamiset
           official: Virallinen
           participants: Osallistujat
-        filter_state_values:
-          all: Kaikki
-          not_answered: Vastaamaton
         filter_type_values:
           all: Kaikki
           amendments: Muutokset
@@ -779,11 +752,11 @@ fi-pl:
             official_proposal: Virallinen ehdotus
             published_answer: Julkaistu vastaus
             published_at: Julkaistu
-            state: Tila
+            status: Tila
             taxonomies: Luokittelut
             title: Otsikko
             votes: Äänet
-        proposal_state:
+        proposal_status:
           css_class: CSS-luokka
           title: Tila
       new:
@@ -822,7 +795,7 @@ fi-pl:
           related_to: Liittyy aiheeseen
           scope: Teema
           search: Haku
-          state: Tila
+          status: Tila
           taxonomy_filters: Suodattimet
           type: Tyyppi
           voted: Äänestetty
