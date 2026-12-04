@@ -127,11 +127,11 @@ fr-CA:
           state_eq:
             label: État 
             values:
-              accepted: Acceptée
+              accepted: Retenue
               evaluating: En cours d'évaluation
-              not_answered: Non répondue
+              not_answered: En attente de réponse
               published: Publiée
-              rejected: Rejetée
+              rejected: Non retenue
               validating: Validation technique
               withdrawn: Retirée
           taxonomies_part_of_contains:
@@ -139,7 +139,7 @@ fr-CA:
           with_any_state:
             label: Répondue
             values:
-              state_not_published: Non répondue
+              state_not_published: En attente de réponse
               state_published: Répondue
       tooltips:
         cannot_edit_proposal_info: Impossible de modifier cette proposition car elle a été créée par un participant ou elle a reçu un vote
@@ -343,7 +343,7 @@ fr-CA:
         proposal_state_changed:
           affected_user:
             email_intro: 'La proposition "%{resource_title}" est passée à l''état "%{state}". Vous pouvez lire la réponse sur cette page :'
-            email_outro: Vous avez reçu cette notification parce que vous êtes un(e) auteur(e) de "%{resource_title}".
+            email_outro: Vous avez reçu cette notification parce que vous êtes l'auteur de "%{resource_title}".
             email_subject: Votre proposition a changé d'état (%{state})
             notification_title: L'état de votre proposition <a href="%{resource_path}">%{resource_title}</a> est passé à %{state}.
           follower:
@@ -354,8 +354,8 @@ fr-CA:
         proposal_state_changed_for_authors:
           affected_user:
             email_intro: 'La proposition "%{resource_title}" est passée à l''état "%{state}". Vous pouvez lire la réponse sur cette page :'
-            email_outro: Vous avez reçu cette notification parce que vous êtes un(e) auteur(e) de "%{resource_title}".
-            email_subject: L'état de votre proposition est passé à %{state}
+            email_outro: Vous avez reçu cette notification parce que vous êtes l'auteur de "%{resource_title}".
+            email_subject: Votre proposition a changé d'état (%{state})
             notification_title: L'état de votre proposition <a href="%{resource_path}">%{resource_title}</a> est passé à %{state}.
         rejected_coauthorship:
           notification_title: Vous avez refusé l'invitation de <a href="%{author_path}">%{author_name}</a> à devenir co-auteur de la proposition <a href="%{resource_path}">%{resource_title}</a>.
