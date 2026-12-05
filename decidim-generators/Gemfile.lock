@@ -358,7 +358,7 @@ GEM
     crass (1.0.9)
     css_parser (2.2.0)
       addressable
-    csv (3.3.5)
+    csv (3.3.7)
     data_migrate (11.3.1)
       activerecord (>= 6.1)
       railties (>= 6.1)
@@ -447,7 +447,7 @@ GEM
     formatador (1.2.3)
       reline
     gemoji (4.1.0)
-    geocoder (1.8.6)
+    geocoder (1.8.7)
       base64 (>= 0.1.0)
       csv (>= 3.0.0)
     geom2d (0.4.1)
