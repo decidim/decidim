@@ -342,7 +342,7 @@ GEM
       cells (>= 4.1.6, < 5.0.0)
     cgi (0.5.2)
     charlock_holmes (0.7.9)
-    chartkick (5.3.0)
+    chartkick (5.3.1)
     childprocess (5.1.0)
       logger (~> 1.5)
     chunky_png (1.4.0)
