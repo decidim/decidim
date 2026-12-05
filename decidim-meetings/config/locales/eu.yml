@@ -751,7 +751,7 @@ eu:
       registrations:
         create:
           invalid: Arazo bat izan da topaketa honekin bat egitean.
-          success: Topaketan izena ongi eman duzu. Bilera honetarako izena eman duzulako, jakinarazi egingo dizute eguneraketak badaude.
+          success: Topaketan izena ongi eman duzu. Bilera honetarako izena eman duzulako, jakinarazi egingo dizute eguneraketarik bada.
           unauthorized: Saioa hasi behar duzu topaketan izena eman aurretik.
         decline_invitation:
           invalid: Arazo bat egon da gonbidapenari uko egitean.
