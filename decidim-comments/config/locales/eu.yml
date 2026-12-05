@@ -120,6 +120,7 @@ eu:
         loading: Iruzkinak kargatzen...
         no_comments_yet: Oraindik ez dago iruzkinik
         single_comment_warning: <a href="%{url}"> iruzkin guztiak ikusgai </a>
+        single_comment_warning_title: Iruzkin bakar bat ikusten ari zara
         title:
           one: "Iruzkin %{count}"
           other: "%{count} iruzkin"
