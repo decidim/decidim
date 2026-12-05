@@ -71,6 +71,8 @@ eu:
           index:
             component_constraint: Gehitu hertsapena
             confirm_delete: Ziur zaude txantiloi hau ezabatu nahi duzula?
+            missing_status: Egoera desagertua
+            proposal_status_id: Barne egoera
             title: Proposamenen erantzunak
           new:
             title: Proposamenaren erantzun-txantiloi berria
