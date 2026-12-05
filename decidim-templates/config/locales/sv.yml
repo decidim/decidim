@@ -71,8 +71,6 @@ sv:
           index:
             component_constraint: Lägg till villkor
             confirm_delete: Är du säker på att du vill ta bort mallen?
-            missing_state: Status saknas
-            proposal_state_id: Intern status
             title: Svar på förslag
           new:
             title: Ny mall för svar på förslag

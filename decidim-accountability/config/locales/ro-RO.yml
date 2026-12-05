@@ -72,8 +72,8 @@ ro:
               one: O propunere va fi importată
               few: "Vor fi importate %{count} propuneri"
               other: "Vor fi importate %{count} propuneri"
-            proposal_state: Starea propunerilor
-            select_state: Selectați starea
+            proposal_status: Starea propunerilor
+            select_status: Selectați starea
           form:
             create: Import
             no_components: Nu există componente în acest spațiu participativ de importat.
@@ -316,7 +316,7 @@ ro:
             no_taxonomy_filters_found: Nu am găsit nici un filtru de taxonomie.
             taxonomy_filters: Selectați filtrele pentru componentă
             taxonomy_filters_add: Adaugați filtru
-          step:
+          phase:
             comments_blocked: Comentarii blocate
           visualization: Vizualizare
     download_your_data:

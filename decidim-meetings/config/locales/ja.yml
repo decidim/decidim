@@ -175,7 +175,7 @@ ja:
             taxonomy_filters: コンポーネントのフィルタを選択
             taxonomy_filters_add: フィルターを追加
             terms_and_conditions_url_for_meeting_creators: ミーティング作成者の利用規約URL
-          step:
+          phase:
             announcement: お知らせ
             comments_blocked: コメントをブロック
             creation_enabled_for_participants: 参加者によるミーティングの作成が有効です
@@ -372,7 +372,7 @@ ja:
           form:
             address_help: 'アドレス: ジオコーダーが場所を見つけるために使用'
             disclaimer: '免責事項: 外部の登録システムを使用する場合、ユーザーが外部サービスに提供したデータについて%{organization} の主催者が責任を負わないことをあらかじめご了承ください。'
-            iframe_embed_type_html: 'ミーティングまたは配信イベントに埋め込めるサービスは以下のドメインに限定されています: %{domains}'
+            iframe_embed_type_html: 'ミーティングやライブイベントへの埋め込みを許可しているサービスは以下のドメインのみです: %{domains}。また、iframe が実際に読み込むホストは、組織向けに設定されたコンテンツセキュリティポリシーの frame-src ディレクティブで許可されている必要があります。Decidim が URL を書き換えない場合、このホストはここに記載されたドメインとは異なる場合があります。'
             location_help: '場所: ユーザーにメッセージが表示されます。'
             location_hints_help: '位置情報のヒント：追加情報。 例: 対面ミーティングでの建物のフロア、またはアクセス制限のあるオンラインミーティングでのミーティングパスワード。'
             online_meeting_url_help: 'リンク: 参加者があなたのミーティングに直接接続できるようにします'
@@ -594,7 +594,7 @@ ja:
           address_help: 'アドレス: ジオコーダーが場所を見つけるために使用'
           available_slots_help: 無制限の場合は0のままにしてください
           disclaimer: '免責事項: 外部の登録システムを使用する場合、ユーザーが外部サービスに提供したデータについて%{organization} の主催者が責任を負わないことをあらかじめご了承ください。'
-          iframe_embed_type_html: 'ミーティングまたは配信イベントに埋め込めるサービスは以下のドメインに限定されています: %{domains}'
+          iframe_embed_type_html: 'ミーティングやライブイベントへの埋め込みを許可しているサービスは以下のドメインのみです: %{domains}。また、iframe が実際に読み込むホストは、組織向けに設定されたコンテンツセキュリティポリシーの frame-src ディレクティブで許可されている必要があります。Decidim が URL を書き換えない場合、このホストはここに記載されたドメインとは異なる場合があります。'
           location_help: '場所: ユーザーにメッセージが表示されます。'
           location_hints_help: '位置情報のヒント：追加情報。 例: 対面ミーティングでの建物のフロア、またはアクセス制限のあるオンラインミーティングでのミーティングパスワード。'
           online_meeting_url_help: 'リンク: 参加者があなたのミーティングに直接接続できるようにします'
@@ -845,6 +845,7 @@ ja:
         proposal_meeting: '関連するミーティング:'
     statistics:
       attendees_count: ミーティング参加者
+      attendees_count_tooltip: この参加型スペース内で開催されたミーティングの総出席者数。
       meetings_count: ミーティング
       meetings_count_tooltip: オンラインまたは対面で開催されたミーティングの合計数です。
       participatory_space_meetings_count: ミーティング

@@ -1,13 +1,16 @@
 uk:
   activemodel:
     attributes:
+      collaborative_draft:
+        status: Стан
       proposal:
         answer: Відповісти
         answered_at: 'Отримано відповідь:'
         body: Основний текст
+        decidim_proposals_proposal_status_id: Стан
         has_address: Має адресу
         scope_id: Обсяг
-        state: Стан
+        status: Стан
         title: Назва
       proposal_answer:
         answer: Відповісти
@@ -36,6 +39,13 @@ uk:
         many: Голосів
         other: Голосів
   decidim:
+    admin:
+      filters:
+        proposals:
+          proposal_status_id_eq:
+            label: Стан
+          status_eq:
+            label: Стан
     components:
       proposals:
         actions:
@@ -55,10 +65,8 @@ uk:
             proposal_wizard_step_1_help_text: Довідка майстра пропозицій щодо кроку "Створити"
             resources_permissions_enabled: Для кожної пропозиції можна встановити ті чи інші дозволи на дії
             threshold_per_proposal: Поріг на кожну пропозицію
-          step:
-            announcement: Оголошення
+          phase:
             comments_blocked: Коментарі вимкнено
-            proposal_answering_enabled: Відповіді на пропозиції увімкнено
             votes_blocked: Голосування вимкнене
             votes_enabled: Голосування увімкнене
             votes_hidden: Голоси приховані (якщо голосування увімкнене, то буде сховано кількість голосів)
@@ -129,8 +137,6 @@ uk:
       application_helper:
         filter_origin_values:
           official: Службове
-        filter_state_values:
-          not_answered: Без відповідей
       create:
         error: При спробі збереження цієї пропозиції сталися помилки.
         success: Пропозицію успішно створено. Збережено як чернетку.
@@ -145,9 +151,11 @@ uk:
             notes: Примітки
             official_proposal: Службова пропозиція
             published_at: 'Оприлюднено:'
-            state: Стан
+            status: Стан
             title: Назва
             votes: Голоси
+        proposal_status:
+          title: Стан
       proposals:
         edit:
           back: Повернутись
@@ -162,7 +170,7 @@ uk:
           origin: Джерело
           related_to: Пов'язане з
           search: Шукати
-          state: Стан
+          status: Стан
           voted: Проголосоване
         index:
           new_proposal: Додати нову пропозицію

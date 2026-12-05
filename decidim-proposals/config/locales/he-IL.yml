@@ -3,5 +3,5 @@ he:
     attributes:
       proposal:
         has_address: מכיל כתובת
-      proposal_state:
+      proposal_status:
         announcement_title:

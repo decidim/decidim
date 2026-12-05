@@ -5,7 +5,6 @@ ja:
         description: 説明
         title: タイトル
         total_budget: 予算の合計
-        weight: 順番の位置
       pabulib_rules:
         equalshares:
           help: 補完なしの均等シェア法（MES）。MESでは、各投票者に同額の仮想予算を割り当て、あるプロジェクトの支持者全員の残り予算を合わせて事業費を賄える場合に、そのプロジェクトを採択します。
@@ -207,7 +206,6 @@ ja:
             actions: アクション
             cancel: キャンセル
             change_budget:
-            change_selected: 選択した状態を変更
             change_taxonomies: タクソノミーを変更
             deselect_implementation: 実装から選択解除
             finished_orders: 完了した投票
@@ -237,7 +235,6 @@ ja:
               selected: 'これらのプロジェクトはすでに実装のために選択されています: %{errored}。'
               unselected: 'これらのプロジェクトはすでに実装から選択解除されています: %{errored}。'
             select_a_project: プロジェクトを選択してください。
-            select_a_selection: 実装状態を選択してください。
             success:
               selected: 'これらのプロジェクトは、実装に選択されました: %{successful}。'
               unselected: 'これらのプロジェクトは、実装から選択解除されました: %{successful}。'
@@ -255,8 +252,6 @@ ja:
             default_budget: 既定の予算
             no_components: この参加型スペースには、プロジェクトにインポートするための他の提案コンポーネントはありません。
             origin_component_id: 元のコンポーネント
-            proposal_states: 提案状態
-            proposal_states_help: プロジェクトにインポートする提案状態を1つ以上選択してください。何も選択しない場合、このコンポーネントの提案のうち、公開済みかつ他の予算にインポートされていないすべての提案をインポートします。
             select_component: コンポーネントを選択してください
             title: プロジェクトに提案をインポート
         reminders:
@@ -481,7 +476,7 @@ ja:
             workflow_choices:
               all: '全てに投票: 参加者はすべての予算に投票できます。'
               one: '1つの投票: 参加者はどの予算にも一度だけ投票できます。'
-          step:
+          phase:
             announcement: お知らせ
             comments_blocked: コメントをブロック
             highlighted_heading: ハイライトされた見出し

@@ -69,8 +69,8 @@ eu:
             new_items_proposals:
               one: Proposamen 1 inportatuko da
               other: "%{count} proposamen inportatuko dira"
-            proposal_state: Proposamenaren egoera
-            select_state: Hautatu egoera
+            proposal_status: Proposamenaren egoera
+            select_status: Hautatu egoera
           form:
             create: Inportatu
             no_components: Partaidetza-espazio honetan ez dago inportatu beharreko osagairik.
@@ -310,7 +310,7 @@ eu:
             no_taxonomy_filters_found: Ez da taxonomia-iragazkirik aurkitu.
             taxonomy_filters: Osagairako iragazkiak hautatu
             taxonomy_filters_add: Erantsi iragazkia
-          step:
+          phase:
             comments_blocked: Iruzkinak blokeatuta
           visualization: Bistaratzea
     download_your_data:

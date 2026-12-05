@@ -5,7 +5,6 @@ lt:
         description: Aprašymas
         title: Pavadinimas
         total_budget: Visas biudžetas
-        weight: Vieta eilėje
       project:
         budget_amount: Biudžeto dydis
         description: Aprašymas
@@ -73,7 +72,6 @@ lt:
           index:
             actions: Veiksmai
             cancel: Atšaukti
-            change_selected: Keisti pasirinktą būseną
             deselect_implementation: Nebepasirinkti įgyvendinimui
             finished_orders: Baigti balsavimai
             pending_orders: Balsai laukiantys patvirtinimo
@@ -88,7 +86,6 @@ lt:
             success: Projektas atnaujintas.
           update_selected:
             select_a_project: Pasirinkite projektą.
-            select_a_selection: Prašau pasirinkite įgyvendinimo būseną.
         proposals_imports:
           create:
             invalid: Importuojant pasiūlymus į projektus kilo problema.
@@ -274,15 +271,11 @@ lt:
             workflow_choices:
               all: 'Balsuoti už visus: dalyviai gali balsuoti už visus biudžetus.'
               one: 'Balsuoti už vieną: dalyviai gali balsuoti tik už vieną pasirinktą biudžetą.'
-          step:
-            announcement: Skelbimas
+          phase:
             comments_blocked: Komentarai užblokuoti
             highlighted_heading: Paryškinta antraštė
-            landing_page_content: Biudžetų numatytasis puslapis
             list_heading: Pateikti antraštę
-            more_information_modal: Išsamesnės informacijos modalinis langas
             show_votes: Rodyti balsus
-            title: Pavadinimas
             votes: Balsavimas
             votes_choices:
               disabled: Balsavimas išjungtas

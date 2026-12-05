@@ -7,7 +7,7 @@ pt-BR:
         decidim_scope_id: Escopo
         has_address: Tem endereço
         scope_id: Escopo
-        state: Estado
+        status: Estado
         title: Título
       evaluation_assignment:
         admin_log:
@@ -19,20 +19,20 @@ pt-BR:
         answer: Responda
         answered_at: Respondido em
         body: Corpo
-        decidim_proposals_proposal_state_id: Estado
+        decidim_proposals_proposal_status_id: Estado
         decidim_scope_id: Escopo
         has_address: Tem endereço
         latitude: Latitude
         longitude: Longitude
         scope_id: Escopo
-        state: Estado
+        status: Estado
         title: Título
       proposal_answer:
         answer: Responder
         cost: Custo
         cost_report: Relatório de custos
         execution_period: Período de execução
-      proposal_state:
+      proposal_status:
         announcement_title: Título da resposta
         bg_color: Cor de fundo
         colors:
@@ -121,25 +121,21 @@ pt-BR:
             values:
               'false': Propostas
               'true': Emendas
-          state_eq:
+          proposal_status_id_eq:
+            label: Estado
+          status_eq:
+            label: Estado
             values:
-              accepted: Aceitou
-              evaluating: Avaliando
-              not_answered: Não respondido
               published: Publicado
-              rejected: Rejeitado
               validating: Validação técnica
-              withdrawn: Retirado
           taxonomies_part_of_contains:
             label: Taxonomia
-          with_any_state:
+          with_any_status:
             label: Respondido
             values:
-              state_not_published: Não respondido
-              state_published: Respondido
+              status_published: Respondido
       tooltips:
         cannot_edit_proposal_info: Não é possível editar esta proposta, pois ela foi criada por um participante ou já recebeu votos
-        deleted_proposal_states_info: Não é possível excluir o estado desta proposta porque há propostas atribuídas a ela
         deleted_proposals_info: Não é possível excluir esta proposta
     application:
       geocoding:
@@ -158,7 +154,6 @@ pt-BR:
         settings:
           global:
             amendments_enabled: Alterações ativadas
-            amendments_enabled_help: Se estiver ativo, configure as características da alteração em cada passo.
             amendments_wizard_help_text: Texto de ajuda do Assistente
             announcement: Anúncio
             attachments_allowed: Permitir anexos
@@ -212,7 +207,7 @@ pt-BR:
             taxonomy_filters_add: Adicionar filtro
             threshold_per_proposal: Limiar por proposta
             vote_limit: Limite de votos por participante
-          step:
+          phase:
             amendment_creation_enabled: Criação de alteração ativada
             amendment_creation_enabled_help: O usuário pode alterar propostas.
             amendment_promotion_enabled: Promoção de alteração ativada
@@ -224,25 +219,12 @@ pt-BR:
               all: As alterações são visíveis para todos
               participants: As alterações são visíveis apenas para seus autores
             amendments_visibility_help: Se for seleccionada a opção "as alterações são visíveis apenas para os seus autores", será necessário registar o registo dos participantes para ver as alterações introduzidas.
-            announcement: Anúncio
             answers_with_costs: Ativar custos na resposta da proposta
             comments_blocked: Comentários bloqueados
             creation_enabled: Os participantes podem criar propostas
             creation_enabled_readonly: Essa configuração é desativada quando você ativa a funcionalidade de textos participativos. Para enviar propostas como texto participativo, clique no botão de textos participativos e siga as instruções.
-            default_sort_order: Classificação de propostas padrão
-            default_sort_order_help: O termo "automático" significa que, se as votações estiverem ativadas, as propostas serão exibidas em ordem aleatória e, se as votações estiverem bloqueadas, serão ordenadas pelas mais votadas.
-            default_sort_order_options:
-              automatic: Automático
-              most_commented: Mais comentado
-              most_followed: Mais seguido
-              most_liked: Mais curtido
-              most_voted: Mais votado
-              random: Aleatório
-              recent: Recente
-              with_more_authors: Com mais autores
             likes_blocked: Curtidas bloqueadas
             likes_enabled: Curtidas ativadas
-            proposal_answering_enabled: Resposta de proposta ativada
             publish_answers_immediately: Publicar respostas da proposta imediatamente
             publish_answers_immediately_help_html: 'Observe que, se você responder a alguma proposta sem essa opção ativada, precisará publicá-la manualmente, selecionando-a e usando a ação de publicação. Para obter mais informações sobre como isso funciona, consulte <a href="https://docs.decidim.org/en/admin/components/proposals/answers#_publication" target="_blank">página de documentação das respostas às propostas</a>.'
             votes_blocked: Votos bloqueados
@@ -335,23 +317,9 @@ pt-BR:
           email_subject: Nova proposta "%{resource_title}" adicionada a %{participatory_space_title}
           notification_title: A proposta <a href="%{resource_path}">%{resource_title}</a> foi adicionada a %{participatory_space_title} por %{author}.
           notification_title_official: A proposta oficial <a href="%{resource_path}">%{resource_title}</a> foi adicionada à %{participatory_space_title}.
-        proposal_state_changed:
-          affected_user:
-            email_intro: 'A proposta "%{resource_title}" mudou seu estado para "%{state}". Você pode ler a resposta nesta página:'
-            email_outro: Você recebeu esta notificação porque é um autor de "%{resource_title}".
-            email_subject: Sua proposta mudou seu estado (%{state})
-            notification_title: Sua proposta <a href="%{resource_path}">%{resource_title}</a> mudou seu estado para "%{state}".
+        proposal_status_changed:
           follower:
-            email_intro: 'A proposta "%{resource_title}" mudou seu estado para "%{state}". Você pode ler a resposta nesta página:'
             email_outro: Você recebeu esta notificação porque está seguindo "%{resource_title}". Você pode ignorá-lo do link anterior.
-            email_subject: Uma proposta que você está seguindo mudou seu estado (%{state})
-            notification_title: A proposta <a href="%{resource_path}">%{resource_title}</a> mudou seu estado para "%{state}".
-        proposal_state_changed_for_authors:
-          affected_user:
-            email_intro: 'A proposta "%{resource_title}" mudou seu estado para "%{state}". Você pode ler a resposta nesta página:'
-            email_outro: Você recebeu esta notificação porque é um autor de "%{resource_title}".
-            email_subject: Sua proposta mudou seu estado (%{state})
-            notification_title: Sua proposta <a href="%{resource_path}">%{resource_title}</a> mudou seu estado para "%{state}".
         proposal_update_taxonomies:
           email_intro: 'Um administrador atualizou as taxonomias de sua proposta "%{resource_title}", confira nesta página:'
           email_outro: Você recebeu esta notificação porque você é o autor da proposta.
@@ -439,8 +407,7 @@ pt-BR:
           published_at: A data em que esta proposta foi publicada
           reference: O identificador único do recurso nesta plataforma
           related_proposals: As propostas relacionadas a esta proposta
-          state: 'O status desta proposta (ex: "Aceito")'
-          state_published_at: Um registro de tempo do estado da proposta quando publicado
+          status: 'O status desta proposta (ex: "Aceito")'
           taxonomies: As taxonomias a que esta proposta pertence
           title: O título da proposta
           updated_at: Data da última atualização da proposta
@@ -456,15 +423,13 @@ pt-BR:
         answer_proposal: Responder proposta
         cancel_coauthor_invitation: Cancelar convite de co-autor
         cancel_coauthor_invitation_confirm: Tem certeza de que deseja cancelar o convite de co-autor?
-        delete_proposal_state_confirm: Tem certeza que deseja excluir este estado?
-        destroy: Excluir estado
         edit_proposal: Editar proposta
-        edit_proposal_state: Editar estado
+        edit_proposal_status: Editar status
         import: Importar de outro componente
         mark_as_coauthor: Marcar como co-autor
         mark_as_coauthor_confirm: Tem certeza que deseja marcar este usuário como um co-autor? O destinatário receberá uma notificação para aceitar ou recusar o convite.
         new: Nova proposta
-        new_proposal_state: Novo status
+        new_proposal_status: Novo status
         participatory_texts: Textos participativos
         show: Mostrar proposta
         title: Ações
@@ -496,13 +461,6 @@ pt-BR:
             subject: As propostas foram importadas com sucesso
         imports:
           help:
-            answers: |
-              O documento de importação deve conter os seguintes nomes de coluna, no caso de arquivos CSV ou Excel, ou nomes de chave, no caso de arquivos JSON (outras colunas serão ignoradas):
-              <ul>
-              <li><b>id:</b> Id da proposta a ser respondida</li>
-              <li><b>estado:</b> Uma das opções "aceito", "avaliando" ou "rejeitado"</li>
-              <li><b>resposta/en:</b> Resposta no idioma inglês. Isso dependerá da configuração de idioma de sua plataforma.</li>
-              </ul>
             proposals: |
               O arquivo deve ter os seguintes nomes de coluna em caso de arquivos CSV ou Excel. ou nomes de chaves no caso dos arquivos JSON:
               <ul>
@@ -575,21 +533,14 @@ pt-BR:
             error: Houve um problema ao criar está resposta de nota de proposta.
             success: Resposta de nota de proposta criada com sucesso.
           title: Notas privadas
-        proposal_states:
+        proposal_statuses:
           create:
-            error: Erro ao criar estado
             success: Status criado com sucesso
           destroy:
             success: Status excluído com sucesso
           edit:
             title: Editar status
-            update: Atualização
-          form:
-            preview: Pré-visualizar
-          index:
-            title: Status
           new:
-            create: Criar
             title: Novo status
           update:
             error: Erro ao atualizar status
@@ -711,9 +662,6 @@ pt-BR:
           meetings: Reuniões
           official: Oficial
           participants: Participantes
-        filter_state_values:
-          all: Todos
-          not_answered: Não respondido
         filter_type_values:
           all: Todos
           amendments: Emendas
@@ -769,13 +717,13 @@ pt-BR:
             official_proposal: Proposta oficial
             published_answer: Resposta publicada
             published_at: Publicado em
-            state: Estado
+            status: Estado
             taxonomies: Taxonomias
             title: Título
             votes: Votos
-        proposal_state:
+        proposal_status:
           css_class: Classe CSS
-          title: Status
+          title: Estado
       new:
         limit_reached: Você não pode criar novas propostas, pois excedeu o limite.
       participatory_text_proposal:
@@ -812,7 +760,7 @@ pt-BR:
           related_to: Relacionado a
           scope: Escopo
           search: Pesquisa
-          state: Estado
+          status: Estado
           taxonomy_filters: Filtros
           type: Tipo
           voted: Votado

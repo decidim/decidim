@@ -5,7 +5,6 @@ bg:
         description: Описание
         title: Заглавие
         total_budget: Общ бюджет
-        weight: Подредба на позиция
       project:
         budget_amount: Бюджетна сума
         description: Описание
@@ -77,7 +76,6 @@ bg:
             actions: Активности
             cancel: Отказ
             change_budget: Промяна на бюджета
-            change_selected: Промяна на избраното състояние
             deselect_implementation: Премахване на избора от внедряване
             finished_orders: Приключили гласувания
             pending_orders: Предстоящи гласувания
@@ -98,7 +96,6 @@ bg:
             select_a_project: Моля, изберете проект.
           update_selected:
             select_a_project: Моля, изберете проект.
-            select_a_selection: Моля, изберете състояние на внедряване.
         proposals_imports:
           create:
             invalid: Възникна проблем при импортирането на предложенията в проектите.
@@ -293,15 +290,11 @@ bg:
             workflow_choices:
               all: 'Гласувайте във всички: позволява на участниците да гласуват във всички бюджети.'
               one: 'Гласувайте в един: позволява на участниците да гласуват във всеки бюджет, но само за един.'
-          step:
-            announcement: Обявление
+          phase:
             comments_blocked: Коментарите са блокирани
             highlighted_heading: Акцентирано заглавие
-            landing_page_content: Целева страница на „Бюджети“
             list_heading: Заглавие на списъка
-            more_information_modal: Диалогов прозорец за повече информация
             show_votes: Показване на гласовете
-            title: Заглавие
             votes: Гласуване
             votes_choices:
               disabled: Гласуването е деактивирано

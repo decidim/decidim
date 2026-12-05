@@ -35,7 +35,7 @@ ja:
           announcement: お知らせ
           global:
             announcement: お知らせ
-          step:
+          phase:
             announcement: お知らせ
     events:
       surveys:

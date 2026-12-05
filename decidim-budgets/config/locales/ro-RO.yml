@@ -5,7 +5,6 @@ ro:
         description: Descriere
         title: Titlu
         total_budget: Total budget
-        weight: Ordinea în poziționare
       project:
         budget_amount: Sumă bugetară
         description: Descriere
@@ -63,7 +62,6 @@ ro:
           index:
             actions: Acțiuni
             cancel: Anulează
-            change_selected: Schimbă starea selectată
             finished_orders: Voturi terminate
             pending_orders: Voturi în așteptare
             select_for_implementation: Ales pentru implementare
@@ -76,8 +74,6 @@ ro:
           new:
             create: Importă propuneri în proiecte
             no_components: Nu există alte componente de propuneri în acest spațiu participativ pentru a importa propunerile în proiecte.
-            proposal_states: Stări ale propunerii
-            proposal_states_help: Selectați una sau mai multe stări de propunere pentru a importa în proiecte. Prin neselectarea vreuneia, veți importa toate propunerile publicate care nu au fost deja importate în alte bugete din această componentă.
             select_component: Te rugăm selectează o componentă
       admin_log:
         budget:
@@ -203,15 +199,11 @@ ro:
             workflow_choices:
               all: 'Votare pentru toate: permite participanților să voteze în cadrul tuturor bugetelor.'
               one: 'Votare pentru unul singur: permite participanților să voteze în orice buget, dar numai în unul dintre acestea.'
-          step:
-            announcement: Anunţ
+          phase:
             comments_blocked: Comentarii blocate
             highlighted_heading: Antet evidențiat
-            landing_page_content: Pagina pentru bugetare participativă
             list_heading: Antetul listei cu bugete
-            more_information_modal: Mai multe informații
             show_votes: Afișează voturile
-            title: Titlu
             votes: Votare
             votes_choices:
               disabled: Votare dezactivată

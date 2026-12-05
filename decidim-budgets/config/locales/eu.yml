@@ -5,7 +5,6 @@ eu:
         description: Deskribapena
         title: Izenburua
         total_budget: Aurrekontua guztira
-        weight: Kokapenaren hurrenkera
       pabulib_rules:
         equalshares:
           help: Akzio Berdinen Metodo (MEES) amaierarik gabe. EAetan, boto-emaile bakoitza aurrekontuaren zati birtual berdinarekin hasten da, eta proiektu bat hautatzen da bere aldekoek elkarrekin ordaindu dezaketenean.
@@ -256,8 +255,7 @@ eu:
             default_budget: Aurrekontu lehenetsia
             no_components: Ez dago proposamen osagairik parte hartzeko espazio honetan proposamenak proiektuetara inportatzeko.
             origin_component_id: Jatorrizko osagaia
-            proposal_states: Proposamenen egoera
-            proposal_states_help: Hautatu proposamen-egoera bat edo gehiago, proiektuetara inportatzeko. Bat ere hautatzen ez baduzu, osagai honetako beste aurrekontu batzuetan inportatu ez diren argitaratutako proposamen guztiak inportatuko dituzu.
+            proposal_statuses: Egoera-proposamena
             select_component: Mesedez, osagaia hautatu
             title: Inportatu proiektuetarako proposamenak
         reminders:
@@ -490,7 +488,7 @@ eu:
             workflow_choices:
               all: 'Bozkatu guztietan: utzi parte-hartzaileei aurrekontu guztietan babesa ematen.'
               one: 'Aurrekontu bakarrean babesa eman: parte-hartzaileei edozein aurrekontutan babesa emateko aukera ematen die, baina bakar batean soilik.'
-          step:
+          phase:
             announcement: Jakinarazpena
             comments_blocked: Iruzkinak blokeatuta
             highlighted_heading: Goiburu nabarmendua

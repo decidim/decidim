@@ -6,15 +6,16 @@ id:
         body: Tubuh
         decidim_scope_id: Cakupan
         has_address: Memiliki alamat
-        state: Negara
+        status: Negara
         title: Judul
       proposal:
         address: Alamat
         answer: Menjawab
         answered_at: Dijawab di
         body: Tubuh
+        decidim_proposals_proposal_status_id: Negara
         has_address: Memiliki alamat
-        state: Negara
+        status: Negara
         title: Judul
       proposal_answer:
         answer: Menjawab
@@ -45,6 +46,13 @@ id:
       decidim/proposals/proposal_note:
         other: Catatan
   decidim:
+    admin:
+      filters:
+        proposals:
+          proposal_status_id_eq:
+            label: Negara
+          status_eq:
+            label: Negara
     components:
       proposals:
         actions:
@@ -66,10 +74,8 @@ id:
             proposal_wizard_step_1_help_text: Panduan proposal "Buat" teks bantuan langkah
             resources_permissions_enabled: Izin tindakan dapat diatur untuk setiap proposal
             threshold_per_proposal: Ambang batas per proposal
-          step:
-            announcement: Pengumuman
+          phase:
             comments_blocked: Komentar diblokir
-            proposal_answering_enabled: Pengangkatan proposal diaktifkan
     events:
       proposals:
         coauthor_invited:
@@ -233,9 +239,6 @@ id:
           all: Semua
           meetings: Rapat
           official: Resmi
-        filter_state_values:
-          all: Semua
-          not_answered: Tidak dijawab
         filter_type_values:
           all: Semua
           amendments: Amandemen
@@ -254,9 +257,11 @@ id:
             notes: Catatan
             official_proposal: Proposal resmi
             published_at: Diterbitkan di
-            state: Negara
+            status: Negara
             title: Judul
             votes: Suara
+        proposal_status:
+          title: Negara
       participatory_text_proposal:
         alternative_title: Tidak ada teks partisipatif saat ini
         buttons:
@@ -277,7 +282,7 @@ id:
           related_to: Berhubungan dengan
           scope: Cakupan
           search: Pencarian
-          state: Negara
+          status: Negara
           type: Mengetik
         index:
           count:

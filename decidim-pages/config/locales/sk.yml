@@ -16,7 +16,7 @@ sk:
         settings:
           global:
             announcement: Oznámenie
-          step:
+          phase:
             announcement: Oznámenie
     open_data:
       help:

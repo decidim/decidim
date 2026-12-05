@@ -71,8 +71,8 @@ sk:
           index:
             component_constraint: Pridať obmedzenie
             confirm_delete: Naozaj chcete odstrániť túto šablónu?
-            missing_state: Chýbajúci stav
-            proposal_state_id: Interný stav
+            missing_status: Chýbajúci stav
+            proposal_status_id: Interný stav
             title: Odpovede na návrhy
           new:
             title: Nová šablóna odpovede na návrh
