@@ -48,7 +48,7 @@ describe "Homepage" do
         end
 
         describe "the edit button" do
-          let(:edit_path) { decidim_admin.edit_organization_homepage_path }
+          let(:edit_path) { decidim_admin.edit_organization_path }
 
           it "shows the admin bar with the Edit button" do
             within "#admin-bar" do
