@@ -24,6 +24,7 @@ describe "Decidim::Api::QueryType" do
 )
     end
   end
+
   let(:component_type) { "Pages" }
   let!(:current_component) { create(:page_component, participatory_space: participatory_process) }
   let!(:page) { create(:page, component: current_component) }

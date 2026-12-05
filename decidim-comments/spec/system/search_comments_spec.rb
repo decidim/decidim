@@ -6,6 +6,7 @@ describe "Search comments" do
   include ActionView::Helpers::SanitizeHelper
 
   include_context "with a component"
+
   let(:manifest_name) { "dummy" }
   let!(:commentable) { create(:dummy_resource, component:) }
   let!(:searchables) { create_list(:comment, 3, commentable:) }

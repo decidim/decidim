@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Show a page" do
   include_context "with a component"
+
   let(:manifest_name) { "pages" }
 
   let(:body) do

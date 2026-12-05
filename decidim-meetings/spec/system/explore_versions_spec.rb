@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Explore versions", versioning: true do
   include_context "with a component"
+
   let(:manifest_name) { "meetings" }
 
   let(:meeting_path) do
