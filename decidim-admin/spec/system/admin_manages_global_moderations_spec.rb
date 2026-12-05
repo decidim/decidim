@@ -92,7 +92,7 @@ describe "Admin manages global moderations" do
   end
 
   it_behaves_like "sorted moderations" do
-    let!(:reportables) { create_list(:dummy_resource, 27, component: current_component) }
+    let!(:reportables) { create_list(:dummy_resource, Decidim::Paginable::OPTIONS.first + 2, component: current_component) }
     let(:moderations_link_text) { "Global moderations" }
     let(:moderations_link_in_admin_menu) { false }
   end
