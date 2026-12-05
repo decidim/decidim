@@ -9,6 +9,7 @@ module Decidim
   module Meetings
     describe MeetingType, type: :graphql do
       include_context "with a graphql class type"
+
       let(:current_component) { create(:meeting_component) }
       let(:component) { current_component }
       let(:model) { create(:meeting, :published, component:) }

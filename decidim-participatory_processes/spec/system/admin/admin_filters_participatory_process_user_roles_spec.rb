@@ -26,6 +26,7 @@ describe "Admin filters user_roles" do
 
   include_examples "filterable participatory space user roles"
   include_examples "searchable participatory space user roles"
+
   context "when sorting" do
     include_examples "sortable participatory space user roles" do
       let!(:collection) do

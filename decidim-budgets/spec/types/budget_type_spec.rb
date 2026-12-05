@@ -7,6 +7,7 @@ module Decidim
   module Budgets
     describe BudgetType, type: :graphql do
       include_context "with a graphql class type"
+
       let(:model) { create(:budget, :with_projects) }
 
       it_behaves_like "traceable interface" do

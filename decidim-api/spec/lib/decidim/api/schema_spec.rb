@@ -7,6 +7,7 @@ module Decidim
   module Api
     describe Schema do
       include_context "with a graphql class type"
+
       let(:type_class) { Decidim::Api::QueryType }
 
       context "when restricting number of aliases" do

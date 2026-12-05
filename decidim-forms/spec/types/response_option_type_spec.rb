@@ -7,6 +7,7 @@ module Decidim
   module Forms
     describe ResponseOptionType, type: :graphql do
       include_context "with a graphql class type"
+
       let(:model) { create(:response_option) }
 
       describe "id" do

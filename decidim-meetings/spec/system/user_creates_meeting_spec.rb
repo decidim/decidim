@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "User creates meeting" do
   include_context "with a component"
+
   let(:manifest_name) { "meetings" }
 
   let(:organization) { create(:organization, available_authorizations: %w(dummy_authorization_handler another_dummy_authorization_handler)) }

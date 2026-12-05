@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Explore versions", versioning: true do
   include_context "with a component"
+
   let(:component) { create(:proposal_component, organization:) }
   let!(:proposal) { create(:proposal, body: { en: "One liner body" }, component:) }
   let!(:emendation) { create(:proposal, body: { en: "Amended One liner body" }, component:) }
