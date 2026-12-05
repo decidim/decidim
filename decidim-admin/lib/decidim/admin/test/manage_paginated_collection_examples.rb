@@ -12,13 +12,13 @@ shared_examples "a paginated collection" do |options|
   end
 
   describe "Number of results per page" do
-    it "lists 25 resources per page by default" do
-      expect(page).to have_css(".table-list tbody tr", count: 25)
+    it "lists #{Decidim::Paginable::OPTIONS.first} resources per page by default" do
+      expect(page).to have_css(".table-list tbody tr", count: Decidim::Paginable::OPTIONS.first)
     end
 
     it "changes the number of results per page" do
       within "[data-pagination]" do
-        page.find("details", text: "25").click
+        page.find("details", text: Decidim::Paginable::OPTIONS.first.to_s).click
         click_on "50"
       end
 
