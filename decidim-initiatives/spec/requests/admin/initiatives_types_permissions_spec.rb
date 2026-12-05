@@ -28,7 +28,7 @@ RSpec.describe "Admin manages initiative type permissions" do
   end
 
   def request_path(type)
-    "/en/admin/initiatives_types/#{type.id}/permissions"
+    "/admin/initiatives_types/#{type.id}/permissions"
   end
 
   context "when the user is an organization admin" do
