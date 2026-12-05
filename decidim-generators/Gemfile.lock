@@ -154,7 +154,7 @@ PATH
       rubocop-rspec (~> 3.0, >= 3.6.0)
       rubocop-rspec_rails (>= 2.31, < 2.34)
       rubocop-rubycw (~> 0.2.0)
-      rubocop-yard (>= 1.0, < 1.4)
+      rubocop-yard (>= 1.0, < 1.5)
       selenium-webdriver (~> 4.9)
       simplecov (>= 1.0, < 1.4)
       spring (~> 4.0)
@@ -835,7 +835,7 @@ GEM
     rubocop-rubycw (0.2.2)
       lint_roller (~> 1.1)
       rubocop (~> 1.72, >= 1.72.1)
-    rubocop-yard (1.3.0)
+    rubocop-yard (1.4.0)
       lint_roller
       rubocop (~> 1.72)
       yard
@@ -929,7 +929,7 @@ GEM
     wisper-rspec (1.1.0)
     xpath (3.2.0)
       nokogiri (~> 1.8)
-    yard (0.9.44)
+    yard (0.9.46)
     zeitwerk (2.8.3)
 
 PLATFORMS
