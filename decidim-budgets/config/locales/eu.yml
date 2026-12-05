@@ -207,6 +207,7 @@ eu:
             actions: Ekintzak
             cancel: Ezeztatu
             change_budget: Aldatu aurrekontua
+            change_selected: Aldatu hautatutako egoera
             change_taxonomies: Aldatu taxonomiak
             deselect_implementation: Gauzatzekoetatik ezabatu
             finished_orders: Amaitutako babesak
@@ -236,6 +237,7 @@ eu:
               selected: 'Proiektu hauek jada hautatuak izan ziren martxan jartzeko: %{errored}.'
               unselected: 'Proiektu horiek dagoeneko ez ziren aukeratu inplementaziotik: %{errored}.'
             select_a_project: Mesedez, hautatu proiektu bat.
+            select_a_selection: Mesedez, hautatu ezarpen-egoera bat.
             success:
               selected: "Proiektu hauek arrakastaz\nProiektu hauek zuzen aukeratu dira inplementatzeko: %{successful}."
               unselected: 'Proiektu hauek inplementaziotik zuzen ezabatu dira: %{successful}.'
@@ -253,6 +255,7 @@ eu:
             default_budget: Aurrekontu lehenetsia
             no_components: Ez dago proposamen osagairik parte hartzeko espazio honetan proposamenak proiektuetara inportatzeko.
             origin_component_id: Jatorrizko osagaia
+            proposal_statuses: Egoera-proposamena
             select_component: Mesedez, osagaia hautatu
             title: Inportatu proiektuetarako proposamenak
         reminders:
