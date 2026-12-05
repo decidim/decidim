@@ -129,13 +129,19 @@ eu:
           status_eq:
             label: Egoera
             values:
+              accepted: Onartua
+              evaluating: Ebaluatzen
+              not_answered: Erantzun gabe
               published: Argitaratua
+              rejected: Baztertua
               validating: Baliozkotze teknikoa
+              withdrawn: Atzera egina
           taxonomies_part_of_contains:
             label: Taxonomia
           with_any_status:
             label: Erantzunda
             values:
+              status_not_published: Erantzun gabe
               status_published: Erantzunda
       tooltips:
         cannot_edit_proposal_info: Ezin da proposamen hau editatu, parte-hartzaile batek sortu duelako edo babesik jaso duelako
@@ -572,7 +578,13 @@ eu:
             success: Egoera behar bezala ezabatua
           edit:
             title: Egoera editatu
+            update: Eguneratu
+          form:
+            preview: Aurrebistaratu
+          index:
+            title: Egoerak
           new:
+            create: Sortu
             title: Beste egoera bat
           update:
             error: Errorea egoera eguneratzean
@@ -696,6 +708,9 @@ eu:
           meetings: Topaketak
           official: Ofiziala
           participants: Parte-hartzaileak
+        filter_status_values:
+          all: Guztiak
+          not_answered: Erantzun gabe
         filter_type_values:
           all: Guztiak
           amendments: Zuzenketak
