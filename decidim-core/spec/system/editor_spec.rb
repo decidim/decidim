@@ -67,6 +67,7 @@ describe "Editor" do
         <!doctype html>
         <html lang="en">
         <head>
+          <meta charset="utf-8">
           <title>Editor Test</title>
           <!--
             The CSRF token has to exist on the page for the image uploads to
@@ -140,8 +141,7 @@ describe "Editor" do
 
     visit "/test_editor"
 
-    # Wait for the editor to be initialized
-    expect(page).to have_css(prosemirror_selector)
+    wait_for_editor_initialization
   end
 
   after do
@@ -277,7 +277,12 @@ describe "Editor" do
       within prosemirror_selector do
         find("a").double_click
       end
+      # The native double-click selects only the word under the cursor, which is
+      # not necessarily the whole link, so set the selection explicitly to the
+      # link range to keep the edit deterministic.
+      select_first_link
       within "[data-dialog][aria-hidden='false']" do
+        expect(page).to have_field("Link URL", with: "https://decidim.org")
         fill_in "Link URL", with: "https://docs.decidim.org"
         select "Default (same tab)", from: "Target"
         find("button[data-action='save']").click
@@ -1505,8 +1510,7 @@ describe "Editor" do
       let(:editor_content) { %(<p>Hello, <a href="https://decidim.org">world</a>!</p>) }
 
       before do
-        prosemirror.native.send_keys [:control, :right, :right]
-        prosemirror.native.send_keys [:left, :left]
+        place_cursor_in_link
       end
 
       it "shows the bubble menu" do
@@ -1576,12 +1580,30 @@ describe "Editor" do
 
     page.document.synchronize do
       initialized = page.execute_script(
-        "return !!document.querySelector(arguments[0])?.editor?.isInitialized",
+        "return !!document.querySelector(arguments[0])?.editor",
         prosemirror_selector
       )
 
       raise Capybara::ExpectationNotMet, "The editor is not initialized yet" unless initialized
     end
+  end
+
+  # Selects the first link of the editor content. The browser's native word
+  # selection (double click) does not include the trailing punctuation, so the
+  # selection cannot be relied on when the whole link is expected to be updated.
+  def select_first_link
+    page.execute_script(<<~JS, prosemirror_selector)
+      const editor = document.querySelector(arguments[0]).editor;
+      let link = null;
+
+      editor.state.doc.descendants((node, pos) => {
+        if (link === null && node.isText && node.marks.some((mark) => mark.type.name === "link")) {
+          link = { from: pos, to: pos + node.nodeSize };
+        }
+      });
+
+      editor.chain().focus().setTextSelection(link).run();
+    JS
   end
 
   # Moves the cursor inside the first link of the editor content. Moving the
@@ -1615,7 +1637,7 @@ describe "Editor" do
         const done = arguments[arguments.length - 1];
         const editor = document.querySelector(arguments[0])?.editor;
 
-        if (!editor?.isInitialized) {
+        if (!editor) {
           return done(false);
         }
 
@@ -1644,8 +1666,8 @@ describe "Editor" do
     # The pending node view initialization updates first apply a temporary
     # width and then restore the original attributes, so both need to run
     # before the dimensions and the width attribute are stable.
-    expect(page).to have_css("[data-image-resizer-dimension-value='#{width}']", visible: :all)
-    expect(page).to have_css("[data-image-resizer-dimension-value='#{height}']", visible: :all)
+    expect(page).to have_css("[data-image-resizer-dimension-value='#{dimensions[0]}']", visible: :all)
+    expect(page).to have_css("[data-image-resizer-dimension-value='#{dimensions[1]}']", visible: :all)
     expect(page).to have_no_css("#{prosemirror_selector} .editor-content-image img[width]", visible: :all)
 
     wait_for_dom_settled
@@ -1730,7 +1752,13 @@ describe "Editor" do
   end
 
   def expect_value(html)
-    expect(input.value).to eq(html.strip.gsub(/\n\s*/, ""))
+    expected = html.strip.gsub(/\n\s*/, "")
+
+    page.document.synchronize do
+      actual = input.value
+
+      raise Capybara::ExpectationNotMet, "expected value: #{expected}\n         got value: #{actual}" unless actual == expected
+    end
   end
 
   def click_toggle(type)
