@@ -1,10 +1,12 @@
 <%= content_tag :div,
                 id: "comment_#{model.id}",
-                class: ["comment", "relative", ("top-comment" if top_comment_label.present?)].compact,
+                class: ["comment", "relative", ("top-comment" if top_comment_label.present?), ("comment--highlighted" if target_comment?)].compact,
+                aria: { current: ("true" if target_comment?) },
                 role: "comment",
                 data: { comment_id: model.id, parent: parent_element_id } do %>
   <% if model.hidden? %>
     <%= render :moderation_data %>
+    <%= render :chain_reply if render_chain_reply? %>
   <% elsif model.deleted? %>
     <%= render :deletion_data %>
   <% else %>
@@ -109,12 +111,14 @@
           <%== cell("decidim/comments/comment_form", model, root_depth:, order:) %>
         </div>
       <% end %>
-      <div id="comment-<%= model.id %>-replies" class="<%= "comment-reply" if has_replies_in_children? %>">
-        <% if has_replies_in_children? %>
-          <%= render :replies %>
-        <% end %>
-      </div>
     </div>
+    <% if render_chain_reply? %>
+      <%= render :chain_reply %>
+    <% elsif has_replies_in_children? %>
+      <%= render :replies %>
+    <% elsif can_reply? %>
+      <div id="comment-<%= model.id %>-replies" class="comment-reply"></div>
+    <% end %>
   <% end %>
   <% if current_user.present? %>
     <%= cell("decidim/report_button", model, modal_id: "flagModalComment#{model.id}").flag_modal %>
