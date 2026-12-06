@@ -52,7 +52,8 @@ The default hosts are appended before the organization settings, so the System p
 
 You can read more about this change on PR [#18199](https://github.com/decidim/decidim/pull/18199).
 
-### 2.8. [[TITLE OF THE ACTION]]
+### 2.2. [[TITLE OF THE ACTION]]
+
 You can read more about this change on PR [#XXXX](https://github.com/decidim/decidim/pull/XXXX).
 
 ## 3. One time actions
