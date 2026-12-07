@@ -24,6 +24,12 @@ module Decidim
       Decidim::Env.new("MEETINGS_UPCOMING_MEETING_NOTIFICATION", 2).to_i.days
     end
 
+    # The host that the iframe actually loads from must also be allowed in the
+    # `frame-src` directive of the Content Security Policy (for example, through
+    # `Decidim.content_security_policies_extra`), otherwise the browser will
+    # block the embedded services. This host can differ from the service domain
+    # listed in MEETINGS_EMBEDDABLE_SERVICES when Decidim leaves the embed URL
+    # unchanged.
     config_accessor :embeddable_services do
       Decidim::Env.new("MEETINGS_EMBEDDABLE_SERVICES", "www.youtube.com www.twitch.tv meet.jit.si").to_array(separator: " ")
     end
