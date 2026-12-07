@@ -1741,6 +1741,7 @@ fi:
       no_stats: Tilastoja ei vielä ole.
       pages_count: Sivua
       participants_count: Osallistujaa
+      participants_count_tooltip: Yksilöityjen osallistujien lukumäärä, jotka ovat vuorovaikuttaneet tässä osallistumistilassa laatimalla ehdotuksia, osallistumalla tapaamisiin, äänestämällä tai osallistumalla keskusteluihin.
       surveys_count: Kyselyt
       users_count: Osallistujaa
       users_count_tooltip: Käyttäjien lukumäärä, jotka ovat rekisteröityneet palveluun ja vahvistaneet käyttäjätilinsä sähköpostiosoitteen.
