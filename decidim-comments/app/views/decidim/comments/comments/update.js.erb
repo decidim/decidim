@@ -2,6 +2,8 @@ document.addEventListener("turbo:load", () => {
   var commentHtml = '<%== j(render partial: "edited_comment", locals: { comment: @comment }).strip %>';
   var commentId = <%= @comment.id.to_json %>;
   var $comment = $("#comment_<%= @comment.id %>");
+  var $newComment = $(commentHtml);
+  var repliesSelector = "[data-controller='show-replies'], .comment-reply";
 
   var $edit_modal = document.getElementById(`editCommentModal${commentId}`);
 
@@ -9,7 +11,27 @@ document.addEventListener("turbo:load", () => {
     $edit_modal.remove();
   }
 
-  $comment.replaceWith(commentHtml);
+  // The replacement is rendered without the single comment context, so keep what is already
+  // displayed for this comment: the thread chain or the loaded replies, and the highlight of
+  // the comment the page is showing.
+  var $replies = $comment.children(repliesSelector).first();
+  var $newReplies = $newComment.children(repliesSelector).first();
+
+  if ($replies.length) {
+    if ($newReplies.length) {
+      $newReplies.replaceWith($replies);
+    } else {
+      $newComment.append($replies);
+    }
+  }
+
+  $newComment.attr("class", $comment.attr("class"));
+
+  if ($comment.attr("aria-current")) {
+    $newComment.attr("aria-current", $comment.attr("aria-current"));
+  }
+
+  $comment.replaceWith($newComment);
 
   Rails.fire(document, "comments:loaded", {
     commentsIds: [commentId]
