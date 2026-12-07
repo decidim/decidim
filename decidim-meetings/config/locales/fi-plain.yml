@@ -853,6 +853,7 @@ fi-pl:
         proposal_meeting: 'Liittyvät tapahtumat:'
     statistics:
       attendees_count: Tapaamisen osallistujat
+      attendees_count_tooltip: Tämän osallistumistilan tapaamisiin osallistuneiden osallistujien kokonaismäärä.
       meetings_count: Tapaamista
       meetings_count_tooltip: Järjestettyjen tapaamisten lukumäärä, verkossa ja fyysisesti.
       participatory_space_meetings_count: Tapaamisia
