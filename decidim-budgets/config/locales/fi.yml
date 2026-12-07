@@ -208,6 +208,7 @@ fi:
             actions: Toiminnot
             cancel: Peruuta
             change_budget: Muuta budjettia
+            change_selected: Muuta valittua tilaa
             change_taxonomies: Muuta luokitteluja
             deselect_implementation: Ei valittu toteutukseen
             finished_orders: Valmiit äänet
@@ -237,6 +238,7 @@ fi:
               selected: 'Seuraavat projektit on jo valittu toteutukseen: %{errored}.'
               unselected: 'Seuraavia projekteja ei oltu valittu toteutukseen: %{errored}.'
             select_a_project: Valitse projekti.
+            select_a_selection: Valitse toteutuksen tila.
             success:
               selected: 'Seuraavien projektien valinta toteutukseen onnistui: %{successful}.'
               unselected: 'Seuraavien projektien poistaminen toteutuksesta onnistui: %{successful}.'
@@ -254,6 +256,8 @@ fi:
             default_budget: Oletusbudjetti
             no_components: Tässä osallistumistilassa ei ole ole muita ehdotuskomponentteja, joista voitaisiin tuoda ehdotuksia projekteiksi.
             origin_component_id: Lähdekomponentti
+            proposal_statuses: Ehdotusten tilat
+            proposal_statuses_help: Valitse yksi tai useampi ehdotusten tila, joiden perusteella ehdotuksia tuodaan projekteiksi. Mikäli et valitse yhtään tilaa, kaikki julkaistut ehdotukset tuodaan, jos niitä ei ole aikaisemmin tuotu tämän komponentin budjetteihin.
             select_component: Valitse komponentti
             title: Tuo ehdotuksia projekteiksi
         reminders:
