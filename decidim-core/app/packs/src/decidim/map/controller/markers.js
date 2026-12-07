@@ -1,5 +1,6 @@
 import "src/decidim/vendor/jquery-tmpl"
 import MapController from "src/decidim/map/controller"
+// eslint-disable-next-line import/no-unresolved
 import { MarkerClusterGroup } from "leaflet.markercluster";
 
 export default class MapMarkersController extends MapController {
