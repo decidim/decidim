@@ -13,15 +13,28 @@ document.addEventListener("turbo:load", () => {
 
   // The replacement is rendered without the single comment context, so keep what is already
   // displayed for this comment: the thread chain or the loaded replies, and the highlight of
-  // the comment the page is showing.
+  // the comment the page is showing. An empty placeholder has nothing displayed, so the
+  // freshly rendered section is kept instead, as it reports the current reply count.
   var $replies = $comment.children(repliesSelector).first();
   var $newReplies = $newComment.children(repliesSelector).first();
 
   if ($replies.length) {
-    if ($newReplies.length) {
-      $newReplies.replaceWith($replies);
-    } else {
-      $newComment.append($replies);
+    // Only the section's own container counts, otherwise a nested comment's container decides.
+    var $container = $replies.children("[data-show-replies-target='container']");
+    if ($container.length === 0) {
+      $container = $replies;
+    }
+
+    // A section with an in-flight request is kept too: its response inserts the replies by id,
+    // but the pending controller would then show the container it no longer owns.
+    var pending = $replies.find("[data-show-replies-target='spinner']:not(.hidden)").length > 0;
+
+    if ($container.children().length > 0 || pending) {
+      if ($newReplies.length) {
+        $newReplies.replaceWith($replies);
+      } else {
+        $newComment.append($replies);
+      }
     }
   }
 
