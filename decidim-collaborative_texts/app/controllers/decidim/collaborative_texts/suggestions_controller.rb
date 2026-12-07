@@ -61,7 +61,8 @@ module Decidim
             profileHtml: cell("decidim/author", suggestion.author.presenter).to_s.strip,
             commentableGid: suggestion.to_signed_global_id.to_s,
             commentsUrl: router.comments_suggestion_path(suggestion),
-            suggestionUrl: router.suggestion_path(suggestion)
+            suggestionUrl: router.suggestion_path(suggestion),
+            createdAtLabel: I18n.l(suggestion.created_at, format: :decidim_short)
           )
         end
       end

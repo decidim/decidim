@@ -27,6 +27,7 @@ export default class Suggestion {
     }
     this.replace = entry.changeset.replace;
     this.summary = entry.summary;
+    this.createdAtLabel = entry.createdAtLabel;
     this.item = null;
     this.boxWrapper = null;
     this.highlightWrapper = null;
@@ -231,6 +232,10 @@ export default class Suggestion {
     this.item.innerHTML = this.templates.suggestionsBoxItem.innerHTML.replaceAll("{{ID}}", this.id).replaceAll("{{PROFILE}}", this.authorCell);
     this.text = this.item.querySelector(".collaborative-texts-suggestions-box-item-text");
     this.text.innerHTML = this.summary;
+    this.time = this.item.querySelector(".collaborative-texts-suggestions-box-item-time");
+    if (this.time) {
+      this.time.textContent = this.createdAtLabel || "";
+    }
     this.content = this.item.querySelector(".collaborative-texts-suggestions-box-item-content");
     this.commentsButton = this.item.querySelector(".collaborative-texts-suggestions-box-item-comments-button");
     this.commentsContainer = this.item.querySelector(".collaborative-texts-suggestions-box-item-comments");

@@ -196,6 +196,10 @@
     &-item {
       @apply p-2 pr-0 mb-4 rounded w-full;
 
+      &-time {
+        @apply text-xs text-gray-2 mt-1;
+      }
+
       &:has(.collaborative-texts-suggestions-box-item-content:hover) {
         @apply bg-white drop-shadow relative z-[1];
       }
@@ -226,7 +230,7 @@
     }
 
     &-item-header {
-      @apply flex items-center justify-between;
+      @apply flex items-center justify-between pb-2;
     }
 
     &-item-actions {
