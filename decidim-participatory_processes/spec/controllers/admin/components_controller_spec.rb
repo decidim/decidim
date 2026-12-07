@@ -46,9 +46,9 @@ module Decidim
                 dummy_global_translatable_text_en: "Dummy text",
                 error_honeypot_number: "1"
               },
-              default_step_settings: {
+              default_phase_settings: {
                 comments_blocked: true,
-                dummy_step_translatable_text_en: "Dummy text"
+                dummy_phase_translatable_text_en: "Dummy text"
               }
             }
           end

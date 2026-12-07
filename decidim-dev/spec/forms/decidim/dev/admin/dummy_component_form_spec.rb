@@ -26,7 +26,7 @@ describe Decidim::Dev::Admin::DummyComponentForm do
   let(:global_settings) { {} }
   let(:base_phase_settings) do
     {
-      dummy_step_translatable_text: { en: "Text" }
+      dummy_phase_translatable_text: { en: "Text" }
     }
   end
   let(:phase_settings) { {} }
