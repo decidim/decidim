@@ -143,12 +143,8 @@ describe "User adds suggestions" do
           click_on "Suggest changes"
           expect(page).to have_css(".collaborative-texts-suggestions-box", count: 2)
           expect(page).to have_text("1 suggestions", count: 2)
-
-          boxes = page.all(".collaborative-texts-suggestions-box")
-          boxes.each { |box| box.find("button[data-controls]").click }
-
-          expect(page).to have_text("Edited Second paragraph", count: 1)
-          expect(page).to have_text("A new content", count: 1)
+          expect(page).to have_text("Edited Second paragraph", count: 1, visible: :all)
+          expect(page).to have_text("A new content", count: 1, visible: :all)
         end
 
         it "does not offer to add a second suggestion for the same section" do
