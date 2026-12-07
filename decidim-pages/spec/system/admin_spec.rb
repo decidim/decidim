@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Edit a page" do
   include_context "when managing a component as an admin"
+
   let(:body) do
     {
       "en" => "<p>Content</p>",

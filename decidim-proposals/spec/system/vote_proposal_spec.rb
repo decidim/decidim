@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Vote Proposal", slow: true do
   include_context "with a component"
+
   let(:manifest_name) { "proposals" }
 
   let!(:proposals) { create_list(:proposal, 3, component:) }

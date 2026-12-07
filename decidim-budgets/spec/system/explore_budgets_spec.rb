@@ -6,6 +6,7 @@ describe "Explore Budgets", :slow do
   include ActionView::Helpers::NumberHelper
 
   include_context "with a component"
+
   let(:manifest_name) { "budgets" }
 
   let!(:component) do

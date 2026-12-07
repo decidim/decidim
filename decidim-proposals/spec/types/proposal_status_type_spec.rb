@@ -7,6 +7,7 @@ module Decidim
   module Proposals
     describe ProposalStatusType, type: :graphql do
       include_context "with a graphql class type"
+
       let!(:component) { create(:proposal_component) }
       let(:model) { Decidim::Proposals::ProposalStatus.last }
 

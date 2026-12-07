@@ -9,6 +9,7 @@ module Decidim::Maintenance::ImportModels
     subject { area }
 
     include_context "with taxonomy importer model context"
+
     # avoid using factories for this test in case old models are removed
     let!(:area) { described_class.create!(name: { "en" => "Area 1", "ca" => "Àrea 1" }, decidim_organization_id: organization.id, area_type_id: area_type.id) }
     let!(:another_area) { described_class.create!(name: { "en" => "Area 2", "ca" => "Àrea 2" }, decidim_organization_id: organization.id) }

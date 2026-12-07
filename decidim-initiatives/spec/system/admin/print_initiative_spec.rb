@@ -33,6 +33,7 @@ describe "User prints the initiative" do
 
     context "when is regular user" do
       include_context "when admins initiative"
+
       let(:user) { create(:user, :confirmed, organization:) }
 
       before do
@@ -62,6 +63,7 @@ describe "User prints the initiative" do
 
     context "when user is the author" do
       include_context "when admins initiative"
+
       let(:user) { author }
 
       before do
@@ -92,6 +94,7 @@ describe "User prints the initiative" do
 
     context "when user is the committee" do
       include_context "when admins initiative"
+
       let(:user) { create(:user, :confirmed, organization:) }
       let!(:initiatives_committee_member) { create(:initiatives_committee_member, initiative:, user:) }
 
