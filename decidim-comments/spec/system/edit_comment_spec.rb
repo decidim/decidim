@@ -78,7 +78,10 @@ describe "Edit comments" do
       it "keeps the chain rendered below the edited ancestor" do
         edit_comment(thread_root)
 
-        expect(page).to have_text("This comment has been fixed")
+        within "#comment_#{thread_root.id}" do
+          expect(page).to have_text("This comment has been fixed")
+        end
+
         expect(page).to have_css("#comment-#{thread_root.id}-replies.comment-reply:not(.hidden) #comment_#{reply.id}")
         expect(page).to have_css("#comment_#{reply.id}.comment--highlighted[aria-current='true']")
       end
@@ -97,6 +100,10 @@ describe "Edit comments" do
 
       edit_comment(thread_root)
 
+      within "#comment_#{thread_root.id}" do
+        expect(page).to have_text("This comment has been fixed")
+      end
+
       expect(page).to have_css("#comment-#{thread_root.id}-replies:not(.hidden) #comment_#{reply.id}")
 
       toggle_replies(thread_root)
@@ -111,6 +118,10 @@ describe "Edit comments" do
         added_reply = create(:comment, commentable: lonely_comment, root_commentable: commentable, author: other_user)
 
         edit_comment(lonely_comment)
+
+        within "#comment_#{lonely_comment.id}" do
+          expect(page).to have_text("This comment has been fixed")
+        end
 
         expect(page).to have_css("#comment-#{lonely_comment.id}-replies-trigger")
 
