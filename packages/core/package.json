@@ -60,7 +60,7 @@
     "js-cookie": "^3.0.5",
     "leaflet": "^1.9.4",
     "leaflet-tilelayer-here": "^2.0.1",
-    "leaflet.markercluster": "^1.5.3",
+    "leaflet.markercluster": "^2.0.0",
     "monaco-editor-webpack-plugin": "^7",
     "morphdom": "2.7.8",
     "prop-types": "^15.7.2",
