@@ -2,6 +2,6 @@
 
 <% if render_chain_reply? %>
   <%= render :chain_reply %>
-<% elsif has_replies_in_children? %>
+<% else %>
   <%= render :replies %>
 <% end %>

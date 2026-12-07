@@ -137,14 +137,14 @@ module Decidim::Comments
           context "when the target has replies" do
             let!(:reply) { create(:comment, commentable: comment, root_commentable: commentable) }
 
-            it "keeps the standard lazy loaded replies toggle" do
+            it "keeps the standard replies toggle" do
               expect(subject).to have_css("#comment-#{comment.id}-replies-trigger")
-              expect(subject).to have_no_text(reply.body.values.first)
+              expect(subject).to have_css("#comment-#{comment.id}-replies.comment-reply #comment_#{reply.id}")
             end
 
-            it "highlights the target so it stays identifiable once the replies are loaded" do
+            it "highlights only the target and not its replies" do
               expect(subject).to have_css("#comment_#{comment.id}.comment--highlighted")
-              expect(subject).to have_no_css("#comment_#{reply.id}")
+              expect(subject).to have_no_css("#comment_#{reply.id}.comment--highlighted")
             end
           end
         end

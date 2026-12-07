@@ -93,7 +93,7 @@
         </div>
       </div>
       <div class="comment__reply-button">
-        <% if depth.zero? && has_replies_in_children? %>
+        <% if depth.zero? && has_replies_in_children? && !render_chain_reply? %>
           <button class="button button__xs button__transparent-secondary border-white absolute top-4" data-comment-hide data-controls="comment-<%= model.id %>-replies" data-open="false" id="comment-<%= model.id %>-replies-trigger">
             <span data-show-comment-reply class="font-normal" aria-label="<%= t("decidim.components.comment.show_replies", count: replies.size) %>">
               <%= t("decidim.components.comment.answers", count: replies.size) %>
@@ -111,14 +111,13 @@
           <%== cell("decidim/comments/comment_form", model, root_depth:, order:) %>
         </div>
       <% end %>
+
+      <% if render_chain_reply? %>
+        <%= render :chain_reply %>
+      <% else %>
+        <%= render :replies %>
+      <% end %>
     </div>
-    <% if render_chain_reply? %>
-      <%= render :chain_reply %>
-    <% elsif has_replies_in_children? %>
-      <%= render :replies %>
-    <% elsif can_reply? %>
-      <div id="comment-<%= model.id %>-replies" class="comment-reply"></div>
-    <% end %>
   <% end %>
   <% if current_user.present? %>
     <%= cell("decidim/report_button", model, modal_id: "flagModalComment#{model.id}").flag_modal %>

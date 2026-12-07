@@ -236,7 +236,9 @@ module Decidim
       end
 
       def has_replies_in_children?
-        model.descendants.where(decidim_commentable_type: "Decidim::Comments::Comment").not_hidden.not_deleted.exists?
+        return @has_replies_in_children if defined?(@has_replies_in_children)
+
+        @has_replies_in_children = model.descendants.where(decidim_commentable_type: "Decidim::Comments::Comment").not_hidden.not_deleted.exists?
       end
 
       def target_chain_ids
