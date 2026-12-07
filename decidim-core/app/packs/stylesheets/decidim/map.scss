@@ -1,7 +1,6 @@
 @use "sass:meta";
 
 @include meta.load-css("leaflet/dist/leaflet");
-@include meta.load-css("leaflet.markercluster/dist/MarkerCluster");
 @include meta.load-css("leaflet.markercluster/dist/MarkerCluster.Default");
 
 /* overwrite leaflet and card styles */

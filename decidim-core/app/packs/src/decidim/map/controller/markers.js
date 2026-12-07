@@ -1,6 +1,6 @@
 import "src/decidim/vendor/jquery-tmpl"
 import MapController from "src/decidim/map/controller"
-import "leaflet.markercluster";
+import { MarkerClusterGroup } from "leaflet.markercluster";
 
 export default class MapMarkersController extends MapController {
   start() {
@@ -14,10 +14,7 @@ export default class MapMarkersController extends MapController {
   }
 
   addMarkers(markersData) {
-    if (this.markerClusters === null) {
-      this.markerClusters = new L.MarkerClusterGroup();
-      this.map.addLayer(this.markerClusters);
-    }
+    this.clearMarkers();
 
     // Pre-compiles the template
     $.template(
@@ -70,7 +67,7 @@ export default class MapMarkersController extends MapController {
     if (this.markerClusters !== null) {
       this.map.removeLayer(this.markerClusters);
     }
-    this.markerClusters = new L.MarkerClusterGroup();
+    this.markerClusters = new MarkerClusterGroup({ chunkedLoading: true });
     this.map.addLayer(this.markerClusters);
   }
 }
