@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Filter Proposals", :slow do
   include_context "with a component"
+
   let(:manifest_name) { "proposals" }
 
   let(:root_taxonomy) { create(:taxonomy, organization:) }

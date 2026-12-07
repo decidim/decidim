@@ -7,6 +7,7 @@ module Decidim
   module Forms
     describe QuestionnaireType, type: :graphql do
       include_context "with a graphql class type"
+
       let(:model) { create(:questionnaire) }
 
       include_examples "timestamps interface"

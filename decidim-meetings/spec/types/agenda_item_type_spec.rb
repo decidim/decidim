@@ -7,6 +7,7 @@ module Decidim
   module Meetings
     describe AgendaItemType, type: :graphql do
       include_context "with a graphql class type"
+
       let(:model) { create(:agenda_item, :with_parent, :with_children) }
 
       describe "id" do

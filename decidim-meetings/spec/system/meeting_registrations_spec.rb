@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Meeting registrations" do
   include_context "with a component"
+
   let(:manifest_name) { "meetings" }
 
   let!(:questionnaire) { create(:questionnaire) }

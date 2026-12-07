@@ -57,6 +57,7 @@ describe "Decidim::Api::QueryType" do
     )
     end
   end
+
   let(:component_type) { "Budgets" }
   let!(:current_component) { create(:budgets_component, :published, participatory_space: participatory_process) }
   let!(:budget) { create(:budget, component: current_component) }

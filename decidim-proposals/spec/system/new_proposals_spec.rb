@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Proposals" do
   include_context "with a component"
+
   let(:manifest_name) { "proposals" }
   let!(:user) { create(:user, :confirmed, organization:) }
   let!(:component) do

@@ -7,6 +7,7 @@ module Decidim
   module Blogs
     describe PostInputFilter, type: :graphql do
       include_context "with a graphql class type"
+
       let(:type_class) { Decidim::Blogs::BlogsType }
 
       let(:model) { create(:post_component) }

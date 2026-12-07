@@ -6,6 +6,7 @@ describe "Proposals" do
   include ActionView::Helpers::TextHelper
 
   include_context "with a component"
+
   let(:manifest_name) { "proposals" }
 
   let(:root_taxonomy) { create(:taxonomy, organization:) }
@@ -121,6 +122,7 @@ describe "Proposals" do
 
     context "when it is an official meeting proposal" do
       include_context "with rich text editor content"
+
       let!(:proposal) { create(:proposal, :official_meeting, body: content, component:) }
 
       before do
