@@ -88,7 +88,6 @@ nl:
         comment_details_title: Reactieonderdelen
         loading: Reacties laden...
         single_comment_warning: <a href="%{url}">Bekijk alle reacties</a>
-        single_comment_warning_title: Je ziet een enkele reactie
         title:
           one: "%{count} reacties"
           other: "%{count} reacties"
