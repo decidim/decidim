@@ -93,7 +93,6 @@ zh-TW:
         comment_details_title: 評論詳細資料
         loading: 正在加載評論…
         single_comment_warning: <a href="%{url}">查看所有評論</a>
-        single_comment_warning_title: 您正在查看單一評論
         title:
           other: "%{count} 則評論"
       down_vote_button:
