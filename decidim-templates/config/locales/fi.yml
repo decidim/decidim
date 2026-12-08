@@ -71,6 +71,8 @@ fi:
           index:
             component_constraint: Lisää rajaussääntö
             confirm_delete: Haluatko varmasti poistaa tämän mallipohjan?
+            missing_status: Puuttuva tila
+            proposal_status_id: Sisäinen tila
             title: Ehdotusten vastaukset
           new:
             title: Uusi ehdotusten vastausten mallipohja
