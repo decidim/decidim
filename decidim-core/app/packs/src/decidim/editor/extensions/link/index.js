@@ -153,13 +153,19 @@ export default Link.extend({
       ...(this.parent?.() || {}),
       new Plugin({
         props: {
-          handleDoubleClick() {
-            if (!editor.isActive("link")) {
-              return false;
-            }
+          // ProseMirror only calls the `handleDoubleClickOn`/`handleDoubleClick`
+          // props when the click could start a drag, which is not the case for
+          // plain double clicks on text. Listening to the browser `dblclick`
+          // event works regardless of how the click was interpreted.
+          handleDOMEvents: {
+            dblclick: () => {
+              if (!editor.isActive("link")) {
+                return false;
+              }
 
-            editor.chain().focus().linkDialog().run();
-            return true;
+              editor.chain().focus().linkDialog().run();
+              return true;
+            }
           }
         }
       })
