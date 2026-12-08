@@ -95,6 +95,37 @@ describe("Link", () => {
     );
   });
 
+  it("does not open the dialog by double clicking a read-only editor", async () => {
+    editorElement.focus();
+    await updateContent(editorElement,
+      '<p>Hello, <a href="https://decidim.org" target="_blank" >world</a>!</p>'
+    );
+
+    // Set the editor cursor inside the link
+    let linkStart = null;
+    editor.state.doc.descendants((node, pos) => {
+      if (linkStart === null && node.isText && node.marks.some((mark) => mark.type.name === "link")) {
+        linkStart = pos;
+      }
+    });
+    editor.chain().focus().setTextSelection(linkStart + 1).run();
+
+    // The editor is read-only, as it is when the form field is disabled
+    editor.setEditable(false);
+
+    const mockEvent = new MouseEvent("dblclick", {
+      bubbles: true,
+      cancelable: true,
+      clientX: 10,
+      clientY: 10
+    });
+
+    editorElement.dispatchEvent(mockEvent);
+    await sleep(50);
+
+    expect(editorElement.classList.contains("dialog-open")).toBe(false);
+  });
+
   describe("bubble menu", () => {
     let bubbleMenu = null;
 
