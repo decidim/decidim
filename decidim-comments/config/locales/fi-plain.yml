@@ -121,7 +121,7 @@ fi-pl:
         loading: Ladataan kommentteja ...
         no_comments_yet: Ei vielä kommentteja
         single_comment_warning: <a href="%{url}">Näytä kaikki kommentit</a>
-        single_comment_warning_title: Näet yhden kommentin
+        single_comment_warning_title: Näet yhden kommenttiketjun
         title:
           one: "%{count} kommentti"
           other: "%{count} kommenttia"
