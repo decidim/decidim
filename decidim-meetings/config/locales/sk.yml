@@ -382,7 +382,7 @@ sk:
           form:
             address_help: 'Adresa: použitý Geocoder pre nájdenie polohy'
             disclaimer: 'Zrieknutie sa zodpovednosti: Použitím externého registračného systému beriete na vedomie, že organizátori %{organization} nezodpovedajú za údaje poskytnuté používateľmi externej službe.'
-            iframe_embed_type_html: 'Iba niekoľko služieb umožňuje vkladanie do stretnutia alebo živej udalosti z nasledujúcich domén: %{domains}'
+            iframe_embed_type_html: 'Iba niekoľko služieb umožňuje vloženie do stretnutia alebo živého podujatia z nasledujúcich domén: %{domains}. Hostiteľ, z ktorého sa iframe skutočne načítava, musí byť povolený aj v direktíve frame-src v Content Security Policy nastavenej pre organizáciu; môže sa líšiť od tu uvedenej domény, ak Decidim URL neprepisuje.'
             location_help: 'Poloha: správa určená užívateľom, ktorí odovzdávajú miesto, aby sa stretli'
             location_hints_help: 'Tipy k miestu: ďalšie informácie. Príklad: poschodie budovy, ak ide o osobné stretnutie, alebo heslo stretnutia, ak ide o online stretnutie s obmedzeným prístupom.'
             online_meeting_url_help: 'Odkaz: umožnite účastníkom pripojiť sa priamo k vášmu stretnutiu'
@@ -605,7 +605,7 @@ sk:
           address_help: 'Adresa: používa Geocoder na nájdenie polohy'
           available_slots_help: Ponechajte 0, ak máte k dispozícii neobmedzený počet miest
           disclaimer: 'Zrieknutie sa zodpovednosti: Použitím externého registračného systému si uvedomujete, že organizátori %{organization} nezodpovedajú za údaje poskytnuté používateľmi externej službe.'
-          iframe_embed_type_html: 'Iba niekoľko služieb umožňuje vloženie do stretnutia alebo živého podujatia z nasledujúcich domén: %{domains}'
+          iframe_embed_type_html: 'Iba niekoľko služieb umožňuje vloženie do stretnutia alebo živého podujatia z nasledujúcich domén: %{domains}. Hostiteľ, z ktorého sa iframe skutočne načítava, musí byť povolený aj v direktíve frame-src v Content Security Policy nastavenej pre organizáciu; môže sa líšiť od tu uvedenej domény, ak Decidim URL neprepisuje.'
           location_help: 'Miesto: správa pre používateľov označujúca miesto stretnutia'
           location_hints_help: 'Tipy k miestu: doplňujúce informácie. Príklad: poschodie budovy, ak ide o osobné stretnutie, alebo heslo stretnutia, ak ide o online stretnutie s obmedzeným prístupom.'
           online_meeting_url_help: 'Odkaz: umožnite účastníkom pripojiť sa priamo k vášmu stretnutiu'
