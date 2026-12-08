@@ -129,16 +129,23 @@ fi:
           status_eq:
             label: Tila
             values:
+              accepted: Hyväksytty
+              evaluating: Arvioitavana
+              not_answered: Ei vastattu
               published: Julkaistu
+              rejected: Hylätty
               validating: Teknisessä validoinnissa
+              withdrawn: Peruttu
           taxonomies_part_of_contains:
             label: Luokittelu
           with_any_status:
             label: Vastattu
             values:
+              status_not_published: Ei vastattu
               status_published: Vastattu
       tooltips:
         cannot_edit_proposal_info: Tätä ehdotusta ei voi muokata, koska se on osallistujan luoma tai sitä on jo äänestetty
+        deleted_proposal_statuses_info: Tätä ehdotusten tilaa ei voi poistaa, koska kyseinen tila on määritetty joillekin ehdotuksille
         deleted_proposals_info: Tätä ehdotusta ei voi poistaa
     application:
       geocoding:
@@ -351,8 +358,22 @@ fi:
           notification_title: '%{author} on lisännyt ehdotuksen <a href="%{resource_path}">%{resource_title}</a> osallistumistilaan %{participatory_space_title}.'
           notification_title_official: Virallinen ehdotus <a href="%{resource_path}">%{resource_title}</a> on lisätty osallistumistilaan %{participatory_space_title}.
         proposal_status_changed:
+          affected_user:
+            email_intro: 'Ehdotuksen "%{resource_title}" tilaksi on muutettu "%{status}". Voit lukea vastauksen täältä:'
+            email_outro: Tämä ilmoitus on lähetetty sinulle, koska olet laatinut kohteen "%{resource_title}".
+            email_subject: Ehdotuksesi tila on muuttunut (%{status})
+            notification_title: Ehdotuksesi <a href="%{resource_path}">%{resource_title}</a> tilaksi on muutettu "%{status}".
           follower:
+            email_intro: 'Ehdotuksen "%{resource_title}" tilaksi on muutettu "%{status}". Voit lukea vastauksen täältä:'
             email_outro: Tämä ilmoitus on lähetetty sinulle, koska seuraat kohdetta "%{resource_title}". Voit lopettaa sen seuraamisen edellä esitetyn linkin kautta.
+            email_subject: Seuraamasi ehdotuksen tila on muuttunut (%{status})
+            notification_title: Ehdotuksen <a href="%{resource_path}">%{resource_title}</a> tilaksi on muutettu "%{status}".
+        proposal_status_changed_for_authors:
+          affected_user:
+            email_intro: 'Ehdotuksen "%{resource_title}" tilaksi on muutettu "%{status}". Voit lukea vastauksen täältä:'
+            email_outro: Tämä ilmoitus on lähetetty sinulle, koska olet laatinut kohteen "%{resource_title}".
+            email_subject: Ehdotuksesi tila on muuttunut (%{status})
+            notification_title: Ehdotuksesi <a href="%{resource_path}">%{resource_title}</a> tilaksi on muutettu "%{status}".
         proposal_update_taxonomies:
           email_intro: 'Hallintakäyttäjä on muuttanut ehdotuksesi "%{resource_title}" luokitteluja, voit tarkastaa muutoksen tältä sivulta:'
           email_outro: Tämä ilmoitus on lähetetty sinulle, koska olet ehdotuksen laatija.
@@ -441,6 +462,7 @@ fi:
           reference: Tämän ehdotuksen yksilöivä tunniste tällä alustalla
           related_proposals: Muut ehdotukset, jotka liittyvät tähän ehdotukseen
           status: Ehdotuksen tila (esim. "Hyväksytty")
+          status_published_at: Ehdotuksen tilan julkaisun ajankohta
           taxonomies: Tälle ehdotukselle määritetyt luokittelut
           title: Ehdotuksen otsikko
           updated_at: Ehdotuksen viimeisimmän päivityksen ajankohta
@@ -456,6 +478,8 @@ fi:
         answer_proposal: Vastaa ehdotukseen
         cancel_coauthor_invitation: Peru kutsu laatijaksi
         cancel_coauthor_invitation_confirm: Haluatko varmasti perua kutsun laatijaksi?
+        delete_proposal_status_confirm: Haluatko varmasti poistaa tämän tilan?
+        destroy: Poista tila
         edit_proposal: Muokkaa ehdotusta
         edit_proposal_status: Muokkaa tilaa
         import: Tuo toisesta komponentista
@@ -494,6 +518,13 @@ fi:
             subject: Ehdotusten tuonti onnistui.
         imports:
           help:
+            answers: |
+              CSV- tai Excel-tuontitiedostossa on oltava seuraavat sarakenimet ja JSON-tuontitiedostossa vastaavat avainten nimet (muut sarakkeet tai nimikkeet jätetään huomiotta):
+              <ul>
+              <li><b>id:</b> Vastattavan ehdotuksen yksilöivä ID-tunniste</li>
+              <li><b>status:</b> Jokin vaihtoehdoista "accepted", "evaluating" tai "rejected". Vanhempi tilan sarake "state" hyväksytään myös.</li>
+              <li><b>answer/fi:</b> Vastaus suomeksi. Tämän sarakkeen nimi riippuu alustalle määritetyistä kielistä.</li>
+              </ul>
             proposals: |
               CSV- tai Excel-tiedostossa on oltava seuraavat sarakenimet ja JSON-tiedostossa vastaavat avainten nimet:
               <ul>
@@ -567,12 +598,19 @@ fi:
           title: Omat muistiinpanot
         proposal_statuses:
           create:
+            error: Tilan luonti epäonnistui
             success: Tilan luonti onnistui
           destroy:
             success: Tilan poisto onnistui
           edit:
             title: Muokkaa tilaa
+            update: Päivitä
+          form:
+            preview: Esikatsele
+          index:
+            title: Tilat
           new:
+            create: Luo
             title: Uusi tila
           update:
             error: Tilan päivitys epäonnistui
@@ -696,6 +734,9 @@ fi:
           meetings: Tapaamiset
           official: Virallinen
           participants: Osallistujat
+        filter_status_values:
+          all: Kaikki
+          not_answered: Ei vastattu
         filter_type_values:
           all: Kaikki
           amendments: Muutokset
