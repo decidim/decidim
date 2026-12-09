@@ -55,6 +55,8 @@ es:
           edit_settings:
             title: Configurar los textos colaborativos
             update: Actualizar
+          form:
+            body_help: Solo el formato de texto es compatible. Imágenes, vídeos y contenido incrustado como iframes no son compatibles.
           index:
             title: Textos colaborativos
           manage_trash:
@@ -120,6 +122,7 @@ es:
           confirm: Esta acción creará una nueva versión de borrador del documento y se te redirigirá a la página de edición para los refinamientos finales. La versión actual seguirá siendo pública y se desactivarán las sugerencias.
           invalid: Hubo un problema al crear una nueva versión del documento (%{errors}).
           new: Borrador de una nueva versión
+          non_applicable: Algunas sugerencias aceptadas no pueden ser aplicadas. Revísalas e inténtalo de nuevo.
         save: Sugerir cambios
         status:
           accepting_suggestions: Para sugerir cambios, selecciona o haz doble clic en el texto que desea editar, luego haz clic en el botón 'Sugerir cambios'.
@@ -152,15 +155,22 @@ es:
             title: Título
       suggestion:
         add_html: <span class="type">Añadir:</span> <span class="text">%{text}</span>
+        document_changed: Esta sugerencia ya no coincide con el contenido del documento.
+        not_applicable: Esta sugerencia es demasiado larga para aplicarla.
         remove_html: <span class="type">Eliminar:</span> <span class="text">%{text}</span>
         replace_html: <span class="type">Reemplazar:</span> <span class="text">%{text}</span>
+        unsupported_content: Esta sugerencia contiene contenido que no es compatible.
       suggestions:
         create:
           invalid: Se ha producido un error al crear esta sugerencia.
           success: Sugerencia creada con éxito.
         errors:
           blank_changeset: El conjunto de cambios no puede estar en blanco.
+          changeset_too_large: Esta sugerencia es demasiado larga.
+          invalid_changeset: El conjunto de cambios no es válido.
           invalid_nodes: Nodos seleccionados inválidos.
+          outdated_page: Esta página está desactualizada. Recarga la página e inténtalo de nuevo.
+          too_many_nodes: La sugerencia afecta a demasiados nodos.
     components:
       collaborative_texts:
         actions:
