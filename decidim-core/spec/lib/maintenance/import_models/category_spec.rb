@@ -10,6 +10,7 @@ module Decidim::Maintenance::ImportModels
     subject { category }
 
     include_context "with taxonomy importer model context"
+
     # avoid using factories for this test in case old models are removed
     let!(:category) { described_class.create!(name: { "en" => "Category 1", "ca" => "Categoria 1" }, participatory_space: assembly) }
     let!(:subcategory) { described_class.create!(name: { "en" => "Sub Category 1", "ca" => "Subcategoria 1" }, parent: category, participatory_space: assembly) }

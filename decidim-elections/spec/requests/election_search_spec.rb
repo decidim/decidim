@@ -34,6 +34,7 @@ RSpec.describe "Election search" do
   end
 
   it_behaves_like "a resource search", :election
+
   it "displays all elections without any filters" do
     expect(subject).to include(decidim_escape_translated(scheduled_election1.title))
     expect(subject).to include(decidim_escape_translated(scheduled_election2.title))

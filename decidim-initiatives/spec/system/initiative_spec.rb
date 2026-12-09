@@ -180,6 +180,7 @@ describe "Initiative" do
           end
 
           it_behaves_like "initiative does not show send to technical validation"
+
           it { expect(page).to have_text("Before sending your initiative for technical validation") }
           it { expect(page).to have_link("Edit") }
         end

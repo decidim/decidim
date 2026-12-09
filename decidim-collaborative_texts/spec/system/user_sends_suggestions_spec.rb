@@ -6,6 +6,7 @@ describe "User adds suggestions" do
   include Decidim::FrontEndPointerTestHelpers
 
   include_context "with a component"
+
   let(:manifest_name) { "collaborative_texts" }
   let!(:component) do
     create(:collaborative_text_component,
@@ -83,12 +84,29 @@ describe "User adds suggestions" do
         find(".collaborative-texts-suggestions-box-item").hover
       end
 
-      expect(page).to have_text("A new content", count: 2)
-      expect(page).to have_no_text("First paragraph")
+      expect(all(".collaborative-texts-highlight del").map(&:text).join(" ")).to eq("First paragraph")
+      expect(all(".collaborative-texts-highlight ins").map(&:text).join(" ")).to eq("A new content")
 
       find("aside.layout-2col__aside").click # to force a "blur" event
       expect(page).to have_text("A new content", count: 1)
       expect(page).to have_text("First paragraph")
+    end
+
+    it "toggles the suggestion highlight on touch" do
+      click_on document.title
+
+      within(".collaborative-texts-suggestions-box") do
+        click_on "1 suggestions"
+      end
+
+      item = find(".collaborative-texts-suggestions-box-item")
+      item.execute_script("this.dispatchEvent(new Event('touchstart', { bubbles: true }))")
+
+      expect(all(".collaborative-texts-highlight del").map(&:text).join(" ")).to eq("First paragraph")
+      expect(all(".collaborative-texts-highlight ins").map(&:text).join(" ")).to eq("A new content")
+
+      item.execute_script("this.dispatchEvent(new Event('touchstart', { bubbles: true }))")
+      expect(page).to have_no_css(".collaborative-texts-highlight")
     end
 
     context "when suggestions are enabled" do
@@ -144,9 +162,9 @@ describe "User adds suggestions" do
           expect(page).to have_text("First paragraph", count: 2)
           expect(page).to have_text("Edited First paragraph", count: 1)
           expect(page).to have_text("A new content", count: 1)
-          find(".collaborative-texts-suggestions-box-item:first-child").hover
-          expect(page).to have_text("First paragraph", count: 1)
-          expect(page).to have_text("A new content", count: 2)
+          find(".collaborative-texts-suggestions-box-item", text: "A new content").hover
+          expect(all(".collaborative-texts-highlight del").map(&:text).join(" ")).to eq("First paragraph")
+          expect(all(".collaborative-texts-highlight ins").map(&:text).join(" ")).to eq("A new content")
         end
       end
     end

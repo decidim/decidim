@@ -7,6 +7,7 @@ module Decidim
   module Proposals
     describe ProposalInputFilter, type: :graphql do
       include_context "with a graphql class type"
+
       let(:type_class) { Decidim::Proposals::ProposalsType }
 
       let(:model) { create(:proposal_component) }

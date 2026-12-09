@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "editing a proposal" do
   include_context "with a component"
+
   let!(:author) { create(:user, :confirmed, organization: component.organization) }
   let(:manifest_name) { "proposals" }
   let!(:scope) { create(:scope, organization:) }

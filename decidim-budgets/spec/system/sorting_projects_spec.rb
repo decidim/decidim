@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Sorting projects" do
   include_context "with a component"
+
   let(:manifest_name) { "budgets" }
 
   let(:organization) { create(:organization) }

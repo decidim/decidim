@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Explore posts" do
   include_context "with a component"
+
   let(:manifest_name) { "blogs" }
 
   context "when there are no posts" do

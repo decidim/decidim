@@ -6,6 +6,7 @@ describe "Search proposals" do
   include ActionView::Helpers::SanitizeHelper
 
   include_context "with a component"
+
   let(:participatory_process) do
     create(:participatory_process, :published, :with_phases, organization:)
   end

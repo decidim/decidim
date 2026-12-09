@@ -6,6 +6,7 @@ describe "Explore Budgets", :slow do
   include ActionView::Helpers::NumberHelper
 
   include_context "with a component"
+
   let(:manifest_name) { "budgets" }
 
   let!(:component) do
@@ -50,7 +51,7 @@ describe "Explore Budgets", :slow do
 
   context "with many budgets" do
     let!(:budgets) do
-      1.upto(6).to_a.map { |x| create(:budget, component:, weight: x, total_budget: x * 10_000_000, description: { en: "This is budget #{x}" }) }
+      1.upto(6).to_a.map { |x| create(:budget, component:, total_budget: x * 10_000_000, description: { en: "This is budget #{x}" }) }
     end
     let(:component_path) do
       Decidim::EngineRouter.main_proxy(component).root_path(locale: I18n.locale, order: "lowest_cost")
