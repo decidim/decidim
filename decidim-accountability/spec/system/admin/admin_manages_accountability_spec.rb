@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Admin manages accountability" do
   include_context "when managing an accountability component as an admin"
+
   let(:manifest_name) { "accountability" }
 
   before do

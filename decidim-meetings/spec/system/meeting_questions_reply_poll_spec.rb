@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Meeting poll response" do
   include_context "with a component"
+
   let(:manifest_name) { "meetings" }
 
   let(:user) do

@@ -7,6 +7,7 @@ module Decidim
   module Core
     describe CategoryInputFilter, type: :graphql do
       include_context "with a graphql class type"
+
       let(:type_class) { Decidim::ParticipatoryProcesses::ParticipatoryProcessType }
 
       let(:model) { create(:participatory_process, organization: current_organization) }

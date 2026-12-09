@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Admin manages taxonomy filters" do
   include_context "with taxonomy filters context"
+
   let(:component) { create(:dummy_component, organization:) }
   let!(:taxonomy_filter_sibling) { create(:taxonomy_filter, :with_items, root_taxonomy:, participatory_space_manifests: []) }
   let(:attributes) { attributes_for(:taxonomy_filter) }
