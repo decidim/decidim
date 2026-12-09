@@ -71,8 +71,8 @@ FactoryBot.define do
     changeset do
       {
         firstNode: "1",
-        lastNode: "2",
-        original: [Faker::HTML.paragraph(sentence_count: rand(1..3))],
+        lastNode: "1",
+        original: [document_version.body],
         replace: [Faker::HTML.paragraph(sentence_count: rand(1..3))]
       }
     end

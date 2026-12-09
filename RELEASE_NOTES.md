@@ -62,7 +62,15 @@ What to check when upgrading: if `DECIDIM_SYSTEM_ACCESSLIST_IPS` is set in produ
 
 You can read more about this change on PR [#17933](https://github.com/decidim/decidim/pull/17933).
 
-### 2.2. Meeting embed domains are no longer added automatically to the CSP
+### 2.2. Collaborative texts no longer render media or embedded content
+
+Collaborative text documents and suggestion previews are now sanitized with `Decidim::UserInputScrubber`. As a consequence, collaborative texts only support text formatting: images, videos, audio and embedded content (including iframes) are no longer rendered in document bodies or in suggestion previews.
+
+Suggestions store the identifiers of the first-level document nodes they affect. Because media elements are no longer rendered, the nodes that follow a top-level media element can be renumbered. Existing pending suggestions on documents that contain images, videos, audio or embedded content may therefore no longer match the document. Decidim now records the render format of each suggestion in a new nullable `render_format` column. Suggestions created before this change have no recorded format: they are only considered applicable when the first-level structure of their document did not change. Suggestions on documents whose first-level structure changed are marked as not applicable even when their text still matches the rendered document, because their stored identifiers may point to a different node with identical text. Suggestions whose replacement contains only unsupported content are also marked as not applicable. This breakage is an accepted trade-off of the security hardening. After upgrading, implementers should review the pending suggestions of the affected collaborative text documents and ask participants to recreate the ones that are no longer applicable. New suggestions created after the upgrade, and suggestions on documents without top-level media elements, are not affected. Suggestions submitted from a page rendered with an older format are rejected, and the participant is asked to reload the page.
+
+You can read more about this change on PR [#18225](https://github.com/decidim/decidim/pull/18225).
+
+### 2.3. Meeting embed domains are no longer added automatically to the CSP
 
 Meeting and live event pages no longer append the meeting embed URL to the `frame-src` directive of the Content Security Policy at request time. The meetings engine also no longer adds `player.twitch.tv` and `meet.jit.si` to the global `Decidim.content_security_policies_extra` configuration at boot. Both hosts are now part of the default `frame-src` directive, together with `'self'`, `www.youtube-nocookie.com` and `player.vimeo.com`.
 
