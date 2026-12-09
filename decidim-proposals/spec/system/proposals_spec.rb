@@ -431,6 +431,19 @@ describe "Proposals" do
 
         expect_no_js_errors
       end
+
+      context "when a proposal has a status" do
+        let!(:author_proposals) { create_list(:proposal, 1, :accepted, :participant_author, :published, component:) }
+        let!(:official_proposals) { [] }
+
+        it "shows the status as a label in the marker popup" do
+          find(".leaflet-marker-icon").click
+
+          within ".leaflet-popup-content" do
+            expect(page).to have_css("span.label", text: "Accepted")
+          end
+        end
+      end
     end
 
     it_behaves_like "accessible page" do

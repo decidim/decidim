@@ -50,7 +50,7 @@ module Decidim
       def items_for_map
         [coauthors_item_for_map, comments_count_item, likes_count_item, status_item, emendation_item].compact_blank.map do |item|
           {
-            text: item[:text].to_s.html_safe,
+            text: item[:text],
             icon: item[:icon].present? ? icon(item[:icon]).html_safe : nil
           }
         end
@@ -60,7 +60,7 @@ module Decidim
         presented_author = official? ? Decidim::Proposals::OfficialAuthorPresenter.new : present(resource.identities.first)
 
         {
-          text: presented_author.name,
+          text: decidim_html_escape(presented_author.name),
           icon: "account-circle-line"
         }
       end
