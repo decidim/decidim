@@ -13,8 +13,11 @@ module Decidim
 
           private
 
+          # Private: the base query used by `Ransack`. The `reportable` and `reports`
+          #          associations are eagerly loaded because the index view renders
+          #          them for every moderation, which otherwise causes N+1 queries.
           def base_query
-            collection
+            collection.includes(:reportable, :reports)
           end
 
           def filters

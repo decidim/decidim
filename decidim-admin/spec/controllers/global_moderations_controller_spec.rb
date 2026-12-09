@@ -16,6 +16,23 @@ module Decidim
         request.env["decidim.current_organization"] = reportable.participatory_space.organization
       end
 
+      describe "index" do
+        before do
+          sign_in current_user, scope: :user
+        end
+
+        it "preloads the reportable and the reports used by the list" do
+          get :index, params: { hidden: true }
+
+          loaded_moderations = controller.helpers.moderations.to_a
+          expect(loaded_moderations).to include(moderation)
+          loaded_moderations.each do |loaded_moderation|
+            expect(loaded_moderation.association(:reportable)).to be_loaded
+            expect(loaded_moderation.association(:reports)).to be_loaded
+          end
+        end
+      end
+
       describe "unhide" do
         context "when the user is signed im" do
           before do
