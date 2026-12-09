@@ -61,16 +61,11 @@ module Decidim
         }
       end
 
-      private
-
-      # Legacy records may exceed the current submission limits. Their
-      # changeset is truncated for rendering, so it cannot be applied without
-      # losing content. They must be flagged as not applicable instead.
-      #
-      # A replacement can also be reduced to nothing by the scrubber when it
-      # only contains unsupported elements such as media or embedded content.
-      # Applying it would delete the selected nodes without inserting any
-      # visible content, so it must not be applicable either.
+      # Whether the suggestion can be applied to the current rendered version.
+      # It only depends on the changeset, so callers that do not need the
+      # serialized votes (like the rollout form) can check it directly.
+      # Legacy records may exceed the current limits or contain only unsupported
+      # content, so a truncated or empty replacement must not be applicable.
       def applicable?
         return @applicable if defined?(@applicable)
 
@@ -81,6 +76,8 @@ module Decidim
                       render_format_matches? &&
                       anchors_match_document?
       end
+
+      private
 
       # The stored node identifiers are positions assigned by the render
       # pipeline that existed when the suggestion was created. A suggestion
