@@ -5,7 +5,7 @@ require "spec_helper"
 describe Decidim::Dev::Admin::DummyComponentForm do
   let(:form) { described_class.from_params(params).with_context(context) }
   let(:organization) { build(:organization) }
-  let(:participatory_space) { create(:participatory_process, :with_phases, organization:) }
+  let(:participatory_space) { create(:participatory_process, :with_steps, organization:) }
   let(:manifest) { Decidim.find_component_manifest("dummy") }
   let(:params) do
     {
