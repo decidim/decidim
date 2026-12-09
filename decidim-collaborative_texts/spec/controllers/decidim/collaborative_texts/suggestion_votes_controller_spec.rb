@@ -59,16 +59,24 @@ module Decidim
           expect(response.parsed_body).to include("upVotesCount" => 0, "downVotesCount" => 1, "voteWeight" => -1)
         end
 
-        it "removes the vote when voting the same option again" do
+        it "keeps the vote when the same vote is retried" do
           post(:create, params:)
           post(:create, params:)
+
+          expect(suggestion.reload).to be_up_voted_by(user)
+          expect(response.parsed_body).to include("upVotesCount" => 1, "downVotesCount" => 0, "voteWeight" => 1)
+        end
+
+        it "removes the vote when requested" do
+          post(:create, params:)
+          post(:create, params: params.merge(remove: true))
 
           expect(suggestion.reload).not_to be_up_voted_by(user)
           expect(response.parsed_body).to include("upVotesCount" => 0, "downVotesCount" => 0, "voteWeight" => 0)
         end
 
         it "returns an error when the weight is invalid" do
-          post(:create, params: params.merge(weight: 0))
+          post(:create, params: params.merge(weight: 2))
 
           expect(response).to have_http_status(:unprocessable_content)
           expect(response.parsed_body["message"]).to include("There was a problem registering your vote")

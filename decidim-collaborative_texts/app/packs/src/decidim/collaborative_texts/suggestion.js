@@ -1,4 +1,4 @@
-/* eslint max-lines: ["error", 418] */
+/* eslint max-lines: ["error", 419] */
 import { diffWordsWithSpace } from "diff";
 
 export default class Suggestion {
@@ -353,6 +353,7 @@ export default class Suggestion {
     if (!this.votesUrl || this.votePending) {
       return;
     }
+    const remove = this.voteWeight === weight;
     this.votePending = true;
     this.voteUpButton.disabled = true;
     this.voteDownButton.disabled = true;
@@ -364,7 +365,7 @@ export default class Suggestion {
         "X-Requested-With": "XMLHttpRequest",
         "X-CSRF-Token": this.suggestionsList.document.csrfToken
       },
-      body: JSON.stringify({ weight })
+      body: JSON.stringify({ weight, remove })
     }).
       then(async (response) => {
         const data = await response.json();

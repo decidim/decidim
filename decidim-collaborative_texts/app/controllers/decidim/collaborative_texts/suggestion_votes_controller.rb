@@ -11,7 +11,7 @@ module Decidim
       def create
         enforce_permission_to(:vote, :collaborative_text, document:)
 
-        VoteSuggestion.call(suggestion, current_user, weight: params.expect(:weight).to_i) do
+        VoteSuggestion.call(suggestion, current_user, weight: params.expect(:weight).to_i, remove: params[:remove].to_s == "true") do
           on(:ok) do
             render json: suggestion.presenter.safe_json(current_user).slice(:upVotesCount, :downVotesCount, :voteWeight)
           end

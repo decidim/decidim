@@ -1,5 +1,5 @@
 /* eslint-disable prefer-reflect */
-/* eslint max-lines: ["error", 405] */
+/* eslint max-lines: ["error", 423] */
 /* global global, jest, process */
 
 import Document from "src/decidim/collaborative_texts/document";
@@ -328,7 +328,25 @@ describe("SuggestionsList", () => {
     expect(button.getAttribute("aria-pressed")).toBe("true");
     expect(global.fetch).toHaveBeenCalledWith(suggestion.votesUrl, expect.objectContaining({
       method: "POST",
-      body: JSON.stringify({ weight: 1 })
+      body: JSON.stringify({ weight: 1, remove: false })
+    }));
+  });
+
+  it("removes the vote when voting the same option again", async () => {
+    suggestion.voteWeight = 1;
+    global.fetch.mockImplementationOnce(() => Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({ upVotesCount: 0, downVotesCount: 0, voteWeight: 0 })
+    }));
+
+    const button = suggestion.item.querySelector(".js-collaborative-texts-vote-up");
+    button.click();
+    await new Promise(process.nextTick);
+
+    expect(button.querySelector(".js-collaborative-texts-vote-up-count").textContent).toBe("0");
+    expect(global.fetch).toHaveBeenCalledWith(suggestion.votesUrl, expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ weight: 1, remove: true })
     }));
   });
 
@@ -346,7 +364,7 @@ describe("SuggestionsList", () => {
     expect(button.querySelector(".js-collaborative-texts-vote-up-count").textContent).toBe("1");
     expect(global.fetch).toHaveBeenCalledWith(notApplicable.votesUrl, expect.objectContaining({
       method: "POST",
-      body: JSON.stringify({ weight: 1 })
+      body: JSON.stringify({ weight: 1, remove: false })
     }));
   });
 

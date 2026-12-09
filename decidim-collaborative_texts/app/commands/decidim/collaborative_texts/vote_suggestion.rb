@@ -12,16 +12,21 @@ module Decidim
       # author - A user
       # options - A hash of options
       #         * weight: The vote's weight. Valid values 1 and -1.
+      #         * remove: Whether the existing vote should be removed.
       def initialize(suggestion, author, options = {})
         @suggestion = suggestion
         @author = author
         @weight = options[:weight]
+        @remove = options[:remove]
       end
 
       # Executes the command. Broadcasts these events:
       #
       # - :ok when everything is valid.
       # - :invalid if the vote was not created.
+      #
+      # The weight is a desired state, not a toggle, so a retried request
+      # leaves the same vote in place. Removal is an explicit option.
       #
       # Returns nothing.
       def call
@@ -30,8 +35,8 @@ module Decidim
         @suggestion.with_lock do
           vote = @suggestion.votes.find_by(author: @author)
 
-          if vote&.weight == @weight
-            vote.destroy!
+          if @remove
+            vote&.destroy!
           elsif vote
             vote.update!(weight: @weight)
           else
