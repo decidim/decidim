@@ -28,7 +28,7 @@ module Decidim
         let(:meetings_component) { create(:component, manifest_name: :meetings, participatory_space: component.participatory_space) }
 
         context "when the coauthor is a visible meeting" do
-          let(:meeting) { create(:meeting, component: meetings_component) }
+          let(:meeting) { create(:meeting, :published, component: meetings_component) }
 
           before do
             proposal.coauthorships.destroy_all
@@ -47,7 +47,7 @@ module Decidim
         context "when the coauthor is a meeting in a private participatory space" do
           let(:private_assembly) { create(:assembly, :restricted, organization:) }
           let(:meetings_component) { create(:component, manifest_name: :meetings, participatory_space: private_assembly) }
-          let(:meeting) { create(:meeting, component: meetings_component) }
+          let(:meeting) { create(:meeting, :published, component: meetings_component) }
 
           before do
             proposal.coauthorships.destroy_all
@@ -61,7 +61,7 @@ module Decidim
 
         context "when the coauthor is a meeting in an unpublished component" do
           let(:meetings_component) { create(:component, manifest_name: :meetings, participatory_space: component.participatory_space, published_at: nil) }
-          let(:meeting) { create(:meeting, component: meetings_component) }
+          let(:meeting) { create(:meeting, :published, component: meetings_component) }
 
           before do
             proposal.coauthorships.destroy_all
@@ -75,8 +75,23 @@ module Decidim
           end
         end
 
+        context "when the coauthor is a meeting that has never been published" do
+          let(:meeting) { create(:meeting, component: meetings_component) }
+
+          before do
+            proposal.coauthorships.destroy_all
+            proposal.add_coauthor(meeting)
+          end
+
+          it "does not expose the unpublished meeting as the identity" do
+            identity = proposal.identities.first
+            expect(identity).to be_a(Decidim::User)
+            expect(identity.id).to eq(0)
+          end
+        end
+
         context "when the coauthor is a private meeting" do
-          let(:meeting) { create(:meeting, component: meetings_component, private_meeting: true, transparent: false) }
+          let(:meeting) { create(:meeting, :published, component: meetings_component, private_meeting: true, transparent: false) }
 
           before do
             proposal.coauthorships.destroy_all

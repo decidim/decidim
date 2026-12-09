@@ -15,9 +15,16 @@ module Decidim
     # `visible?` cannot be used for this, as it also depends on the access mode of the
     # participatory space, which is viewer dependent: a private space is only seen by
     # the users able to access its records. Without a viewer, what can be decided is the
-    # confidentiality of the resource itself and the publishing of its hierarchy.
+    # confidentiality of the resource itself, its publication, and the publishing of its
+    # hierarchy.
     def self.resource_author_visible?(author)
       return false unless author.try(:resource_visible?)
+
+      # `resource_visible?` only checks the confidentiality on some resources, such as
+      # `Decidim::Meetings::Meeting`, so the publication is verified separately: an
+      # unpublished record must not be disclosed through the author of another record.
+      return false if author.respond_to?(:published?) && !author.published?
+
       return true unless author.respond_to?(:component)
 
       component = author.component

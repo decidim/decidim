@@ -35,7 +35,7 @@ module Decidim
     end
 
     def render?
-      linked_resources_items.any? { |item| item[:resources].present? }
+      history_items.any?
     end
 
     private
@@ -44,13 +44,12 @@ module Decidim
       return if resources.blank?
 
       resources.each do |resource|
+        next unless readable_by_viewer?(resource)
+
         title = decidim_sanitize_translated(resource.title)
         url = resource_locator(resource).path
         link = link_to(title, url, class: "underline decoration-current text-secondary font-semibold")
-        # Resources that have never been published (such as an unpublished meeting)
-        # do not have a `published_at`, so the date falls back to the creation date;
-        # without a date the history items cannot be sorted.
-        date = resource.try(:published_at) || resource.try(:created_at) || resource.try(:updated_at)
+        date = resource.try(:published_at) || resource.updated_at
         next if date.nil?
 
         @history_items << {
@@ -60,6 +59,16 @@ module Decidim
           icon: resource_type_icon_key(options[:icon_key])
         }
       end
+    end
+
+    # Only the resources the viewer can read are listed. The linked resources query
+    # already excludes hidden records and unpublished components, but it does not check
+    # the state of the resource itself: an unpublished or confidential record would
+    # disclose its title and link through a resource that is visible to the viewer.
+    def readable_by_viewer?(resource)
+      return false if resource.respond_to?(:published?) && !resource.published?
+
+      !resource.respond_to?(:resource_visible?) || resource.resource_visible?
     end
 
     def history_items_contains?(link_name)

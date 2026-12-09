@@ -52,7 +52,9 @@ module Decidim::Proposals
         let(:meeting_component) do
           create(:component, manifest_name: :meetings, participatory_space: proposal.component.participatory_space)
         end
-        let(:meeting) { create(:meeting, :published, component: meeting_component) }
+        let(:meeting) do
+          create(:meeting, component: meeting_component, created_at: 2.days.ago.beginning_of_minute, published_at: 1.day.ago.beginning_of_minute)
+        end
 
         before do
           meeting.link_resources([proposal], "proposals_from_meeting")
@@ -61,6 +63,13 @@ module Decidim::Proposals
         it "shows related meetings" do
           html = cell("decidim/proposals/proposal_history", proposal).call
           expect(html).to have_text("It was discussed in this meeting:")
+        end
+
+        it "shows the meeting date in the meeting item, as the proposal creation item can have a similar date" do
+          html = cell("decidim/proposals/proposal_history", proposal).call
+          meeting_item = html.all("li.resource_history__item").detect { |item| item.text.include?("It was discussed in this meeting") }
+
+          expect(meeting_item).to have_css("span.resource_history__item_date", text: meeting.published_at.strftime("%d/%m/%Y %H:%M"))
         end
       end
 
@@ -74,10 +83,25 @@ module Decidim::Proposals
           meeting.link_resources([proposal], "proposals_from_meeting")
         end
 
-        it "shows related meetings with the meeting creation date, as it has never been published" do
+        it "does not show the meeting, as the viewer cannot read an unpublished record" do
           html = cell("decidim/proposals/proposal_history", proposal).call
-          expect(html).to have_text("It was discussed in this meeting:")
-          expect(html).to have_text(meeting.created_at.strftime("%d/%m/%Y %H:%M"))
+          expect(html).to have_no_text("It was discussed in this meeting:")
+        end
+      end
+
+      context "when a proposal has been linked in a confidential meeting" do
+        let(:meeting_component) do
+          create(:component, manifest_name: :meetings, participatory_space: proposal.component.participatory_space)
+        end
+        let(:meeting) { create(:meeting, :published, component: meeting_component, private_meeting: true, transparent: false) }
+
+        before do
+          meeting.link_resources([proposal], "proposals_from_meeting")
+        end
+
+        it "does not show the meeting, as the viewer cannot read a confidential record" do
+          html = cell("decidim/proposals/proposal_history", proposal).call
+          expect(html).to have_no_text("It was discussed in this meeting:")
         end
       end
     end
