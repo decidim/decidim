@@ -1,4 +1,5 @@
 /* eslint-disable prefer-reflect */
+/* eslint max-lines: ["error", 310] */
 /* global global, jest, process */
 
 import Document from "src/decidim/collaborative_texts/document";
