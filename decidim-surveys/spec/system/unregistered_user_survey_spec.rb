@@ -79,6 +79,9 @@ describe "Respond a survey" do
         fill_in :questionnaire_responses_0, with: "My first response"
         check "questionnaire_tos_agreement"
         accept_confirm { click_on "Submit" }
+
+        visit decidim.root_path
+        visit questionnaire_public_path
       end
 
       it "restricts the change of an response when editing is disabled" do
@@ -106,8 +109,14 @@ describe "Respond a survey" do
       expect(page).to have_callout("Survey successfully responded.")
 
       # Unregistered users are tracked with their session_id so they will not be allowed to repeat easily
-      expect(page).to have_text("You have already responded this form.")
+      expect(page).to have_no_text("You have already responded this form.")
       expect(page).to have_no_i18n_content(question.body)
+
+      visit decidim.root_path
+      visit questionnaire_public_path
+
+      expect(page).to have_text("You have already responded this form.")
+      expect(page).to have_no_css(".form.response-questionnaire")
 
       expect(last_response.session_token).not_to be_empty
       expect(last_response.ip_hash).not_to be_empty

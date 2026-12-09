@@ -70,6 +70,9 @@ shared_examples "editable survey responses" do
 
     check "questionnaire_tos_agreement"
     click_on "Submit"
+
+    visit decidim.root_path
+    visit questionnaire_public_path
   end
 
   it "restricts the change of an response when editing is disabled" do
@@ -129,6 +132,9 @@ shared_examples "editable survey responses" do
 
     check "questionnaire_tos_agreement"
     click_on "Submit"
+
+    visit decidim.root_path
+    visit questionnaire_public_path
 
     expect(page).to have_text("Edit your responses")
     click_on "Edit your responses"

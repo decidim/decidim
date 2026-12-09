@@ -70,8 +70,15 @@ describe "Respond a survey" do
       accept_confirm { click_on "Submit" }
 
       expect(page).to have_callout("Survey successfully responded.")
-      expect(page).to have_text("You have already responded this form.")
+      expect(page).to have_no_text("You have already responded this form.")
       expect(page).to have_no_i18n_content(question.body)
+      expect(page).to have_no_css(".form.response-questionnaire")
+
+      visit decidim.root_path
+      visit questionnaire_public_path
+
+      expect(page).to have_text("You have already responded this form.")
+      expect(page).to have_no_css(".form.response-questionnaire")
 
       expect(questionnaire.responses.last.session_token).not_to be_empty
       expect(questionnaire.responses.last.ip_hash).not_to be_empty
