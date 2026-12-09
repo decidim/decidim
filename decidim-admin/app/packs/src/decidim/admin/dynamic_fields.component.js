@@ -37,16 +37,14 @@ class DynamicFieldsComponent {
       // Clean up the template HTML to ensure it only contains elements.
       const $template = $(this).filter((_idx, el) => el.nodeType === Node.ELEMENT_NODE);
 
-      // See the comment below in the `_addField()` method regarding the
-      // `<template>` tag support in IE11.
       const $subtemplate = $template.find("template, .decidim-template");
 
-      if ($subtemplate.length > 0) {
-        $subtemplate.html((index, oldHtml) => $(oldHtml).template(placeholder, value)[0].outerHTML);
-      }
+      $subtemplate.each((_idx, el) => {
+        el.innerHTML = $(el.innerHTML).template(placeholder, value)[0].outerHTML;
+      });
 
       // Handle those subtemplates that are mapped with the `data-template`
-      // attribute. This is also because of the IE11 support.
+      // attribute.
       const $subtemplateParents = $template.find("[data-template]");
 
       if ($subtemplateParents.length > 0) {
@@ -63,7 +61,7 @@ class DynamicFieldsComponent {
           $self.attr("data-template", subtemplateSelector).data("template", subtemplateSelector);
           $tpl.after($subtpl);
 
-          $subtpl.html((index, oldHtml) => $(oldHtml).template(placeholder, value)[0].outerHTML);
+          $subtpl[0].innerHTML = $($subtpl[0].innerHTML).template(placeholder, value)[0].outerHTML;
         });
       }
 
@@ -136,20 +134,19 @@ class DynamicFieldsComponent {
 
     // Allow defining the template using a `data-template` attribute on the
     // wrapper element. This is to allow child templates which would otherwise
-    // be impossible using `<script type="text/template">`. See the comment
-    // below regarding the `<template>` tag and IE11.
+    // be impossible using `<script type="text/template">`.
     const templateSelector = $wrapper.data("template");
     let $template = null;
     if (templateSelector) {
       $template = $(templateSelector);
     }
     if ($template === null || $template.length < 1) {
-      // To preserve IE11 backwards compatibility, the views are using
-      // `<script type="text/template">` with a given `class` instead of
-      // `<template>`. The `<template> tags are parsed in IE11 along with the
-      // DOM which may cause the form elements inside them to break the forms
-      // as they are submitted with them.
-      $template = $wrapper.children(`template, ${templateClass}`);
+      // The wrapper may have several templates, the `class` tells them apart.
+      $template = $wrapper.children(templateClass);
+    }
+    if ($template.length < 1) {
+      // A single `<template>` does not need the `class`.
+      $template = $wrapper.children("template");
     }
     const $newField = $($template.html()).template(this.placeholderId, this._getUID());
 
@@ -211,13 +208,13 @@ class DynamicFieldsComponent {
   }
 
   _activateFields() {
-    // Move the `<script type="text/template">` elements to the bottom of the
-    // list container so that they will not cause the question moving
-    // functionality to break since it assumes that all children elements are
-    // the dynamic field list child items.
+    // Move the `<template>` and `<script type="text/template">` elements to the
+    // bottom of the list container so that they will not cause the question
+    // moving functionality to break since it assumes that all children elements
+    // are the dynamic field list child items.
     const $wrapper = $(this.wrapperSelector);
     const $container = $wrapper.find(this.containerSelector);
-    $container.append($container.find("script"));
+    $container.append($container.find("script, template"));
 
     $(this.fieldSelector).each((idx, el) => {
       $(el).template(this.placeholderId, this._getUID());
