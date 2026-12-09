@@ -1,4 +1,4 @@
-/* eslint max-lines: ["error", 322] */
+/* eslint max-lines: ["error", 337] */
 import { diffWordsWithSpace } from "diff";
 
 export default class Suggestion {
