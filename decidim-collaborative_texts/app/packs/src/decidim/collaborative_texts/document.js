@@ -26,6 +26,7 @@ export default class Document {
       console.error("Error parsing collaborativeTextsI18n", this.doc.dataset.collaborativeTextsI18n);
     }
     this.signedIn = this.doc.dataset.collaborativeTextsSignedIn === "true";
+    this.renderFormat = Number.parseInt(this.doc.dataset.collaborativeTextsRenderFormat, 10);
     this.csrfToken = document.querySelector("meta[name=csrf-token]") && document.querySelector('meta[name="csrf-token"]').getAttribute("content");
     this.alertWrapper = window.document.querySelector(".collaborative-texts-alert");
     this.alertDiv = this.alertWrapper.querySelector("div");
@@ -144,7 +145,8 @@ export default class Document {
         firstNode: event.detail.firstNode.id.replace(/^ct-node-/, ""),
         lastNode: event.detail.lastNode.id.replace(/^ct-node-/, ""),
         original: original,
-        replace: replace
+        replace: replace,
+        render_format: this.renderFormat // eslint-disable-line camelcase
       })
     }).
       then(async (response) => {

@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "User location button" do
   include_context "with a component"
+
   let(:manifest_name) { "proposals" }
   let!(:component) do
     create(:proposal_component,

@@ -7,6 +7,7 @@ module Decidim
   module Comments
     describe CommentMutationType do
       include_context "with a graphql class type"
+
       let(:model) { create(:comment) }
 
       describe "upVote" do

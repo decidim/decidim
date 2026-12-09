@@ -39,6 +39,41 @@ module Decidim
         end
       end
 
+      context "when an accepted suggestion is not applicable" do
+        let(:non_applicable_suggestion) do
+          create(
+            :collaborative_text_suggestion,
+            :pending,
+            document_version:,
+            changeset: {
+              "original" => ["Original"],
+              "replace" => ["x" * (Suggestion::MAX_CHANGESET_BYTES + 1)]
+            }
+          )
+        end
+        let(:form) do
+          RolloutForm.from_params(
+            body:,
+            draft: false,
+            accepted: [non_applicable_suggestion.id],
+            pending: [pending_suggestion.id]
+          ).with_context(
+            document:,
+            current_user: user,
+            current_organization: organization,
+            current_component: document.component
+          )
+        end
+
+        it "does not create a version or accept the suggestion" do
+          expect { subject.call }.to broadcast(:invalid)
+
+          expect(document.document_versions.count).to eq(1)
+          expect(non_applicable_suggestion.reload).to be_pending
+          expect(document.authors).not_to include(non_applicable_suggestion.author)
+        end
+      end
+
       shared_examples "a valid form" do
         it "is valid" do
           expect { subject.call }.to broadcast(:ok)
@@ -132,6 +167,7 @@ module Decidim
               author: user,
               document_version:,
               changeset:,
+              render_format: RenderedBody::FORMAT,
               document:,
               current_user: user,
               current_organization: organization,
@@ -158,6 +194,54 @@ module Decidim
             threads.each(&:join)
 
             expect(errors).to be_empty
+          end
+        end
+      end
+
+      context "when moving pending legacy suggestions" do
+        let!(:document) { create(:collaborative_text_document, :with_body, body: source_body) }
+        let(:source_body) { "<p>Target paragraph</p><p>Other paragraph</p>" }
+        let(:body) { rollout_body }
+        let(:rollout_body) { source_body }
+        let(:changeset) do
+          {
+            "firstNode" => "1",
+            "lastNode" => "1",
+            "original" => ["<p>Target paragraph</p>"],
+            "replace" => ["<p>Replacement paragraph</p>"]
+          }
+        end
+        let!(:pending_suggestion) do
+          create(:collaborative_text_suggestion, :pending, document_version:, changeset:)
+        end
+
+        it "stamps the current render format" do
+          expect { subject.call }.to broadcast(:ok)
+
+          expect(pending_suggestion.reload.render_format).to eq(RenderedBody::FORMAT)
+          expect(pending_suggestion.presenter.safe_json[:applicable]).to be(true)
+        end
+
+        context "when the source version has a first-level media element" do
+          let(:source_body) { "<img src=\"x\"><p>Same</p><p>Same</p>" }
+          let(:rollout_body) { "<p>Same</p><p>Same</p>" }
+          let(:changeset) do
+            {
+              "firstNode" => "2",
+              "lastNode" => "2",
+              "original" => ["<p>Same</p>"],
+              "replace" => ["<p>Replacement paragraph</p>"]
+            }
+          end
+
+          it "freezes the suggestion as unverifiable and keeps it non-applicable" do
+            expect { subject.call }.to broadcast(:ok)
+
+            expect(pending_suggestion.reload.render_format).to eq(RenderedBody::UNVERIFIABLE_FORMAT)
+
+            json = pending_suggestion.presenter.safe_json
+            expect(json[:applicable]).to be(false)
+            expect(json[:error]).to eq(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
           end
         end
       end

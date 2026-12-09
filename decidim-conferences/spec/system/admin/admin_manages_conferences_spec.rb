@@ -5,6 +5,7 @@ require "spec_helper"
 describe "Admin manages conferences" do
   include_context "when admin administrating a conference"
   include_context "with taxonomy filters context"
+
   let(:participatory_space_manifests) { ["conferences"] }
   let!(:another_taxonomy_filter) { create(:taxonomy_filter, root_taxonomy: another_root_taxonomy, participatory_space_manifests:) }
 
@@ -22,5 +23,11 @@ describe "Admin manages conferences" do
     let(:resource_controller) { Decidim::Conferences::Admin::ConferencesController }
 
     it_behaves_like "filtering collection by published/unpublished"
+  end
+
+  context "when creating a conference" do
+    before { click_on "New conference" }
+
+    it_behaves_like "an admin form with unsaved changes", ".new_conference", "conference_title_en", "Conferences"
   end
 end

@@ -15,8 +15,9 @@ module Decidim
       end
 
       def create
-        enforce_permission_to :suggest, :collaborative_text
+        enforce_permission_to(:suggest, :collaborative_text, document:)
         @form = form(SuggestionForm).from_params(params)
+        @form.document_id = document.id
 
         CreateSuggestion.call(@form) do
           on(:ok) do
@@ -39,7 +40,7 @@ module Decidim
         vote_counts = vote_counts_for(suggestions)
         user_vote_weights = user_vote_weights_for(suggestions)
 
-        suggestions.includes(author: [:organization, { avatar_attachment: :blob }]).map do |suggestion|
+        suggestions.includes(:document_version, author: [:organization, { avatar_attachment: :blob }]).map do |suggestion|
           suggestion_json = suggestion.presenter.safe_json(
             current_user,
             vote_counts: vote_counts[suggestion.id] || {},

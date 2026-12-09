@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Admin manages participatory process group landing page" do
   include_context "when admin administrating a participatory process with hero content block registered"
+
   let!(:resource) { create(:participatory_process_group, organization:) }
   let(:scope_name) { :participatory_process_group_homepage }
   let(:edit_landing_page_path) { decidim_admin_participatory_processes.edit_participatory_process_group_landing_page_path(resource) }
