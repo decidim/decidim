@@ -19,6 +19,18 @@ module Decidim
       BadgeStatus.new(user, find_badge(badge_name))
     end
 
+    # Semi-private: Checks whether a badge score can be stored for the given author.
+    #
+    # Authors that are anonymised for a viewer are represented by an unsaved dummy
+    # record, and authors that are resources (such as a meeting) are not users at
+    # all. Only real, persisted users can have scores, as a score is always related
+    # to a stored user.
+    #
+    # Returns a boolean.
+    def self.scorable?(user)
+      user.is_a?(Decidim::UserBaseEntity) && user.persisted?
+    end
+
     # Public: Increments the score of a user for a badge.
     #
     # user       - A User for whom to increase the score.
@@ -28,7 +40,7 @@ module Decidim
     # Returns nothing.
     def self.increment_score(user, badge_name, amount = 1)
       return unless amount.positive?
-      return unless user.is_a?(Decidim::UserBaseEntity)
+      return unless scorable?(user)
 
       BadgeScorer.new(user, find_badge(badge_name)).increment(amount)
     end
@@ -42,7 +54,7 @@ module Decidim
     # Returns nothing.
     def self.decrement_score(user, badge_name, amount = 1)
       return unless amount.positive?
-      return unless user.is_a?(Decidim::UserBaseEntity)
+      return unless scorable?(user)
 
       BadgeScorer.new(user, find_badge(badge_name)).decrement(amount)
     end
@@ -55,7 +67,7 @@ module Decidim
     #
     # Returns nothing.
     def self.set_score(user, badge_name, score)
-      return unless user.is_a?(Decidim::UserBaseEntity)
+      return unless scorable?(user)
 
       BadgeScorer.new(user, find_badge(badge_name)).set(score)
     end

@@ -61,6 +61,24 @@ module Decidim
           expect { subject }.to change { Gamification.status_for(proposal.creator_author, :accepted_proposals).score }.by(1)
         end
 
+        context "when a coauthor is a meeting that has never been published" do
+          let(:meetings_component) { create(:component, manifest_name: :meetings, participatory_space: proposal.component.participatory_space) }
+          let(:meeting) { create(:meeting, component: meetings_component) }
+
+          before do
+            proposal.coauthorships.destroy_all
+            proposal.add_coauthor(meeting)
+          end
+
+          it "broadcasts ok" do
+            expect { subject }.to broadcast(:ok)
+          end
+
+          it "does not store a score for the anonymised author, as it is not a stored user" do
+            expect { subject }.not_to change(Decidim::Gamification::BadgeScore, :count)
+          end
+        end
+
         context "when the proposal is rejected after being accepted" do
           let(:proposal) { create(:proposal, :rejected) }
           let(:initial_status) { "accepted" }
