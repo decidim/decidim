@@ -47,8 +47,8 @@ module Decidim
       end
 
       def document_collection
-          collection = Document.includes(:component, :document_versions, :coauthorships)
-                                            .where(component: current_component)
+        collection = Document.includes(:component, :document_versions, :coauthorships)
+                             .where(component: current_component)
         current_user&.admin? ? collection : collection.published
       end
 
