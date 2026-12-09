@@ -7,6 +7,7 @@ module Decidim
   module Core
     describe UserEntityInputFilter, type: :graphql do
       include_context "with a graphql class type"
+
       let(:type_class) { Decidim::Api::QueryType }
 
       let!(:current_user) { nil }

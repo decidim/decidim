@@ -25,6 +25,7 @@ export default class Document {
     } catch {
       console.error("Error parsing collaborativeTextsI18n", this.doc.dataset.collaborativeTextsI18n);
     }
+    this.renderFormat = Number.parseInt(this.doc.dataset.collaborativeTextsRenderFormat, 10);
     this.csrfToken = document.querySelector("meta[name=csrf-token]") && document.querySelector('meta[name="csrf-token"]').getAttribute("content");
     this.alertWrapper = window.document.querySelector(".collaborative-texts-alert");
     this.alertDiv = this.alertWrapper.querySelector("div");
@@ -125,8 +126,15 @@ export default class Document {
 
   _sanitizeNodes(nodes) {
     return [...nodes].filter((node) => node).map((node) => (node.nodeType === Node.TEXT_NODE
-      ? node.textContent
+      ? this._escapeText(node.textContent)
       : node.outerHTML));
+  }
+
+  // Text nodes are stored as HTML, so escape them to keep their content literal
+  _escapeText(text) {
+    const wrapper = window.document.createElement("div");
+    wrapper.textContent = text;
+    return wrapper.innerHTML;
   }
 
   _onSuggest(event) {
@@ -143,7 +151,8 @@ export default class Document {
         firstNode: event.detail.firstNode.id.replace(/^ct-node-/, ""),
         lastNode: event.detail.lastNode.id.replace(/^ct-node-/, ""),
         original: original,
-        replace: replace
+        replace: replace,
+        render_format: this.renderFormat // eslint-disable-line camelcase
       })
     }).
       then(async (response) => {

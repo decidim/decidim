@@ -11,6 +11,7 @@ shared_examples "manage posts" do |audit_check: true|
       end
     end
   end
+
   let(:attributes) { attributes_for(:post) }
 
   it "updates a post", versioning: true do

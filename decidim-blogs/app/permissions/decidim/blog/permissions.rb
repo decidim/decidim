@@ -74,17 +74,19 @@ module Decidim
           current_component&.participatory_space&.can_participate?(user)
       end
 
+      # Collects the organization admins and the users with the admin role in the
+      # participatory space. Users are eager loaded because permissions are
+      # checked for every post in a collection, which would otherwise query them
+      # once per user role.
       def space_admins
         participatory_space = current_component&.participatory_space
 
         return [] unless participatory_space
 
         @space_admins ||= begin
-          space_admins = if participatory_space.respond_to?(:user_roles)
-                           participatory_space.user_roles(:admin)&.collect(&:user)
-                         else
-                           []
-                         end
+          roles = participatory_space.respond_to?(:user_roles) ? participatory_space.user_roles(:admin) : []
+          roles = roles.includes(:user) if roles.respond_to?(:includes)
+          space_admins = roles.to_a.collect(&:user)
           global_admins = current_component.organization.admins
           (global_admins + space_admins).uniq
         end

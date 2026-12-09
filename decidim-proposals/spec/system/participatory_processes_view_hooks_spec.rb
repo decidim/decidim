@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Proposals in process home" do
   include_context "with a component"
+
   let(:manifest_name) { "proposals" }
   let(:proposals_count) { 2 }
   let(:highlighted_proposals) { proposals_count * 2 }

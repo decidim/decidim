@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Homepage" do
   include_context "with a component"
+
   let(:manifest_name) { "proposals" }
 
   let!(:meetings) { create_list(:proposal, 3, :published, component:, users: [component.organization]) }

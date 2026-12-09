@@ -127,7 +127,15 @@ What to check when upgrading: if `DECIDIM_SYSTEM_ACCESSLIST_IPS` is set in produ
 
 You can read more about this change on PR [#17933](https://github.com/decidim/decidim/pull/17933).
 
-### 2.7. Meeting embed domains are no longer added automatically to the CSP
+### 2.7. Collaborative texts no longer render media or embedded content
+
+Collaborative text documents and suggestion previews are now sanitized with `Decidim::UserInputScrubber`. As a consequence, collaborative texts only support text formatting: images, videos, audio and embedded content (including iframes) are no longer rendered in document bodies or in suggestion previews.
+
+Suggestions store the identifiers of the first-level document nodes they affect. Because media elements are no longer rendered, the nodes that follow a top-level media element can be renumbered. Existing pending suggestions on documents that contain images, videos, audio or embedded content may therefore no longer match the document. Decidim now records the render format of each suggestion in a new nullable `render_format` column. Suggestions created before this change have no recorded format: they are only considered applicable when the first-level structure of their document did not change. Suggestions on documents whose first-level structure changed are marked as not applicable even when their text still matches the rendered document, because their stored identifiers may point to a different node with identical text. Suggestions whose replacement contains only unsupported content are also marked as not applicable. This breakage is an accepted trade-off of the security hardening. After upgrading, implementers should review the pending suggestions of the affected collaborative text documents and ask participants to recreate the ones that are no longer applicable. New suggestions created after the upgrade, and suggestions on documents without top-level media elements, are not affected. Suggestions submitted from a page rendered with an older format are rejected, and the participant is asked to reload the page.
+
+You can read more about this change on PR [#18225](https://github.com/decidim/decidim/pull/18225).
+
+### 2.8. Meeting embed domains are no longer added automatically to the CSP
 
 Meeting and live event pages no longer append the meeting embed URL to the `frame-src` directive of the Content Security Policy at request time. The meetings engine also no longer adds `player.twitch.tv` and `meet.jit.si` to the global `Decidim.content_security_policies_extra` configuration at boot. Both hosts are now part of the default `frame-src` directive, together with `'self'`, `www.youtube-nocookie.com` and `player.vimeo.com`.
 
@@ -138,6 +146,40 @@ For other services, or for URLs that Decidim does not rewrite (for example `http
 The default hosts are appended before the organization settings, so the System panel can add sources but cannot remove the defaults.
 
 You can read more about this change on PR [#18199](https://github.com/decidim/decidim/pull/18199).
+
+### 2.8. Sessions are stored to database
+
+As of this release, the user sessions are stored in the database, for improved security.
+
+Existing sessions end after the upgrade, so all signed-in participants and admins must log in again. This only applies to applications that adopt the default store: if your application already configured its own session store, it keeps it (see the note below) and its existing sessions are not affected.
+
+There is a new cron job that you need to set, in order to clean obsolete values.
+
+```console
+rake db:sessions:trim
+```
+
+Additionally, you can set `SESSION_DAYS_TRIM_THRESHOLD` to purge expired sessions (e.g., when a user closes the browser without logging out).
+The task selects the sessions by the time since their last update, not by their expiry time, so an expired session can remain in the database for longer than the configured threshold.
+The task uses 30 days when this variable is not set, so the cron example below sets it to 3 days. This setting is independent of `DECIDIM_EXPIRE_SESSION_AFTER`, but it should typically be greater than the session expiry to avoid removing still-valid sessions.
+
+If your application already configures a session store, Decidim keeps that configuration. For `cookie_store`, the database session cleanup and revocation do not apply; review your custom configuration and remove it if you want to adopt the new default.
+
+You can read more about this change on PR [#17611](https://github.com/decidim/decidim/pull/17611).
+
+### 2.9. [[TITLE OF THE ACTION]]
+
+You can read more about this change on PR [#XXXX](https://github.com/decidim/decidim/pull/XXXX).
+
+### 2.7. Proposal states renamed to proposal statuses
+
+Proposals now use "status"/"statuses" instead of "state"/"states".
+
+The migration renames the `decidim_proposals_proposal_states` table and the proposal `decidim_proposals_proposal_state_id`/`state_published_at` columns to status equivalents, and updates PaperTrail/action logs. Update custom code from `ProposalState`/`proposal_state`/`assign_state` to `ProposalStatus`/`proposal_status`/`assign_status`. In GraphQL, proposal `state` and `proposalState` become `status` and `proposalStatus`; amendment `state` is unchanged.
+
+Existing proposal answer templates are migrated automatically by the `RenameProposalAnswerTemplateFieldValues` migration.
+
+You can read more about this change on PR [#17995](https://github.com/decidim/decidim/pull/17995).
 
 ### 2.8. [[TITLE OF THE ACTION]]
 
@@ -163,7 +205,16 @@ You can read more about this change on PR [#XXXX](https://github.com/decidim/dec
 Implementers need to configure these changes it in your scheduler task system in the production server. We give the examples
 with `crontab`, although alternatively you could use `whenever` gem or the scheduled jobs of your hosting provider.
 
-### 4.1. Remove unattached blobs
+### 4.1. Remove obsolete sessions
+
+```bash
+# Remove obsolete sessions
+0 3 * * * cd /home/user/decidim_application && RAILS_ENV=production SESSION_DAYS_TRIM_THRESHOLD=3 bundle exec rake db:sessions:trim
+```
+
+You can read more about this change on PR [#17611](https://github.com/decidim/decidim/pull/17611).
+
+### 4.2. Remove unattached blobs
 
 Back in [#11851](https://github.com/decidim/decidim/pull/11851) we have added as a migration step a rake task aimed to clean up the unattached blobs (`decidim:upgrade:attachments_cleanup`)
 We add this as a permanent cron task, so that we can handle better the failed downloads or abandoned file uploads.
@@ -177,7 +228,7 @@ By default, the task deletes unattached blobs older than 60 minutes. This window
 
 You can read more about this change on PR [#17790](https://github.com/decidim/decidim/pull/17790).
 
-### 4.2. [[TITLE OF THE TASK]]
+### 4.3. [[TITLE OF THE TASK]]
 
 ```bash
 4 0 * * * cd /home/user/decidim_application && RAILS_ENV=production bundle exec rails decidim:TASK
