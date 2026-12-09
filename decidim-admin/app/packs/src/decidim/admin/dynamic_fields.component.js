@@ -214,7 +214,7 @@ class DynamicFieldsComponent {
     // are the dynamic field list child items.
     const $wrapper = $(this.wrapperSelector);
     const $container = $wrapper.find(this.containerSelector);
-    $container.append($container.find("script, template"));
+    $container.append($container.children("script, template"));
 
     $(this.fieldSelector).each((idx, el) => {
       $(el).template(this.placeholderId, this._getUID());

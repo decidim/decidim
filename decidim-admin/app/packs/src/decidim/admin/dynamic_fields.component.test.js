@@ -99,6 +99,39 @@ describe("DynamicFieldsComponent", () => {
       const children = Array.from(document.querySelector(".dyn-list").children);
       expect(children.map((child) => child.classList.contains("dyn-field"))).toEqual([true, true, false]);
     });
+
+    it("leaves the template of a nested wrapper inside its field", () => {
+      document.body.innerHTML = `
+        <div class="dyn-wrapper">
+          <div class="dyn-list">
+            <div class="dyn-field">
+              <div class="sub-wrapper">
+                <div class="sub-list"></div>
+                <button class="sub-add">Add</button>
+                ${open} class="decidim-template">
+                  <div class="sub-field"><input name="foo[1][sub][SUB]"></div>
+                ${close}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      createDynamicFields(options);
+      createDynamicFields({
+        placeholderId: "SUB",
+        wrapperSelector: ".sub-wrapper",
+        containerSelector: ".sub-list",
+        fieldSelector: ".sub-field",
+        addFieldButtonSelector: ".sub-add",
+        removeFieldButtonSelector: ".sub-rm"
+      });
+      document.querySelector(".sub-add").click();
+
+      const inputs = document.querySelectorAll(".sub-list .sub-field input");
+      expect(inputs).toHaveLength(1);
+      expect(inputs[0].name).toMatch(/^foo\[1\]\[sub\]\[\d+\]$/);
+    });
   });
 
   it("adds a field from a `<template>` without the class", () => {
