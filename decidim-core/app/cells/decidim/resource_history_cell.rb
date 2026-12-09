@@ -47,7 +47,11 @@ module Decidim
         title = decidim_sanitize_translated(resource.title)
         url = resource_locator(resource).path
         link = link_to(title, url, class: "underline decoration-current text-secondary font-semibold")
-        date = resource.respond_to?(:published_at) ? resource.published_at : resource.updated_at
+        # Resources that have never been published (such as an unpublished meeting)
+        # do not have a `published_at`, so the date falls back to the creation date;
+        # without a date the history items cannot be sorted.
+        date = resource.try(:published_at) || resource.try(:created_at) || resource.try(:updated_at)
+        next if date.nil?
 
         @history_items << {
           id: "#{options[:link_name]}_#{resource.id}",

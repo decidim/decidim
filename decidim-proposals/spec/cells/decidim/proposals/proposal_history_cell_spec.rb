@@ -63,6 +63,23 @@ module Decidim::Proposals
           expect(html).to have_text("It was discussed in this meeting:")
         end
       end
+
+      context "when a proposal has been linked in an unpublished meeting" do
+        let(:meeting_component) do
+          create(:component, manifest_name: :meetings, participatory_space: proposal.component.participatory_space)
+        end
+        let(:meeting) { create(:meeting, component: meeting_component) }
+
+        before do
+          meeting.link_resources([proposal], "proposals_from_meeting")
+        end
+
+        it "shows related meetings with the meeting creation date, as it has never been published" do
+          html = cell("decidim/proposals/proposal_history", proposal).call
+          expect(html).to have_text("It was discussed in this meeting:")
+          expect(html).to have_text(meeting.created_at.strftime("%d/%m/%Y %H:%M"))
+        end
+      end
     end
   end
 end

@@ -44,6 +44,37 @@ module Decidim
           end
         end
 
+        context "when the coauthor is a meeting in a private participatory space" do
+          let(:private_assembly) { create(:assembly, :restricted, organization:) }
+          let(:meetings_component) { create(:component, manifest_name: :meetings, participatory_space: private_assembly) }
+          let(:meeting) { create(:meeting, component: meetings_component) }
+
+          before do
+            proposal.coauthorships.destroy_all
+            proposal.add_coauthor(meeting)
+          end
+
+          it "returns the meeting, as the proposal is only seen by the users able to access the space" do
+            expect(proposal.identities).to eq([meeting])
+          end
+        end
+
+        context "when the coauthor is a meeting in an unpublished component" do
+          let(:meetings_component) { create(:component, manifest_name: :meetings, participatory_space: component.participatory_space, published_at: nil) }
+          let(:meeting) { create(:meeting, component: meetings_component) }
+
+          before do
+            proposal.coauthorships.destroy_all
+            proposal.add_coauthor(meeting)
+          end
+
+          it "does not expose the meeting from an unpublished component as the identity" do
+            identity = proposal.identities.first
+            expect(identity).to be_a(Decidim::User)
+            expect(identity.id).to eq(0)
+          end
+        end
+
         context "when the coauthor is a private meeting" do
           let(:meeting) { create(:meeting, component: meetings_component, private_meeting: true, transparent: false) }
 

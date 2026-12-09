@@ -34,6 +34,9 @@ module Decidim
 
     def profile_url
       return decidim.root_url unless visible?
+      # Authors anonymised with a dummy user (`Decidim::Authorable`) have no profile
+      # to link to.
+      return "" if __getobj__.nickname.blank?
 
       decidim.profile_url(__getobj__.nickname)
     end
@@ -55,6 +58,9 @@ module Decidim
 
     def profile_path
       return decidim.root_path unless visible?
+      # Authors anonymised with a dummy user (`Decidim::Authorable`) have no profile
+      # to link to.
+      return "" if __getobj__.nickname.blank?
 
       decidim.profile_path(__getobj__.nickname)
     end
