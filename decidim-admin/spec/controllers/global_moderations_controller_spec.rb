@@ -31,6 +31,22 @@ module Decidim
             expect(loaded_moderation.association(:reports)).to be_loaded
           end
         end
+
+        context "when the reportable is a comment" do
+          let!(:comment) { create(:comment, commentable: reportable, author: current_user) }
+          let!(:comment_moderation) { create(:moderation, reportable: comment, report_count: 1, hidden_at: Time.current) }
+
+          it "preloads the root_commentable used to link to the reported comment" do
+            get :index, params: { hidden: true }
+
+            loaded_comment = controller.helpers.moderations.map(&:reportable).find do |reportable|
+              reportable.is_a?(Decidim::Comments::Comment)
+            end
+
+            expect(loaded_comment).to eq(comment)
+            expect(loaded_comment.association(:root_commentable)).to be_loaded
+          end
+        end
       end
 
       describe "unhide" do

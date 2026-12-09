@@ -20,6 +20,20 @@ module Decidim
             collection.includes(:reportable, :reports)
           end
 
+          # Private: the associations behind `reportable` that the index view needs on top
+          #          of the ones eagerly loaded by `base_query`. `reportable` is polymorphic,
+          #          so Rails cannot eager load `root_commentable` together with it, and the
+          #          link to a reported comment goes through it. Grouping the loaded
+          #          reportables by type keeps the loading to one query per type instead of
+          #          one per moderation.
+          def preload_reportable_root_commentables(records)
+            records.map(&:reportable).compact.group_by(&:class).each do |klass, reportables|
+              next unless klass.respond_to?(:reflect_on_association) && klass.reflect_on_association(:root_commentable)
+
+              ActiveRecord::Associations::Preloader.new(records: reportables, associations: :root_commentable).call
+            end
+          end
+
           def filters
             [
               :reportable_type_string_eq
