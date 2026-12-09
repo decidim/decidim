@@ -1,5 +1,5 @@
 /* eslint-disable prefer-reflect */
-/* eslint max-lines: ["error", 310] */
+/* eslint max-lines: ["error", 328] */
 /* global global, jest, process */
 
 import Document from "src/decidim/collaborative_texts/document";
@@ -296,6 +296,24 @@ describe("SuggestionsList", () => {
     expect(button.classList.contains("is-vote-selected")).toBe(true);
     expect(button.getAttribute("aria-pressed")).toBe("true");
     expect(global.fetch).toHaveBeenCalledWith(suggestion.votesUrl, expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ weight: 1 })
+    }));
+  });
+
+  it("votes a suggestion that is not applicable", async () => {
+    global.fetch.mockImplementationOnce(() => Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({ upVotesCount: 1, downVotesCount: 0, voteWeight: 1 })
+    }));
+
+    const notApplicable = new Suggestion(suggestionsList, { ...fetchResult[0], applicable: false, error: "Document changed" });
+    const button = notApplicable.item.querySelector(".js-collaborative-texts-vote-up");
+    button.click();
+    await new Promise(process.nextTick);
+
+    expect(button.querySelector(".js-collaborative-texts-vote-up-count").textContent).toBe("1");
+    expect(global.fetch).toHaveBeenCalledWith(notApplicable.votesUrl, expect.objectContaining({
       method: "POST",
       body: JSON.stringify({ weight: 1 })
     }));

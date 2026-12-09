@@ -40,6 +40,7 @@ export default class Suggestion {
     if (this.valid) {
       this._createBoxWrapper();
       this._createBoxItem();
+      this._bindVoteEvents();
       if (this.applicable) {
         this._bindEvents();
       }
@@ -266,6 +267,9 @@ export default class Suggestion {
     this.item.addEventListener("mouseleave", this.blur.bind(this));
     this.item.querySelector(".button-apply").addEventListener("click", this.apply.bind(this));
     this.item.querySelector(".button-restore").addEventListener("click", this.restore.bind(this));
+  }
+
+  _bindVoteEvents() {
     if (!this.voteUpButton || !this.voteDownButton) {
       return;
     }
