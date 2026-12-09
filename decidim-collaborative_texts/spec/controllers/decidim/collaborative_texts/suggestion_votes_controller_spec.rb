@@ -103,6 +103,19 @@ module Decidim
             end.to raise_error(ActiveRecord::RecordNotFound)
           end
         end
+
+        context "when the document is not published" do
+          let(:unpublished_document) { create(:collaborative_text_document, component:, body: "<p>Body</p>") }
+          let(:unpublished_suggestion) { create(:collaborative_text_suggestion, document_version: unpublished_document.current_version) }
+
+          it "does not create a vote" do
+            expect do
+              post(:create, params: params.merge(document_id: unpublished_document.id, suggestion_id: unpublished_suggestion.id))
+            end.to raise_error(ActiveRecord::RecordNotFound)
+
+            expect(unpublished_suggestion.reload).not_to be_up_voted_by(user)
+          end
+        end
       end
     end
   end
