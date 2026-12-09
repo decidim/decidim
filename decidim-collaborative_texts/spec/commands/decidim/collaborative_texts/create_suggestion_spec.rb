@@ -25,6 +25,7 @@ module Decidim
           author: user,
           document_version:,
           changeset:,
+          render_format: RenderedBody::FORMAT,
           document:,
           current_user: user,
           current_organization: organization
@@ -48,6 +49,7 @@ module Decidim
           expect(suggestion.document_version).to eq document_version
           expect(suggestion.changeset).to eq changeset
           expect(suggestion.author).to eq user
+          expect(suggestion.render_format).to eq RenderedBody::FORMAT
         end
 
         it "traces the action", versioning: true do
@@ -59,7 +61,8 @@ module Decidim
               {
                 author: user,
                 changeset:,
-                document_version:
+                document_version:,
+                render_format: RenderedBody::FORMAT
               },
               hash_including(extra: hash_including(:participatory_space, :resource))
             )
@@ -67,6 +70,51 @@ module Decidim
 
           subject.call
         end
+      end
+
+      context "when the document belongs to the organization the user is acting in" do
+        it "locks the document through the current component and the version through the document" do
+          queries = capture_queries { subject.call }
+
+          document_lock = queries.find { |sql| sql.include?("FOR UPDATE") && sql.include?("decidim_collaborative_texts_documents") }
+          version_lock = queries.find { |sql| sql.include?("FOR UPDATE") && sql.include?("decidim_collaborative_texts_versions") }
+
+          expect(document_lock).to include("decidim_component_id")
+          expect(version_lock).to include("document_id")
+        end
+      end
+
+      context "when the document belongs to another organization" do
+        let(:other_organization) { create(:organization) }
+        let(:other_component) { create(:collaborative_text_component, organization: other_organization) }
+        let(:other_document) { create(:collaborative_text_document, :with_body, component: other_component) }
+
+        let(:form) do
+          double(
+            invalid?: false,
+            author: user,
+            document_version: other_document.current_version,
+            changeset:,
+            render_format: RenderedBody::FORMAT,
+            document: other_document,
+            current_user: user,
+            current_organization: organization,
+            current_component: document.component
+          )
+        end
+
+        it "does not lock a document from another organization" do
+          expect { subject.call }.to raise_error(ActiveRecord::RecordNotFound)
+        end
+      end
+
+      def capture_queries
+        queries = []
+        subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") { |_, _, _, _, data| queries << data[:sql] }
+        yield
+        queries
+      ensure
+        ActiveSupport::Notifications.unsubscribe(subscriber)
       end
     end
   end

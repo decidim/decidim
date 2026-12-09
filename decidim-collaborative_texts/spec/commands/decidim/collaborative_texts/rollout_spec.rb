@@ -38,6 +38,41 @@ module Decidim
         end
       end
 
+      context "when an accepted suggestion is not applicable" do
+        let(:non_applicable_suggestion) do
+          create(
+            :collaborative_text_suggestion,
+            :pending,
+            document_version:,
+            changeset: {
+              "original" => ["Original"],
+              "replace" => ["x" * (Suggestion::MAX_CHANGESET_BYTES + 1)]
+            }
+          )
+        end
+        let(:form) do
+          RolloutForm.from_params(
+            body:,
+            draft: false,
+            accepted: [non_applicable_suggestion.id],
+            pending: [pending_suggestion.id]
+          ).with_context(
+            document:,
+            current_user: user,
+            current_organization: organization,
+            current_component: document.component
+          )
+        end
+
+        it "does not create a version or accept the suggestion" do
+          expect { subject.call }.to broadcast(:invalid)
+
+          expect(document.document_versions.count).to eq(1)
+          expect(non_applicable_suggestion.reload).to be_pending
+          expect(document.authors).not_to include(non_applicable_suggestion.author)
+        end
+      end
+
       shared_examples "a valid form" do
         it "is valid" do
           expect { subject.call }.to broadcast(:ok)
@@ -94,6 +129,121 @@ module Decidim
             expect(accepted_suggestion.reload.document_version).to eq(pending_suggestion.reload.document_version)
             expect(accepted_suggestion.document_version).to eq(document.document_versions.first)
           end
+
+          it "does not change the suggestions counters" do
+            subject.call
+
+            expect(document.document_versions.first.reload.suggestions_count).to eq(2)
+            expect(document.document_versions.last.reload.suggestions_count).to eq(0)
+          end
+        end
+
+        context "with concurrent calls" do
+          include_context "with concurrency"
+
+          let(:changeset) do
+            {
+              "firstNode" => "1",
+              "lastNode" => "2",
+              "original" => ["Original line"],
+              "replace" => ["Replacement line"]
+            }
+          end
+
+          let(:suggestion_form) do
+            double(
+              invalid?: false,
+              author: user,
+              document_version: document.current_version,
+              changeset:,
+              render_format: RenderedBody::FORMAT,
+              document:,
+              current_user: user,
+              current_organization: organization,
+              current_component: document.component
+            )
+          end
+
+          it "does not deadlock when a suggestion is created while pending suggestions are moved" do
+            errors = []
+            gate = Queue.new
+            threads = Array.new(4) do |index|
+              Thread.new do
+                gate.pop
+                if index.zero?
+                  subject.call
+                else
+                  CreateSuggestion.new(suggestion_form).call
+                end
+              rescue ActiveRecord::Deadlocked => e
+                errors << e
+              end
+            end
+            4.times { gate << true }
+            threads.each(&:join)
+
+            expect(errors).to be_empty
+          end
+        end
+      end
+
+      context "when moving pending legacy suggestions" do
+        let!(:document) { create(:collaborative_text_document, :with_body, body: source_body) }
+        let(:source_body) { "<p>Target paragraph</p><p>Other paragraph</p>" }
+        let(:body) { rollout_body }
+        let(:rollout_body) { source_body }
+        let(:changeset) do
+          {
+            "firstNode" => "1",
+            "lastNode" => "1",
+            "original" => ["<p>Target paragraph</p>"],
+            "replace" => ["<p>Replacement paragraph</p>"]
+          }
+        end
+        let!(:pending_suggestion) do
+          create(:collaborative_text_suggestion, :pending, document_version:, changeset:)
+        end
+
+        it "stamps the current render format" do
+          expect { subject.call }.to broadcast(:ok)
+
+          expect(pending_suggestion.reload.render_format).to eq(RenderedBody::FORMAT)
+          expect(pending_suggestion.presenter.safe_json[:applicable]).to be(true)
+        end
+
+        context "when the source version has a first-level media element" do
+          let(:source_body) { "<img src=\"x\"><p>Same</p><p>Same</p>" }
+          let(:rollout_body) { "<p>Same</p><p>Same</p>" }
+          let(:changeset) do
+            {
+              "firstNode" => "2",
+              "lastNode" => "2",
+              "original" => ["<p>Same</p>"],
+              "replace" => ["<p>Replacement paragraph</p>"]
+            }
+          end
+
+          it "freezes the suggestion as unverifiable and keeps it non-applicable" do
+            expect { subject.call }.to broadcast(:ok)
+
+            expect(pending_suggestion.reload.render_format).to eq(RenderedBody::UNVERIFIABLE_FORMAT)
+
+            json = pending_suggestion.presenter.safe_json
+            expect(json[:applicable]).to be(false)
+            expect(json[:error]).to eq(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
+          end
+        end
+      end
+
+      context "when the document belongs to the organization the user is acting in" do
+        it "locks the document through the current component and the versions through the document" do
+          queries = capture_queries { subject.call }
+
+          document_lock = queries.find { |sql| sql.include?("FOR UPDATE") && sql.include?("decidim_collaborative_texts_documents") }
+          version_lock = queries.find { |sql| sql.include?("FOR UPDATE") && sql.include?("decidim_collaborative_texts_versions") }
+
+          expect(document_lock).to include("decidim_component_id")
+          expect(version_lock).to include("document_id")
         end
       end
     end
