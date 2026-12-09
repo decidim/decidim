@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "User votes suggestions" do
   include_context "with a component"
+
   let(:manifest_name) { "collaborative_texts" }
   let!(:component) do
     create(:collaborative_text_component,
