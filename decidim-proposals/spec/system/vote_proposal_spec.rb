@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Vote Proposal", slow: true do
   include_context "with a component"
+
   let(:manifest_name) { "proposals" }
 
   let!(:proposals) { create_list(:proposal, 3, component:) }
@@ -98,8 +99,8 @@ describe "Vote Proposal", slow: true do
       shared_examples "displaying the vote button correctly" do |likes_enabled:, likes_blocked:|
         before do
           component.update!(
-            step_settings: {
-              component.participatory_space.active_step.id => {
+            phase_settings: {
+              component.participatory_space.active_phase.id => {
                 votes_enabled: true,
                 likes_blocked:,
                 likes_enabled:
@@ -1228,7 +1229,7 @@ describe "Vote Proposal", slow: true do
       it "cannot be voted" do
         visit_component
 
-        within "#panel-dropdown-menu-state" do
+        within "#panel-dropdown-menu-status" do
           check "All"
           uncheck "All"
           check "Rejected"

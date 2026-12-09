@@ -45,6 +45,7 @@ describe "Social shares" do
   end
 
   it_behaves_like "a social share meta tag", "city2.jpeg"
+
   context "when no hero_image" do
     let(:hero_image) { nil }
 

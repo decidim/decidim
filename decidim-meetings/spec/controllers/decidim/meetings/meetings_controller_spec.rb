@@ -98,6 +98,90 @@ describe Decidim::Meetings::MeetingsController do
   end
 
   describe "#show" do
+    context "when the meeting is online and its host is an embeddable service" do
+      let(:meeting) do
+        create(
+          :meeting,
+          :published,
+          :online,
+          component: meeting_component,
+          online_meeting_url: "https://stream.example.org/meeting"
+        )
+      end
+      let(:frame_src) { response.headers["Content-Security-Policy"][/frame-src [^;]+/] }
+
+      before do
+        allow(Decidim::Meetings).to receive(:embeddable_services).and_return(["stream.example.org"])
+      end
+
+      it "does not add the embeddable service host to the frame-src directive" do
+        get :show, params: { id: meeting.id }
+
+        expect(frame_src).not_to include("stream.example.org")
+      end
+
+      context "when the host is allowed in the organization's content security policy" do
+        before do
+          organization.update!(
+            content_security_policy: organization.content_security_policy.merge(
+              "frame-src" => "#{organization.content_security_policy["frame-src"]} https://stream.example.org"
+            )
+          )
+        end
+
+        it "keeps the host in the frame-src directive" do
+          get :show, params: { id: meeting.id }
+
+          expect(frame_src).to include("https://stream.example.org")
+        end
+      end
+    end
+
+    context "when the meeting uses the default embeddable services" do
+      let(:meeting) do
+        create(
+          :meeting,
+          :published,
+          :online,
+          component: meeting_component,
+          online_meeting_url:
+        )
+      end
+      let(:online_meeting_url) { "https://meet.jit.si/decidim-meeting" }
+      let(:frame_src) { response.headers["Content-Security-Policy"][/frame-src [^;]+/] }
+
+      context "with a YouTube watch URL" do
+        let(:online_meeting_url) { "https://www.youtube.com/watch?v=aiyHi9MzW30" }
+
+        it "does not add the transformed YouTube embed URL to the frame-src directive" do
+          get :show, params: { id: meeting.id }
+
+          expect(frame_src).not_to include("https://www.youtube-nocookie.com/embed/aiyHi9MzW30")
+        end
+      end
+
+      context "with a YouTube embed URL" do
+        let(:online_meeting_url) { "https://www.youtube.com/embed/aiyHi9MzW30" }
+
+        it "does not add the YouTube embed host to the frame-src directive" do
+          get :show, params: { id: meeting.id }
+
+          expect(frame_src).not_to include("www.youtube.com")
+        end
+      end
+
+      it "keeps the default frame-src hosts allowed" do
+        get :show, params: { id: meeting.id }
+
+        expect(frame_src).to include(
+          "www.youtube-nocookie.com",
+          "player.vimeo.com",
+          "player.twitch.tv",
+          "meet.jit.si"
+        )
+      end
+    end
+
     context "when user is not logged in" do
       it "can access non private meetings" do
         get :show, params: { id: meeting.id }
@@ -141,6 +225,17 @@ describe Decidim::Meetings::MeetingsController do
             current_space_name: decidim_escape_translated(participatory_process.title)
           )
         )
+      end
+
+      it "rejects participatory spaces from another organization" do
+        other_organization = create(:organization)
+        other_process = create(:participatory_process, organization: other_organization)
+
+        get :show, params: { id: meeting.id, previous_space: "Decidim::ParticipatoryProcess##{other_process.id}" }
+
+        expect(subject).to render_template(:show)
+        expect(flash[:alert]).to be_blank
+        expect(flash[:notice]).to be_blank
       end
 
       it "rejects non-participatory space class names" do

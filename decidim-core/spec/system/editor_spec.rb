@@ -1274,67 +1274,77 @@ describe "Editor" do
 
       before do
         wait_for_image_resizer
-
-        page.execute_script("document.querySelector('#{prosemirror_selector}').focus()")
-        expect(page).to have_css("#{prosemirror_selector}.ProseMirror-focused", visible: :all)
-        expect(page).to have_css(".ProseMirror-selectednode .editor-content-image", visible: :all)
+        select_image_node
       end
 
       shared_examples "resize controls" do |mode|
         context "with right side controls" do
           it "allows resizing the image" do
-            drag("[data-image-resizer-control='top-right']", mode:, direction: "left", amount: 100)
-            expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
+            resize_image("top-right", mode:, direction: "left", amount: 100) do
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
+            end
 
-            drag("[data-image-resizer-control='bottom-right']", mode:, direction: "right", amount: 50)
-            expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 50}"></div>))
+            resize_image("bottom-right", mode:, direction: "right", amount: 50) do
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 50}"></div>))
+            end
           end
 
           it "removes the width attribute when resizing back to original width or above it" do
-            drag("[data-image-resizer-control='top-right']", mode:, direction: "left", amount: 100)
-            expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
+            resize_image("top-right", mode:, direction: "left", amount: 100) do
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
+            end
 
-            drag("[data-image-resizer-control='bottom-right']", mode:, direction: "right", amount: 100)
-            expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test"></div>))
+            resize_image("bottom-right", mode:, direction: "right", amount: 100) do
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test"></div>))
+            end
 
-            drag("[data-image-resizer-control='top-right']", mode:, direction: "left", amount: 100)
-            expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
+            resize_image("top-right", mode:, direction: "left", amount: 100) do
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
+            end
 
-            drag("[data-image-resizer-control='bottom-right']", mode:, direction: "right", amount: 500)
-            expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test"></div>))
+            resize_image("bottom-right", mode:, direction: "right", amount: 500) do
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test"></div>))
+            end
           end
 
           it "shows and updates image sizes" do
             expect(page).to have_css("[data-image-resizer-dimension-value='#{width}']", visible: :all)
             expect(page).to have_css("[data-image-resizer-dimension-value='#{height}']", visible: :all)
 
-            drag("[data-image-resizer-control='top-right']", mode:, direction: "left", amount: 100)
-            expect(page).to have_css("[data-image-resizer-dimension-value='#{width - 100}']", visible: :all)
-            expect(page).to have_css("[data-image-resizer-dimension-value='#{height - 67}']", visible: :all)
+            resize_image("top-right", mode:, direction: "left", amount: 100) do
+              expect(page).to have_css("[data-image-resizer-dimension-value='#{width - 100}']", visible: :all)
+              expect(page).to have_css("[data-image-resizer-dimension-value='#{height - 67}']", visible: :all)
+            end
           end
         end
 
         context "with left side controls" do
           it "allows resizing the image" do
-            drag("[data-image-resizer-control='bottom-left']", mode:, direction: "right", amount: 100)
-            expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
+            resize_image("bottom-left", mode:, direction: "right", amount: 100) do
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
+            end
 
-            drag("[data-image-resizer-control='top-left']", mode:, direction: "left", amount: 50)
-            expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 50}"></div>))
+            resize_image("top-left", mode:, direction: "left", amount: 50) do
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 50}"></div>))
+            end
           end
 
           it "removes the width attribute when resizing back to original width or above it" do
-            drag("[data-image-resizer-control='bottom-left']", mode:, direction: "right", amount: 100)
-            expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
+            resize_image("bottom-left", mode:, direction: "right", amount: 100) do
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
+            end
 
-            drag("[data-image-resizer-control='top-left']", mode:, direction: "left", amount: 100)
-            expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test"></div>))
+            resize_image("top-left", mode:, direction: "left", amount: 100) do
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test"></div>))
+            end
 
-            drag("[data-image-resizer-control='bottom-left']", mode:, direction: "right", amount: 100)
-            expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
+            resize_image("bottom-left", mode:, direction: "right", amount: 100) do
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test" width="#{width - 100}"></div>))
+            end
 
-            drag("[data-image-resizer-control='top-left']", mode:, direction: "left", amount: 500)
-            expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test"></div>))
+            resize_image("top-left", mode:, direction: "left", amount: 500) do
+              expect_value(%(<div class="editor-content-image" data-image=""><img src="#{image_src}" alt="Test"></div>))
+            end
           end
         end
       end
@@ -1616,9 +1626,125 @@ describe "Editor" do
   # before the natural dimensions are known, and the pending node view
   # initialization updates may reset the width set by the drag.
   def wait_for_image_resizer
+    wait_for_editor_initialization
+
+    page.document.synchronize do
+      ready = page.evaluate_async_script(<<~JS, prosemirror_selector)
+        const done = arguments[arguments.length - 1];
+        const editor = document.querySelector(arguments[0])?.editor;
+
+        if (!editor?.isInitialized) {
+          return done(false);
+        }
+
+        const img = editor.view.dom.querySelector(".editor-content-image img");
+        if (!img || !img.complete || img.naturalWidth === 0) {
+          return done(false);
+        }
+
+        const resizer = img.closest("[data-image-resizer]");
+        if (!resizer) {
+          return done(false);
+        }
+
+        // Make sure the node view is not going to be re-rendered while the
+        // frame is drawn, i.e. no node update is still queued.
+        const snapshot = () => resizer.outerHTML;
+        const before = snapshot();
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => done(before === snapshot()));
+        });
+      JS
+
+      raise Capybara::ExpectationNotMet, "The image resizer is not ready yet" unless ready
+    end
+
+    # The pending node view initialization updates first apply a temporary
+    # width and then restore the original attributes, so both need to run
+    # before the dimensions and the width attribute are stable.
     expect(page).to have_css("[data-image-resizer-dimension-value='#{width}']", visible: :all)
     expect(page).to have_css("[data-image-resizer-dimension-value='#{height}']", visible: :all)
     expect(page).to have_no_css("#{prosemirror_selector} .editor-content-image img[width]", visible: :all)
+
+    wait_for_dom_settled
+  end
+
+  # Selects the image node again and makes sure the resize controls are
+  # available. The editor selection can be lost while its state is being
+  # updated, which hides the controls and makes the resize commands no-ops.
+  def select_image_node
+    page.execute_script(<<~JS, prosemirror_selector)
+      const editor = document.querySelector(arguments[0]).editor;
+      let imagePosition = null;
+
+      editor.state.doc.descendants((node, pos) => {
+        if (imagePosition === null && node.type.name === "image") {
+          imagePosition = pos;
+        }
+      });
+
+      if (imagePosition === null) {
+        throw new Error("Cannot select the image node because it is not in the document");
+      }
+
+      editor.chain().focus().setNodeSelection(imagePosition).run();
+    JS
+
+    expect(page).to have_css("#{prosemirror_selector}.ProseMirror-focused", visible: :all)
+    expect(page).to have_css("#{prosemirror_selector} .ProseMirror-selectednode .editor-content-image", visible: :all)
+    expect(page).to have_css("[data-image-resizer-control]", count: 4)
+  end
+
+  # Reads the width attribute of the image node from the editor state.
+  def image_width
+    page.execute_script(<<~JS, prosemirror_selector)
+      const editor = document.querySelector(arguments[0]).editor;
+      let width = null;
+      let found = false;
+
+      editor.state.doc.descendants((node) => {
+        if (!found && node.type.name === "image") {
+          found = true;
+          width = node.attrs.width;
+        }
+      });
+
+      if (!found) {
+        throw new Error("Cannot read the image width because the image is not in the document");
+      }
+
+      return width;
+    JS
+  end
+
+  # Restores the width attribute of the image node through the editor so that
+  # a retried drag starts from the same state as the first attempt.
+  def restore_image_width(width)
+    page.execute_script(<<~JS, prosemirror_selector, width)
+      const editor = document.querySelector(arguments[0]).editor;
+      editor.chain().focus().updateAttributes("image", { width: arguments[1] }).run();
+    JS
+
+    expect(image_width).to eq(width)
+  end
+
+  # Drags one of the image resize controls and retries it until the given
+  # expectation passes. Before every attempt, the image node is re-selected
+  # and its width is restored, so repeated drags cannot accumulate resizes.
+  def resize_image(control, mode:, direction:, amount:, &expectation)
+    starting_width = image_width
+
+    drag(
+      "[data-image-resizer-control='#{control}']",
+      mode:,
+      direction:,
+      amount:,
+      prepare: lambda {
+        select_image_node
+        restore_image_width(starting_width)
+      },
+      &expectation
+    )
   end
 
   def expect_value(html)

@@ -2,6 +2,7 @@
 
 RSpec.shared_examples "manage debates" do
   include_context "with taxonomy filters context"
+
   let(:participatory_space_manifests) { [participatory_process.manifest.name] }
   let(:taxonomies) { [taxonomy] }
   let!(:debate) { create(:debate, taxonomies:, component: current_component) }

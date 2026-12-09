@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Blogs Breadcrumb" do
   include_context "with a component"
+
   let(:manifest_name) { "blogs" }
   let!(:post) { create(:post, component:) }
 

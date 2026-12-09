@@ -6,6 +6,7 @@ describe "User adds suggestions" do
   include Decidim::FrontEndPointerTestHelpers
 
   include_context "with a component"
+
   let(:manifest_name) { "collaborative_texts" }
   let!(:component) do
     create(:collaborative_text_component,
@@ -17,7 +18,7 @@ describe "User adds suggestions" do
     it "shows an empty page with a message" do
       visit_component
 
-      expect(page).to have_text("There are no collaborative texts yet")
+      expect(page).to have_text("No collaborative texts match your search criteria.")
     end
   end
 
