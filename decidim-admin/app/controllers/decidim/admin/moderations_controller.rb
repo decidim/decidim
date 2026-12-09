@@ -110,7 +110,7 @@ module Decidim
       #          some criteria. The `filtered_collection` is provided by the
       #          `Filterable` concern.
       def moderations
-        @moderations ||= filtered_collection.tap { |records| preload_reportable_root_commentables(records) }
+        @moderations ||= filtered_collection.tap { |records| preload_reportables(records) }
       end
 
       def reportable

@@ -20,17 +20,23 @@ module Decidim
             collection.includes(:reportable, :reports)
           end
 
-          # Private: the associations behind `reportable` that the index view needs on top
-          #          of the ones eagerly loaded by `base_query`. `reportable` is polymorphic,
-          #          so Rails cannot eager load `root_commentable` together with it, and the
-          #          link to a reported comment goes through it. Grouping the loaded
-          #          reportables by type keeps the loading to one query per type instead of
-          #          one per moderation.
-          def preload_reportable_root_commentables(records)
+          # Private: the associations behind `reportable` that the index view needs on top of
+          #          the ones eagerly loaded by `base_query`. `reportable` is polymorphic, so
+          #          Rails cannot eager load the associations behind it together with it, and
+          #          the view uses them for every row: `moderation` to know whether the
+          #          reported content is hidden and, for comments, `root_commentable` (and its
+          #          own `moderation`) to build the link to the reported content. Grouping the
+          #          loaded reportables by type keeps the loading to one query per type instead
+          #          of one per moderation, as `DashboardController#preload_resource_components`
+          #          already does for the polymorphic `resource`.
+          def preload_reportables(records)
             records.map(&:reportable).compact.group_by(&:class).each do |klass, reportables|
-              next unless klass.respond_to?(:reflect_on_association) && klass.reflect_on_association(:root_commentable)
+              next unless klass.respond_to?(:reflect_on_association) && klass.reflect_on_association(:moderation)
 
-              ActiveRecord::Associations::Preloader.new(records: reportables, associations: :root_commentable).call
+              associations = [:moderation]
+              associations << { root_commentable: :moderation } if klass.reflect_on_association(:root_commentable)
+
+              ActiveRecord::Associations::Preloader.new(records: reportables, associations:).call
             end
           end
 

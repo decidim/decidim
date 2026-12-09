@@ -29,6 +29,7 @@ module Decidim
           loaded_moderations.each do |loaded_moderation|
             expect(loaded_moderation.association(:reportable)).to be_loaded
             expect(loaded_moderation.association(:reports)).to be_loaded
+            expect(loaded_moderation.reportable.association(:moderation)).to be_loaded
           end
         end
 
@@ -36,7 +37,7 @@ module Decidim
           let!(:comment) { create(:comment, commentable: reportable, author: current_user) }
           let!(:comment_moderation) { create(:moderation, reportable: comment, report_count: 1, hidden_at: Time.current) }
 
-          it "preloads the root_commentable used to link to the reported comment" do
+          it "preloads the root_commentable and the moderations used to link to the reported comment" do
             get :index, params: { hidden: true }
 
             loaded_comment = controller.helpers.moderations.map(&:reportable).find do |reportable|
@@ -44,7 +45,9 @@ module Decidim
             end
 
             expect(loaded_comment).to eq(comment)
+            expect(loaded_comment.association(:moderation)).to be_loaded
             expect(loaded_comment.association(:root_commentable)).to be_loaded
+            expect(loaded_comment.root_commentable.association(:moderation)).to be_loaded
           end
         end
       end
