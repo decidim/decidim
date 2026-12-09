@@ -153,12 +153,8 @@ export default Link.extend({
       ...(this.parent?.() || {}),
       new Plugin({
         props: {
-          // ProseMirror only calls the `handleDoubleClickOn`/`handleDoubleClick`
-          // props when the click could start a drag, which is not the case for
-          // plain double clicks on text. Listening to the browser `dblclick`
-          // event works regardless of how the click was interpreted, but it is
-          // also run for read-only editors, so the editable state has to be
-          // checked explicitly to keep the dialog out of disabled fields.
+          // ProseMirror's `handleDoubleClick*` props skip plain text clicks, so use the DOM
+          // `dblclick` event instead, and check `isEditable` since it also fires when read-only.
           handleDOMEvents: {
             dblclick: () => {
               if (!editor.isEditable || !editor.isActive("link")) {
