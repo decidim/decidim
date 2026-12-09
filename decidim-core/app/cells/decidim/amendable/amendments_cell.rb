@@ -17,7 +17,7 @@ module Decidim::Amendable
     private
 
     def emendations
-      @emendations ||= visible_emendations_for(current_user)
+      @emendations ||= visible_emendations_for(current_user).includes(:component, :taxonomies, :amended, :amendable)
     end
   end
 end
