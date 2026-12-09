@@ -30,6 +30,22 @@ module Decidim
           expect(build(:collaborative_text_suggestion_vote, suggestion:, author: user)).not_to be_valid
         end
 
+        it "enforces the uniqueness of the author in the database" do
+          create(:collaborative_text_suggestion_vote, suggestion:, author: user)
+
+          # rubocop:disable-next Rails/SkipsModelValidations -- bypass the model validation to test the database constraint
+          expect do
+            SuggestionVote.insert!(
+              {
+                suggestion_id: suggestion.id,
+                decidim_author_id: user.id,
+                decidim_author_type: user.class.base_class.name,
+                weight: 1
+              }
+            )
+          end.to raise_error(ActiveRecord::RecordNotUnique)
+        end
+
         it "does not allow votes from another organization" do
           author = create(:user, :confirmed)
 
