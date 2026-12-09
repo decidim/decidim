@@ -33,11 +33,20 @@ module Decidim
             records.map(&:reportable).compact.group_by(&:class).each do |klass, reportables|
               next unless klass.respond_to?(:reflect_on_association) && klass.reflect_on_association(:moderation)
 
-              associations = [:moderation]
-              associations << { root_commentable: :moderation } if klass.reflect_on_association(:root_commentable)
-
-              ActiveRecord::Associations::Preloader.new(records: reportables, associations:).call
+              ActiveRecord::Associations::Preloader.new(records: reportables, associations: reportable_associations(klass)).call
             end
+          end
+
+          # Private: the associations to preload for a given reportable type. For comments the
+          #          view also needs the parent comment, but only in the list of hidden
+          #          moderations, where it checks whether the parent is hidden; loading it in the
+          #          other list would be an unused eager loading.
+          def reportable_associations(klass)
+            return [:moderation] unless klass.reflect_on_association(:root_commentable)
+
+            associations = [:moderation, { root_commentable: :moderation }]
+            associations << { commentable: :moderation } if params[:hidden]
+            associations
           end
 
           def filters

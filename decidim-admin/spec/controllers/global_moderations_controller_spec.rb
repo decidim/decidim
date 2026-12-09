@@ -46,8 +46,24 @@ module Decidim
 
             expect(loaded_comment).to eq(comment)
             expect(loaded_comment.association(:moderation)).to be_loaded
+            expect(loaded_comment.association(:commentable)).to be_loaded
             expect(loaded_comment.association(:root_commentable)).to be_loaded
             expect(loaded_comment.root_commentable.association(:moderation)).to be_loaded
+          end
+
+          context "when the comment is not hidden" do
+            let!(:comment_moderation) { create(:moderation, reportable: comment, report_count: 1) }
+
+            it "does not preload the parent comment, which the view only renders for hidden moderations" do
+              get :index
+
+              loaded_comment = controller.helpers.moderations.map(&:reportable).find do |reportable|
+                reportable.is_a?(Decidim::Comments::Comment)
+              end
+
+              expect(loaded_comment).to eq(comment)
+              expect(loaded_comment.association(:commentable)).not_to be_loaded
+            end
           end
         end
       end
