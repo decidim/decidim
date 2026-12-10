@@ -55,6 +55,8 @@ eu:
           edit_settings:
             title: Konfiguratu testu kolaboratzaileak
             update: Eguneratu
+          form:
+            body_help: Soilik onartzen datestua formateatzea. Irudiak, bideoak eta kapsulatutako edukia (adibidez, iframes) ez daude onartuta.
           index:
             title: Testu kolaboratiboak
           manage_trash:
@@ -120,6 +122,7 @@ eu:
           confirm: Ekintza honek dokumentuaren zirriborro-bertsio berri bat sortuko du eta editorialera bideratuko zaituzte azken finkapenak egiteko. Oraingo bertsioa publikoa izango da eta iradokizunak desaktibatuko dira.
           invalid: Arazo bat egon da (%{errors}) dokumentuaren bertsio berri bat sortzean.
           new: Idatzi beste bertsio bat
+          non_applicable: Onartutako iradokizun batzuk ezin dira aplikatu. Errepasatu eta saiatu berriro.
         save: Iradoki aldaketak
         status:
           accepting_suggestions: Aldaketak iradokitzeko, hautatu edo bi klik egin editatu nahi duzun testuan, eta, ondoren, sakatu "Iradoki aldaketak" botoia.
@@ -152,15 +155,22 @@ eu:
             title: Izenburua
       suggestion:
         add_html: <span class="type">Erantsi:</span> <span class="text">%{text}</span>
+        document_changed: Iradokizun hori ez dator bat dokumentuaren edukiarekin.
+        not_applicable: ' Gehiegizkoa da neurri hau aplikatzea.'
         remove_html: <span class="type">Ezabatu:</span> <span class="text">%{text}</span>
         replace_html: <span class="type">Ordezkatu:</span> <span class="text">%{text}</span>
+        unsupported_content: Iradokizun honek onartzen ez diren edukiak ditu.
       suggestions:
         create:
           invalid: Arazo bat egon da iradokizuna sortzean.
           success: Iradokizuna zuzen sortua.
         errors:
           blank_changeset: Ezin da hutsik egon.
+          changeset_too_large: Proposamena handiegia da.
+          invalid_changeset: Changeset ez da baliozkoa
           invalid_nodes: Hautatutako nodoak ez dira baliozkoak.
+          outdated_page: Orrialde hau zaharkituta dago. Kargatu berriro orria eta saiatu berriro.
+          too_many_nodes: Iradokizunak nodo gehiegitan du eragina.
     components:
       collaborative_texts:
         actions:
