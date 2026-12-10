@@ -82,6 +82,46 @@ module Decidim
           expect(response.parsed_body["message"]).to include("There was a problem registering your vote")
         end
 
+        it "rejects a boolean weight sent as JSON" do
+          expect do
+            post(:create, params: params.merge(weight: true), as: :json)
+          end.not_to change(SuggestionVote, :count)
+
+          expect(response).to have_http_status(:unprocessable_content)
+        end
+
+        it "rejects a float weight sent as JSON" do
+          expect do
+            post(:create, params: params.merge(weight: 1.9), as: :json)
+          end.not_to change(SuggestionVote, :count)
+
+          expect(response).to have_http_status(:unprocessable_content)
+        end
+
+        ["1.9", "1abc", [], {}].each do |invalid_weight|
+          it "rejects #{invalid_weight.inspect} as a weight" do
+            expect do
+              post(:create, params: params.merge(weight: invalid_weight))
+            end.not_to change(SuggestionVote, :count)
+
+            expect(response).to have_http_status(:unprocessable_content)
+          end
+        end
+
+        it "returns an error when the weight is missing" do
+          post(:create, params: params.except(:weight))
+
+          expect(response).to have_http_status(:unprocessable_content)
+        end
+
+        it "returns an error when the remove value is not a boolean" do
+          expect do
+            post(:create, params: params.merge(remove: "yes"))
+          end.not_to change(SuggestionVote, :count)
+
+          expect(response).to have_http_status(:unprocessable_content)
+        end
+
         context "when the suggestion belongs to another document" do
           let(:other_document) { create(:collaborative_text_document, :published, component:) }
 

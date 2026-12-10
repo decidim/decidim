@@ -11,19 +11,48 @@ module Decidim
       def create
         enforce_permission_to(:vote, :collaborative_text, document:)
 
-        VoteSuggestion.call(suggestion, current_user, weight: params.expect(:weight).to_i, remove: params[:remove].to_s == "true") do
+        weight = parsed_weight
+        remove = parsed_remove
+        return render_invalid_vote if weight.nil? || remove.nil?
+
+        VoteSuggestion.call(suggestion, current_user, weight:, remove:) do
           on(:ok) do
             render json: suggestion.presenter.safe_json(current_user).slice(:upVotesCount, :downVotesCount, :voteWeight)
           end
 
-          on(:invalid) do
-            render json: { message: I18n.t("suggestion_votes.create.error", scope: "decidim.collaborative_texts") },
-                   status: :unprocessable_content
-          end
+          on(:invalid) { render_invalid_vote }
         end
       end
 
       private
+
+      def parsed_weight
+        value = params.expect(:weight)
+
+        weight =
+          case value
+          when Integer
+            value
+          when String
+            value.to_i if %w(-1 1).include?(value)
+          end
+
+        weight if VoteSuggestion::WEIGHTS.include?(weight)
+      rescue ActionController::ParameterMissing
+        nil
+      end
+
+      def parsed_remove
+        case params[:remove]
+        when nil, "", false, "false" then false
+        when true, "true" then true
+        end
+      end
+
+      def render_invalid_vote
+        render json: { message: I18n.t("suggestion_votes.create.error", scope: "decidim.collaborative_texts") },
+               status: :unprocessable_content
+      end
 
       def document
         @document ||= Document.published.where(component: current_component).find(params.expect(:document_id))
