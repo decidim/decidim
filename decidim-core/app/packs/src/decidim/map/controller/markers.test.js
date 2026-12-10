@@ -65,6 +65,14 @@ describe("MapMarkersController", () => {
       expect(Array.from(popup.querySelectorAll("[data-popup-items] > span")).map((item) => item.innerHTML)).toEqual([icon, "Jane Doe"]);
     });
 
+    it("adds the marker that has no items", () => {
+      const markers = [{ latitude: marker.latitude, longitude: marker.longitude, title: marker.title }];
+      const popup = popupOf(startMap(template, { markers }));
+
+      expect(popup.querySelector("h3").textContent).toEqual(marker.title);
+      expect(popup.querySelector("[data-popup-items]").children).toHaveLength(0);
+    });
+
     it("leaves the template untouched", () => {
       startMap(template);
 

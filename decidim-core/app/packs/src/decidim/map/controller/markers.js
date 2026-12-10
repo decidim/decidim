@@ -84,7 +84,7 @@ export default class MapMarkersController extends MapController {
     }
     if (items) {
       // The icon and the text of the items are HTML rendered by the server.
-      JSON.parse(markerData.items).forEach((item) => {
+      JSON.parse(markerData.items ?? "[]").forEach((item) => {
         const element = document.createElement("span");
         element.innerHTML = `${item.icon ?? ""}${item.text ?? ""}`;
         items.appendChild(element);
