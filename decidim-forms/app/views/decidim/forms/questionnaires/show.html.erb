@@ -34,8 +34,11 @@
         <% if visitor_already_responded? %>
           <% if visitor_can_edit_responses? && current_component.manifest_name == "surveys" %>
             <% edit_link = link_to(t("decidim.forms.questionnaires.show.questionnaire_responded_edit.edit"), edit_survey_path(questionnaire_for)) %>
-            <% body = flash[:notice].present? ? edit_link : t("decidim.forms.questionnaires.show.questionnaire_responded_edit.body", link: edit_link) %>
-            <%= cell("decidim/announcement", { title: t("decidim.forms.questionnaires.show.questionnaire_responded.title"), body: }) %>
+            <% if flash[:notice].present? %>
+              <%= cell("decidim/announcement", edit_link) %>
+            <% else %>
+              <%= cell("decidim/announcement", { title: t("decidim.forms.questionnaires.show.questionnaire_responded.title"), body: t("decidim.forms.questionnaires.show.questionnaire_responded_edit.body", link: edit_link) }) %>
+            <% end %>
           <% elsif flash[:notice].blank? %>
             <%= cell("decidim/announcement", { title: t("decidim.forms.questionnaires.show.questionnaire_responded.title"), body: t("decidim.forms.questionnaires.show.questionnaire_responded.body") }) %>
           <% end %>
