@@ -47,8 +47,9 @@ module Decidim
 
       def resource
         @resource ||= if params[:resource_id] && params[:resource_name]
-                        # rubocop:disable-next Decidim/OrganizationScopedFinder -- component is already scoped to current_participatory_space
+                        # rubocop:disable Decidim/OrganizationScopedFinder -- component is already scoped to current_participatory_space
                         res = Decidim.find_resource_manifest(params[:resource_name])&.resource_scope(component)&.find_by(id: params[:resource_id])
+                        # rubocop:enable Decidim/OrganizationScopedFinder
                         res if res&.allow_resource_permissions?
                       end
       end
