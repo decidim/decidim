@@ -8,7 +8,7 @@ module Decidim
     let(:current_host) { "https://example.lvh.me" }
 
     let(:organization) { create(:organization) }
-    let(:public_record) { create(:dummy_resource, organization:) }
+    let(:public_record) { create(:dummy_resource, :published, organization:) }
     let(:image_blob) { create(:editor_image, organization:).file.blob }
     let(:document_blob) { create(:attachment, :with_pdf, attached_to: public_record).file.blob }
     let(:image_variant) { image_blob.variant(image_variant_transforms) }
@@ -44,7 +44,7 @@ module Decidim
     end
 
     describe "#render" do
-      subject { renderer.render }
+      subject { renderer.render(organization:) }
 
       shared_examples "correctly rendered blob URLs" do
         it "renders the correct result" do
@@ -204,6 +204,41 @@ module Decidim
         it "renders the private download path" do
           expect(renderer.render).to include("/private_downloads/")
           expect(renderer.render).not_to include("/rails/active_storage/")
+        end
+      end
+
+      context "when the organization is unknown and the blob belongs to a public record" do
+        let(:content) { %(<p>#{image_blob.to_global_id}</p>) }
+
+        before { RequestStore.store[:current_organization] = nil }
+
+        it "does not render a blob URL" do
+          expect(renderer.render).not_to include("/rails/active_storage/")
+          expect(Nokogiri::HTML(renderer.render).at("p").text).to be_blank
+        end
+      end
+
+      context "when the blob is attached to an unpublished record" do
+        let(:component) { create(:proposal_component, organization:) }
+        let(:draft) { create(:proposal, :unpublished, component:) }
+        let(:attachment) { create(:attachment, :with_image, attached_to: draft) }
+        let(:content) { %(<p>#{attachment.file.blob.to_global_id}</p>) }
+
+        it "does not render a blob URL" do
+          expect(subject).not_to include("/rails/active_storage/")
+          expect(Nokogiri::HTML(subject).at("p").text).to be_blank
+        end
+      end
+
+      context "when the blob is attached to a hidden record" do
+        let(:component) { create(:proposal_component, organization:) }
+        let(:hidden) { create(:proposal, :hidden, component:) }
+        let(:attachment) { create(:attachment, :with_image, attached_to: hidden) }
+        let(:content) { %(<p>#{attachment.file.blob.to_global_id}</p>) }
+
+        it "does not render a blob URL" do
+          expect(subject).not_to include("/rails/active_storage/")
+          expect(Nokogiri::HTML(subject).at("p").text).to be_blank
         end
       end
 

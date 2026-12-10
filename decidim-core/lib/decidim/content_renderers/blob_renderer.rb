@@ -28,16 +28,18 @@ module Decidim
       # Blobs attached to records that require private downloads (for example
       # verification documents or private exports) are rendered through the
       # authorized private download endpoint instead of exposing a signed
-      # Active Storage URL. Blobs that are not attached to any record, or that
-      # belong to another organization when the organization is known, are not
-      # rendered at all.
+      # Active Storage URL. Blobs that are not attached to any record, that
+      # belong to a record that is not publicly visible, or that belong to
+      # another organization when the organization is known, are not rendered
+      # at all. When the organization is unknown the blob would be a signed
+      # URL that works across tenants, so the public URL is not rendered
+      # either.
       #
       # @param options [Hash, nil] rendering options. The `:organization`
       #   option is used to scope the rendered blobs to the current tenant.
       # @return [String] the content ready to display (contains HTML)
       def render(options = nil)
-        @organization = options.is_a?(Hash) ? options[:organization] : nil
-        @organization ||= RequestStore.store[:current_organization] if defined?(RequestStore)
+        @organization = render_organization(options)
 
         replace_pattern(content, GLOBAL_ID_REGEX)
       end
@@ -93,14 +95,18 @@ module Decidim
       end
 
       # A blob can only be rendered publicly when it is attached to at least
-      # one record and, when the current organization is known, all the
-      # records using it belong to that organization. Unattached blobs are
-      # rejected because they may be uploads that are not yet attached to a
-      # record (for example an in-progress verification document).
+      # one record, all the records using it are publicly visible, and, when
+      # the current organization is known, all the records using it belong to
+      # that organization. Unattached blobs are rejected because they may be
+      # uploads that are not yet attached to a record (for example an
+      # in-progress verification document). Without a known organization the
+      # public URL is not rendered either, because it would work across
+      # tenants.
       def publicly_renderable?(attachments)
         records = attachments.map(&:record).compact
         return false if records.empty?
-        return true if @organization.blank?
+        return false if @organization.blank?
+        return false unless records.all? { |record| publicly_visible?(record) }
 
         records.all? { |record| record_organization(record) == @organization }
       end

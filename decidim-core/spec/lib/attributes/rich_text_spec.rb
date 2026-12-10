@@ -58,8 +58,9 @@ module Decidim
       end
 
       context "when the string includes a reference to a blob" do
+        let(:organization) { create(:organization) }
         let(:current_host) { "https://example.lvh.me" }
-        let(:image_blob) { create(:editor_image).file.blob }
+        let(:image_blob) { create(:editor_image, organization:).file.blob }
         let(:value) do
           <<~HTML.squish
             <p><img src="#{image_blob.to_global_id}" alt="Image blob"></p>
@@ -68,6 +69,13 @@ module Decidim
 
         before do
           ActiveStorage::Current.url_options = { host: current_host }
+        end
+
+        around do |example|
+          RequestStore.store[:current_organization] = organization
+          example.run
+        ensure
+          RequestStore.store[:current_organization] = nil
         end
 
         it "converts the blob reference to a blob URL" do
@@ -104,8 +112,9 @@ module Decidim
       end
 
       context "when the string includes an unsafe blob variation" do
+        let(:organization) { create(:organization) }
         let(:current_host) { "https://example.lvh.me" }
-        let(:image_blob) { create(:editor_image).file.blob }
+        let(:image_blob) { create(:editor_image, organization:).file.blob }
         let(:unsafe_variation) do
           Base64.strict_encode64(ActiveSupport::JSON.encode("instance_eval" => "1", "format" => "png"))
         end
@@ -117,6 +126,13 @@ module Decidim
 
         before do
           ActiveStorage::Current.url_options = { host: current_host }
+        end
+
+        around do |example|
+          RequestStore.store[:current_organization] = organization
+          example.run
+        ensure
+          RequestStore.store[:current_organization] = nil
         end
 
         it "falls back to the original blob URL" do
