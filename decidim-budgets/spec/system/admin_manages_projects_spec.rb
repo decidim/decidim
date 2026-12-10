@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Admin manages projects" do
   include_context "when managing a component as an admin"
+
   let(:manifest_name) { "budgets" }
   let!(:budget) { create(:budget, component: current_component) }
   let!(:project) { create(:project, budget:) }
@@ -17,8 +18,6 @@ describe "Admin manages projects" do
   let!(:component) { create(:component, manifest:, participatory_space:, settings: { taxonomy_filters: taxonomy_filter_ids }) }
 
   before do
-    switch_to_host(organization.host)
-    login_as user, scope: :user
     visit_component_admin
 
     within "tr", text: translated(budget.title) do

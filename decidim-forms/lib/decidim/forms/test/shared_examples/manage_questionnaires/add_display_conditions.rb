@@ -175,6 +175,24 @@ shared_examples_for "add display conditions" do
 
           expect(page).to have_callout(callout_success)
         end
+
+        it "saves several new display conditions" do
+          within ".questionnaire-question:last-of-type" do
+            2.times { click_on "Add display condition" }
+
+            all(".questionnaire-question-display-condition").each_with_index do |display_condition, index|
+              within display_condition do
+                select questions[index].body["en"], from: "Question"
+                select "Responded", from: "Condition"
+              end
+            end
+          end
+
+          click_on "Save"
+
+          expect(page).to have_callout(callout_success)
+          expect(question_multiple_option.display_conditions.count).to eq(2)
+        end
       end
     end
   end

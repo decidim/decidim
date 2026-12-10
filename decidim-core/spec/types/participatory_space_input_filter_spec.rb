@@ -7,6 +7,7 @@ module Decidim
   module Core
     describe ParticipatorySpaceInputFilter, type: :graphql do
       include_context "with a graphql class type"
+
       let(:type_class) { Decidim::Api::QueryType }
       let!(:models) { create_list(:participatory_process, 3, :published, organization: current_organization) }
 

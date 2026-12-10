@@ -75,6 +75,25 @@ module Decidim
           end
         end
 
+        context "and question type is matrix" do
+          let(:question_type) { "matrix_single" }
+          let!(:matrix_rows) { create_list(:question_matrix_row, 2, question:) }
+
+          it "adds only the presence error if choices are empty" do
+            subject.choices = []
+            expect(subject).not_to be_valid
+            expect(subject.errors[:selected_choices]).to be_present
+            expect(subject.errors[:choices]).to be_empty
+          end
+
+          it "adds the completeness error if not all rows are responded" do
+            subject.choices = [{ "response_option_id" => "1", "body" => "foo", "matrix_row_id" => matrix_rows.first.id }]
+            expect(subject).not_to be_valid
+            expect(subject.errors[:selected_choices]).to be_empty
+            expect(subject.errors[:choices]).to be_present
+          end
+        end
+
         context "and question type is files" do
           let(:question_type) { "files" }
           let(:uploaded_files) do
@@ -194,6 +213,12 @@ module Decidim
       context "when the question is sorting" do
         let(:question_type) { "sorting" }
 
+        it "is valid if no options checked" do
+          subject.choices = []
+
+          expect(subject).to be_valid
+        end
+
         it "is valid if all options checked" do
           subject.choices = [
             { "response_option_id" => "1", "body" => "foo" },
@@ -211,6 +236,20 @@ module Decidim
           ]
 
           expect(subject).not_to be_valid
+          expect(subject.errors[:selected_choices]).to be_empty
+          expect(subject.errors[:choices]).to be_present
+        end
+
+        context "when the question is mandatory" do
+          let(:mandatory) { true }
+
+          it "adds only the presence error if no options checked" do
+            subject.choices = []
+
+            expect(subject).not_to be_valid
+            expect(subject.errors[:selected_choices]).to be_present
+            expect(subject.errors[:choices]).to be_empty
+          end
         end
       end
 

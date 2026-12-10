@@ -20,7 +20,6 @@ module Decidim
 
       helper_method :meetings, :meeting, :registration, :registration_qr_code_image, :search, :tab_panel_items, :withdrawn_meetings?
 
-      before_action :add_additional_csp_directives, only: [:show]
       before_action :authenticate_user!, only: [:new, :create, :edit, :update, :withdraw]
 
       def new
@@ -213,7 +212,7 @@ module Decidim
         previous_space_class, previous_space_id = params.expect(:previous_space).split("#")
         return unless valid_participatory_space_class?(previous_space_class)
 
-        @previous_space = previous_space_class.constantize.find_by(id: previous_space_id)
+        @previous_space = previous_space_class.constantize.where(organization: current_organization).find_by(id: previous_space_id)
         @previous_space
       rescue NameError, LoadError
         nil

@@ -9,6 +9,7 @@ module Decidim
       include ActiveSupport::NumberHelper
 
       include_context "with a graphql class type"
+
       let(:component) { create(:proposal_component) }
       let(:model) { create(:proposal, :with_answer, :with_votes, :with_likes, :with_amendments, component:) }
       let(:organization) { model.organization }
@@ -166,11 +167,11 @@ module Decidim
         end
       end
 
-      describe "state" do
-        let(:query) { "{ state }" }
+      describe "status" do
+        let(:query) { "{ status }" }
 
-        it "returns the proposal's state" do
-          expect(response["state"]).to eq(model.state)
+        it "returns the proposal's status" do
+          expect(response["status"]).to eq(model.status)
         end
       end
 

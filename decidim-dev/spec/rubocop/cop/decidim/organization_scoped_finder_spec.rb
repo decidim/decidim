@@ -823,4 +823,137 @@ RSpec.describe RuboCop::Cop::Decidim::OrganizationScopedFinder, :config, type: :
       Doorkeeper::AccessGrant.find_by(organization: current_organization, token: params[:token])
     RUBY
   end
+
+  it "registers an offense for a safe navigation finder on a model constant" do
+    expect_offense(<<~RUBY)
+      Template&.find_by(id: params[:id])
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "registers an offense for a safe navigation find consumed through where" do
+    expect_offense(<<~RUBY)
+      Template&.where(name: "foo").first
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "registers an offense for a finder on a dynamically resolved model class" do
+    expect_offense(<<~RUBY)
+      manifest.model_class.find_by(id: params[:id])
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "registers an offense for a safe navigation finder on a dynamically resolved model class" do
+    expect_offense(<<~RUBY)
+      manifest.model_class&.find_by(find_by)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "registers an offense for a finder on a constantized model" do
+    expect_offense(<<~RUBY)
+      params[:klass].constantize.find(params.expect(:id))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "registers an offense for the resource permissions manifest lookup" do
+    expect_offense(<<~RUBY)
+      Decidim.find_resource_manifest(params[:resource_name])&.model_class&.find_by(find_by)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "registers an offense when a dynamic model follows a scoped relation" do
+    expect_offense(<<~RUBY)
+      Decidim::Foo.where(organization: current_organization).first.model_class.find_by(id: params[:id])
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "accepts a dynamically resolved model class scoped through where" do
+    expect_no_offenses(<<~RUBY)
+      manifest.model_class.where(organization: current_organization).find_by(id: params[:id])
+    RUBY
+  end
+
+  it "accepts a resource manifest lookup chained with resource_scope" do
+    expect_no_offenses(<<~RUBY)
+      Decidim.find_resource_manifest(params[:resource_name])&.resource_scope(current_component)&.find_by(id: params[:id])
+    RUBY
+  end
+
+  it "accepts an or relation whose branch is scoped with resource_scope" do
+    expect_no_offenses(<<~RUBY)
+      collection.or(manifest.resource_scope(current_component))
+    RUBY
+  end
+
+  it "registers an offense for a finder on a resource_scope of another organization" do
+    expect_offense(<<~RUBY)
+      manifest.resource_scope(other_component).first
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "registers an offense for a safe navigation finder on a resource_scope of another organization" do
+    expect_offense(<<~RUBY)
+      manifest&.resource_scope(other_component)&.first
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "registers an offense for an or relation whose branch is scoped with a component of another organization" do
+    expect_offense(<<~RUBY)
+      collection.or(manifest.resource_scope(other_component)).first
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "registers an offense for a finder reached from a scoped chain through an untrusted resource_scope" do
+    expect_offense(<<~RUBY)
+      collection.first.resource_manifest.resource_scope(other_component).first
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "registers an offense for an or branch reached from a scoped chain through an untrusted resource_scope" do
+    expect_offense(<<~RUBY)
+      current_organization.proposals.or(collection.first.resource_manifest.resource_scope(other_component))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "registers an offense for an or branch constructed from a scoped query object through an untrusted resource_scope" do
+    expect_offense(<<~RUBY)
+      current_organization.proposals.or(Decidim::Proposal.new(organization: current_organization).resource_manifest.resource_scope(other_component))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unscoped ActiveRecord finder detected. Scope the query to the current organization, e.g. `current_organization.<relation>.find_by(id: params[:id])` or use an already-scoped `collection`.
+    RUBY
+  end
+
+  it "accepts an untrusted resource_scope scoped afterwards by the current organization" do
+    expect_no_offenses(<<~RUBY)
+      manifest.resource_scope(other_component).where(organization: current_organization).first
+    RUBY
+  end
+
+  it "accepts an or relation whose branch is scoped with the receiver's current component" do
+    expect_no_offenses(<<~RUBY)
+      collection.or(manifest.resource_scope(self.current_component)).first
+    RUBY
+  end
+
+  it "accepts a dynamically resolved model class that is not used as a finder receiver" do
+    expect_no_offenses(<<~RUBY)
+      manifest.model_class.model_name.human
+    RUBY
+  end
+
+  it "accepts a safe navigation finder on a local variable" do
+    expect_no_offenses(<<~RUBY)
+      budget&.projects&.find_by(id: params[:id])
+    RUBY
+  end
 end
