@@ -22,6 +22,20 @@ module Decidim
 
         expect(response).to have_http_status(:not_found)
       end
+
+      context "when the document is published but not accepting suggestions" do
+        let(:document) { create(:collaborative_text_document, :published, :not_accepting_suggestions, component:) }
+
+        it "rejects the vote without registering it" do
+          expect do
+            post path,
+                 params: { weight: 1 },
+                 headers: { "HOST" => organization.host, "X-Requested-With" => "XMLHttpRequest" }
+          end.not_to change(SuggestionVote, :count)
+
+          expect(response).to have_http_status(:unprocessable_content)
+        end
+      end
     end
   end
 end

@@ -1,5 +1,5 @@
 /* eslint-disable prefer-reflect */
-/* eslint max-lines: ["error", 423] */
+/* eslint max-lines: ["error", 425] */
 /* global global, jest, process */
 
 import Document from "src/decidim/collaborative_texts/document";
@@ -368,11 +368,13 @@ describe("SuggestionsList", () => {
     }));
   });
 
-  it("disables voting when there is no votes URL", () => {
-    const unvotable = new Suggestion(suggestionsList, { ...fetchResult[0], votesUrl: null });
+  it("disables voting when there is no votes URL but keeps the counts", () => {
+    const unvotable = new Suggestion(suggestionsList, { ...fetchResult[0], votesUrl: null, upVotesCount: 3, downVotesCount: 1 });
 
     expect(unvotable.voteUpButton.disabled).toBe(true);
     expect(unvotable.voteDownButton.disabled).toBe(true);
+    expect(unvotable.voteUpCount.textContent).toBe("3");
+    expect(unvotable.voteDownCount.textContent).toBe("1");
   });
 
   it("reveals applied changes when a sibling preview is blurred", () => {

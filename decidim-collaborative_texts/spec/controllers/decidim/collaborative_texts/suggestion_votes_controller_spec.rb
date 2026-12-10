@@ -7,7 +7,7 @@ module Decidim
     describe SuggestionVotesController do
       let(:user) { create(:user, :confirmed, organization: component.organization) }
       let(:component) { create(:collaborative_text_component) }
-      let(:document) { create(:collaborative_text_document, :published, component:, body: "<p>Body</p>") }
+      let(:document) { create(:collaborative_text_document, :published, :accepting_suggestions, component:, body: "<p>Body</p>") }
       let!(:suggestion) { create(:collaborative_text_suggestion, document_version: document.current_version) }
       let(:params) { { component_id: component.id, document_id: document.id, suggestion_id: suggestion.id, weight: 1 } }
 
@@ -144,7 +144,7 @@ module Decidim
         end
 
         context "when the suggestion belongs to another document" do
-          let(:other_document) { create(:collaborative_text_document, :published, component:) }
+          let(:other_document) { create(:collaborative_text_document, :published, :accepting_suggestions, component:) }
 
           it "does not create a vote" do
             expect do

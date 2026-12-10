@@ -69,6 +69,21 @@ module Decidim
           ActiveSupport::Notifications.unsubscribe(subscriber)
         end
 
+        context "when the document is not accepting suggestions" do
+          let(:document) { build(:collaborative_text_document, :published, :not_accepting_suggestions, component:) }
+
+          it "returns the vote counts without a votes URL" do
+            create(:collaborative_text_suggestion_vote, suggestion: suggestion1, weight: 1)
+
+            get(:index, params:)
+
+            expect(response).to have_http_status(:ok)
+            suggestion1_json = response.parsed_body.find { |item| item["id"] == suggestion1.id }
+            expect(suggestion1_json["upVotesCount"]).to eq(1)
+            expect(suggestion1_json).not_to have_key("votesUrl")
+          end
+        end
+
         context "when the document is not published" do
           let(:document) { build(:collaborative_text_document, component:) }
           let(:user) { create(:user, :admin, :confirmed, organization: component.organization) }
