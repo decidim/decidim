@@ -10,9 +10,10 @@ module Decidim
       let(:document) { build(:collaborative_text_document, :published, :accepting_suggestions, component:) }
       let!(:first_version) { create(:collaborative_text_version, document:) }
       let!(:second_version) { create(:collaborative_text_version, document:) }
+      let(:suggestion_authors) { create_list(:user, 2, :confirmed, organization: component.organization) }
       let!(:old_suggestion) { create(:collaborative_text_suggestion, document_version: first_version) }
-      let!(:suggestion1) { create(:collaborative_text_suggestion, document_version: document.current_version) }
-      let!(:suggestion2) { create(:collaborative_text_suggestion, document_version: document.current_version) }
+      let!(:suggestion1) { create(:collaborative_text_suggestion, document_version: document.current_version, author: suggestion_authors.first) }
+      let!(:suggestion2) { create(:collaborative_text_suggestion, document_version: document.current_version, author: suggestion_authors.last) }
 
       let(:params) do
         {
@@ -254,7 +255,7 @@ module Decidim
 
               it "returns an error and does not create a suggestion" do
                 expect { post(:create, params:) }.not_to change(Suggestion, :count)
-                expect(response).to have_http_status(:unprocessable_content)
+                expect(response).to have_http_status(:unprocessable_entity)
                 body = response.parsed_body
                 expect(body["message"]).to eq("There was a problem creating the suggestion. Invalid selected nodes.")
               end
@@ -266,7 +267,7 @@ module Decidim
 
             it "returns an error" do
               post(:create, params:)
-              expect(response).to have_http_status(:unprocessable_content)
+              expect(response).to have_http_status(:unprocessable_entity)
               body = response.parsed_body
               expect(body["message"]).to eq("You are not authorized to perform this action.")
             end
@@ -279,7 +280,7 @@ module Decidim
               expect(document.reload.current_version).to eq(draft_version)
 
               expect { post(:create, params:) }.not_to change(Suggestion, :count)
-              expect(response).to have_http_status(:unprocessable_content)
+              expect(response).to have_http_status(:unprocessable_entity)
               body = response.parsed_body
               expect(body["message"]).to eq("You are not authorized to perform this action.")
             end
@@ -328,7 +329,7 @@ module Decidim
 
             it "returns an error" do
               post(:create, params:)
-              expect(response).to have_http_status(:unprocessable_content)
+              expect(response).to have_http_status(:unprocessable_entity)
               body = response.parsed_body
               expect(body["message"]).to include("The suggestion is too large.")
             end
@@ -346,7 +347,7 @@ module Decidim
 
             it "returns an error" do
               post(:create, params:)
-              expect(response).to have_http_status(:unprocessable_content)
+              expect(response).to have_http_status(:unprocessable_entity)
               body = response.parsed_body
               expect(body["message"]).to include("Changeset is invalid.")
             end
@@ -370,7 +371,7 @@ module Decidim
 
             it "returns an error and does not create a suggestion" do
               expect { post(:create, params:) }.not_to change(Suggestion, :count)
-              expect(response).to have_http_status(:unprocessable_content)
+              expect(response).to have_http_status(:unprocessable_entity)
               body = response.parsed_body
               expect(body["message"]).to include("Changeset is invalid.")
             end
@@ -381,7 +382,7 @@ module Decidim
 
             it "returns an error and does not create a suggestion" do
               expect { post(:create, params:) }.not_to change(Suggestion, :count)
-              expect(response).to have_http_status(:unprocessable_content)
+              expect(response).to have_http_status(:unprocessable_entity)
               expect(response.parsed_body["message"]).to eq("There was a problem creating the suggestion. This page is outdated. Reload the page and try again.")
             end
           end
@@ -391,7 +392,7 @@ module Decidim
 
             it "returns an error and does not create a suggestion" do
               expect { post(:create, params:) }.not_to change(Suggestion, :count)
-              expect(response).to have_http_status(:unprocessable_content)
+              expect(response).to have_http_status(:unprocessable_entity)
               expect(response.parsed_body["message"]).to eq("There was a problem creating the suggestion. This page is outdated. Reload the page and try again.")
             end
           end

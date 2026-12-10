@@ -22,6 +22,7 @@ module Decidim
           draft?: draft,
           current_user: user,
           current_organization: organization,
+          current_component: document.component,
           accepted_suggestions: document.suggestions.where(id: accepted_suggestion.id),
           pending_suggestions: document.suggestions.where(id: pending_suggestion.id)
         )
@@ -245,6 +246,15 @@ module Decidim
           expect(document_lock).to include("decidim_component_id")
           expect(version_lock).to include("document_id")
         end
+      end
+
+      def capture_queries
+        queries = []
+        subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") { |_, _, _, _, data| queries << data[:sql] }
+        yield
+        queries
+      ensure
+        ActiveSupport::Notifications.unsubscribe(subscriber)
       end
     end
   end
