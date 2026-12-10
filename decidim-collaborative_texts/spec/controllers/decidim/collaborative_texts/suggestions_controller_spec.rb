@@ -10,9 +10,10 @@ module Decidim
       let(:document) { build(:collaborative_text_document, :published, :accepting_suggestions, component:) }
       let!(:first_version) { create(:collaborative_text_version, document:) }
       let!(:second_version) { create(:collaborative_text_version, document:) }
+      let(:suggestion_authors) { create_list(:user, 2, :confirmed, organization: component.organization) }
       let!(:old_suggestion) { create(:collaborative_text_suggestion, document_version: first_version) }
-      let!(:suggestion1) { create(:collaborative_text_suggestion, document_version: document.current_version) }
-      let!(:suggestion2) { create(:collaborative_text_suggestion, document_version: document.current_version) }
+      let!(:suggestion1) { create(:collaborative_text_suggestion, document_version: document.current_version, author: suggestion_authors.first) }
+      let!(:suggestion2) { create(:collaborative_text_suggestion, document_version: document.current_version, author: suggestion_authors.last) }
 
       let(:params) do
         {
