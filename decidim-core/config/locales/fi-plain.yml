@@ -559,6 +559,7 @@ fi-pl:
             dummy_global_attribute2: Esimerkkitietue 2
             dummy_global_translatable_text: Käännettävän tekstin esimerkki
             enable_pads_creation: Ota käyttöön muistioiden luominen
+            error_honeypot_number: Virheen hunajapurkki (numero), jätä oletukseksi
             no_taxonomy_filters_found: Luokittelusuodattimia ei löytynyt.
             resources_permissions_enabled: Resurssien käyttöoikeudet ovat käytössä
             taxonomy_filters: Valitse suodattimet komponentille
