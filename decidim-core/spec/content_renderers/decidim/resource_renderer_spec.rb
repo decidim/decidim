@@ -73,6 +73,25 @@ module Decidim
           expect(rendered).to include("~999999")
         end
       end
+
+      context "when the resource belongs to another organization" do
+        subject { renderer.render(organization: create(:organization)) }
+
+        let(:content) { "User mentioned: #{user.to_global_id}" }
+
+        it "does not render the resource mention" do
+          expect(subject).not_to include(user.nickname)
+        end
+      end
+
+      context "when the resource is hidden" do
+        let(:user) { create(:user, :confirmed, :blocked) }
+        let(:content) { "User mentioned: #{user.to_global_id}" }
+
+        it "does not render the resource mention" do
+          expect(renderer.render).not_to include(user.nickname)
+        end
+      end
     end
   end
 end
