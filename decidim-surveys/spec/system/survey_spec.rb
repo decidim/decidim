@@ -311,9 +311,6 @@ describe "Respond a survey" do
         check "questionnaire_tos_agreement"
         click_on "Submit"
         expect(page).to have_callout("Survey successfully responded.")
-
-        visit decidim.root_path
-        visit questionnaire_public_path
       end
 
       it "allows to edit the responses" do
