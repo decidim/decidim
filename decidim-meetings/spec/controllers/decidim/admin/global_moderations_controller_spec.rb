@@ -13,6 +13,8 @@ module Decidim
       let!(:report) { create(:report, moderation:) }
       let(:current_user) { create(:user, :admin, :confirmed, organization: reportable.participatory_space.organization) }
 
+      render_views
+
       before do
         request.env["decidim.current_organization"] = reportable.participatory_space.organization
       end

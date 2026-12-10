@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "decidim/meetings/test/factories"
 
 module Decidim
   module Admin
