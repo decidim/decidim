@@ -210,7 +210,7 @@ shared_examples "manage process components" do
           click_on "Add component"
         end
 
-        expect(page).to have_callout("There was a problem creating this component.")
+        expect(page).to have_admin_callout("There was a problem creating this component.")
         expect(page).to have_field(:component_settings_error_honeypot_number, with: 1)
       end
     end
