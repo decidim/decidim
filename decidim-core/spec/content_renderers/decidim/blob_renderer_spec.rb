@@ -242,6 +242,20 @@ module Decidim
         end
       end
 
+      context "when the blob is a user data export" do
+        let(:user) { create(:user, :confirmed, organization:) }
+        let(:content) { %(<p>#{user.download_your_data_file.blob.to_global_id}</p>) }
+
+        before do
+          user.download_your_data_file.attach(Decidim::Dev.test_file("city.jpeg", "image/jpeg"))
+        end
+
+        it "does not render a blob URL" do
+          expect(subject).not_to include("/rails/active_storage/")
+          expect(Nokogiri::HTML(subject).at("p").text).to be_blank
+        end
+      end
+
       context "when the blob is not attached to any record" do
         let(:unattached_blob) { create(:blob, :image) }
         let(:content) { %(<p>#{unattached_blob.to_global_id}</p>) }

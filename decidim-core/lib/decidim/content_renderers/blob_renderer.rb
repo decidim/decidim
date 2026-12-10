@@ -57,8 +57,14 @@ module Decidim
         end
       end
 
+      # Blobs attached to these attachment names hold personal data exports and
+      # must never be rendered in content.
+      UNDISCLOSABLE_ATTACHMENT_NAMES = %w(download_your_data_file).freeze
+
       def render_blob(blob, variation_key)
         attachments = blob.attachments.to_a
+        return "" if undisclosable_attachment?(attachments)
+
         private_attachment = attachments.find { |attachment| private_attachment?(attachment) }
 
         if private_attachment
@@ -73,6 +79,11 @@ module Decidim
         variation = nil unless variation && blob.respond_to?(:variable?) && blob.variable?
 
         blob_url(blob, variation)
+      end
+
+      # Blobs holding a personal data export are never rendered.
+      def undisclosable_attachment?(attachments)
+        attachments.any? { |attachment| UNDISCLOSABLE_ATTACHMENT_NAMES.include?(attachment.name.to_s) }
       end
 
       # Whether the attachment must be served through the private download
