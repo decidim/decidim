@@ -5,10 +5,18 @@ require "spec_helper"
 describe "Interact with commenters" do
   include_context "with a component"
   let(:manifest_name) { "proposals" }
+
   let(:proposal) { create(:proposal, users: [user], component:) }
   let(:commenter) { create(:user, :confirmed, organization:) }
   let!(:comment) { create(:comment, commentable: proposal, author: commenter) }
   let!(:author_comment) { create(:comment, commentable: proposal, author: user) }
+
+  # Co-author invitations are created through event publishing jobs. Performing them during
+  # the whole example keeps the rendered page in sync with the database, as the request that
+  # triggers them can happen after a `perform_enqueued_jobs` block has already finished.
+  around do |example|
+    perform_enqueued_jobs { example.run }
+  end
 
   def visit_proposal
     visit resource_locator(proposal).path
