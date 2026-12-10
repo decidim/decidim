@@ -48,7 +48,7 @@ module Decidim
           ).merge(
             profileHtml: cell("decidim/author", suggestion.author.presenter).to_s.strip
           )
-          suggestion_json[:votesUrl] = router.document_suggestion_votes_path(document, suggestion) if document.published?
+          suggestion_json[:votesUrl] = router.document_suggestion_votes_path(document, suggestion) if document.suggestions_enabled?
           suggestion_json
         end
       end
