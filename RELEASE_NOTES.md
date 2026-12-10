@@ -279,6 +279,6 @@ If you have your own popup template (the `popup_template_id` option of `dynamic_
 
 The text of the items is now rendered as HTML, as the proposal status label needs it. The `decidim/map` cell escapes it unless it is HTML safe. If the `items_for_map` method of your metadata cell calls `html_safe` on the text, as the cells of Decidim used to do, remove that call unless the text is HTML that you trust. If you pass the markers to the map yourself, without the `decidim/map` cell, escape the text of their items.
 
-You can read more about this change on PR [#00000](https://github.com/decidim/decidim/pull/00000).
+You can read more about this change on PR [#18330](https://github.com/decidim/decidim/pull/18330).
 
 ### 5.4. [[TITLE OF THE CHANGE]]
