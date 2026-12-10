@@ -60,7 +60,7 @@ module Decidim
         presented_author = official? ? Decidim::Proposals::OfficialAuthorPresenter.new : present(resource.identities.first)
 
         {
-          text: decidim_html_escape(presented_author.name),
+          text: decidim_sanitize(presented_author.name, strip_tags: true),
           icon: "account-circle-line"
         }
       end

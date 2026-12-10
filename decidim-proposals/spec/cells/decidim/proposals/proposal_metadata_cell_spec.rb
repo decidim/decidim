@@ -15,9 +15,20 @@ module Decidim::Proposals
       let(:marker) { cell("decidim/map", [proposal], metadata_card: "decidim/proposals/proposal_metadata").geocoded_data.first }
       let(:meeting_title) { translated(proposal.authors.first.title) }
 
-      it "escapes the title of the meeting that authors the proposal" do
+      it "strips the tags from the title of the meeting that authors the proposal" do
         expect(meeting_title).to include("<script>")
-        expect(subject).to include(ERB::Util.html_escape(meeting_title))
+        expect(subject).to include(decidim_sanitize(meeting_title, strip_tags: true))
+        expect(subject.join).not_to include("script")
+      end
+
+      context "when the author is a participant" do
+        let(:proposal) { create(:proposal, :published, component:, latitude: 41.387, longitude: 2.168) }
+
+        before { proposal.identities.first.update_column(:name, "Tom & Jerry") } # rubocop:disable Rails/SkipsModelValidations
+
+        it "does not escape the name twice" do
+          expect(subject).to include("Tom &amp; Jerry")
+        end
       end
 
       it "keeps the status as a label" do
