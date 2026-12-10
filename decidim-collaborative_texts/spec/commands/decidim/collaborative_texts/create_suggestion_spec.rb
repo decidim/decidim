@@ -28,7 +28,8 @@ module Decidim
           render_format: RenderedBody::FORMAT,
           document:,
           current_user: user,
-          current_organization: organization
+          current_organization: organization,
+          current_component: document.component
         )
       end
       let(:invalid) { false }
