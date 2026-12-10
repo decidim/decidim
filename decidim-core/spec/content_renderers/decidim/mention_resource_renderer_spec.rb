@@ -116,6 +116,30 @@ module Decidim
         it "does not render the mention in plain text" do
           expect(renderer.render(plain: true)).not_to include(proposal.title["en"])
         end
+
+        it "keeps the reference in editor mode without exposing the title" do
+          result = renderer.render(editor: true)
+          fragment = Loofah.fragment(result)
+          span = fragment.at_css(%(span[data-type="mentionResource"]))
+
+          expect(span["data-id"]).to eq(proposal.to_global_id.to_s)
+          expect(span["data-label"]).to be_empty
+          expect(span.text).to be_empty
+          expect(result).not_to include(proposal.title["en"])
+          expect(fragment.at_css("a")).to be_nil
+        end
+      end
+
+      context "when the proposal does not exist" do
+        let(:content) do
+          <<~HTML.squish
+            <p>#{proposal.to_global_id.to_s.sub(%r{/\d+\z}, "/0")}</p>
+          HTML
+        end
+
+        it "removes the mention in editor mode" do
+          expect(renderer.render(editor: true)).not_to include("mentionResource")
+        end
       end
 
       context "when the proposal is hidden" do
@@ -149,6 +173,13 @@ module Decidim
         it "does not render the mention" do
           expect(subject).not_to include("editor-mention")
           expect(Nokogiri::HTML(subject).at_css("a")).to be_nil
+        end
+
+        it "does not keep the reference in editor mode" do
+          result = renderer.render(editor: true, organization:)
+
+          expect(result).not_to include("mentionResource")
+          expect(result).not_to include(proposal.to_global_id.to_s)
         end
       end
 
