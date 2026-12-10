@@ -20,7 +20,9 @@ module Decidim
       # a link to the resource.
       #
       # @return [String] the content ready to display (contains HTML)
-      def render(editor: false, plain: false, **_)
+      def render(editor: false, plain: false, organization: nil, **_)
+        @organization = organization || (RequestStore.store[:current_organization] if defined?(RequestStore))
+
         if plain
           replace_plain_text(content)
         else
@@ -32,7 +34,9 @@ module Decidim
 
       def replace_pattern(text, pattern, editor:)
         replace_pattern_by_context(text, pattern) do |resource_gid, context|
-          resource = GlobalID::Locator.locate(resource_gid)
+          resource = renderable_resource(resource_gid)
+          next "" unless resource
+
           if context.attribute?
             render_resource_url(resource, editor:)
           elsif editor
@@ -45,7 +49,7 @@ module Decidim
 
       def replace_plain_text(text)
         text.gsub(GLOBAL_ID_REGEX) do
-          resource = GlobalID::Locator.locate(Regexp.last_match[0])
+          resource = renderable_resource(Regexp.last_match[0])
           resource ? presenter_for(resource).title : ""
         end
       end

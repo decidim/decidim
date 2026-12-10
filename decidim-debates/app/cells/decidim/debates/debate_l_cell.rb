@@ -36,7 +36,7 @@ module Decidim
 
         text = Decidim::ContentRenderers::BlobRenderer.new(text).render(organization: model.organization)
         text = Decidim::ContentRenderers::UserRenderer.new(text).render(plain: true)
-        text = Decidim::ContentRenderers::MentionResourceRenderer.new(text).render(plain: true)
+        text = Decidim::ContentRenderers::MentionResourceRenderer.new(text).render(plain: true, organization: model.organization)
 
         decidim_sanitize(text, strip_tags: true)
       end

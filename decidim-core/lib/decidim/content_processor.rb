@@ -127,7 +127,7 @@ module Decidim
       Decidim.content_processors.reduce(content) do |result, type|
         renderer = renderer_klass(type).constantize.new(result)
 
-        if type.to_sym == :blob
+        if [:blob, :mention_resource].include?(type.to_sym)
           renderer.render(**options, organization:)
         else
           renderer.render(**options)

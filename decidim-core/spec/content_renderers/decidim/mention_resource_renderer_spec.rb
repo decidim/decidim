@@ -104,6 +104,61 @@ module Decidim
           expect(fragment.css('img[src="x"]')).to be_empty
         end
       end
+
+      context "when the proposal is not published" do
+        let(:proposal) { create(:proposal, :unpublished) }
+
+        it "does not render the mention" do
+          expect(subject).not_to include("editor-mention")
+          expect(Nokogiri::HTML(subject).at_css("a")).to be_nil
+        end
+
+        it "does not render the mention in plain text" do
+          expect(renderer.render(plain: true)).not_to include(proposal.title["en"])
+        end
+      end
+
+      context "when the proposal is hidden" do
+        let(:proposal) { create(:proposal, :hidden) }
+
+        it "does not render the mention" do
+          expect(subject).not_to include("editor-mention")
+          expect(Nokogiri::HTML(subject).at_css("a")).to be_nil
+        end
+      end
+
+      context "when the proposal is in a restricted space" do
+        let(:restricted_process) { create(:participatory_process, :published, :restricted) }
+        let(:component) { create(:proposal_component, participatory_space: restricted_process) }
+        let(:proposal) { create(:proposal, component:) }
+
+        it "does not render the mention" do
+          expect(subject).not_to include("editor-mention")
+          expect(Nokogiri::HTML(subject).at_css("a")).to be_nil
+        end
+      end
+
+      context "when the proposal belongs to another organization" do
+        let(:organization) { create(:organization) }
+        let(:other_organization) { create(:organization) }
+        let(:component) { create(:proposal_component, organization: other_organization) }
+        let(:proposal) { create(:proposal, component:) }
+
+        subject { renderer.render(organization:) }
+
+        it "does not render the mention" do
+          expect(subject).not_to include("editor-mention")
+          expect(Nokogiri::HTML(subject).at_css("a")).to be_nil
+        end
+      end
+
+      context "when the proposal belongs to the current organization" do
+        subject { renderer.render(organization: proposal.organization) }
+
+        it "renders the mention" do
+          expect(Nokogiri::HTML(subject).at_css("a")["href"]).to eq(Decidim::ResourceLocatorPresenter.new(proposal).path)
+        end
+      end
     end
   end
 end

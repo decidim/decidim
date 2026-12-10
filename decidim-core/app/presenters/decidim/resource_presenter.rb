@@ -52,7 +52,7 @@ module Decidim
       handle_locales(data, all_locales) do |content|
         content = Decidim::ContentRenderers::BlobRenderer.new(content).render(organization: try(:organization))
         content = Decidim::ContentRenderers::UserRenderer.new(content).render(plain: true)
-        content = Decidim::ContentRenderers::MentionResourceRenderer.new(content).render(plain: true)
+        content = Decidim::ContentRenderers::MentionResourceRenderer.new(content).render(plain: true, organization: try(:organization))
         content.html_safe
       end
     end
