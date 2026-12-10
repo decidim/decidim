@@ -28,8 +28,7 @@ module Decidim
       end
     end
 
-    # The popup renders the text of the items as HTML, so it is escaped here
-    # unless the metadata cell has marked it as HTML safe.
+    # Escapes the text of the items, as the popup inserts it as HTML.
     def popup_items(resource)
       cell(options[:metadata_card], resource).send(:items_for_map).map do |item|
         item.merge(text: ERB::Util.html_escape(item[:text]))
