@@ -114,12 +114,33 @@ module Decidim
           expect(response).to have_http_status(:unprocessable_content)
         end
 
-        it "returns an error when the remove value is not a boolean" do
-          expect do
-            post(:create, params: params.merge(remove: "yes"))
-          end.not_to change(SuggestionVote, :count)
+        it "removes the vote with a JSON boolean" do
+          post(:create, params:)
+          post(:create, params: params.merge(remove: true), as: :json)
+
+          expect(suggestion.reload).not_to be_up_voted_by(user)
+        end
+
+        it "removes the vote with the string \"true\"" do
+          post(:create, params:)
+          post(:create, params: params.merge(remove: "true"))
+
+          expect(suggestion.reload).not_to be_up_voted_by(user)
+        end
+
+        it "keeps the vote with the string \"false\"" do
+          post(:create, params:)
+          post(:create, params: params.merge(remove: "false"))
+
+          expect(suggestion.reload).to be_up_voted_by(user)
+        end
+
+        it "rejects an invalid remove value" do
+          post(:create, params:)
+          post(:create, params: params.merge(remove: "yes"))
 
           expect(response).to have_http_status(:unprocessable_content)
+          expect(suggestion.reload).to be_up_voted_by(user)
         end
 
         context "when the suggestion belongs to another document" do
