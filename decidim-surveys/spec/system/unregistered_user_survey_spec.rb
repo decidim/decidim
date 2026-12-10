@@ -86,6 +86,7 @@ describe "Respond a survey" do
 
       it "restricts the change of an response when editing is disabled" do
         expect(page).to have_text("Already responded")
+        expect(page).to have_no_text("Edit your responses")
       end
 
       it "hides the form when on edit page" do

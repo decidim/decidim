@@ -74,6 +74,7 @@ shared_examples "editable survey responses" do
 
   it "restricts the change of an response when editing is disabled" do
     expect(page).to have_text("Edit your responses")
+    expect(page).to have_no_text("Already responded")
 
     survey.update!(allow_editing_responses: false)
 
