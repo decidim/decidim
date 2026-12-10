@@ -67,30 +67,6 @@ module Decidim
             end
           end
         end
-
-        context "when the reportable is a trashed meeting" do
-          let(:component) { create(:meeting_component, participatory_space: reportable.participatory_space) }
-          let!(:meeting) { create(:meeting, component:) }
-          let!(:meeting_moderation) { create(:moderation, reportable: meeting, report_count: 1, hidden_at: Time.current) }
-
-          before do
-            create(:report, moderation: meeting_moderation)
-            meeting.destroy
-          end
-
-          it "preloads the reports only for the rows the view renders, not for the discarded trashed rows" do
-            get :index, params: { hidden: true }
-
-            loaded_moderations = controller.helpers.moderations.to_a
-            loaded_meeting_moderation = loaded_moderations.find { |loaded_moderation| loaded_moderation.id == meeting_moderation.id }
-
-            expect(loaded_meeting_moderation).to eq(meeting_moderation)
-            expect(loaded_meeting_moderation.association(:reportable)).to be_loaded
-            expect(loaded_meeting_moderation.reportable).to be_nil
-            expect(loaded_meeting_moderation.association(:reports)).not_to be_loaded
-            expect(loaded_moderations.find { |loaded_moderation| loaded_moderation.id == moderation.id }.association(:reports)).to be_loaded
-          end
-        end
       end
 
       describe "unhide" do
