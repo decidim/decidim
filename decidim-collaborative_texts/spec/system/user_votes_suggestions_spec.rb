@@ -11,7 +11,7 @@ describe "User votes suggestions" do
            manifest:,
            participatory_space: participatory_process)
   end
-  let!(:document) { create(:collaborative_text_document, :published, component:, body:) }
+  let!(:document) { create(:collaborative_text_document, :published, :accepting_suggestions, component:, body:) }
   let(:body) do
     "<h2>First title</h2>
     <p>First paragraph</p>
