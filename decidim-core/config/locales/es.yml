@@ -556,6 +556,7 @@ es:
             dummy_global_attribute2: Atributo de prueba 2
             dummy_global_translatable_text: Texto de ejemplo traducible
             enable_pads_creation: Habilitar la creación de pads
+            error_honeypot_number: 'Error de validación del honeypot (número): mantén el valor por defecto'
             no_taxonomy_filters_found: No se han encontrado filtros de taxonomía.
             resources_permissions_enabled: Permisos de recursos habilitados
             taxonomy_filters: Seleccionar filtros para el componente
