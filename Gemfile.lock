@@ -650,8 +650,8 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    pg (1.7.0-arm64-darwin)
-    pg (1.7.0-x86_64-linux)
+    pg (1.7.1-arm64-darwin)
+    pg (1.7.1-x86_64-linux)
     pg_search (2.4.0)
       activerecord (>= 8.0)
       activesupport (>= 8.0)
