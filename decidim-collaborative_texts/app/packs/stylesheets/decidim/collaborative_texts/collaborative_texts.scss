@@ -211,7 +211,7 @@
       @apply flex items-center justify-end gap-2 mt-2 pr-2;
 
       .button {
-        @apply flex items-center gap-1 p-0 text-secondary;
+        @apply flex items-center gap-1 border-0 p-0 text-secondary;
       }
 
       &-count {
