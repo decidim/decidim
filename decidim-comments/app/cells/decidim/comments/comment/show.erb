@@ -100,10 +100,8 @@
     </div>
     <% if render_chain_reply? %>
       <%= render :chain_reply %>
-    <% elsif has_replies_in_children? %>
+    <% elsif has_replies_in_children? || can_reply? %>
       <%= render :replies %>
-    <% elsif can_reply? %>
-      <div id="comment-<%= model.id %>-replies" class="comment-reply"></div>
     <% end %>
   <% end %>
   <% if current_user.present? %>
