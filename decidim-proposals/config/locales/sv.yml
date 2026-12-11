@@ -132,17 +132,17 @@ sv:
             values:
               accepted: Accepterat
               evaluating: Utvärderas
-              not_answered: Ej besvarade
+              not_answered: Ej besvarat
               published: Publicerade
-              rejected: Avvisade
+              rejected: Avvisat
               validating: Teknisk validering
-              withdrawn: Återkallade
+              withdrawn: Tillbakadraget
           taxonomies_part_of_contains:
             label: Kategori
           with_any_state:
             label: Besvarade
             values:
-              state_not_published: Ej besvarade
+              state_not_published: Ej besvarat
               state_published: Besvarade
         search_placeholder:
           id_string_or_title_cont: Sök i %{collection} efter ID eller titel
@@ -363,7 +363,7 @@ sv:
         proposal_state_changed:
           affected_user:
             email_intro: 'Förslaget "%{resource_title}" har ändrat status till "%{state}". Du kan läsa svaret här:'
-            email_outro: Du har fått det här meddelandet eftersom du förslagslämnare av %{resource_title}".
+            email_outro: Du har fått det här meddelandet eftersom du är en författare av %{resource_title}".
             email_subject: Ditt förslag har ändrat status (%{state})
             notification_title: Ditt förslag <a href="%{resource_path}">%{resource_title}</a> har ändrat status till "%{state}".
           follower:
@@ -604,7 +604,7 @@ sv:
             title: Redigera status
             update: Uppdatera
           form:
-            preview: Förhandsgranska
+            preview: Förhandsvisa
           index:
             title: Statusar
           new:
@@ -733,7 +733,7 @@ sv:
           participants: Deltagare
         filter_state_values:
           all: Alla
-          not_answered: Ej besvarade
+          not_answered: Ej besvarat
         filter_type_values:
           all: Alla
           amendments: Ändringsförslag

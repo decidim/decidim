@@ -74,12 +74,16 @@ pt:
               'true': Revisões
           state_eq:
             values:
-              accepted: Aceite
-              evaluating: Em avaliação
+              accepted: Aceites
+              evaluating: Avaliando
+              not_answered: Não respondido
               published: Publicado
               rejected: Rejeitado
               validating: Validação técnica
               withdrawn: Retirado
+          with_any_state:
+            values:
+              state_not_published: Não respondido
     components:
       proposals:
         actions:
@@ -137,12 +141,12 @@ pt:
             comments_blocked: Comentários bloqueados
             default_sort_order: Ordenamento por defeitos das propostas
             default_sort_order_options:
-              most_commented: Mais comentada
-              most_followed: Mais seguida
-              random: Aleatório
-              recent: Mais recentes
+              most_commented: Mais comentadas
+              most_followed: Mais seguidas
+              random: Aleatória
+              recent: Recente
               with_more_authors: Com mais autores
-            proposal_answering_enabled: Resposta de proposta ativada
+            proposal_answering_enabled: Respostas à proposta ativadas
             publish_answers_immediately: Publicar as respostas às propostas imediatamente
             votes_blocked: Votos bloqueados
             votes_enabled: Votos ativados
@@ -179,6 +183,9 @@ pt:
           email_intro: A proposta "%{resource_title}" foi adicionada a "%{participatory_space_title}" que você segue.
           email_outro: Recebeu esta notificação porque segue "%{participatory_space_title}". Pode deixar de receber notificações seguindo a hiperligação anterior.
           email_subject: Nova proposta "%{resource_title}" adicionada a %{participatory_space_title}
+        proposal_state_changed:
+          affected_user:
+            email_outro: Recebeu esta notificação porque é um autor de "%{resource_title}".
         voting_enabled:
           email_outro: Recebeu esta notificação porque segue %{participatory_space_title}. Pode parar de receber notificações seguindo a hiperligação anterior.
     gamification:
@@ -267,6 +274,13 @@ pt:
             note: Nota
             submit: Submeter
           title: Notas privadas
+        proposal_states:
+          edit:
+            update: Atualizar
+          form:
+            preview: Pré-visualizar
+          new:
+            create: Criar
         proposals:
           edit:
             title: Atualizar proposta

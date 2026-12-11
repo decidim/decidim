@@ -54,6 +54,19 @@ lv:
         one: Piezīme
         other: Piezīmes
   decidim:
+    admin:
+      filters:
+        proposals:
+          state_eq:
+            values:
+              accepted: Pieņemts
+              evaluating: Vērtē
+              not_answered: Nav atbildēts
+              rejected: Noraidīts
+              withdrawn: Atsaukts
+          with_any_state:
+            values:
+              state_not_published: Nav atbildēts
     components:
       proposals:
         actions:
@@ -96,6 +109,12 @@ lv:
             announcement: Paziņojums
             answers_with_costs: Iespējot izmaksas priekšlikumu atbildēs
             comments_blocked: Komentāri ir bloķēti
+            default_sort_order_options:
+              most_commented: Visvairāk komentētie
+              most_followed: Visvairāk sekotāju
+              random: Nejauši
+              recent: Nesenie
+              with_more_authors: Ar vairākiem autoriem
             proposal_answering_enabled: Atbilde uz priekšlikumiem ir iespējota
             publish_answers_immediately: Nekavējoties publicēt atbildes uz priekšlikumiem
     events:
@@ -131,6 +150,9 @@ lv:
           email_intro: Priekšlikums "%{resource_title}" ir pievienots "%{participatory_space_title}", kam jūs sekojat.
           email_outro: Jūs saņēmāt šo paziņojumu, jo sekojat "%{participatory_space_title}". Jūs varat atteikties no paziņojumu saņemšanas, sekojot iepriekšējai saitei.
           email_subject: Jauns priekšlikums "%{resource_title}" tika pievienots %{participatory_space_title}
+        proposal_state_changed:
+          affected_user:
+            email_outro: Jūs saņēmāt šo paziņojumu, jo esat "%{resource_title}" autors.
         voting_enabled:
           email_outro: Jūs saņēmāt šo paziņojumu, jo sekojat %{participatory_space_title}. Jūs varat atteikties no paziņojumu saņemšanas, sekojot iepriekšējai saitei.
     gamification:
@@ -212,6 +234,13 @@ lv:
             note: Piezīme
             submit: Iesniegt
           title: Privātas piezīmes
+        proposal_states:
+          edit:
+            update: Atjaunināt
+          form:
+            preview: Priekšskatīt
+          new:
+            create: Izveidot
         proposals:
           edit:
             title: Atjaunināt priekšlikumu

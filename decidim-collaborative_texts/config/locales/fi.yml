@@ -55,6 +55,8 @@ fi:
           edit_settings:
             title: Yhteistyötekstien asetukset
             update: Päivitä
+          form:
+            body_help: Ainoastaan tekstimuotoista asettelua tuetaan. Kuvia, videoita ja upotettua sisältöä, kuten iframe-upotuksia, ei tueta.
           index:
             title: Yhteistyötekstit
           manage_trash:
@@ -111,6 +113,7 @@ fi:
           confirm: Tämä toiminto luo uuden luonnosversion tekstistä ja sinut ohjataan kyseisen tekstin muokkaussivulle sen viimeistelemiseksi. Nykyinen versio pysyy julkisesti näkyvissä ja muutosehdotukset otetaan pois käytöstä.
           invalid: Tämän tekstin uuden version luonti epäonnistui (%{errors}).
           new: Luo uusi luonnosversio
+          non_applicable: Joitain hyväksyttyjä muutosehdotuksia ei voida lisätä osaksi tekstiä. Tarkasta ehdotukset ja yritä uudestaan.
         save: Ehdota muutoksia
         status:
           accepting_suggestions: Ehdottaaksesi muutoksia, valitse tai tuplaklikkaa sitä tekstiä, jota haluat muokata. Tämän jälkeen, paina "Ehdota muutoksia" -painiketta.
@@ -135,15 +138,22 @@ fi:
             title: Otsikko
       suggestion:
         add_html: <span class="type">Lisää:</span> <span class="text">%{text}</span>
+        document_changed: Tämä muutosehdotus ei enää vastaa asiakirjan sisältöä.
+        not_applicable: Tämä muutosehdotus on liian laaja sovellettavaksi.
         remove_html: <span class="type">Poista:</span> <span class="text">%{text}</span>
         replace_html: <span class="type">Korvaa:</span> <span class="text">%{text}</span>
+        unsupported_content: Tässä muutosehdotuksessa on sisältöä, jota ei tueta.
       suggestions:
         create:
           invalid: Muutosehdotuksen luonti epäonnistui.
           success: Muutosehdotuksen luonti onnistui.
         errors:
           blank_changeset: Muutettavaksi ehdotettu sisältö ei voi olla tyhjä.
+          changeset_too_large: Tämä muutosehdotus on liian laaja.
+          invalid_changeset: Muutosjoukko on virheellinen.
           invalid_nodes: Virheellinen valinta.
+          outdated_page: Tämä sivu ei ole ajan tasalla. Lataa sivu uudestaan ja yritä sen jälkeen uudestaan.
+          too_many_nodes: Tämä muutosehdotus vaikuttaa liian moneen tekstin kohtaan.
     components:
       collaborative_texts:
         actions:

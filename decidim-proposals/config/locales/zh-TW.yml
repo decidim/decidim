@@ -78,10 +78,14 @@ zh-TW:
             values:
               accepted: 已接受
               evaluating: 評估
+              not_answered: 未回答
               published: 已發佈
               rejected: 已拒絕
               validating: 技術驗證
               withdrawn: 已撤回
+          with_any_state:
+            values:
+              state_not_published: 未回答
     components:
       proposals:
         actions:
@@ -197,6 +201,9 @@ zh-TW:
           email_subject: 新增提案「%{resource_title}」至「%{participatory_space_title}」。
           notification_title: '%{author} 將提案<a href="%{resource_path}">%{resource_title}</a>新增至%{participatory_space_title}.'
           notification_title_official: 官方提案 <a href="%{resource_path}">%{resource_title}</a> 已經被添加到 %{participatory_space_title}.
+        proposal_state_changed:
+          affected_user:
+            email_outro: 你收到此通知，是因為你是「%{resource_title}」的作者。
         voting_enabled:
           email_outro: 你收到此通知是因為你正在追蹤 %{participatory_space_title}。你可以透過前面的連結停止接收通知。
     gamification:
@@ -301,6 +308,13 @@ zh-TW:
             note: 附註
             submit: 提交
           title: 私有注解
+        proposal_states:
+          edit:
+            update: 更新
+          form:
+            preview: 預覽
+          new:
+            create: 建立
         proposals:
           answer:
             success: 提案回覆成功.

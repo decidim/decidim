@@ -118,7 +118,7 @@ sv:
         in_favor: För
         loading: Laddar kommentarer...
         single_comment_warning: <a href="%{url}">Visa alla kommentarer</a>
-        single_comment_warning_title: Du visar en enda kommentar
+        single_comment_warning_title: Du ser en ensam kommentarstråd
         title:
           one: "%{count} kommentar"
           other: "%{count} kommentarer"

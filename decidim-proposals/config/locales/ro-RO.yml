@@ -88,12 +88,16 @@ ro:
               'true': Amendamente
           state_eq:
             values:
-              accepted: Acceptat
+              accepted: Acceptate
               evaluating: În evaluare
+              not_answered: Fără răspuns
               published: Publicat
-              rejected: Respins
+              rejected: Respinse
               validating: Validarea tehnică
-              withdrawn: Retras
+              withdrawn: Retrase
+          with_any_state:
+            values:
+              state_not_published: Fără răspuns
     components:
       proposals:
         actions:
@@ -155,7 +159,7 @@ ro:
             default_sort_order_options:
               most_commented: Cele mai comentate
               most_followed: Cele mai urmărite
-              random: Aleator
+              random: Aleatoriu
               recent: Recente
               with_more_authors: Cu mai mulți autori
             proposal_answering_enabled: Modulul de răspuns pentru propuneri a fost activat
@@ -204,6 +208,9 @@ ro:
           email_intro: Propunerea "%{resource_title}" a fost adăugată la "%{participatory_space_title}", spațiu participativ pe care îl urmărești.
           email_outro: Ai primit această notificare deoarece urmărești „%{participatory_space_title}”. Poți anula aceste notificări de la link-ul anterior.
           email_subject: O nouă propunere "%{resource_title}" a fost adăugată la %{participatory_space_title}
+        proposal_state_changed:
+          affected_user:
+            email_outro: Ai primit această notificare deoarece ești autor al propunerii "%{resource_title}".
         voting_enabled:
           email_outro: Ai primit această notificare deoarece urmărești %{participatory_space_title}. Poți anula aceste notificări de la link-ul anterior.
     gamification:
@@ -329,6 +336,13 @@ ro:
             note: Notă
             submit: Trimite
           title: Note private
+        proposal_states:
+          edit:
+            update: Actualizează
+          form:
+            preview: Previzualizați
+          new:
+            create: Creează
         proposals:
           edit:
             title: Actualizează propunerea
