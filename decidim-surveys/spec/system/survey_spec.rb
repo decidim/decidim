@@ -195,12 +195,74 @@ describe "Respond a survey" do
     context "when the survey is open" do
       let(:callout_failure) { "There was a problem responding the survey." }
       let(:callout_success) { "Survey successfully responded." }
+      let!(:questionnaire) { create(:questionnaire) }
 
       before do
         survey.update!(allow_responses: true, starts_at: 1.week.ago, ends_at: 1.day.from_now)
       end
 
       it_behaves_like "has questionnaire"
+
+      context "when a mandatory file question is left blank" do
+        let!(:question) do
+          create(
+            :questionnaire_question,
+            questionnaire:,
+            position: 0,
+            question_type: "files",
+            mandatory: true
+          )
+        end
+
+        before do
+          login_as user, scope: :user
+          visit Decidim::EngineRouter.main_proxy(component).survey_path(survey)
+          check "questionnaire_tos_agreement"
+          accept_confirm { click_on "Submit" }
+        end
+
+        it "renders the validation error only once" do
+          expect(page).to have_callout(callout_failure)
+
+          within ".response-questionnaire__question" do
+            expect(page).to have_css(".form-error", count: 1)
+            expect(page).to have_text(/blank/i)
+          end
+        end
+      end
+
+      context "when a mandatory matrix question is left blank" do
+        let!(:question) do
+          create(
+            :questionnaire_question,
+            :with_response_options,
+            questionnaire:,
+            position: 0,
+            question_type: "matrix_single",
+            mandatory: true,
+            rows: [
+              { "body" => Decidim::Faker::Localized.sentence },
+              { "body" => Decidim::Faker::Localized.sentence }
+            ]
+          )
+        end
+
+        before do
+          login_as user, scope: :user
+          visit Decidim::EngineRouter.main_proxy(component).survey_path(survey)
+          check "questionnaire_tos_agreement"
+          accept_confirm { click_on "Submit" }
+        end
+
+        it "renders the validation error only once" do
+          expect(page).to have_callout(callout_failure)
+
+          within ".response-questionnaire__question" do
+            expect(page).to have_css(".form-error", count: 1)
+            expect(page).to have_text(/blank/i)
+          end
+        end
+      end
     end
 
     context "when displaying questionnaire rich content" do
@@ -286,11 +348,11 @@ describe "Respond a survey" do
       end
     end
 
-    context "with the step's settings" do
+    context "with the phase's settings" do
       before do
         component.update!(
-          step_settings: {
-            component.participatory_space.active_step.id => { announcement: }
+          phase_settings: {
+            component.participatory_space.active_phase.id => { announcement: }
           }
         )
         visit survey_path

@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe Decidim::ParticipatoryProcessMemberAddedEvent do
   include_context "when a simple event"
+
   include Rails.application.routes.mounted_helpers
 
   let(:participatory_space) { resource }

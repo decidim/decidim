@@ -61,6 +61,7 @@ describe "Admin manages assemblies" do
 
     it_behaves_like "having a rich text editor for field", "#closing_date_reason_div", "content"
     it_behaves_like "having no taxonomy filters defined"
+    it_behaves_like "an admin form with unsaved changes", ".new_assembly", "assembly_title_en", "Assemblies"
 
     it "creates a new assembly", versioning: true do
       within ".new_assembly" do
@@ -251,7 +252,7 @@ describe "Admin manages assemblies" do
     end
 
     describe "listing more child assemblies than the results per page" do
-      let!(:other_child_assemblies) { create_list(:assembly, 25, organization:, parent: parent_assembly) }
+      let!(:other_child_assemblies) { create_list(:assembly, Decidim::Paginable::OPTIONS.first + 5, organization:, parent: parent_assembly) }
 
       it "shows all the children without paginating them" do
         within "tr", text: translated(parent_assembly.title) do

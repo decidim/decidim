@@ -24,13 +24,10 @@ describe "Admin adds display condition to template's questionnaire question" do
     find("[data-controls=panel-questionnaire_question_#{question_two.id}-question-card]").click
     # add display condition
     find(".add-display-condition").click
-    # select question
-    select translated(question_one.body), from: "questions[questions][#{question_two.id}][display_conditions][questionnaire-display-condition-id][decidim_condition_question_id]"
-    # select equal
-    select "Equal", from: "questions[questions][#{question_two.id}][display_conditions][questionnaire-display-condition-id][condition_type]"
-    # validate we have the 2 response options from question one in the select
-    select = find("#questions_questions_#{question_two.id}_display_conditions_questionnaire-display-condition-id_decidim_response_option_id")
-    expect(select).to have_text(translated(question_one.response_options.first.body))
-    expect(select).to have_text(translated(question_one.response_options.last.body))
+    within ".questionnaire-question-display-condition" do
+      select translated(question_one.body), from: "Question"
+      select "Equal", from: "Condition"
+      expect(page).to have_select("Response option", with_options: question_one.response_options.map { |option| translated(option.body) })
+    end
   end
 end

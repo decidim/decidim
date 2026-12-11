@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Interact with commenters" do
   include_context "with a component"
+
   let(:manifest_name) { "proposals" }
   let(:proposal) { create(:proposal, users: [user], component:) }
   let(:commenter) { create(:user, :confirmed, organization:) }

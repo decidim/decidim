@@ -9,6 +9,7 @@ module Decidim::Maintenance::ImportModels
     subject { scope }
 
     include_context "with taxonomy importer model context"
+
     # avoid using factories for this test in case old models are removed
     let(:scope) { described_class.create!(name: { "en" => "Scope 1", "ca" => "Àmbit 1" }, code: "1", decidim_organization_id: organization.id) }
     let(:another_scope) { described_class.create!(name: { "en" => "Scope 2", "ca" => "Àmbit 2" }, code: "2", decidim_organization_id: organization.id) }
@@ -227,6 +228,46 @@ module Decidim::Maintenance::ImportModels
             components: [dummy_component.to_global_id.to_s]
           }
         )
+      end
+
+      context "when the component has scopes enabled and the space has them disabled" do
+        let(:space_scopes_enabled) { false }
+
+        it "returns the filter for the component with its own scope" do
+          expect(hash[:filters]).to include(
+            {
+              name: root_taxonomy_name,
+              internal_name: "#{root_taxonomy_name}: Dummy Component",
+              items: [
+                [
+                  "Scope 1",
+                  "Scope 1 second level",
+                  "Scope 1 third level"
+                ],
+                [
+                  "Scope 1",
+                  "Scope 1 second level",
+                  "Scope 1 third level > Scope 1 fourth level"
+                ],
+                [
+                  "Scope 1",
+                  "Scope 1 second level",
+                  "Scope 1 third level > Scope 1 fourth level > Scope 1 fifth level"
+                ]
+              ],
+              components: [dummy_component.to_global_id.to_s]
+            }
+          )
+        end
+      end
+
+      context "when the component has scopes enabled, no scope of its own, and the space has scopes disabled" do
+        let(:settings) { { scopes_enabled: true } }
+        let(:space_scopes_enabled) { false }
+
+        it "skips the component as the space scopes are disabled" do
+          expect(hash[:filters].count).to eq(1)
+        end
       end
 
       context "and a component has no taxonomy filters" do

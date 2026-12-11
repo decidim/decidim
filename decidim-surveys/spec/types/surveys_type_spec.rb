@@ -7,6 +7,7 @@ module Decidim
   module Surveys
     describe SurveysType, type: :graphql do
       include_context "with a graphql class type"
+
       let(:model) { create(:surveys_component) }
 
       it_behaves_like "a component query type"

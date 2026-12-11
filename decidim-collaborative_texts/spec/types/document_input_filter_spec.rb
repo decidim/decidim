@@ -7,6 +7,7 @@ module Decidim
   module CollaborativeTexts
     describe DocumentInputFilter, type: :graphql do
       include_context "with a graphql class type"
+
       let(:type_class) { Decidim::CollaborativeTexts::DocumentsType }
 
       let(:model) { create(:collaborative_text_component, :published) }

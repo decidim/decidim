@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Meeting", download: true do
   include_context "with a component"
+
   let(:manifest_name) { "meetings" }
 
   let(:meeting) { create(:meeting, :published, :with_services, component:) }
