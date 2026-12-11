@@ -100,13 +100,7 @@ module Decidim
     def url
       @url ||=
         if file?
-          if private_download_required?
-            Decidim::Core::Engine.routes.url_helpers.private_download_path(
-              Decidim::PrivateDownload.for(self, attachment_name: :file).token
-            )
-          else
-            attached_uploader(:file).url
-          end
+          private_download_required? ? private_download_url : attached_uploader(:file).url
         elsif link?
           link
         end
@@ -118,7 +112,7 @@ module Decidim
     def thumbnail_url
       return unless photo?
 
-      @thumbnail_url ||= attached_uploader(:file).variant_url(:thumbnail)
+      @thumbnail_url ||= variant_url(:thumbnail)
     end
 
     # The URL to download the a big version of the file. Only works with images.
@@ -127,7 +121,7 @@ module Decidim
     def big_url
       return unless photo?
 
-      @big_url ||= attached_uploader(:file).variant_url(:big)
+      @big_url ||= variant_url(:big)
     end
 
     def set_content_type_and_size
@@ -153,6 +147,7 @@ module Decidim
 
     def private_download_authorized?(user, requested_attachment_name)
       return false unless requested_attachment_name.to_s == "file"
+      return private_download_authorized_for_meeting?(user) if attached_to.respond_to?(:current_user_can_visit_meeting?)
 
       can_participate?(user)
     end
@@ -161,6 +156,30 @@ module Decidim
       return attached_to.restricted? if attached_to.respond_to?(:restricted?)
 
       attached_to.respond_to?(:component) && attached_to.component&.restricted_space?
+    end
+
+    private
+
+    # Meeting attachments are downloadable by space participants who can visit
+    # the meeting page; unlike `can_participate?`, this does not require being
+    # registered for a private meeting. Hidden meetings are not visitable, so
+    # their attachments must not be downloadable either.
+    def private_download_authorized_for_meeting?(user)
+      return false if attached_to.hidden?
+
+      attached_to.can_participate_in_space?(user) && attached_to.current_user_can_visit_meeting?(user)
+    end
+
+    def variant_url(variant)
+      return attached_uploader(:file).variant_url(variant) unless private_download_required?
+
+      private_download_url(variant:)
+    end
+
+    def private_download_url(variant: nil)
+      Decidim::Core::Engine.routes.url_helpers.private_download_path(
+        Decidim::PrivateDownload.for(self, attachment_name: :file, variant:).token
+      )
     end
   end
 end
