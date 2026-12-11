@@ -28,10 +28,10 @@ describe "Document rendering" do
     within ".collaborative-texts-container" do
       expect(page).to have_css("h2", text: "Safe title")
       expect(page).to have_css("p", text: "Safe paragraph")
-      expect(page).to have_no_css("iframe")
-      expect(page).to have_no_css("img")
-      expect(page).to have_no_css("video")
-      expect(page).to have_no_css("audio")
+      expect(page).to have_no_css("iframe", visible: :all)
+      expect(page).to have_no_css("img", visible: :all)
+      expect(page).to have_no_css("video", visible: :all)
+      expect(page).to have_no_css("audio", visible: :all)
     end
   end
 
