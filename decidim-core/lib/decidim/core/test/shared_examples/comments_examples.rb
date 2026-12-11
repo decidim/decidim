@@ -768,6 +768,28 @@ shared_examples "comments" do
         end
       end
 
+      it "keeps expanded threads expanded when posting a top-level comment" do
+        content = "A brand new top-level comment"
+        visit resource_path
+
+        within "#comment_#{thread.id}" do
+          click_on "1 reply"
+          expect(page).to have_text(new_reply_body)
+        end
+
+        within "form#new_comment_for_#{commentable.commentable_type.demodulize}_#{commentable.id}" do
+          field = find("#add-comment-#{commentable.commentable_type.demodulize}-#{commentable.id}")
+          field.set " "
+          field.native.send_keys content
+          click_on "Publish comment"
+        end
+
+        expect(page).to have_css(".comment-threads .comment-thread:first-child", text: content)
+        within "#comment_#{thread.id}" do
+          expect(page).to have_text(new_reply_body)
+        end
+      end
+
       context "when there are more replies" do
         let!(:new_replies) { create_list(:comment, 2, commentable: thread, root_commentable: commentable, body: new_reply_body) }
 
