@@ -44,16 +44,30 @@ module Decidim
             end
           end
 
-          # Private: the associations to preload for a given reportable type. For comments the
+          # Private: the associations to preload for a given reportable type. The view reads
+          #          `participatory_space` for the participatory space column, which is only
+          #          rendered in the global list, and `component` (with its own
+          #          `participatory_space`) for the link to the reported content. For comments the
           #          view also needs the parent comment, but only in the list of hidden
           #          moderations, where it checks whether the parent is hidden; loading it in the
           #          other list would be an unused eager loading.
           def reportable_associations(klass)
-            return [:moderation] unless klass.reflect_on_association(:root_commentable)
+            associations = [:moderation]
+            associations << :participatory_space if global_moderations? && klass.reflect_on_association(:participatory_space)
+            associations << { component: :participatory_space } if klass.reflect_on_association(:component)
 
-            associations = [:moderation, { root_commentable: :moderation }]
-            associations << { commentable: :moderation } if params[:hidden]
+            if klass.reflect_on_association(:root_commentable)
+              associations << { root_commentable: [:moderation, { component: :participatory_space }] }
+              associations << { commentable: :moderation } if params[:hidden]
+            end
+
             associations
+          end
+
+          # Private: whether the list is the global one, where the view shows the participatory
+          #          space of every reported content.
+          def global_moderations?
+            authorization_scope == :global_moderation
           end
 
           def filters
