@@ -136,6 +136,19 @@ describe "Explore projects", :slow do
 
           expect_no_js_errors
         end
+
+        context "when a project has a taxonomy with HTML in its name" do
+          let(:html_taxonomy) { create(:taxonomy, :with_parent, organization:, name: { en: "Parks <b>and</b> gardens" }) }
+          let!(:findable_project) { create(:project, budget:, title: { en: "Findable project" }, taxonomies: [html_taxonomy]) }
+
+          it "shows the name as text in the marker popup" do
+            find(".leaflet-marker-icon[title='Findable project']").click
+
+            within ".leaflet-popup-content" do
+              expect(page).to have_text("Parks <b>and</b> gardens")
+            end
+          end
+        end
       end
 
       it "allows searching by text" do

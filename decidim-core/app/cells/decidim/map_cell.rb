@@ -23,8 +23,15 @@ module Decidim
            .merge(
              title: map.presenter.title,
              link: resource_locator(map).path,
-             items: cell(options[:metadata_card], map).send(:items_for_map).to_json
+             items: popup_items(map).to_json
            )
+      end
+    end
+
+    # Escapes the text of the items, as the popup inserts it as HTML.
+    def popup_items(resource)
+      cell(options[:metadata_card], resource).send(:items_for_map).map do |item|
+        item.merge(text: ERB::Util.html_escape(item[:text]))
       end
     end
 

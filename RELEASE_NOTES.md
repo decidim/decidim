@@ -262,4 +262,23 @@ This affects the public API of the `decidim-participatory_processes` module and 
 
 You can read more about this change on PR [#17781](https://github.com/decidim/decidim/pull/17781).
 
-### 5.3. [[TITLE OF THE CHANGE]]
+### 5.3. Map marker popups no longer use jQuery Templates
+
+The popup of the map markers is now built from a plain `<template>` element and the `jquery-tmpl` library has been removed. The `${...}`, `{{each}}` and `{{html}}` tags are not processed anymore.
+
+If you have your own popup template (the `popup_template_id` option of `dynamic_map_for`, or an override of the `decidim/map` cell template), it has to be a `<template>` element and the elements to be filled are marked with these attributes instead:
+
+```erb
+<template id="marker-popup">
+  <a data-popup-link>
+    <h3 data-popup-title></h3>
+    <div data-popup-items></div>
+  </a>
+</template>
+```
+
+The text of the items is now rendered as HTML, as the proposal status label needs it. The `decidim/map` cell escapes it unless it is HTML safe. If the `items_for_map` method of your metadata cell calls `html_safe` on the text, as the cells of Decidim used to do, remove that call unless the text is HTML that you trust. If you pass the markers to the map yourself, without the `decidim/map` cell, escape the text of their items.
+
+You can read more about this change on PR [#18330](https://github.com/decidim/decidim/pull/18330).
+
+### 5.4. [[TITLE OF THE CHANGE]]
