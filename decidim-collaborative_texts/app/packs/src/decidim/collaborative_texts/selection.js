@@ -198,6 +198,8 @@ class Selection {
         original: this.doc._sanitizeNodes(this.nodes),
         replace: this.doc._sanitizeNodes(this.nodes),
         // eslint-disable-next-line camelcase
+        render_format: this.doc.renderFormat,
+        // eslint-disable-next-line camelcase
         comment_only: true
       })
     }).

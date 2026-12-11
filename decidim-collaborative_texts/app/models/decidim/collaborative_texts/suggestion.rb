@@ -16,6 +16,16 @@ module Decidim
 
       scope :suggestions_only, -> { where("COALESCE(changeset->>'comment_only', 'false') != 'true'") }
 
+      # The keys allowed in a changeset. Shared by the form validation and the
+      # presenter sanitization.
+      CHANGESET_KEYS = %w(original replace firstNode lastNode comment_only).freeze
+
+      # Upper bounds for participant-supplied suggestions. They keep the
+      # render-time sanitization bounded for both new and legacy records.
+      MAX_CHANGESET_NODES = 1_000
+      MAX_CHANGESET_BYTES = 100.kilobytes
+      MAX_NODE_ID = 2_147_483_647
+
       after_save :update_document_counters
 
       enum :status, [:pending, :accepted, :rejected]

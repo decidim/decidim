@@ -7,4 +7,8 @@ window.Decidim.createEditableForm = createEditableForm
 
 document.addEventListener("turbo:load", () => {
   document.querySelectorAll("[data-publish-question-response-action]").forEach((el) => createPublicableQuestionResponsesButtons(el));
+
+  if (document.querySelector("[data-questionnaire-questions-editor]")) {
+    createEditableForm();
+  }
 });

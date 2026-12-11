@@ -27,8 +27,9 @@ module Decidim
       end
 
       def create
-        enforce_permission_to :suggest, :collaborative_text
+        enforce_permission_to(:suggest, :collaborative_text, document:)
         @form = form(SuggestionForm).from_params(params)
+        @form.document_id = document.id
 
         CreateSuggestion.call(@form) do
           on(:ok) do |created|
@@ -56,7 +57,7 @@ module Decidim
       def suggestions_for(version)
         router = Decidim::EngineRouter.main_proxy(current_component)
 
-        version.suggestions.suggestions_only.includes(author: [:organization, { avatar_attachment: :blob }]).map do |suggestion|
+        version.suggestions.suggestions_only.includes(:document_version, author: [:organization, { avatar_attachment: :blob }]).map do |suggestion|
           suggestion.presenter.safe_json.merge(
             profileHtml: cell("decidim/author", suggestion.author.presenter).to_s.strip,
             commentableGid: suggestion.to_signed_global_id.to_s,
