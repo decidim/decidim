@@ -3,12 +3,14 @@
 module Decidim
   # Resolves the most appropriate image URL for meta tags from a given resource within an organization.
   # Searches in the following order: attachment images, images in resource description, participatory space images, and default content block images.
+  # Description images are only used when they belong to an editor image in the current organization.
   # Ensures the selected image is resized to 1200x630 pixels.
   class MetaImageUrlResolver
     include TranslatableAttributes
 
     IMAGE_FIELDS = [:hero_image, :banner_image, :avatar].freeze
     DESCRIPTION_FIELDS = [:body, :description, :short_description, :content, :additional_info].freeze
+    MAX_DESCRIPTION_IMAGES = 20
     CONTENT_BLOCK_TYPES = {
       { manifest_name: :hero, scope_name: :homepage } => [:background_image]
     }.freeze
@@ -25,6 +27,7 @@ module Decidim
     # @return [String, nil] - The resolved image blob or nil if no image is found.
     def resolve
       return unless blob
+      return unless blob.variable?
       return unless blob.service.exist?(blob.key)
 
       resized_variant = blob.variant(resize_to_limit: [1200, 630]).processed
@@ -82,7 +85,7 @@ module Decidim
         blob = find_blob_by_id(image_url.split("/").last)
         return blob if blob.present?
 
-        blob = find_blob_by_key(image_url.split("/").second_to_last)
+        blob = find_blob_from_url(image_url)
         return blob if blob.present?
       end
 
@@ -119,12 +122,53 @@ module Decidim
       nil
     end
 
+    def find_blob_from_url(url)
+      if url.start_with?("gid://")
+        gid = url[%r{\Agid://[^/]+/[^/]+/\d+}]
+        return find_blob_from_global_id(gid) if gid
+      end
+
+      find_blob_by_key(url.split("/").second_to_last)
+    end
+
+    # A blob that no longer exists is treated as "no blob for this candidate"
+    # so the remaining image candidates are still considered. Other backend
+    # errors keep propagating.
+    #
+    # The model name is checked before locating because GlobalID constantizes
+    # the model name of the user-controlled GlobalID: missing classes raise
+    # NameError, while GlobalID and SignedGlobalID raise ArgumentError and
+    # other non-class constants raise too. Comparing the name avoids
+    # constantizing it at all.
+    #
+    # Rescuing ActiveRecord::RecordNotFound (instead of using
+    # GlobalID::Locator.fetch) keeps this compatible with globalid versions
+    # older than 1.4.0, where that method is not available.
+    def find_blob_from_global_id(gid)
+      parsed_gid = GlobalID.parse(gid)
+      return unless parsed_gid&.model_name == ActiveStorage::Blob.name
+
+      GlobalID::Locator.locate(parsed_gid, only: ActiveStorage::Blob)
+    rescue ActiveRecord::RecordNotFound
+      nil
+    end
+
     def find_blob_by_key(blob_key)
       ActiveStorage::Blob.find_signed(blob_key) if blob_key.present?
     end
 
-    def find_blob_by_id(blob_id)
-      ActiveStorage::Blob.find_by(id: blob_id) if blob_id.present?
+    # Only blobs attached to editor images in the current organization are
+    # allowed. This prevents user-controlled content from resolving private
+    # blobs (for example verification attachments) or blobs from other
+    # organizations.
+    def allowed_blob?(blob)
+      return false if organization.blank?
+
+      ActiveStorage::Attachment.exists?(
+        blob:,
+        record_type: "Decidim::EditorImage",
+        record_id: Decidim::EditorImage.select(:id).where(organization:)
+      )
     end
 
     def blob_from_attached_file(file)
