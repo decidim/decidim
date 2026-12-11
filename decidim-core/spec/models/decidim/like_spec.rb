@@ -34,6 +34,14 @@ module Decidim
       end.to raise_error(ActiveRecord::RecordInvalid)
     end
 
+    it "enforces uniqueness for author and resource combination at the database level" do
+      like.save!
+
+      expect do
+        build(:like, resource:, author:).save!(validate: false)
+      end.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
     context "when no author" do
       before do
         like.author = nil
