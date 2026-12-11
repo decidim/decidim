@@ -15,8 +15,9 @@ module Decidim
       end
 
       def create
-        enforce_permission_to :suggest, :collaborative_text
+        enforce_permission_to(:suggest, :collaborative_text, document:)
         @form = form(SuggestionForm).from_params(params)
+        @form.document_id = document.id
 
         CreateSuggestion.call(@form) do
           on(:ok) do

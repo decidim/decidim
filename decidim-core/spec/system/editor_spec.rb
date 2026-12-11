@@ -97,7 +97,6 @@ describe "Editor" do
 
   # Element helpers for the tests
   let(:prosemirror_selector) { ".editor .editor-input .ProseMirror" }
-  let(:input) { find(".editor input[name='record[body]']", visible: :hidden) }
   let(:toolbar) { find(".editor .editor-toolbar") }
   let(:prosemirror) { find(prosemirror_selector) }
 
@@ -1750,7 +1749,7 @@ describe "Editor" do
   end
 
   def expect_value(html)
-    expect(input.value).to eq(html.strip.gsub(/\n\s*/, ""))
+    expect(page).to have_field("record[body]", with: html.strip.gsub(/\n\s*/, ""), type: "hidden", visible: :hidden)
   end
 
   def click_toggle(type)

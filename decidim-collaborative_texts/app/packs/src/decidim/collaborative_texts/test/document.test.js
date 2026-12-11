@@ -16,6 +16,7 @@ describe("Document", () => {
 
       <div data-collaborative-texts-document="true"
           data-collaborative-texts-i18n='${JSON.stringify(i18n)}'
+          data-collaborative-texts-render-format="1"
           data-collaborative-texts-suggestions-url="${suggestionsUrl}"
           data-collaborative-texts-rollout-url="${rolloutUrl}">
         <h2>This is a collaborative text</h2>
@@ -55,6 +56,10 @@ describe("Document", () => {
     expect(doc.nodes[3].childNodes[1].textContent).toBe("Event more content");
   });
 
+  it("stores the render format", () => {
+    expect(doc.renderFormat).toBe(1);
+  });
+
   it("Shows the alert", () => {
     doc.alert("This is a test");
     expect(doc.alertWrapper.classList.contains("hidden")).toBe(false);
@@ -68,6 +73,46 @@ describe("Document", () => {
     expect(doc.selecting).toBe(true);
     window.document.dispatchEvent(new Event("mouseup"));
     expect(doc.selecting).toBe(false);
+  });
+
+  it("sends the render format with the suggestion", async () => {
+    const originalFetch = global.fetch;
+    const fetchMock = jest.fn(() => Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve([])
+    }));
+    global.fetch = fetchMock;
+
+    try {
+      doc._onSuggest({
+        detail: {
+          firstNode: doc.nodes[0],
+          lastNode: doc.nodes[1],
+          nodes: [doc.nodes[0], doc.nodes[1]],
+          replaceNodes: [doc.nodes[0]]
+        }
+      });
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [url, options] = fetchMock.mock.calls[0];
+      expect(url).toBe(suggestionsUrl);
+      expect(options.method).toBe("POST");
+      expect(JSON.parse(options.body)).toEqual({
+        firstNode: "1",
+        lastNode: "2",
+        original: [
+          '<h2 id="ct-node-1">This is a collaborative text</h2>',
+          '<p id="ct-node-2">Some content</p>'
+        ],
+        replace: ['<h2 id="ct-node-1">This is a collaborative text</h2>'],
+        render_format: 1 // eslint-disable-line camelcase
+      });
+
+      // Let the fetch promise chain resolve before restoring the mock.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    } finally {
+      global.fetch = originalFetch;
+    }
   });
 
   describe("when disabled", () => {
