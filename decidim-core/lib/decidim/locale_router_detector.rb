@@ -5,25 +5,72 @@
 # or a session, or if there is nothing it will return the default locale of the organization.
 module Decidim
   class LocaleRouterDetector
-    def initialize(request, params)
+    def initialize(request, params, user: request.env["warden"]&.user("user"), organization: request.env["decidim.current_organization"])
       @request = request
       @input_params = params
+      @user = user
+      @organization = organization
     end
 
     def locale
-      available_locales.map(&:to_sym).include?(extracted_locale.to_sym) ? extracted_locale : default_locale
+      detected_locale || default_locale
+    end
+
+    def detected_locale
+      locale = extracted_locale
+      return unless locale.is_a?(String) || locale.is_a?(Symbol)
+
+      locale if locale.present? && available_locales.map(&:to_sym).include?(locale.to_sym)
+    end
+
+    def accept_language_locale
+      header = request.env["HTTP_ACCEPT_LANGUAGE"]
+      return if header.blank?
+
+      languages = accept_languages(header)
+      language = exact_accept_language(languages) || prefix_accept_language(languages)
+      language == "*" ? nil : language
     end
 
     private
 
-    attr_reader :request, :input_params
+    attr_reader :request, :input_params, :user, :organization
 
     def extracted_locale
-      input_params[:locale].presence || request.parameters[:locale].presence || current_user_locale || request.session[:user_locale].presence || I18n.locale
+      input_params[:locale].presence ||
+        request.parameters[:locale].presence ||
+        current_user_locale ||
+        request.session[:user_locale].presence ||
+        accept_language_locale
     end
 
     def current_user_locale
-      request.env["warden"]&.user("user")&.locale.presence
+      user&.locale.presence
+    end
+
+    def accept_languages(header)
+      languages = header.gsub(/[^a-z0-9\-;,=.]/i, "").split(",").each_with_index.filter_map do |language, index|
+        language += ";q=1.0" unless language =~ /;q=\d+(?:\.\d+)?$/
+        name, quality = language.split(";q=")
+        next if quality.to_f.zero?
+
+        [name, quality.to_f, index]
+      end
+
+      languages.sort_by { |(_name, quality, index)| [-quality, index] }.map(&:first)
+    end
+
+    def exact_accept_language(languages)
+      languages.detect { |name| name == "*" || available_locales.map(&:to_s).include?(name.to_s) }
+    end
+
+    def prefix_accept_language(languages)
+      languages.each do |name|
+        match = available_locales.detect { |available| available.to_s[0..1] == name.to_s[0..1] }
+        return match if match
+      end
+
+      nil
     end
 
     def available_locales
@@ -32,10 +79,6 @@ module Decidim
 
     def default_locale
       (organization || Decidim).default_locale
-    end
-
-    def organization
-      request.env["decidim.current_organization"]
     end
   end
 end
