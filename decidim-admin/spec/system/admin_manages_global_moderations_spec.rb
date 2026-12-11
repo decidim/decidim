@@ -116,9 +116,10 @@ describe "Admin manages global moderations" do
   end
 
   context "when the hidden list shows commented resources" do
-    # Tables the index view reads for every row it renders: the reported comment
-    # (`reportable`) and its `reports`.
-    let(:row_read_tables) { %w(decidim_comments_comments decidim_reports) }
+    # Tables the index view reads for every row it renders, with the column a row-by-row read
+    # filters by: the reported comment (`reportable`) by its `id`, and its `reports` by the
+    # `decidim_moderation_id` foreign key.
+    let(:row_read_tables) { { "decidim_comments_comments" => "id", "decidim_reports" => "decidim_moderation_id" } }
 
     # Two components in two different spaces, so the rows read the component and the
     # participatory space of more than one record.
@@ -150,14 +151,15 @@ describe "Admin manages global moderations" do
       moderation
     end
 
-    # Private: the queries that read a single record by `id`, which is how a row-by-row
-    #            read looks; a batch load filters the whole set with `IN`.
+    # Private: the queries that read a single record by the `row_read_tables` column, which is
+    #            how a row-by-row read looks; a batch load filters the whole set with `IN`.
     def single_record_queries(&)
       queries = []
       callback = lambda do |_name, _started, _finished, _unique_id, payload|
         sql = payload[:sql]
         table = sql[/FROM "([^"]+)"/, 1]
-        queries << table if row_read_tables.include?(table) && sql.include?("\"#{table}\".\"id\" = ")
+        column = row_read_tables[table]
+        queries << table if column && sql.include?("\"#{table}\".\"#{column}\" = ")
       end
       ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &)
       queries
