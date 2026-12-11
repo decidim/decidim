@@ -2206,7 +2206,7 @@ eu:
         profile: Profila
         title: Parte-hartzailearen ezarpenak
   locale:
-    name: Ingelesa
+    name: Euskara
     name_with_error: Euskara (akatsa!)
   number:
     currency:
