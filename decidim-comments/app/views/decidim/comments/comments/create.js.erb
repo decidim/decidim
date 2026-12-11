@@ -11,6 +11,8 @@
     if (!templatesJson) { return null; }
     var templates;
     try { templates = JSON.parse(templatesJson); } catch (_) { return null; }
+    // Some locales translate the key as a plain string instead of a plural map.
+    if (typeof templates === "string") { return templates.replace("%{count}", count); }
     var key = pluralRules ? pluralRules.select(count) : (count === 1 ? "one" : "other");
     var template = templates[key] || templates.other || templates.one;
     return template ? template.replace("%{count}", count) : null;
