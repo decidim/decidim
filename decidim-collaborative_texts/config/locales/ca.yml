@@ -55,6 +55,8 @@ ca:
           edit_settings:
             title: Configurar els textos col·laboratius
             update: Actualitzar
+          form:
+            body_help: Només el format de text és compatible. Imatges, vídeos, i contingut incrustat com ara iframes no són compatibles.
           index:
             title: Textos col·laboratius
           manage_trash:
@@ -101,10 +103,17 @@ ca:
       document:
         apply: Aplicar
         cancel: Cancel·lar
+        card_status:
+          accepting_suggestions: Acceptant suggeriments
+          draft: En revisió
+          not_accepting_suggestions: No acceptant suggeriments
         consolidate:
           confirm: Aquesta acció consolidarà tots els suggeriments acceptats en una nova versió del document. Els suggeriments no acceptats seran transferits a la nova versió per a la posterior revisió. Aquesta acció mantindrà els suggeriments habilitats.
           new: Consolidar suggeriments acceptats
         consolidate_counter: En consolidar es combinaran els %{applied} suggeriments aplicats i es mouran els %{pending} suggeriments pendents a la nova versió.
+        contributors_count:
+          one: "%{count} col·laboradora"
+          other: "%{count} col·laboradores"
         controls_label: Controls dels suggeriments
         draft_counter: L'esborrany combinarà els suggeriments aplicats a %{applied} i descartarà els suggeriments pendents a %{pending}.
         index: Índex
@@ -113,20 +122,29 @@ ca:
           confirm: Aquesta acció crearà una nova versió d'esborrany del document i se us redirigirà a la pàgina d'edició per als refinaments finals. La versió actual continuarà sent pública i es desactivaran els suggeriments.
           invalid: Hi ha hagut un problema en crear una nova versió del document (%{errors}).
           new: Esborrany d'una nova versió
+          non_applicable: Alguns suggeriments acceptats no poden ser aplicats. Revisa'ls i torna-ho a intentar.
         save: Suggerir canvis
         status:
           accepting_suggestions: Per suggerir canvis, selecciona o fes doble clic al text que vols editar, després fes clic al botó 'Suggerir canvis'.
           draft: Actualment, aquest document està sent revisat per les administradores. No es poden fer suggeriments en aquest moment, però pots veure suggeriments fets per altres participants.
           not_accepting_suggestions: Els suggeriments no estan permesos en aquest moment.
           selection_active: Una selecció és activa. Si us plau, cancel·leu la selecció actual per crear-ne una de nova.
-        suggestions_count: "%{count} suggeriments"
+        suggestions_count:
+          one: "%{count} suggeriment"
+          other: "%{count} suggeriments"
         toggle: Mostrar o amagar els suggeriments
       documents:
+        filters:
+          all: Tots
+          state: Estat
+          state_values:
+            accepting_suggestions: Acceptant suggeriments
+            not_accepting_suggestions: No acceptant suggeriments
         index:
           count:
             one: "%{count} text col·laboratiu"
             other: "%{count} textos col·laboratius"
-          empty: Encara no hi ha cap text col·laboratiu.
+          empty: No hi ha cap text col·laboratiu que coincideixin amb el teu criteri de cerca.
         show:
           contributors: Contribuïdores
       models:
@@ -137,15 +155,22 @@ ca:
             title: Títol
       suggestion:
         add_html: <span class="type">Afegir:</span> <span class="text">%{text}</span>
+        document_changed: Aquest suggeriment ja no coincideix amb el contingut del document.
+        not_applicable: Aquest suggeriment és massa llarg per aplicar-lo.
         remove_html: <span class="type">Eliminar:</span> <span class="text">%{text}</span>
         replace_html: <span class="type">Reemplaçar:</span> <span class="text">%{text}</span>
+        unsupported_content: Aquest suggeriment conté contingut que no és compatible.
       suggestions:
         create:
           invalid: S'ha produït un error en crear aquest suggeriment.
           success: Suggeriment creat amb èxit.
         errors:
           blank_changeset: El conjunt de canvis no poden estar en blanc.
+          changeset_too_large: Aquest suggeriment és massa llarg.
+          invalid_changeset: El conjunt de canvis no és vàlid.
           invalid_nodes: Nodes seleccionats invàlids.
+          outdated_page: Aquesta pàgina està desactualitzada. Recarrega la pàgina i torna-ho a intentar.
+          too_many_nodes: El suggeriment afecta massa nodes.
     components:
       collaborative_texts:
         actions:
@@ -157,8 +182,8 @@ ca:
           global:
             announcement: Avís
             comments_blocked: Comentaris bloquejats
-          step:
-            announcement: Avís
+          phase:
+            announcement: Anunci/Avís
     statistics:
       all_collaborative_texts_count: Tots els textos col·laboratius
       collaborative_texts_count: Textos col·laboratius

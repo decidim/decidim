@@ -55,6 +55,8 @@ eu:
           edit_settings:
             title: Konfiguratu testu kolaboratzaileak
             update: Eguneratu
+          form:
+            body_help: Soilik onartzen datestua formateatzea. Irudiak, bideoak eta kapsulatutako edukia (adibidez, iframes) ez daude onartuta.
           index:
             title: Testu kolaboratiboak
           manage_trash:
@@ -101,10 +103,17 @@ eu:
       document:
         apply: Aplikatu
         cancel: Ezeztatu
+        card_status:
+          accepting_suggestions: Iradokizunak onartzen
+          draft: Berrikustean
+          not_accepting_suggestions: Iradokizunik ez da ornartzen
         consolidate:
           confirm: Ekintza honek dokumentuaren bertsio berri batean finkatuko ditu onartutako iradokizun guztiak. Onartu ez diren iradokizunak bertsio berrira eramango dira berrikusi ahal izateko. Ekintza honek baimendutako iradokizunei eutsiko die.
           new: Sendotu onartutako iradokizunak
         consolidate_counter: Finkatzeak bat egingo du %{applied} aplikatutako iradokizunekin eta %{pending} egiteke dauden iradokizunak bertsio berrira eramango ditu.
+        contributors_count:
+          one: "Kolaboratzaile %{count}"
+          other: "%{count} kolaboratzaile"
         controls_label: Iradokizunen kontrolak
         draft_counter: Zirriborroak bat egingo du %{applied} aplikatutako iradokizunekin eta baztertuko ditu %{pending} egiteke dauden iradokizunak.
         index: Aurkibidea
@@ -113,20 +122,29 @@ eu:
           confirm: Ekintza honek dokumentuaren zirriborro-bertsio berri bat sortuko du eta editorialera bideratuko zaituzte azken finkapenak egiteko. Oraingo bertsioa publikoa izango da eta iradokizunak desaktibatuko dira.
           invalid: Arazo bat egon da (%{errors}) dokumentuaren bertsio berri bat sortzean.
           new: Idatzi beste bertsio bat
+          non_applicable: Onartutako iradokizun batzuk ezin dira aplikatu. Errepasatu eta saiatu berriro.
         save: Iradoki aldaketak
         status:
           accepting_suggestions: Aldaketak iradokitzeko, hautatu edo bi klik egin editatu nahi duzun testuan, eta, ondoren, sakatu "Iradoki aldaketak" botoia.
           draft: Administratzaileak dokumentu hori berrikusten ari dira. Une honetan ezin da iradokizunik egin, baina beste parte-hartzaile batzuek egindako iradokizunak ikus daitezke.
           not_accepting_suggestions: Une honetan ez dago iradokizunik.
           selection_active: Hautaketa aktibo dago. Mesedez, utzi bertan behera oraingo aukeraketa beste bat egiteko.
-        suggestions_count: "%{count} iradokizun"
+        suggestions_count:
+          one: "Iradokizun %{count}"
+          other: "%{count} iradokizun"
         toggle: Erakutsi/ezkutatu iradokizunak
       documents:
+        filters:
+          all: Guztiak
+          state: Egoera
+          state_values:
+            accepting_suggestions: Iradokizunak onartzen
+            not_accepting_suggestions: Iradokizunik ez da ornartzen
         index:
           count:
             one: "%{count} testu kolaboratzaile"
             other: "%{count} testu kolaboratzaile"
-          empty: Oraindik ez dago testu kolaboratzailerik.
+          empty: Ez dago testu kolaboratiborik zure bilaketa-irizpideekin bat datorrenik.
         show:
           contributors: Laguntzaileak
       models:
@@ -137,15 +155,22 @@ eu:
             title: Izenburua
       suggestion:
         add_html: <span class="type">Erantsi:</span> <span class="text">%{text}</span>
+        document_changed: Iradokizun hori ez dator bat dokumentuaren edukiarekin.
+        not_applicable: ' Gehiegizkoa da neurri hau aplikatzea.'
         remove_html: <span class="type">Ezabatu:</span> <span class="text">%{text}</span>
         replace_html: <span class="type">Ordezkatu:</span> <span class="text">%{text}</span>
+        unsupported_content: Iradokizun honek onartzen ez diren edukiak ditu.
       suggestions:
         create:
           invalid: Arazo bat egon da iradokizuna sortzean.
           success: Iradokizuna zuzen sortua.
         errors:
           blank_changeset: Ezin da hutsik egon.
+          changeset_too_large: Proposamena handiegia da.
+          invalid_changeset: Changeset ez da baliozkoa
           invalid_nodes: Hautatutako nodoak ez dira baliozkoak.
+          outdated_page: Orrialde hau zaharkituta dago. Kargatu berriro orria eta saiatu berriro.
+          too_many_nodes: Iradokizunak nodo gehiegitan du eragina.
     components:
       collaborative_texts:
         actions:
@@ -157,8 +182,8 @@ eu:
           global:
             announcement: Oharra
             comments_blocked: Iruzkinak blokeatuta
-          step:
-            announcement: Oharra
+          phase:
+            announcement: Jakinarazpena
     statistics:
       all_collaborative_texts_count: Testu kolaboratzaile guztiak
       collaborative_texts_count: Testu kolaboratiboak

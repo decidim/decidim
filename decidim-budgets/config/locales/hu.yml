@@ -5,7 +5,6 @@ hu:
         description: Leírás
         title: Cím
         total_budget: Teljes költségvetés
-        weight: Sorbarendezés
       project:
         budget_amount: Költségvetés összege
         description: Leírás
@@ -73,7 +72,6 @@ hu:
             actions: Műveletek
             cancel: Mégsem
             change_budget: Költségvetés megváltoztatása
-            change_selected: Kijelölés módosítása
             deselect_implementation: A kiválasztpott törlése a megvalósításra várók közül
             finished_orders: Befejezett szavazások
             pending_orders: Függőben lévő szavazások
@@ -93,7 +91,6 @@ hu:
             select_a_project: Kérem, válasszon projektet.
           update_selected:
             select_a_project: Kérlek, válassz projektet.
-            select_a_selection: Kérjük, válasszon egy végrehajtási állapotot.
         proposals_imports:
           create:
             invalid: Probléma merült fel a javaslatok projektekbe történő importálásakor.
@@ -272,15 +269,11 @@ hu:
             workflow_choices:
               all: 'Szavazás mindenütt: lehetővé teszi a résztvevők számára, hogy minden költségvetésben szavazzanak.'
               one: 'Szavazás egyben: lehetővé teszi a résztvevőknek, hogy bármely költségvetésben szavazzanak, de csak egy kiválasztottban.'
-          step:
-            announcement: Közlemény
+          phase:
             comments_blocked: Megjegyzések letiltva
             highlighted_heading: Kiemelt fejléc
-            landing_page_content: A költségvetések kezdőlapja
             list_heading: Listafejléc
-            more_information_modal: További információ modális ablak
             show_votes: Szavazatok megjelenítése
-            title: Cím
             votes: Szavazás
             votes_choices:
               disabled: Szavazás letiltva

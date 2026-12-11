@@ -69,8 +69,8 @@ gl:
             new_items_proposals:
               one: Importarase 1 proposta
               other: "Importaranse %{count} propostas"
-            proposal_state: Estado da proposta
-            select_state: Seleccionar estado
+            proposal_status: Estado da proposta
+            select_status: Seleccionar estado
           form:
             create: Importar
             no_components: Non hai compoñentes neste espazo participativo para importar.
@@ -310,7 +310,7 @@ gl:
             no_taxonomy_filters_found: Non se atoparon filtros de taxonomía.
             taxonomy_filters: Seleccionar filtros para o compoñente
             taxonomy_filters_add: Engadir filtro
-          step:
+          phase:
             comments_blocked: Comentarios bloqueados
           visualization: Visualización
     download_your_data:

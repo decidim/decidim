@@ -67,8 +67,8 @@ it:
             new_items_proposals:
               one: 1 proposta verrà importata
               other: "%{count} proposte verranno importate"
-            proposal_state: Stato della proposta
-            select_state: Selezionare lo stato
+            proposal_status: Stato della proposta
+            select_status: Selezionare lo stato
           form:
             create: Importa
             no_components: Non ci sono componenti in questo spazio partecipativo da importare.
@@ -288,7 +288,7 @@ it:
             no_taxonomy_filters_found: Nessun filtro tassonomico trovato.
             taxonomy_filters: Seleziona i filtri per il componente
             taxonomy_filters_add: Aggiungi filtro
-          step:
+          phase:
             comments_blocked: Commenti bloccati
           visualization: Visualizzazione
     download_your_data:

@@ -556,18 +556,19 @@ ca:
             dummy_global_attribute2: Atribut de prova 2
             dummy_global_translatable_text: Text traduïble de proves
             enable_pads_creation: Habilitar la creació de pads
+            error_honeypot_number: 'Error de validació del honeypot (número): manteniu el valor per defecte'
             no_taxonomy_filters_found: No s'han trobat filtres de taxonomia.
             resources_permissions_enabled: Permisos de recursos habilitats
             taxonomy_filters: Seleccionar filtres pel component
-          step:
+          phase:
             amendment_creation_enabled: Creació d'esmenes habilitada
             amendment_promotion_enabled: Promoció d'esmenes habilitada
             amendment_reaction_enabled: Reacció a esmenes habilitada
             amendments_visibility: Visibilitat de les esmenes
             comments_blocked: Comentaris bloquejats
-            dummy_step_attribute1: Atribut de fase de prova 1
-            dummy_step_attribute2: Atribut de fase de prova 2
-            dummy_step_translatable_text: Text de fase traduïble de proves
+            dummy_phase_attribute1: Atribut de fase de prova 1
+            dummy_phase_attribute2: Atribut de fase de prova 2
+            dummy_phase_translatable_text: Text de fase traduïble de proves
       pagination:
         page_title: "%{component_name} - Pàgina %{current_page} de %{total_pages}"
     contact: Contacte
@@ -1739,7 +1740,7 @@ ca:
       no_stats: Encara no hi ha estadístiques.
       pages_count: Pàgines
       participants_count: Participants
-      participants_count_tooltip: El nombre d'usuàries úniques que han interactuat en aquest espai presentant propostes, assistint a trobades, donant suport a propostes, votant projectes o unint-se a debats.
+      participants_count_tooltip: El nombre de participants que han interactuat en aquest espai presentant propostes, assistint a trobades, donant suport a propostes, votant projectes o unint-se a debats.
       surveys_count: Enquestes
       users_count: Participants
       users_count_tooltip: El nombre total d'usuàries que s'han registrat i confirmat el vostre compte per correu electrònic.

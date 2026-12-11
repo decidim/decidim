@@ -120,7 +120,6 @@ de:
         loading: Kommentare werden geladen ...
         no_comments_yet: Noch keine Kommentare
         single_comment_warning: <a href="%{url}">Alle Kommentare anzeigen</a>
-        single_comment_warning_title: Ihnen wird ein einzelner Kommentar angezeigt
         title:
           one: "%{count} Kommentar"
           other: "%{count} Kommentare"

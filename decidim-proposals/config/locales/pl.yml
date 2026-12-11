@@ -7,24 +7,25 @@ pl:
         decidim_scope_id: Zakres
         has_address: Ma adres
         scope_id: Zakres
-        state: Stan
+        status: Status
         title: Tytuł
       proposal:
         address: Adres
         answer: Odpowiedź
         answered_at: Odpowiedziano
         body: Treść
+        decidim_proposals_proposal_status_id: Status
         decidim_scope_id: Zakres
         has_address: Ma adres
         scope_id: Zakres
-        state: Stan
+        status: Status
         title: Tytuł
       proposal_answer:
         answer: Odpowiedź
         cost: Koszt
         cost_report: Raport kosztów
         execution_period: Okres wykonawczy
-      proposal_state:
+      proposal_status:
         announcement_title: Nagłówek odpowiedzi
         bg_color: Kolor tła
         colors:
@@ -95,20 +96,17 @@ pl:
             values:
               'false': Propozycje
               'true': Poprawki
-          state_eq:
+          proposal_status_id_eq:
+            label: Status
+          status_eq:
+            label: Status
             values:
-              accepted: Zaakceptowano
-              evaluating: Ocena
-              not_answered: Bez odpowiedzi
               published: Opublikowano
-              rejected: Odrzucono
               validating: Walidacja techniczna
-              withdrawn: Wycofaj
-          with_any_state:
+          with_any_status:
             label: Z odpowiedziami
             values:
-              state_not_published: Bez odpowiedzi
-              state_published: Z odpowiedziami
+              status_published: Z odpowiedziami
     components:
       proposals:
         actions:
@@ -121,7 +119,6 @@ pl:
         settings:
           global:
             amendments_enabled: Można dodawać poprawki
-            amendments_enabled_help: Jeśli aktywne, skonfiguruj funkcje poprawek dla każdego kroku.
             amendments_wizard_help_text: Tekst pomocy Kreatora poprawek
             announcement: Ogłoszenie
             attachments_allowed: Zezwalaj na załączniki
@@ -158,7 +155,7 @@ pl:
             resources_permissions_enabled: Uprawnienia działań można ustawić dla każdej propozycji
             threshold_per_proposal: Próg poparcia dla propozycji
             vote_limit: Limit głosów na uczestnika
-          step:
+          phase:
             amendment_creation_enabled: Można tworzyć poprawki
             amendment_creation_enabled_help: Uczestnik może wnosić poprawki do propozycji.
             amendment_promotion_enabled: Można promować poprawki
@@ -170,22 +167,10 @@ pl:
               all: Poprawki są widoczne dla wszystkich
               participants: Poprawki są widoczne tylko dla ich autorów
             amendments_visibility_help: W przypadku zaznaczenia opcji „Poprawki są widoczne tylko dla ich autorów” użytkownik musi być zalogowany, aby zobaczyć wprowadzone poprawki.
-            announcement: Ogłoszenie
             answers_with_costs: Zezwalaj na koszty w odpowiedziach na propozycje
             comments_blocked: Komentarze zablokowane
             creation_enabled: Uczestnicy mogą tworzyć propozycje
             creation_enabled_readonly: To ustawienie jest wyłączone, gdy aktywujesz funkcjonalność tekstów partycypacyjnych. Aby przesłać propozycje jako tekst partycypacyjny, kliknij przycisk "Tekst partycypacyjny" i postępuj zgodnie z instrukcjami.
-            default_sort_order: Domyślne sortowanie propozycji
-            default_sort_order_help: Automatycznie oznacza, że jeśli głosy są włączone, propozycje będą wyświetlane w losowej kolejności i jeśli głosy zostaną zablokowane, zostaną posortowane według tych z największą ilością głosów.
-            default_sort_order_options:
-              automatic: Automatyczne
-              most_commented: Najczęściej komentowane
-              most_followed: Najczęściej obserwowane
-              most_voted: Z największą liczbą głosów
-              random: Losowo
-              recent: Ostatnie
-              with_more_authors: Z większą liczbą autorów
-            proposal_answering_enabled: Włączono odpowiadanie na propozycję
             publish_answers_immediately: Natychmiast publikuj odpowiedzi na propozycje
             publish_answers_immediately_help_html: 'Pamiętaj, że jeśli odpowiesz na dowolną propozycję bez włączonej tej opcji, musisz ją opublikować ręcznie, wybierając ją i korzystając z akcji do publikacji. Aby uzyskać więcej informacji na temat tego, jak to działa, zobacz stronę <a href="https://docs.decidim.org/en/admin/components/proposals/answers#_publication" target="_blank">z dokumentacją odpowiedzi na propozycje</a>.'
             votes_blocked: Głosy zablokowane
@@ -239,17 +224,9 @@ pl:
           email_subject: Nowa propozycja "%{resource_title}" została dodana do %{participatory_space_title}
           notification_title: Propozycja <a href="%{resource_path}">%{resource_title}</a> została dodana do %{participatory_space_title} przez %{author}.
           notification_title_official: Oficjalna propozycja <a href="%{resource_path}">%{resource_title}</a> została dodana do %{participatory_space_title}.
-        proposal_state_changed:
-          affected_user:
-            email_intro: 'Propozycja "%{resource_title}" zmieniła stan na "%{state}". Możesz przeczytać odpowiedź na tej stronie:'
-            email_outro: Otrzymujesz to powiadomienie, ponieważ jesteś autorem "%{resource_title}".
-            email_subject: Twój wniosek zmienił stan (%{state})
-            notification_title: Twój wniosek <a href="%{resource_path}">%{resource_title}</a> zmienił stan na "%{state}".
+        proposal_status_changed:
           follower:
-            email_intro: 'Wniosek "%{resource_title}" zmienił stan na "%{state}". Możesz przeczytać odpowiedź na tej stronie:'
             email_outro: Otrzymujesz to powiadomienie, ponieważ obserwujesz "%{resource_title}". Aby przestać otrzymywać powiadomienia, kliknij wcześniejszy link.
-            email_subject: Wniosek, który obserwujesz, zmienił swój stan (%{state})
-            notification_title: Wniosek <a href="%{resource_path}">%{resource_title}</a> zmienił stan na "%{state}".
         voting_enabled:
           email_intro: 'Możesz głosować na propozycje w %{participatory_space_title}! Zacznij uczestniczyć na tej stronie:'
           email_outro: Otrzymałeś to powiadomienie, ponieważ obserwujesz %{participatory_space_title}. Możesz przestać otrzymywać powiadomienia klikając w poprzedni link.
@@ -296,13 +273,11 @@ pl:
     proposals:
       actions:
         answer_proposal: Odpowiedz na propozycję
-        delete_proposal_state_confirm: Czy jesteś pewien, że chcesz usunąć wybrany stan?
-        destroy: Usuń stan
         edit_proposal: Edytuj propozycję
-        edit_proposal_state: Edytuj stan
+        edit_proposal_status: Edytuj status
         import: Importuj z innego komponentu
         new: Nowa propozycja
-        new_proposal_state: Nowy status
+        new_proposal_status: Nowy status
         participatory_texts: Kolektywna legislacja
         show: Pokaż propozycję
         title: Działania
@@ -373,21 +348,14 @@ pl:
             note: Notatka
             submit: Zatwierdź
           title: Prywatne notatki
-        proposal_states:
+        proposal_statuses:
           create:
-            error: Błąd podczas tworzenia stanu
             success: Status zaktualizowany pomyślnie
           destroy:
             success: Status usunięty pomyślnie
           edit:
             title: Edytuj status
-            update: Aktualizuj
-          form:
-            preview: Podgląd
-          index:
-            title: Statusy
           new:
-            create: Utwórz
             title: Nowy status
           update:
             error: Błąd podczas aktualizowania statusu
@@ -466,9 +434,6 @@ pl:
           meetings: Spotkania
           official: Urzędnik
           participants: Użytkownicy
-        filter_state_values:
-          all: Wszystko
-          not_answered: Bez odpowiedzi
         filter_type_values:
           all: Wszystko
           amendments: Poprawki
@@ -494,10 +459,10 @@ pl:
             official_proposal: Oficjalna propozycja
             published_answer: Opublikowane odpowiedzi
             published_at: Opublikowano
-            state: Status
+            status: Status
             title: Tytuł
             votes: Głosy
-        proposal_state:
+        proposal_status:
           css_class: klasa CSS
           title: Status
       new:
@@ -533,7 +498,7 @@ pl:
           related_to: Związany z
           scope: Zakres
           search: Szukaj
-          state: Status
+          status: Status
           type: Typ
           voted: Głosował
         index:

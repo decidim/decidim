@@ -69,8 +69,8 @@ eu:
             new_items_proposals:
               one: Proposamen 1 inportatuko da
               other: "%{count} proposamen inportatuko dira"
-            proposal_state: Proposamenaren egoera
-            select_state: Hautatu egoera
+            proposal_status: Proposamenaren egoera
+            select_status: Hautatu egoera
           form:
             create: Inportatu
             no_components: Partaidetza-espazio honetan ez dago inportatu beharreko osagairik.
@@ -95,13 +95,13 @@ eu:
               <ul>
               <li><b>taxonomiak/idoiak:</b> Taxonomietarako identifikazioak (bat baino gehiago izanez gero, bereizi koma batez) </li>
               <li><b>Gurasoen</b> NANa (erlazionatutako emaitzetarako).</li>
-              <li>izenburua<b>/k:</b> Ingelesari buruzko titulua. Plataformaren hizkuntza-konfigurazioaren araberakoa izango da.</li>
+              <li>izenburua<b>/k:</b> Euskarari buruzko titulua. Plataformaren hizkuntza-konfigurazioaren araberakoa izango da.</li>
               <li>Deskribapena ingelesez. Plataformaren hizkuntza-konfigurazioaren araberakoa izango da..<b></b> </li>
               <li><b>Hasiera-data:</b> emaitza exekutatzen hasten den data (YYYY-MM-DD formatua) </li>
               <li><b>Emaitzaren</b> exekuzioa amaitzen den data (YYYY-MM-DD formatua) </li>
               <li><b>Egoera/ID:</b> Emaitza honen Estatusaren ID</li>
               <li><b>Aurrerapena:</b> exekuzioaren ehunekoa (0tik 100era)</li>
-              <li><b>proposals_ids:</b> erlazionatutako proposamenen barne-identifikazioa (koma batez bereizita). Automatikoki bihurtzen da <span class='attribute-name'>proposal_url.</span></li>
+              <li><b>proposals_ids:</b> erlazionatutako proposamenen barne-identifikazioa (koma batez bereizita). Automatikoki bihurtzen da <span class='attribute-name'>proposal_url</span></li>
               </ul>
               </li>
               </ol>
@@ -310,7 +310,7 @@ eu:
             no_taxonomy_filters_found: Ez da taxonomia-iragazkirik aurkitu.
             taxonomy_filters: Osagairako iragazkiak hautatu
             taxonomy_filters_add: Erantsi iragazkia
-          step:
+          phase:
             comments_blocked: Iruzkinak blokeatuta
           visualization: Bistaratzea
     download_your_data:

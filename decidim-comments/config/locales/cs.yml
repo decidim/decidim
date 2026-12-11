@@ -125,7 +125,6 @@ cs:
         loading: Načítání komentářů ...
         no_comments_yet: Zatím žádné komentáře
         single_comment_warning: <a href="%{url}">Zobrazit všechny komentáře</a>
-        single_comment_warning_title: Vidíte jeden komentář
         title:
           one: "%{count} komentář"
           few: "%{count} komentáře"

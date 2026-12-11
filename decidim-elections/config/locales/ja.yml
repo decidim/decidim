@@ -31,7 +31,7 @@ ja:
         settings:
           global:
             announcement: お知らせ
-          step:
+          phase:
             announcement: お知らせ
     elections:
       actions:

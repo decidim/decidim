@@ -103,10 +103,19 @@ sk:
       document:
         apply: Použiť
         cancel: Zrušiť
+        card_status:
+          accepting_suggestions: Prijíma pripomienky
+          draft: V posudzovaní
+          not_accepting_suggestions: Neprijíma pripomienky
         consolidate:
           confirm: Táto akcia zlúči všetky prijaté návrhy do novej verzie dokumentu. Neprijaté návrhy budú presunuté do novej verzie na ďalšie posúdenie. Táto akcia zachová stav povolených návrhov.
           new: Zlúčiť prijaté návrhy
         consolidate_counter: Zlúčenie spojí %{applied} použitých návrhov a presunie %{pending} čakajúcich návrhov do novej verzie.
+        contributors_count:
+          one: "%{count} prispievateľ"
+          few: "%{count} prispievatelia"
+          many: "%{count} prispievateľa"
+          other: "%{count} prispievateľov"
         controls_label: Ovládacie prvky návrhov
         draft_counter: Koncept spojí %{applied} použitých návrhov a zahodí %{pending} čakajúcich návrhov.
         index: Index
@@ -121,16 +130,26 @@ sk:
           draft: Tento dokument momentálne posudzujú administrátori. Návrhy v súčasnosti nie sú povolené, ale môžete si zobraziť návrhy od iných účastníkov.
           not_accepting_suggestions: Návrhy v súčasnosti nie sú povolené.
           selection_active: Výber je aktívny. Zrušte aktuálny výber, aby ste mohli vytvoriť nový.
-        suggestions_count: "%{count} návrhov"
+        suggestions_count:
+          one: "%{count} návrh"
+          few: "%{count} návrhov"
+          many: "%{count} návrhov"
+          other: "%{count} návrhov"
         toggle: Zobraziť/skryť návrhy
       documents:
+        filters:
+          all: Všetky
+          state: Stav
+          state_values:
+            accepting_suggestions: Prijíma pripomienky
+            not_accepting_suggestions: Neprijíma pripomienky
         index:
           count:
             one: "%{count} kolaboratívny text"
             few: "%{count} kolaboratívne texty"
             many: "%{count} kolaboratívnych textov"
             other: "%{count} kolaboratívnych textov"
-          empty: Zatiaľ tu nie sú žiadne kolaboratívne texty.
+          empty: Vašim kritériám vyhľadávania nezodpovedajú žiadne kolaboratívne texty.
         show:
           contributors: Prispievatelia
       models:
@@ -161,7 +180,7 @@ sk:
           global:
             announcement: Oznámenie
             comments_blocked: Komentáre sú zablokované
-          step:
+          phase:
             announcement: Oznámenie
     statistics:
       all_collaborative_texts_count: Všetky kolaboratívne texty

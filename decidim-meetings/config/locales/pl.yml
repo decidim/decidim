@@ -157,8 +157,7 @@ pl:
             maps_enabled: Mapy włączone
             resources_permissions_enabled: Uprawnienia działań można ustawić dla każdego spotkania
             terms_and_conditions_url_for_meeting_creators: Adres URL Regulaminu dla twórców spotkania
-          step:
-            announcement: Ogłoszenie
+          phase:
             comments_blocked: Komentarze zablokowane
             creation_enabled_for_participants: Możliwe tworzenie spotkań przez uczestników
     events:
@@ -300,7 +299,6 @@ pl:
           form:
             address_help: 'Adres: używany przez Geocoder do znalezienia lokalizacji'
             disclaimer: 'Uwaga: Korzystając z zewnętrznego systemu uwierzytelniania, jesteś świadomy(a), że organizatorzy %{organization} nie są odpowiedzialni za dane dostarczone przez użytkowników do usługi zewnętrznej.'
-            iframe_embed_type_html: 'Tylko kilka usług pozwala na osadzanie się w spotkaniu lub wydarzeniu na żywo z następujących domen: %{domains}'
             location_help: 'Lokalizacja: informacja dla użytkowników dotycząca miejsca spotkania'
             location_hints_help: 'Wskazówki dotyczące lokalizacji: dodatkowe informacje. Przykład: piętro budynku, jeśli jest to spotkanie fizyczne, lub hasło do spotkania, jeśli odbywa się ono online i ma ograniczony dostęp.'
             online_meeting_url_help: 'Link: zezwól uczestnikom na bezpośredni dostęp do Twojego spotkania'
@@ -486,7 +484,6 @@ pl:
           address_help: 'Adres: używany przez Geocodera do znalezienia lokalizacji'
           available_slots_help: Zostaw 0 jeśli masz nieograniczoną liczbę dostępnych miejsc
           disclaimer: 'Uwaga: Korzystając z zewnętrznego systemu uwierzytelniania, jesteś świadomy(a), że organizatorzy %{organization} nie są odpowiedzialni za dane dostarczone przez użytkowników do usługi zewnętrznej.'
-          iframe_embed_type_html: 'Tylko kilka usług pozwala na osadzanie w spotkaniu lub wydarzeniu na żywo z następujących domen: %{domains}'
           location_help: 'Lokalizacja: informacja dla użytkowników dotycząca miejsca spotkania'
           location_hints_help: 'Wskazówki dotyczące lokalizacji: dodatkowe informacje. Przykład: piętro budynku, jeśli jest to spotkanie fizyczne, lub hasło do spotkania, jeśli odbywa się ono online i ma ograniczony dostęp.'
           online_meeting_url_help: 'Link: zezwól uczestnikom na bezpośredni dostęp do Twojego spotkania'

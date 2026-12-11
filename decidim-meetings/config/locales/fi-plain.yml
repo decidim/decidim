@@ -178,7 +178,7 @@ fi-pl:
             taxonomy_filters: Valitse suodattimet komponentille
             taxonomy_filters_add: Lisää suodatin
             terms_and_conditions_url_for_meeting_creators: Ehtojen osoite (URL) tapaamisten luojille
-          step:
+          phase:
             announcement: Ilmoitus
             comments_blocked: Kommentointi on estetty
             creation_enabled_for_participants: Tapahtuman luonti sallittu osallistujille
@@ -376,7 +376,7 @@ fi-pl:
           form:
             address_help: 'Osoite: käytetään sijainnin löytämiseksi geokoodaukseen'
             disclaimer: 'Vastuuvapauslauseke: Käyttämällä ulkoista ilmoittautumisjärjestelmää olet tietoinen siitä, että palvelu %{organization} ei ole vastuussa tiedoista, jotka käyttäjät ovat antaneet ulkoiselle palvelulle.'
-            iframe_embed_type_html: 'Vain jotkin ulkoiset palvelut näistä osoitteista sallivat tapaamisen upottamisen reaaliaikaisesti tapaamisen sivulle: %{domains}'
+            iframe_embed_type_html: 'Ainoastaan tietyt palvelut sallivat upotuksen tapaamiseen tai live-tapahtumaan seuraavissa domain-osoitteissa: %{domains}. Osoitelähde, jonka iframe-upotus lataa, on myös sallittava organisaation sisältöturvapolitiikassa (Content Security Policy) frame-src -tietueessa. Osoitelähde voi olla jokin muu kuin tässä listatut domainit, jos Decidim ei uudelleenkirjoita URL-osoitetta.'
             location_help: 'Sijainti: viesti osallistujille tapaamispaikan sijainnin löytämiseksi'
             location_hints_help: 'Vihjeet sijainnille: sijainnin lisätieto. Esimerkiksi rakennuksen kerros fyysisissä tapaamisissa tai tapaamisen salasana rajatussa verkkotapaamisessa.'
             online_meeting_url_help: 'Linkki: salli osallistujien yhdistäminen tapaamiseen suoraan'
@@ -600,7 +600,7 @@ fi-pl:
           address_help: 'Osoite: käytetään karttapisteen etsimiseen geokoodauksen avulla'
           available_slots_help: Määritä tähän kenttään arvo 0, jos tapahtuman paikkamäärää ei ole rajoitettu
           disclaimer: 'Vastuuvapauslauseke: Käyttämällä ulkoista ilmoittautumisjärjestelmää olet tietoinen siitä, että palvelu %{organization} ei ole vastuussa tiedoista, jotka käyttäjät ovat antaneet ulkoiselle palvelulle.'
-          iframe_embed_type_html: 'Vain jotkin ulkoiset palvelut näistä osoitteista sallivat tapaamisen upottamisen reaaliaikaisesti tapaamisen sivulle: %{domains}'
+          iframe_embed_type_html: 'Ainoastaan tietyt palvelut sallivat upotuksen tapaamiseen tai live-tapahtumaan seuraavissa domain-osoitteissa: %{domains}. Osoitelähde, jonka iframe-upotus lataa, on myös sallittava organisaation sisältöturvapolitiikassa (Content Security Policy) frame-src -tietueessa. Osoitelähde voi olla jokin muu kuin tässä listatut domainit, jos Decidim ei uudelleenkirjoita URL-osoitetta.'
           location_help: 'Paikka: kuvaus tapahtumapaikan tarkemmasta sijainnista osallistujille'
           location_hints_help: 'Vihjeet sijainnille: sijainnin lisätieto. Esimerkiksi rakennuksen kerros fyysisissä tapaamisissa tai tapaamisen salasana rajatussa verkkotapaamisessa.'
           online_meeting_url_help: 'Linkki: salli osallistujien yhdistäminen tapaamiseen suoraan'
@@ -853,6 +853,7 @@ fi-pl:
         proposal_meeting: 'Liittyvät tapahtumat:'
     statistics:
       attendees_count: Tapaamisen osallistujat
+      attendees_count_tooltip: Tämän osallistumistilan tapaamisiin osallistuneiden osallistujien kokonaismäärä.
       meetings_count: Tapaamista
       meetings_count_tooltip: Järjestettyjen tapaamisten lukumäärä, verkossa ja fyysisesti.
       participatory_space_meetings_count: Tapaamisia
