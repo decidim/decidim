@@ -51,7 +51,8 @@ module Decidim
           type:,
           applicable: applicable?,
           error:,
-          createdAt: created_at
+          createdAt: created_at,
+          commentsCount: suggestion.comments_count
         }
       end
 

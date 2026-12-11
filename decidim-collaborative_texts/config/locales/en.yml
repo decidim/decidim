@@ -107,6 +107,10 @@ en:
           accepting_suggestions: Accepting suggestions
           draft: In review
           not_accepting_suggestions: Not accepting suggestions
+        comment: Comment
+        comments_count:
+          one: "%{count} comment"
+          other: "%{count} comments"
         consolidate:
           confirm: This action will consolidate all accepted suggestions into a new version of the document. Non-accepted suggestions will be transferred to the new version for further review. This action will maintain the suggestions enabled status.
           new: Consolidate accepted suggestions
@@ -133,6 +137,9 @@ en:
           one: "%{count} suggestion"
           other: "%{count} suggestions"
         toggle: Show/hide suggestions
+        tooltip:
+          comment: Comment
+          suggestion: Add suggestion
       documents:
         filters:
           all: All
@@ -170,7 +177,15 @@ en:
           invalid_changeset: Changeset is invalid.
           invalid_nodes: Invalid selected nodes.
           outdated_page: This page is outdated. Reload the page and try again.
+          suggestion_exists: Only one suggestion is allowed per section.
           too_many_nodes: The suggestion affects too many nodes.
+        show:
+          back: Back to the text
+          comments_tab: Comments (%{count})
+          link: View full interaction
+          original: Original text
+          suggested: Suggested change
+          suggestions_tab: Suggestions (%{count})
     components:
       collaborative_texts:
         actions:

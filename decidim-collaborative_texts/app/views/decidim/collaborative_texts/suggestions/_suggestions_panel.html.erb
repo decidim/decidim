@@ -1,0 +1,12 @@
+<div class="flex flex-col gap-4">
+  <% section_suggestions.each do |item| %>
+    <%= link_to suggestion_path(item, full: params[:full]), class: "collaborative-texts-interaction-suggestion no-underline #{item.id == suggestion.id ? "is-selected" : ""}" do %>
+      <p class="font-semibold"><span class="underline"><%= item.author.name %></span></p>
+      <p class="text-xs text-gray-2"><%= l(item.created_at, format: :decidim_short) %></p>
+      <p class="h6 text-gray-2 mt-2"><%= t("decidim.collaborative_texts.suggestions.show.suggested") %></p>
+      <div class="collaborative-texts-snippet-change">
+        <%= collaborative_texts_suggestion_change(item) %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

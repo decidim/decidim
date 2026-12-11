@@ -30,7 +30,8 @@ module Decidim
             type: presenter.type,
             applicable: true,
             error: nil,
-            createdAt: suggestion.created_at
+            createdAt: suggestion.created_at,
+            commentsCount: suggestion.comments_count
           )
         end
 

@@ -12,7 +12,8 @@ export default class Document {
     this.templates = {
       suggestionsEditor: window.document.querySelector(this.doc.dataset.collaborativeTextsSuggestionsEditorTemplate),
       suggestionsBox: window.document.querySelector(this.doc.dataset.collaborativeTextsSuggestionsBoxTemplate),
-      suggestionsBoxItem: window.document.querySelector(this.doc.dataset.collaborativeTextsSuggestionsBoxItemTemplate)
+      suggestionsBoxItem: window.document.querySelector(this.doc.dataset.collaborativeTextsSuggestionsBoxItemTemplate),
+      tooltip: window.document.querySelector(this.doc.dataset.collaborativeTextsTooltipTemplate)
     }
     try {
       this.active = JSON.parse(this.doc.dataset.collaborativeTextsDocument);
@@ -103,7 +104,7 @@ export default class Document {
       return;
     }
     if (this.selection.isValid()) {
-      this.selection.clear().wrap().showEditor();
+      this.selection.clear().showTooltip();
     }
   }
 

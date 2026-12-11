@@ -34,7 +34,7 @@ module Decidim
           get(:index, params:)
           expect(response).to have_http_status(:ok)
           body = response.parsed_body
-          expect(body.first.keys).to contain_exactly("applicable", "changeset", "createdAt", "error", "id", "profileHtml", "status", "summary", "type")
+          expect(body.first.keys).to contain_exactly("applicable", "changeset", "commentableGid", "commentsCount", "commentsUrl", "createdAt", "createdAtLabel", "error", "id", "profileHtml", "status", "suggestionUrl", "summary", "type")
           expect(body.pluck("id")).to contain_exactly(suggestion1.id, suggestion2.id)
           expect(body.first["changeset"].keys).to contain_exactly("replace", "original", "firstNode", "lastNode")
           expect(body.first["changeset"]).not_to have_key("render_format")
@@ -47,6 +47,8 @@ module Decidim
           expect(body.first["applicable"]).to be(true)
           expect(body.first["error"]).to be_nil
           expect(body.first["createdAt"]).to be_present
+          expect(body.first["commentsCount"]).to eq(0)
+          expect(body.first["commentableGid"]).to be_present
         end
 
         it "eager loads the authors of the suggestions and their avatars" do
@@ -215,6 +217,51 @@ module Decidim
         end
       end
 
+      describe "GET #show" do
+        it "redirects to the document with the target suggestion and comment" do
+          get(:show, params: { id: suggestion1.id, commentId: "123" })
+
+          expect(response).to redirect_to(
+            Decidim::ResourceLocatorPresenter.new(document).path(
+              suggestionId: suggestion1.id,
+              commentId: "123"
+            )
+          )
+        end
+
+        context "when the suggestion belongs to another component" do
+          let(:other_component) { create(:collaborative_text_component) }
+          let(:other_document) { create(:collaborative_text_document, :published, component: other_component) }
+          let!(:other_version) { create(:collaborative_text_version, document: other_document) }
+          let!(:other_suggestion) { create(:collaborative_text_suggestion, document_version: other_version) }
+
+          it "does not find the suggestion" do
+            expect { get(:show, params: { id: other_suggestion.id }) }.to raise_error(ActiveRecord::RecordNotFound)
+          end
+        end
+      end
+
+      describe "GET #comments" do
+        it "renders the comments cell for the suggestion" do
+          get(:comments, params: { id: suggestion1.id })
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("comments-for-Suggestion-#{suggestion1.id}")
+          expect(response.body).to include("data-decidim-comments")
+        end
+
+        context "when the suggestion belongs to another component" do
+          let(:other_component) { create(:collaborative_text_component) }
+          let(:other_document) { create(:collaborative_text_document, :published, component: other_component) }
+          let!(:other_version) { create(:collaborative_text_version, document: other_document) }
+          let!(:other_suggestion) { create(:collaborative_text_suggestion, document_version: other_version) }
+
+          it "does not find the suggestion" do
+            expect { get(:comments, params: { id: other_suggestion.id }) }.to raise_error(ActiveRecord::RecordNotFound)
+          end
+        end
+      end
+
       describe "POST #create" do
         let(:params) do
           {
@@ -229,7 +276,7 @@ module Decidim
             }
           }
         end
-        let(:first_node) { "1" }
+        let(:first_node) { "9" }
 
         it "returns an error when user is not signed in" do
           post(:create, params:)
@@ -265,12 +312,12 @@ module Decidim
                 replace: ["Replaced text"]
               }
             end
-            let(:first_node) { "1" }
+            let(:first_node) { "9" }
 
             it "creates a new suggestion" do
               expect { post(:create, params:) }.to change(Suggestion, :count).by(1)
               expect(response).to have_http_status(:ok)
-              expect(Suggestion.last.changeset).to include("firstNode" => "1", "lastNode" => "2")
+              expect(Suggestion.last.changeset).to include("firstNode" => "9", "lastNode" => "2")
             end
 
             context "when firstNode has trailing characters" do
@@ -319,7 +366,7 @@ module Decidim
                 render_format: RenderedBody::FORMAT,
                 document: { document_id: other_document.id },
                 changeset: {
-                  firstNode: "1",
+                  firstNode: "9",
                   lastNode: "2",
                   original: ["Original text"],
                   replace: ["Replaced text"]

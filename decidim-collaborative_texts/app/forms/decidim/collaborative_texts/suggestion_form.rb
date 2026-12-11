@@ -14,7 +14,8 @@ module Decidim
         [:original, Array[String]],
         [:replace, Array[String]],
         [:firstNode, String],
-        [:lastNode, String]
+        [:lastNode, String],
+        [:comment_only, Boolean]
       ]
       attribute :status, String, default: "pending"
       attribute :document_id, Integer
@@ -23,6 +24,7 @@ module Decidim
       validate :changes_exists
       validate :changeset_within_limits
       validate :render_format_current
+      validate :single_suggestion_per_section
 
       alias author current_user
 
@@ -117,6 +119,16 @@ module Decidim
         return if render_format == RenderedBody::FORMAT
 
         errors.add(:base, I18n.t("errors.outdated_page", scope: "decidim.collaborative_texts.suggestions"))
+      end
+
+      def single_suggestion_per_section
+        return unless changeset.is_a?(Hash)
+        return if comment_only
+
+        exists = document_version.suggestions
+                                 .suggestions_only
+                                 .exists?(["changeset->>'firstNode' = ?", firstNode.to_s])
+        errors.add(:base, I18n.t("errors.suggestion_exists", scope: "decidim.collaborative_texts.suggestions")) if exists
       end
     end
   end

@@ -7,6 +7,9 @@ export default class SuggestionsList {
     this.doc = document.doc;
     this.i18n = document.i18n || {};
     this.suggestions = [];
+    this.linkedCommentId = null;
+    this.linkedCommentsContainer = null;
+    this.linkedCommentsTimeout = null;
     this._fetchSuggestions();
     this._bindEvents();
   }
@@ -85,12 +88,55 @@ export default class SuggestionsList {
           }
         });
         this.resetPositions();
+        this._openLinkedComments();
       });
+  }
+
+  // Open the comments panel targeted by a shared link or notification
+  _openLinkedComments() {
+    const params = new URLSearchParams(window.location.search);
+    const suggestionId = params.get("suggestionId");
+    if (!suggestionId) {
+      return;
+    }
+
+    const suggestion = this.suggestions.find((item) => `${item.id}` === suggestionId);
+    if (!suggestion) {
+      return;
+    }
+
+    this.linkedCommentId = params.get("commentId");
+    this.linkedCommentsContainer = suggestion.commentsContainer;
+    suggestion.toggleComments();
+  }
+
+  _onCommentsLoaded() {
+    if (!this.linkedCommentId) {
+      return;
+    }
+
+    // Wait for the burst of comment insertions before deciding whether the target is available
+    clearTimeout(this.linkedCommentsTimeout);
+    this.linkedCommentsTimeout = setTimeout(() => {
+      if (!this.linkedCommentId) {
+        return;
+      }
+
+      const target = window.document.getElementById(`comment_${this.linkedCommentId}`) || this.linkedCommentsContainer;
+      if (!target) {
+        return;
+      }
+
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      this.linkedCommentId = null;
+      this.linkedCommentsContainer = null;
+    }, 100);
   }
 
   _bindEvents() {
     this.doc.addEventListener("collaborative-texts:applied", this._onSuggestionApplied.bind(this));
     this.doc.addEventListener("collaborative-texts:restored", this._onSuggestionRestored.bind(this));
+    window.document.addEventListener("comments:loaded", this._onCommentsLoaded.bind(this));
   }
 
   _onSuggestionApplied() {
