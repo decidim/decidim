@@ -29,7 +29,7 @@ module Decidim
         end
 
         context "when content has one gid" do
-          let(:meeting) { create(:meeting) }
+          let(:meeting) { create(:meeting, published_at: Time.current) }
           let(:content) do
             "This content references meeting #{meeting.to_global_id}."
           end
@@ -38,9 +38,9 @@ module Decidim
         end
 
         context "when content has many links" do
-          let(:meeting1) { create(:meeting) }
-          let(:meeting2) { create(:meeting) }
-          let(:meeting3) { create(:meeting) }
+          let(:meeting1) { create(:meeting, published_at: Time.current) }
+          let(:meeting2) { create(:meeting, published_at: Time.current) }
+          let(:meeting3) { create(:meeting, published_at: Time.current) }
           let(:content) do
             gid1 = meeting1.to_global_id
             gid2 = meeting2.to_global_id
@@ -49,6 +49,29 @@ module Decidim
           end
 
           it { is_expected.to eq("This content references the following proposals: #{resource_as_html_link(meeting1)}, #{resource_as_html_link(meeting2)} and #{resource_as_html_link(meeting3)}. Great?I like them!") }
+        end
+
+        context "when the meeting is not published" do
+          let(:meeting) { create(:meeting) }
+          let(:content) { "This content references meeting #{meeting.to_global_id}." }
+
+          it { is_expected.to eq("This content references meeting .") }
+        end
+
+        context "when the meeting is private and not transparent" do
+          let(:meeting) { create(:meeting, published_at: Time.current, private_meeting: true, transparent: false) }
+          let(:content) { "This content references meeting #{meeting.to_global_id}." }
+
+          it { is_expected.to eq("This content references meeting .") }
+        end
+
+        context "when the meeting belongs to another organization" do
+          subject { renderer.render(organization: create(:organization)) }
+
+          let(:meeting) { create(:meeting, published_at: Time.current) }
+          let(:content) { "This content references meeting #{meeting.to_global_id}." }
+
+          it { is_expected.to eq("This content references meeting .") }
         end
       end
 

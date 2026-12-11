@@ -10,9 +10,12 @@ module Decidim
       # invalid Resource are replaced with '???' string.
       #
       # @return [String] the content ready to display (contains HTML)
-      def render(_options = nil)
+      def render(options = nil)
+        @organization = render_organization(options)
+
         replace_pattern_by_context(content, regex, on_missing: proc { |match, _| "~#{match.split("/").last}" }) do |resource_gid, context|
-          resource = GlobalID::Locator.locate(resource_gid)
+          resource = renderable_resource(resource_gid)
+          next "" unless resource
 
           if context.attribute?
             resource_attribute_value(resource)

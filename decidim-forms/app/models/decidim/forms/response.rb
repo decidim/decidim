@@ -49,7 +49,42 @@ module Decidim
         questionnaire&.questionnaire_for.try(:organization)
       end
 
+      def private_download_authorized?(user, requested_attachment_name)
+        return false unless requested_attachment_name.to_s == "file"
+        return false if user.blank?
+        return true if response_owner?(user)
+        return true if organization_admin?(user)
+
+        space_authorized?(user)
+      end
+
+      def private_download_required?
+        true
+      end
+
       private
+
+      def response_owner?(user)
+        self.user.present? && self.user == user
+      end
+
+      def organization_admin?(user)
+        user.admin? && user.organization == organization
+      end
+
+      def space_authorized?(user)
+        questionnaire_for = questionnaire&.questionnaire_for
+        return false unless questionnaire_for.respond_to?(:component)
+
+        component = questionnaire_for.component
+        return false unless component
+
+        space = component.participatory_space
+        return false unless space.respond_to?(:admins)
+
+        space.admins.exists?(id: user.id) ||
+          (space.respond_to?(:user_roles) && space.user_roles.exists?(user:, role: [:collaborator, :evaluator]))
+      end
 
       def user_questionnaire_same_organization
         return if user.nil? || user&.organization == questionnaire.questionnaire_for&.organization

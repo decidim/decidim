@@ -25,8 +25,22 @@ module Decidim
       # that blob. The Global IDs representing an invalid ActiveStorage::Blob
       # are replaced with an empty string.
       #
+      # Blobs attached to records that require private downloads (for example
+      # verification documents or private exports) are rendered through the
+      # authorized private download endpoint instead of exposing a signed
+      # Active Storage URL. Blobs that are not attached to any record, that
+      # belong to a record that is not publicly visible, or that belong to
+      # another organization when the organization is known, are not rendered
+      # at all. When the organization is unknown the blob would be a signed
+      # URL that works across tenants, so the public URL is not rendered
+      # either.
+      #
+      # @param options [Hash, nil] rendering options. The `:organization`
+      #   option is used to scope the rendered blobs to the current tenant.
       # @return [String] the content ready to display (contains HTML)
-      def render(_options = nil)
+      def render(options = nil)
+        @organization = render_organization(options)
+
         replace_pattern(content, GLOBAL_ID_REGEX)
       end
 
@@ -39,11 +53,86 @@ module Decidim
           variation_key = match_data[3]
 
           blob = GlobalID::Locator.locate(blob_gid)
-          variation = Decidim::BlobVariation.parse(variation_key)
-          variation = nil unless variation && blob.respond_to?(:variable?) && blob.variable?
-
-          blob_url(blob, variation)
+          render_blob(blob, variation_key)
         end
+      end
+
+      # Blobs attached to these attachment names hold personal data exports and
+      # must never be rendered in content.
+      UNDISCLOSABLE_ATTACHMENT_NAMES = %w(download_your_data_file).freeze
+
+      def render_blob(blob, variation_key)
+        attachments = blob.attachments.to_a
+        return "" if undisclosable_attachment?(attachments)
+
+        private_attachment = attachments.find { |attachment| private_attachment?(attachment) }
+
+        if private_attachment
+          return "" unless private_attachment_renderable?(private_attachment)
+
+          return private_download_url(private_attachment)
+        end
+
+        return "" unless publicly_renderable?(attachments)
+
+        variation = Decidim::BlobVariation.parse(variation_key)
+        variation = nil unless variation && blob.respond_to?(:variable?) && blob.variable?
+
+        blob_url(blob, variation)
+      end
+
+      # Blobs holding a personal data export are never rendered.
+      def undisclosable_attachment?(attachments)
+        attachments.any? { |attachment| UNDISCLOSABLE_ATTACHMENT_NAMES.include?(attachment.name.to_s) }
+      end
+
+      # Whether the attachment must be served through the private download
+      # endpoint. This includes verification documents and private exports, as
+      # well as attachments in restricted spaces.
+      def private_attachment?(attachment)
+        record = attachment.record
+        record.respond_to?(:private_download_required?) && record.private_download_required?
+      end
+
+      # A private attachment may only be referenced from the organization that
+      # owns its record. When the organization is unknown (for example in a
+      # background job), the private download URL is still safe to render
+      # because it is not a bearer credential and the endpoint authorizes
+      # every request.
+      def private_attachment_renderable?(attachment)
+        return true if @organization.blank?
+
+        record_organization(attachment.record) == @organization
+      end
+
+      # A blob can only be rendered publicly when it is attached to at least
+      # one record, all the records using it are publicly visible, and, when
+      # the current organization is known, all the records using it belong to
+      # that organization. Unattached blobs are rejected because they may be
+      # uploads that are not yet attached to a record (for example an
+      # in-progress verification document). Without a known organization the
+      # public URL is not rendered either, because it would work across
+      # tenants.
+      def publicly_renderable?(attachments)
+        records = attachments.map(&:record).compact
+        return false if records.empty?
+        return false if @organization.blank?
+        return false unless records.all? { |record| publicly_visible?(record) }
+
+        records.all? { |record| record_organization(record) == @organization }
+      end
+
+      def record_organization(record)
+        return record if record.is_a?(Decidim::Organization)
+        return unless record.respond_to?(:organization)
+
+        record.organization
+      end
+
+      def private_download_url(attachment)
+        Decidim::Core::Engine.routes.url_helpers.private_download_path(
+          Decidim::PrivateDownload.for(attachment.record, attachment_name: attachment.name).token
+        )
       end
 
       def blob_url(blob, variation = nil)

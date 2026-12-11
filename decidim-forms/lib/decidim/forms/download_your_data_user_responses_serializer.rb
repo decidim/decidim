@@ -33,7 +33,8 @@ module Decidim
       def attachments_for(resource)
         return if resource.attachments.blank?
 
-        resource.attachments.map(&:url)
+        host = resource.organization&.host
+        resource.attachments.map { |attachment| attachment.url(host:) }
       end
     end
   end

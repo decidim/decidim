@@ -68,6 +68,88 @@ module Decidim
         fragment.to_s
       end
 
+      # Whether the record behind a content reference is publicly accessible.
+      # The references are written by participants, so a reference to a record
+      # that is not published (drafts, unpublished components or spaces), that
+      # is hidden by moderation, or that lives in a restricted space must not
+      # be rendered to visitors that could not open the record themselves.
+      #
+      # @param record [ActiveRecord::Base, nil] the record referenced in the content
+      # @return [Boolean]
+      def publicly_visible?(record)
+        record = record.attached_to if record.is_a?(Decidim::Attachment)
+        return false if record.blank?
+
+        component = record.try(:component)
+        space = component&.participatory_space || record.try(:participatory_space)
+
+        component_published?(component) &&
+          record_published?(record) &&
+          !record_hidden?(record) &&
+          !record_private?(record) &&
+          space_public?(space)
+      end
+
+      def component_published?(component)
+        component.blank? || component.published?
+      end
+
+      def record_published?(record)
+        !record.respond_to?(:published?) || record.published?
+      end
+
+      def record_hidden?(record)
+        record.respond_to?(:hidden?) && record.hidden?
+      end
+
+      # Certain records are not visible to visitors even when they are
+      # published, such as private meetings that are not transparent.
+      def record_private?(record)
+        return false unless record.respond_to?(:private_meeting?)
+        return false unless record.private_meeting?
+
+        !(record.respond_to?(:transparent?) && record.transparent?)
+      end
+
+      def space_public?(space)
+        return true if space.blank?
+        return false if space.respond_to?(:published?) && !space.published?
+        return false if space.respond_to?(:restricted?) && space.restricted?
+
+        true
+      end
+
+      # Extracts the organization from the rendering options. Falls back to the
+      # organization of the current request, if there is one.
+      #
+      # @param options [Hash, nil] the rendering options
+      # @return [Decidim::Organization, nil]
+      def render_organization(options)
+        organization = options[:organization] || options["organization"] if options.is_a?(Hash)
+        organization || (RequestStore.store[:current_organization] if defined?(RequestStore))
+      end
+
+      # Resolves a Global ID found in participant writable content, but only
+      # when the referenced record is publicly visible and belongs to the
+      # current organization (when it is known).
+      #
+      # @param resource_gid [String] the Global ID found in the content
+      # @return [ActiveRecord::Base, nil]
+      def renderable_resource(resource_gid)
+        resource = GlobalID::Locator.locate(resource_gid)
+        return unless resource
+        return unless publicly_visible?(resource)
+        return if @organization.present? && resource_organization(resource) != @organization
+
+        resource
+      end
+
+      def resource_organization(resource)
+        return resource if resource.is_a?(Decidim::Organization)
+
+        resource.respond_to?(:organization) ? resource.organization : nil
+      end
+
       private
 
       def replace_pattern_in_attributes(fragment, pattern, skip_ancestor_tags:, on_missing:)
