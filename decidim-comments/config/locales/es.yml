@@ -121,7 +121,7 @@ es:
         loading: Cargando los comentarios ...
         no_comments_yet: Aún no hay comentarios
         single_comment_warning: <a href="%{url}">Ver todos los comentarios</a>
-        single_comment_warning_title: Estás viendo un solo comentario
+        single_comment_warning_title: Estás viendo un único hilo de comentarios
         title:
           one: "%{count} comentario"
           other: "%{count} comentarios"

@@ -561,6 +561,7 @@ fi-pl:
             dummy_global_attribute2: Esimerkkitietue 2
             dummy_global_translatable_text: Käännettävän tekstin esimerkki
             enable_pads_creation: Ota käyttöön muistioiden luominen
+            error_honeypot_number: Virheen hunajapurkki (numero), jätä oletukseksi
             no_taxonomy_filters_found: Luokittelusuodattimia ei löytynyt.
             resources_permissions_enabled: Resurssien käyttöoikeudet ovat käytössä
             taxonomy_filters: Valitse suodattimet komponentille
@@ -2269,6 +2270,7 @@ fi-pl:
       close: Sulje
       reset: Nollaa
       select: Valitse
+    clock_format: 24
     formats:
       day_of_month: "%b %d"
       day_of_week: "%a"
@@ -2277,6 +2279,8 @@ fi-pl:
       ddmm: "%d.%m."
       ddmmyyyy: "%d.%m.%Y"
       decidim_day_of_year: "%B %d. %Y"
+      decidim_month: "%B"
+      decidim_month_and_year: "%B %Y"
       decidim_short: "%d.%m.%Y %H:%M"
       default: "%a, %d. %b %Y %H:%M:%S %z"
       devise:
@@ -2290,6 +2294,7 @@ fi-pl:
       long_with_particles: "%B %d., %Y %H:%M"
       short: "%d.%m.%Y %H:%M"
       time_of_day: "%H:%M"
+      time_of_day_with_time_zone: "%H:%M %Z"
       tooltip: "%d.%m.%Y %H:%M %Z (GMT %:z)"
   versions:
     directions:

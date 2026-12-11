@@ -55,6 +55,8 @@ ca:
           edit_settings:
             title: Configurar els textos col·laboratius
             update: Actualitzar
+          form:
+            body_help: Només el format de text és compatible. Imatges, vídeos, i contingut incrustat com ara iframes no són compatibles.
           index:
             title: Textos col·laboratius
           manage_trash:
@@ -111,6 +113,7 @@ ca:
           confirm: Aquesta acció crearà una nova versió d'esborrany del document i se us redirigirà a la pàgina d'edició per als refinaments finals. La versió actual continuarà sent pública i es desactivaran els suggeriments.
           invalid: Hi ha hagut un problema en crear una nova versió del document (%{errors}).
           new: Esborrany d'una nova versió
+          non_applicable: Alguns suggeriments acceptats no poden ser aplicats. Revisa'ls i torna-ho a intentar.
         save: Suggerir canvis
         status:
           accepting_suggestions: Per suggerir canvis, selecciona o fes doble clic al text que vols editar, després fes clic al botó 'Suggerir canvis'.
@@ -135,15 +138,22 @@ ca:
             title: Títol
       suggestion:
         add_html: <span class="type">Afegir:</span> <span class="text">%{text}</span>
+        document_changed: Aquest suggeriment ja no coincideix amb el contingut del document.
+        not_applicable: Aquest suggeriment és massa llarg per aplicar-lo.
         remove_html: <span class="type">Eliminar:</span> <span class="text">%{text}</span>
         replace_html: <span class="type">Reemplaçar:</span> <span class="text">%{text}</span>
+        unsupported_content: Aquest suggeriment conté contingut que no és compatible.
       suggestions:
         create:
           invalid: S'ha produït un error en crear aquest suggeriment.
           success: Suggeriment creat amb èxit.
         errors:
           blank_changeset: El conjunt de canvis no poden estar en blanc.
+          changeset_too_large: Aquest suggeriment és massa llarg.
+          invalid_changeset: El conjunt de canvis no és vàlid.
           invalid_nodes: Nodes seleccionats invàlids.
+          outdated_page: Aquesta pàgina està desactualitzada. Recarrega la pàgina i torna-ho a intentar.
+          too_many_nodes: El suggeriment afecta massa nodes.
     components:
       collaborative_texts:
         actions:

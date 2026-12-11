@@ -104,7 +104,7 @@ pl:
               published: Opublikowano
               rejected: Odrzucono
               validating: Walidacja techniczna
-              withdrawn: Wycofaj
+              withdrawn: Wycofano
           with_any_state:
             label: Z odpowiedziami
             values:
@@ -184,7 +184,7 @@ pl:
               most_followed: Najczęściej obserwowane
               most_voted: Z największą liczbą głosów
               random: Losowo
-              recent: Ostatnie
+              recent: Najnowsze
               with_more_authors: Z większą liczbą autorów
             proposal_answering_enabled: Włączono odpowiadanie na propozycję
             publish_answers_immediately: Natychmiast publikuj odpowiedzi na propozycje
@@ -243,7 +243,7 @@ pl:
         proposal_state_changed:
           affected_user:
             email_intro: 'Propozycja "%{resource_title}" zmieniła stan na "%{state}". Możesz przeczytać odpowiedź na tej stronie:'
-            email_outro: Otrzymujesz to powiadomienie, ponieważ jesteś autorem "%{resource_title}".
+            email_outro: Otrzymałeś to powiadomienie, ponieważ jesteś autorem "%{resource_title}".
             email_subject: Twój wniosek zmienił stan (%{state})
             notification_title: Twój wniosek <a href="%{resource_path}">%{resource_title}</a> zmienił stan na "%{state}".
           follower:
@@ -251,6 +251,12 @@ pl:
             email_outro: Otrzymujesz to powiadomienie, ponieważ obserwujesz "%{resource_title}". Aby przestać otrzymywać powiadomienia, kliknij wcześniejszy link.
             email_subject: Wniosek, który obserwujesz, zmienił swój stan (%{state})
             notification_title: Wniosek <a href="%{resource_path}">%{resource_title}</a> zmienił stan na "%{state}".
+        proposal_state_changed_for_authors:
+          affected_user:
+            email_intro: 'Propozycja "%{resource_title}" zmieniła stan na "%{state}". Możesz przeczytać odpowiedź na tej stronie:'
+            email_outro: Otrzymałeś to powiadomienie, ponieważ jesteś autorem "%{resource_title}".
+            email_subject: Twój wniosek zmienił stan (%{state})
+            notification_title: Twój wniosek <a href="%{resource_path}">%{resource_title}</a> zmienił stan na "%{state}".
         voting_enabled:
           email_intro: 'Możesz głosować na propozycje w %{participatory_space_title}! Zacznij uczestniczyć na tej stronie:'
           email_outro: Otrzymałeś to powiadomienie, ponieważ obserwujesz %{participatory_space_title}. Możesz przestać otrzymywać powiadomienia klikając w poprzedni link.
