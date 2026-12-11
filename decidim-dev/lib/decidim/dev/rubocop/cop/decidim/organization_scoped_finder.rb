@@ -15,8 +15,8 @@ module RuboCop
       #
       # The cop targets chains that start with an ActiveRecord model constant
       # or a dynamically resolved model (`model_class`, `constantize`,
-      # `safe_constantize`) and end with a terminal query method (`find`,
-      # `find_by`, `first`, `take`, `exists?`, `find_or_create_by`,
+      # `safe_constantize`, `resource_scope`) and end with a terminal query method
+      # (`find`, `find_by`, `first`, `take`, `exists?`, `find_or_create_by`,
       # `destroy_all`, etc.) unless the chain includes a recognized scoping
       # step. Safe navigation (`&.`) chains are inspected the same way as
       # regular method calls.
@@ -167,6 +167,10 @@ module RuboCop
           # A dynamic model method starts a new query root, so a scope applied
           # earlier in the chain does not apply to the class it resolves.
           return false if dynamic_model_method?(node)
+          # `resource_scope` builds a relation from its component argument, so an
+          # untrusted component likewise starts a new root and the scope inherited
+          # from the manifest chain does not carry over.
+          return false if untrusted_scoping_method?(node)
           return scoped_or_branches?(node) if node.method_name == :or
 
           organization_scoped?(node.receiver)
@@ -177,6 +181,7 @@ module RuboCop
           return false if ignored_constant?(node)
           return true if node.const_type?
           return true if dynamic_model_method?(node)
+          return true if untrusted_scoping_method?(node)
           return false unless node.call_type?
 
           unscoped_model_class?(node.receiver)
@@ -217,8 +222,31 @@ module RuboCop
           scope_root?(node) || scoping_method?(node) || scoped_where?(node) || scoped_finder_arguments?(node)
         end
 
+        # `ResourceManifest#resource_scope` filters by the participatory space of
+        # the component it receives, not by `current_organization`, so an
+        # arbitrary component can resolve another tenant, as in
+        # `manifest.resource_scope(other_component).first`. Only the component
+        # known to belong to the organization being queried establishes the scope.
         def scoping_method?(node)
-          SCOPING_METHODS.include?(node.method_name)
+          return false unless SCOPING_METHODS.include?(node.method_name)
+
+          node.arguments.any? { |arg| scoped_component_argument?(arg) }
+        end
+
+        def scoped_component_argument?(node)
+          return false unless node.call_type?
+          return false unless node.method_name == :current_component
+          return true if node.receiver.nil? || node.receiver.self_type?
+
+          form_context_receiver?(node.receiver)
+        end
+
+        # `resource_scope` resolves the manifest model class, so it starts a query
+        # root the way `model_class` does. Without a trusted component that root is
+        # unscoped, and a finder on it can read another organization, as in
+        # `manifest.resource_scope(other_component).first`.
+        def untrusted_scoping_method?(node)
+          node.call_type? && SCOPING_METHODS.include?(node.method_name) && !scoping_method?(node)
         end
 
         def scope_root?(node)
@@ -367,9 +395,11 @@ module RuboCop
 
         def constructed_scope_root?(node)
           return false unless node.call_type?
-          # As in `organization_scoped?`, a dynamic model method starts a new
-          # query root, so a scope constructed earlier does not apply to it.
+          # As in `organization_scoped?`, a dynamic model method or an untrusted
+          # `resource_scope` starts a new query root, so a scope constructed
+          # earlier does not apply to the relation it builds.
           return false if dynamic_model_method?(node)
+          return false if untrusted_scoping_method?(node)
           return constructed_const_scope_root?(node) if node.receiver&.const_type?
           return scoped_constructor_argument?(node) if node.method_name == :or
 
