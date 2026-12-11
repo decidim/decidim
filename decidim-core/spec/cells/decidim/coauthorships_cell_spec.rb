@@ -29,6 +29,20 @@ describe Decidim::CoauthorshipsCell, type: :cell do
     end
   end
 
+  context "with anonymised coauthorships" do
+    let(:coauthors) { [user] }
+
+    before do
+      user.update!(confirmed_at: nil)
+      coauthorable.reload
+    end
+
+    it "renders the dummy author without a profile link, as it does not have a profile" do
+      expect(subject).to have_css("[data-author]")
+      expect(subject).to have_no_css("a[href*='profiles']")
+    end
+  end
+
   context "with unresolveable coauthorships" do
     let(:coauthors) { [user] }
 

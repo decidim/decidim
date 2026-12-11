@@ -114,6 +114,12 @@ module Decidim
 
         it { is_expected.to eq("http://#{user.organization.host}:#{Capybara.server_port}/en") }
       end
+
+      context "when user is the dummy author (it has no nickname)" do
+        let(:user) { build(:user, :confirmed, organization:, nickname: "") }
+
+        it { is_expected.to eq("") }
+      end
     end
 
     describe "#avatar_url" do
@@ -174,6 +180,12 @@ module Decidim
         let(:user) { build(:user, :confirmed, :blocked, organization:) }
 
         it { is_expected.to eq("/en") }
+      end
+
+      context "when user is the dummy author (it has no nickname)" do
+        let(:user) { build(:user, :confirmed, organization:, nickname: "") }
+
+        it { is_expected.to eq("") }
       end
     end
 

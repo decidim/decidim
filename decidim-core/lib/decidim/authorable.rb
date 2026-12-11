@@ -9,6 +9,30 @@ module Decidim
     extend ActiveSupport::Concern
     include Decidim::TranslatableAttributes
 
+    # Checks whether an author that is a resource can be shown without being
+    # anonymised.
+    #
+    # `visible?` cannot be used for this, as it also depends on the access mode of the
+    # participatory space, which is viewer dependent: a private space is only seen by
+    # the users able to access its records. Without a viewer, what can be decided is the
+    # confidentiality of the resource itself, its publication, and the publishing of its
+    # hierarchy.
+    def self.resource_author_visible?(author)
+      return false unless author.try(:resource_visible?)
+
+      # `resource_visible?` only checks the confidentiality on some resources, such as
+      # `Decidim::Meetings::Meeting`, so the publication is verified separately: an
+      # unpublished record must not be disclosed through the author of another record.
+      return false if author.respond_to?(:published?) && !author.published?
+
+      return true unless author.respond_to?(:component)
+
+      component = author.component
+      return false unless component
+
+      component.published? && component.participatory_space&.published?
+    end
+
     included do
       belongs_to :author, polymorphic: true, foreign_key: "decidim_author_id", foreign_type: "decidim_author_type"
 
@@ -45,18 +69,18 @@ module Decidim
         return unless mapped_author
         return mapped_author if mapped_author.is_a?(Decidim::Organization)
         return mapped_author if mapped_author.try(:group?)
-        return mapped_author if mapped_author.try(:visible?)
-        return mapped_author if mapped_author.try(:deleted?)
-        return mapped_author if mapped_author.try(:ephemeral?)
 
-        Decidim::User.new(
-          id: 0,
-          name: "",
-          nickname: "",
-          confirmed_at: Time.current,
-          accepted_tos_version: Time.current,
-          decidim_organization_id: mapped_author.decidim_organization_id
-        )
+        # Authors that are resources (such as a meeting) cannot be replaced with a
+        # dummy user. Only the confidentiality of the resource itself can be decided
+        # without a viewer, so the access mode of the participatory space is not
+        # checked: a private space is only seen by the users that can access its records.
+        if resource_author?(mapped_author)
+          return mapped_author if Authorable.resource_author_visible?(mapped_author)
+        elsif mapped_author.try(:visible?) || mapped_author.try(:deleted?) || mapped_author.try(:ephemeral?)
+          return mapped_author
+        end
+
+        dummy_author(mapped_author)
       end
 
       # Checks whether the user is author of the given resource
@@ -83,6 +107,31 @@ module Decidim
         return if !author || !organization
 
         errors.add(:author, :invalid) unless author == organization || (author.respond_to?(:organization) && author.organization == organization)
+      end
+
+      # Only user entities can be represented by a dummy user, the other author
+      # types (such as resources) keep their identity.
+      def resource_author?(mapped_author)
+        !mapped_author.is_a?(Decidim::UserBaseEntity)
+      end
+
+      def dummy_author(mapped_author)
+        Decidim::User.new(
+          id: 0,
+          name: "",
+          nickname: "",
+          confirmed_at: Time.current,
+          accepted_tos_version: Time.current,
+          decidim_organization_id: author_organization_id(mapped_author)
+        )
+      end
+
+      # The dummy author needs an organization. User entities have the
+      # `decidim_organization_id` attribute; other author types, such as
+      # resources (e.g. a meeting), resolve it through their component or
+      # through the record they belong to.
+      def author_organization_id(mapped_author)
+        mapped_author.try(:decidim_organization_id) || mapped_author.try(:organization)&.id || try(:organization)&.id
       end
     end
   end

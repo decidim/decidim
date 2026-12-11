@@ -157,6 +157,10 @@ module Decidim
     def profile_visible?
       return true if model.respond_to?(:visible?) && model.visible?
       return true if raw_model.respond_to?(:visible?) && raw_model.visible?
+      # Authors that are resources are judged by their own visibility, as the access
+      # mode of the participatory space depends on the viewer: private spaces are
+      # only seen by the users that can access their records.
+      return true if !raw_model.is_a?(Decidim::UserBaseEntity) && Decidim::Authorable.resource_author_visible?(raw_model)
 
       raw_model.respond_to?(:deleted?) && raw_model.deleted?
     end

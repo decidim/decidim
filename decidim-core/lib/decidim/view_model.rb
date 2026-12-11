@@ -17,8 +17,8 @@ module Decidim
     include Decidim::IconHelper
     include Decidim::UrlHelper
 
-    delegate :helper_method, to: :controller
-    delegate :current_organization, to: :controller
+    delegate :helper_method, to: :controller, allow_nil: true
+    delegate :current_organization, to: :controller, allow_nil: true
     delegate_missing_to :view_context
 
     cache :show, if: :perform_caching?, expires_in: :cache_expiry_time do
@@ -63,6 +63,15 @@ module Decidim
 
     def view_context
       context&.dig(:view_context) || ::ActionController::Base.helpers
+    end
+
+    # Cells created without a request context (e.g. `SomeCell.new(record)` from
+    # `tab_panel_items`) have no `context`, so the `parent_controller` alias from
+    # cells-rails raises `undefined method '[]' for nil`. Returning nil lets
+    # `translated_attribute` (which already handles it through `try`) fall back to
+    # the attribute's own keys.
+    def controller
+      context&.dig(:controller)
     end
 
     private
