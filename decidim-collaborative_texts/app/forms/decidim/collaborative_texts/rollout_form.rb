@@ -26,7 +26,7 @@ module Decidim
       private
 
       def accepted_suggestions_are_applicable
-        return if accepted_suggestions.all? { |suggestion| suggestion.presenter.safe_json[:applicable] }
+        return if accepted_suggestions.all? { |suggestion| suggestion.presenter.applicable? }
 
         errors.add(:base, I18n.t("non_applicable", scope: "decidim.collaborative_texts.document.rollout"))
       end

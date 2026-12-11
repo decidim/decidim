@@ -42,7 +42,10 @@ module Decidim
         :replace
       end
 
-      def safe_json
+      def safe_json(current_user = nil, vote_counts: nil, user_vote_weight: nil)
+        vote_counts ||= suggestion.votes.group(:weight).count
+        user_vote_weight = vote_weight(current_user) if user_vote_weight.nil?
+
         {
           id:,
           changeset: sanitized_changeset,
@@ -51,20 +54,18 @@ module Decidim
           type:,
           applicable: applicable?,
           error:,
-          createdAt: created_at
+          createdAt: created_at,
+          upVotesCount: vote_counts[1] || 0,
+          downVotesCount: vote_counts[-1] || 0,
+          voteWeight: user_vote_weight
         }
       end
 
-      private
-
-      # Legacy records may exceed the current submission limits. Their
-      # changeset is truncated for rendering, so it cannot be applied without
-      # losing content. They must be flagged as not applicable instead.
-      #
-      # A replacement can also be reduced to nothing by the scrubber when it
-      # only contains unsupported elements such as media or embedded content.
-      # Applying it would delete the selected nodes without inserting any
-      # visible content, so it must not be applicable either.
+      # Whether the suggestion can be applied to the current rendered version.
+      # It only depends on the changeset, so callers that do not need the
+      # serialized votes (like the rollout form) can check it directly.
+      # Legacy records may exceed the current limits or contain only unsupported
+      # content, so a truncated or empty replacement must not be applicable.
       def applicable?
         return @applicable if defined?(@applicable)
 
@@ -75,6 +76,8 @@ module Decidim
                       render_format_matches? &&
                       anchors_match_document?
       end
+
+      private
 
       # The stored node identifiers are positions assigned by the render
       # pipeline that existed when the suggestion was created. A suggestion
@@ -240,6 +243,15 @@ module Decidim
 
       def scrubber
         @scrubber ||= Decidim::UserInputScrubber.new
+      end
+
+      def vote_weight(user)
+        return 0 unless user
+
+        suggestion.votes.find_by(
+          decidim_author_id: user.id,
+          decidim_author_type: user.class.base_class.name
+        )&.weight || 0
       end
     end
   end

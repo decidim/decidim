@@ -160,6 +160,11 @@ en:
         remove_html: <span class="type">Remove:</span> <span class="text">%{text}</span>
         replace_html: <span class="type">Replace:</span> <span class="text">%{text}</span>
         unsupported_content: This suggestion contains content that is not supported.
+      suggestion_votes:
+        create:
+          error: There was a problem registering your vote.
+        downvote: Downvote
+        upvote: Upvote
       suggestions:
         create:
           invalid: There was a problem creating the suggestion.

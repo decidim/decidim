@@ -1,5 +1,5 @@
 /* eslint-disable prefer-reflect */
-/* eslint max-lines: ["error", 344] */
+/* eslint max-lines: ["error", 425] */
 /* global global, jest, process */
 
 import Document from "src/decidim/collaborative_texts/document";
@@ -22,6 +22,7 @@ describe("SuggestionsList", () => {
          data-collaborative-texts-suggestions-box-template="#collaborative-texts-suggestions-box-template"
          data-collaborative-texts-suggestions-box-item-template="#collaborative-texts-suggestions-box-item-template"
          data-collaborative-texts-i18n='${JSON.stringify(i18n)}'
+         data-collaborative-texts-signed-in="true"
          data-collaborative-texts-suggestions-url="${suggestionsUrl}"
          data-collaborative-texts-rollout-url="${rolloutUrl}">
         <h2>This is a collaborative text</h2>
@@ -77,6 +78,14 @@ describe("SuggestionsList", () => {
           </div>
         </div>
         <div class="collaborative-texts-suggestions-box-item-text"></div>
+        <div class="collaborative-texts-suggestions-box-item-votes">
+          <button class="js-collaborative-texts-vote-up">
+            <span class="js-collaborative-texts-vote-up-count">0</span>
+          </button>
+          <button class="js-collaborative-texts-vote-down">
+            <span class="js-collaborative-texts-vote-down-count">0</span>
+          </button>
+        </div>
       </script>
     </body>
   `;
@@ -96,7 +105,11 @@ describe("SuggestionsList", () => {
       },
       "status": "pending",
       "profileHtml": "<div>Profile</div>",
-      "summary": "This is another summary"
+      "summary": "This is another summary",
+      "upVotesCount": 0,
+      "downVotesCount": 0,
+      "voteWeight": 0,
+      "votesUrl": "http://example.com/suggestions/1/votes"
     }, {
       "id": 2,
       "changeset": {
@@ -107,7 +120,11 @@ describe("SuggestionsList", () => {
       },
       "status": "pending",
       "profileHtml": "<div>Profile</div>",
-      "summary": "This is a summary"
+      "summary": "This is a summary",
+      "upVotesCount": 0,
+      "downVotesCount": 0,
+      "voteWeight": 0,
+      "votesUrl": "http://example.com/suggestions/2/votes"
     }
 
   ];
@@ -294,6 +311,70 @@ describe("SuggestionsList", () => {
     expect(suggestion.highlightWrapper).toBe(null);
     expect(doc.doc.querySelector(".collaborative-texts-hidden")).toBe(null);
     expect(doc.doc.querySelector(".collaborative-texts-highlight")).toBe(null);
+  });
+
+  it("votes a suggestion", async () => {
+    global.fetch.mockImplementationOnce(() => Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({ upVotesCount: 1, downVotesCount: 0, voteWeight: 1 })
+    }));
+
+    const button = suggestion.item.querySelector(".js-collaborative-texts-vote-up");
+    button.click();
+    await new Promise(process.nextTick);
+
+    expect(button.querySelector(".js-collaborative-texts-vote-up-count").textContent).toBe("1");
+    expect(button.classList.contains("is-vote-selected")).toBe(true);
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(global.fetch).toHaveBeenCalledWith(suggestion.votesUrl, expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ weight: 1, remove: false })
+    }));
+  });
+
+  it("removes the vote when voting the same option again", async () => {
+    suggestion.voteWeight = 1;
+    global.fetch.mockImplementationOnce(() => Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({ upVotesCount: 0, downVotesCount: 0, voteWeight: 0 })
+    }));
+
+    const button = suggestion.item.querySelector(".js-collaborative-texts-vote-up");
+    button.click();
+    await new Promise(process.nextTick);
+
+    expect(button.querySelector(".js-collaborative-texts-vote-up-count").textContent).toBe("0");
+    expect(global.fetch).toHaveBeenCalledWith(suggestion.votesUrl, expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ weight: 1, remove: true })
+    }));
+  });
+
+  it("votes a suggestion that is not applicable", async () => {
+    global.fetch.mockImplementationOnce(() => Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({ upVotesCount: 1, downVotesCount: 0, voteWeight: 1 })
+    }));
+
+    const notApplicable = new Suggestion(suggestionsList, { ...fetchResult[0], applicable: false, error: "Document changed" });
+    const button = notApplicable.item.querySelector(".js-collaborative-texts-vote-up");
+    button.click();
+    await new Promise(process.nextTick);
+
+    expect(button.querySelector(".js-collaborative-texts-vote-up-count").textContent).toBe("1");
+    expect(global.fetch).toHaveBeenCalledWith(notApplicable.votesUrl, expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ weight: 1, remove: false })
+    }));
+  });
+
+  it("disables voting when there is no votes URL but keeps the counts", () => {
+    const unvotable = new Suggestion(suggestionsList, { ...fetchResult[0], votesUrl: null, upVotesCount: 3, downVotesCount: 1 });
+
+    expect(unvotable.voteUpButton.disabled).toBe(true);
+    expect(unvotable.voteDownButton.disabled).toBe(true);
+    expect(unvotable.voteUpCount.textContent).toBe("3");
+    expect(unvotable.voteDownCount.textContent).toBe("1");
   });
 
   it("reveals applied changes when a sibling preview is blurred", () => {

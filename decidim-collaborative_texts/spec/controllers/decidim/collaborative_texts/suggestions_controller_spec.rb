@@ -34,19 +34,70 @@ module Decidim
           get(:index, params:)
           expect(response).to have_http_status(:ok)
           body = response.parsed_body
-          expect(body.first.keys).to contain_exactly("applicable", "changeset", "createdAt", "error", "id", "profileHtml", "status", "summary", "type")
+          suggestion1_json = body.find { |item| item["id"] == suggestion1.id }
+          expect(body.first.keys).to contain_exactly("applicable", "changeset", "createdAt", "downVotesCount", "error", "id", "profileHtml", "status", "summary", "type", "upVotesCount", "voteWeight", "votesUrl")
           expect(body.pluck("id")).to contain_exactly(suggestion1.id, suggestion2.id)
-          expect(body.first["changeset"].keys).to contain_exactly("replace", "original", "firstNode", "lastNode")
-          expect(body.first["changeset"]).not_to have_key("render_format")
-          expect(body.first).not_to have_key("renderFormat")
+          expect(suggestion1_json["changeset"].keys).to contain_exactly("replace", "original", "firstNode", "lastNode")
+          expect(suggestion1_json["changeset"]).not_to have_key("render_format")
+          expect(suggestion1_json).not_to have_key("renderFormat")
           expect(response.body).not_to include("render_format")
-          expect(body.first["summary"]).to include("Replace:")
-          expect(body.first["profileHtml"]).to include(suggestion1.author.name)
-          expect(body.first["status"]).to eq(suggestion1.status)
-          expect(body.first["type"]).to eq("replace")
-          expect(body.first["applicable"]).to be(true)
-          expect(body.first["error"]).to be_nil
-          expect(body.first["createdAt"]).to be_present
+          expect(suggestion1_json["summary"]).to include("Replace:")
+          expect(suggestion1_json["profileHtml"]).to include(suggestion1.author.name)
+          expect(suggestion1_json["status"]).to eq(suggestion1.status)
+          expect(suggestion1_json["type"]).to eq("replace")
+          expect(suggestion1_json["applicable"]).to be(true)
+          expect(suggestion1_json["error"]).to be_nil
+          expect(suggestion1_json["createdAt"]).to be_present
+          expect(suggestion1_json["upVotesCount"]).to eq(0)
+          expect(suggestion1_json["downVotesCount"]).to eq(0)
+          expect(suggestion1_json["voteWeight"]).to eq(0)
+          expect(suggestion1_json["votesUrl"]).to include("/suggestions/#{suggestion1.id}/votes")
+        end
+
+        it "loads the votes in a fixed number of queries" do
+          create(:collaborative_text_suggestion_vote, suggestion: suggestion1, author: user, weight: 1)
+          sign_in user
+          queries = []
+          subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") do |*, payload|
+            queries << payload[:sql] if payload[:sql].include?("decidim_collaborative_texts_suggestion_votes")
+          end
+
+          get(:index, params:)
+
+          expect(queries.size).to eq(2)
+        ensure
+          ActiveSupport::Notifications.unsubscribe(subscriber)
+        end
+
+        context "when the document is not accepting suggestions" do
+          let(:document) { build(:collaborative_text_document, :published, :not_accepting_suggestions, component:) }
+
+          it "returns the vote counts without a votes URL" do
+            create(:collaborative_text_suggestion_vote, suggestion: suggestion1, weight: 1)
+
+            get(:index, params:)
+
+            expect(response).to have_http_status(:ok)
+            suggestion1_json = response.parsed_body.find { |item| item["id"] == suggestion1.id }
+            expect(suggestion1_json["upVotesCount"]).to eq(1)
+            expect(suggestion1_json).not_to have_key("votesUrl")
+          end
+        end
+
+        context "when the document is not published" do
+          let(:document) { build(:collaborative_text_document, component:) }
+          let(:user) { create(:user, :admin, :confirmed, organization: component.organization) }
+
+          before { sign_in user }
+
+          it "does not return vote URLs" do
+            get(:index, params:)
+
+            expect(response).to have_http_status(:ok)
+            response.parsed_body.each do |item|
+              expect(item).not_to have_key("votesUrl")
+            end
+          end
         end
 
         it "eager loads the authors of the suggestions and their avatars" do
