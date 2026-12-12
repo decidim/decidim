@@ -1718,6 +1718,7 @@ en:
         please_log_in: Please log in
         sign_up: Create an account
       mentions:
+        no_results: No results found
         search_prompt: Type to search participants
       mentions_modal:
         remove_recipient: Remove recipient %{name}
