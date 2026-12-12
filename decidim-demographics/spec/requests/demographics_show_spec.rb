@@ -41,18 +41,40 @@ RSpec.describe "Demographics show" do
     queries.reject { |query| query.include?("IN (") }
   end
 
+  # The answers the page shows for a question, which are only rendered when the saved response
+  # and its choices are loaded.
+  def saved_answers(html)
+    html.css("select option[selected]").map { |option| option.text.strip }
+  end
+
   def create_questions_with_conditions(count)
-    condition_question = create(:questionnaire_question, :with_response_options, question_type: "single_option", questionnaire:, position: 0)
+    condition_question = create(
+      :questionnaire_question,
+      question_type: "single_option",
+      body: { "en" => "Condition question" },
+      options: [{ "body" => { "en" => "Condition answer" } }, { "body" => { "en" => "Condition answer not selected" } }],
+      questionnaire:,
+      position: 0
+    )
     Array.new(count) do |index|
-      question = create(:questionnaire_question, :with_response_options, questionnaire:, position: index + 1)
+      question = create(
+        :questionnaire_question,
+        question_type: "single_option",
+        body: { "en" => "Conditional question #{index}" },
+        options: [{ "body" => { "en" => "Answer #{index} not selected" } }, { "body" => { "en" => "Answer #{index}" } }],
+        questionnaire:,
+        position: index + 1
+      )
       create(:display_condition, question:, condition_question:, condition_type: :responded)
       question
     end
   end
 
+  # The saved answer is the second option of the question, so the page has to show the choice the
+  # response stored instead of the first option.
   def respond_to(question)
     response = create(:response, question:, questionnaire:, user:)
-    create(:response_choice, response:, response_option: question.response_options.first)
+    create(:response_choice, response:, response_option: question.response_options.to_a[1])
     create(:attachment, :with_image, attached_to: response)
     response
   end
@@ -64,7 +86,6 @@ RSpec.describe "Demographics show" do
   before do
     # The questions are eager loaded with associations that only some question types read.
     Bullet.add_safelist type: :unused_eager_loading, class_name: "Decidim::Forms::Question", association: :matrix_rows
-    Bullet.add_safelist type: :unused_eager_loading, class_name: "Decidim::Forms::Question", association: :response_options
     login_as user, scope: :user
   end
 
@@ -76,6 +97,7 @@ RSpec.describe "Demographics show" do
     many_queries = count_queries { visit_demographics }
 
     expect(response).to have_http_status(:ok)
+    expect(display_conditions_queries(few_queries)).not_to be_empty
     expect(display_conditions_queries(few_queries)).to all(include("IN ("))
     expect(display_conditions_queries(many_queries)).to all(include("IN ("))
     expect(display_conditions_queries(many_queries).size).to eq(display_conditions_queries(few_queries).size)
@@ -89,10 +111,19 @@ RSpec.describe "Demographics show" do
       questions.each { |question| respond_to(question) }
     end
 
+    it "renders the answers the user saved" do
+      visit_demographics
+
+      html = response.parsed_body
+      expect(response).to have_http_status(:ok)
+      expect(saved_answers(html)).to eq(questions.map { |question| question.response_options.to_a[1].body["en"] })
+    end
+
     it "does not query the display conditions for each saved response" do
       queries = count_queries { visit_demographics }
 
       expect(response).to have_http_status(:ok)
+      expect(display_conditions_queries(queries)).not_to be_empty
       expect(per_record_queries(display_conditions_queries(queries))).to be_empty
     end
 
@@ -100,6 +131,7 @@ RSpec.describe "Demographics show" do
       queries = count_queries { visit_demographics }
 
       expect(response).to have_http_status(:ok)
+      expect(response_choices_queries(queries)).not_to be_empty
       expect(response_choices_queries(queries)).to all(include("IN ("))
       expect(per_record_queries(response_choices_queries(queries))).to be_empty
     end
@@ -108,6 +140,7 @@ RSpec.describe "Demographics show" do
       queries = count_queries { visit_demographics }
 
       expect(response).to have_http_status(:ok)
+      expect(response_attachments_queries(queries)).not_to be_empty
       expect(response_attachments_queries(queries)).to all(include("IN ("))
       expect(per_record_queries(response_attachments_queries(queries))).to be_empty
     end
