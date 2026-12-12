@@ -26,10 +26,15 @@ RSpec.describe "Demographics show" do
     queries.grep(/^SELECT "decidim_forms_display_conditions"\.\*/).reject { |query| query.include?("mandatory") }
   end
 
-  # With more than one question, the eager loaded association is fetched in batches, so a query
-  # filtering by a single `decidim_question_id` means the association was loaded per record.
+  # The choices of the saved responses are read by `ResponseForm#map_model`.
+  def response_choices_queries(queries)
+    queries.grep(/^SELECT "decidim_forms_response_choices"\.\*/)
+  end
+
+  # With more than one record, an eager loaded association is fetched in batches, so a query
+  # filtering by a single id means the association was loaded per record.
   def per_record_queries(queries)
-    display_conditions_queries(queries).reject { |query| query.include?("IN (") }
+    queries.reject { |query| query.include?("IN (") }
   end
 
   def create_questions_with_conditions(count)
@@ -37,7 +42,12 @@ RSpec.describe "Demographics show" do
     Array.new(count) do |index|
       question = create(:questionnaire_question, :with_response_options, questionnaire:, position: index + 1)
       create(:display_condition, question:, condition_question:, condition_type: :responded)
+      question
     end
+  end
+
+  def respond_to(question)
+    create(:response_choice, response: create(:response, question:, questionnaire:, user:), response_option: question.response_options.first)
   end
 
   def visit_demographics
@@ -62,20 +72,29 @@ RSpec.describe "Demographics show" do
     expect(display_conditions_queries(few_queries)).to all(include("IN ("))
     expect(display_conditions_queries(many_queries)).to all(include("IN ("))
     expect(display_conditions_queries(many_queries).size).to eq(display_conditions_queries(few_queries).size)
-    expect(per_record_queries(many_queries)).to be_empty
+    expect(per_record_queries(display_conditions_queries(many_queries))).to be_empty
   end
 
   context "when the user has already responded" do
+    let(:questions) { create_questions_with_conditions(3) }
+
     before do
-      create_questions_with_conditions(3)
-      questionnaire.questions.each { |question| create(:response, question:, questionnaire:, user:) }
+      questions.each { |question| respond_to(question) }
     end
 
     it "does not query the display conditions for each saved response" do
       queries = count_queries { visit_demographics }
 
       expect(response).to have_http_status(:ok)
-      expect(per_record_queries(queries)).to be_empty
+      expect(per_record_queries(display_conditions_queries(queries))).to be_empty
+    end
+
+    it "does not query the choices for each saved response" do
+      queries = count_queries { visit_demographics }
+
+      expect(response).to have_http_status(:ok)
+      expect(response_choices_queries(queries)).to all(include("IN ("))
+      expect(per_record_queries(response_choices_queries(queries))).to be_empty
     end
   end
 end
