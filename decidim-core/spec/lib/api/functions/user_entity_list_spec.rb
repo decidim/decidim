@@ -22,6 +22,7 @@ module Decidim::Core
       attachments = users.filter_map(&:avatar_attachment)
       blobs = attachments.filter_map(&:blob)
 
+      expect(users).to all(satisfy { |user| user.association(:organization).loaded? })
       expect(users).to all(satisfy { |user| user.association(:avatar_attachment).loaded? })
       expect(attachments).to all(satisfy { |attachment| attachment.association(:blob).loaded? })
       expect(blobs).to all(satisfy { |blob| blob.association(:attachments).loaded? })
