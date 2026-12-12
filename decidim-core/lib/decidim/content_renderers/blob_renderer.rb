@@ -36,10 +36,15 @@ module Decidim
       # either.
       #
       # @param options [Hash, nil] rendering options. The `:organization`
-      #   option is used to scope the rendered blobs to the current tenant.
+      #   option is used to scope the rendered blobs to the current tenant. The
+      #   `:editor` option keeps the original reference when it cannot be
+      #   converted to a URL that will be converted back to the same reference
+      #   later (private downloads and non-public blobs), so editing and saving
+      #   a form does not rewrite or lose the reference.
       # @return [String] the content ready to display (contains HTML)
       def render(options = nil)
         @organization = render_organization(options)
+        @editor = options.is_a?(Hash) && (options[:editor] || options["editor"])
 
         replace_pattern(content, GLOBAL_ID_REGEX)
       end
@@ -53,7 +58,7 @@ module Decidim
           variation_key = match_data[3]
 
           blob = GlobalID::Locator.locate(blob_gid)
-          render_blob(blob, variation_key)
+          render_blob(blob, variation_key, match)
         end
       end
 
@@ -61,24 +66,48 @@ module Decidim
       # must never be rendered in content.
       UNDISCLOSABLE_ATTACHMENT_NAMES = %w(download_your_data_file).freeze
 
-      def render_blob(blob, variation_key)
+      def render_blob(blob, variation_key, reference)
         attachments = blob.attachments.to_a
-        return "" if undisclosable_attachment?(attachments)
+        return preserve_or_blank(reference) if undisclosable_attachment?(attachments)
 
         private_attachment = attachments.find { |attachment| private_attachment?(attachment) }
+        return render_private_blob(private_attachment, reference) if private_attachment
 
-        if private_attachment
-          return "" unless private_attachment_renderable?(private_attachment)
+        render_public_blob(blob, variation_key, attachments, reference)
+      end
 
-          return private_download_url(private_attachment)
-        end
+      # Private attachments are only served through the private download
+      # endpoint. In editor mode the reference is kept, because that URL cannot
+      # be converted back to the original blob reference when the form is saved.
+      def render_private_blob(attachment, reference)
+        return preserve_or_blank(reference) unless private_attachment_renderable?(attachment)
+        return preserve_or_blank(reference) if editor_mode?
 
-        return "" unless publicly_renderable?(attachments)
+        private_download_url(attachment)
+      end
+
+      def render_public_blob(blob, variation_key, attachments, reference)
+        return preserve_or_blank(reference) unless publicly_renderable?(attachments)
 
         variation = Decidim::BlobVariation.parse(variation_key)
         variation = nil unless variation && blob.respond_to?(:variable?) && blob.variable?
 
         blob_url(blob, variation)
+      end
+
+      # Whether the content is being prepared for an editor or a form field.
+      # In this mode only references that can be converted back to the same
+      # blob reference when the form is submitted are replaced.
+      def editor_mode?
+        @editor
+      end
+
+      # `BlobParser` only converts Active Storage URLs back to blob references.
+      # In editor mode, a private download URL or a removed reference would
+      # corrupt the content when the form is saved, so keep the original
+      # reference instead.
+      def preserve_or_blank(reference)
+        editor_mode? ? reference : ""
       end
 
       # Blobs holding a personal data export are never rendered.

@@ -37,10 +37,36 @@ module Decidim
         end
       end
 
+      context "when the content references a private blob" do
+        let(:private_export) { create(:private_export, organization:) }
+        let(:blob) { private_export.file.blob }
+        let(:data) { "Image #{blob.to_global_id}" }
+
+        it "keeps the blob reference instead of a private download URL" do
+          content = subject.editor_locales(data, false)
+
+          expect(content).to include(blob.to_global_id.to_s)
+          expect(content).not_to include("/private_downloads/")
+        end
+      end
+
       def html_mention(mentionable)
         mention = "@#{mentionable.nickname}"
         label = mention
         %(<span data-type="mention" data-id="#{mention}" data-label="#{label}">#{label}</span>)
+      end
+    end
+
+    describe "#plain_locales" do
+      let(:private_export) { create(:private_export, organization:) }
+      let(:blob) { private_export.file.blob }
+      let(:data) { { "en" => "Image #{blob.to_global_id}" } }
+
+      it "keeps the blob reference instead of a private download URL" do
+        content = subject.plain_locales(data, true)["en"]
+
+        expect(content).to include(blob.to_global_id.to_s)
+        expect(content).not_to include("/private_downloads/")
       end
     end
 
@@ -53,6 +79,7 @@ module Decidim
 
         it "does not render the blob URL" do
           expect(subject.title(data, false, false)).not_to include("/rails/active_storage/")
+          expect(subject.title(data, false, false)).not_to include("/private_downloads/")
         end
       end
 

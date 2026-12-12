@@ -50,7 +50,9 @@ module Decidim
     # to plain @nickname text instead of editor-specific HTML tags.
     def plain_locales(data, all_locales)
       handle_locales(data, all_locales) do |content|
-        content = Decidim::ContentRenderers::BlobRenderer.new(content).render(organization: try(:organization))
+        # Keep private or hidden blob references as Global IDs so they survive
+        # the form round-trip (see `BlobRenderer`'s `:editor` option).
+        content = Decidim::ContentRenderers::BlobRenderer.new(content).render(editor: true, organization: try(:organization))
         content = Decidim::ContentRenderers::UserRenderer.new(content).render(plain: true)
         content = Decidim::ContentRenderers::MentionResourceRenderer.new(content).render(plain: true, organization: try(:organization))
         content.html_safe

@@ -330,6 +330,95 @@ module Decidim
         end
       end
 
+      context "when rendering in editor mode" do
+        subject { renderer.render(organization:, editor: true) }
+
+        context "when the blob is publicly visible" do
+          let(:content) { %(<p>#{image_blob.to_global_id}</p>) }
+
+          it "renders the Active Storage URL" do
+            expect(Nokogiri::HTML(subject).at("p").inner_html).to be_blob_url(image_blob)
+          end
+        end
+
+        context "when the blob is attached to a private record" do
+          let(:private_export) { create(:private_export, organization:) }
+          let(:content) { %(<p>#{private_export.file.blob.to_global_id}</p>) }
+
+          it "keeps the blob reference instead of a private download URL" do
+            expect(subject).to include(private_export.file.blob.to_global_id.to_s)
+            expect(subject).not_to include("/private_downloads/")
+            expect(subject).not_to include("/rails/active_storage/")
+          end
+        end
+
+        context "when the blob is attached to a restricted space" do
+          let(:restricted_process) { create(:participatory_process, :restricted, organization:) }
+          let(:attachment) { create(:attachment, :with_image, attached_to: restricted_process) }
+          let(:content) { %(<p>#{attachment.file.blob.to_global_id}</p>) }
+
+          it "keeps the blob reference instead of a private download URL" do
+            expect(subject).to include(attachment.file.blob.to_global_id.to_s)
+            expect(subject).not_to include("/private_downloads/")
+            expect(subject).not_to include("/rails/active_storage/")
+          end
+        end
+
+        context "when the blob belongs to another organization" do
+          let(:other_organization) { create(:organization) }
+          let(:other_editor_image) { create(:editor_image, organization: other_organization) }
+          let(:content) { %(<p>#{other_editor_image.file.blob.to_global_id}</p>) }
+
+          it "keeps the blob reference instead of deleting it" do
+            expect(subject).to include(other_editor_image.file.blob.to_global_id.to_s)
+            expect(subject).not_to include("/rails/active_storage/")
+            expect(subject).not_to include("/private_downloads/")
+          end
+        end
+
+        context "when the blob is not attached to any record" do
+          let(:unattached_blob) { create(:blob, :image) }
+          let(:content) { %(<p>#{unattached_blob.to_global_id}</p>) }
+
+          it "keeps the blob reference instead of deleting it" do
+            expect(subject).to include(unattached_blob.to_global_id.to_s)
+            expect(subject).not_to include("/rails/active_storage/")
+          end
+        end
+
+        context "when the blob is a user data export" do
+          let(:user) { create(:user, :confirmed, organization:) }
+          let(:content) { %(<p>#{user.download_your_data_file.blob.to_global_id}</p>) }
+
+          before do
+            user.download_your_data_file.attach(Decidim::Dev.test_file("city.jpeg", "image/jpeg"))
+          end
+
+          it "keeps the blob reference instead of deleting it" do
+            expect(subject).to include(user.download_your_data_file.blob.to_global_id.to_s)
+            expect(subject).not_to include("/rails/active_storage/")
+          end
+        end
+
+        context "when the organization is unknown" do
+          let(:content) { %(<p>#{image_blob.to_global_id}</p>) }
+
+          subject { renderer.render(editor: true) }
+
+          around do |example|
+            RequestStore.store[:current_organization] = nil
+            example.run
+          ensure
+            RequestStore.store[:current_organization] = nil
+          end
+
+          it "keeps the blob reference instead of deleting it" do
+            expect(subject).to include(image_blob.to_global_id.to_s)
+            expect(subject).not_to include("/rails/active_storage/")
+          end
+        end
+      end
+
       context "when the variation contains an unsafe transformation" do
         let(:unsafe_transforms) do
           {

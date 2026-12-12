@@ -87,6 +87,59 @@ module Decidim
 
           expect(image_src).to be_blob_url(image_blob)
         end
+
+        it "round-trips the blob reference when the form is saved" do
+          expect(attribute.serialize(subject)).to include(image_blob.to_global_id.to_s)
+        end
+      end
+
+      context "when the blob requires a private download" do
+        let(:organization) { create(:organization) }
+        let(:private_export) { create(:private_export, organization:) }
+        let(:image_blob) { private_export.file.blob }
+        let(:value) do
+          <<~HTML.squish
+            <p><img src="#{image_blob.to_global_id}" alt="Private export"></p>
+          HTML
+        end
+
+        around do |example|
+          RequestStore.store[:current_organization] = organization
+          example.run
+        ensure
+          RequestStore.store[:current_organization] = nil
+        end
+
+        it "keeps the blob reference instead of a private download URL" do
+          image_src = Nokogiri::HTML(subject).at("img").attr(:src)
+          expect(image_src).to eq(image_blob.to_global_id.to_s)
+          expect(subject).not_to include("/private_downloads/")
+        end
+
+        it "round-trips the blob reference when the form is saved" do
+          expect(attribute.serialize(subject)).to include(image_blob.to_global_id.to_s)
+        end
+      end
+
+      context "when the organization is unknown" do
+        let(:organization) { create(:organization) }
+        let(:image_blob) { create(:editor_image, organization:).file.blob }
+        let(:value) do
+          <<~HTML.squish
+            <p><img src="#{image_blob.to_global_id}" alt="Image blob"></p>
+          HTML
+        end
+
+        around do |example|
+          RequestStore.store[:current_organization] = nil
+          example.run
+        ensure
+          RequestStore.store[:current_organization] = nil
+        end
+
+        it "keeps the blob reference instead of deleting it" do
+          expect(Nokogiri::HTML(subject).at("img").attr(:src)).to eq(image_blob.to_global_id.to_s)
+        end
       end
 
       context "when the blob belongs to another organization" do
@@ -106,8 +159,11 @@ module Decidim
           RequestStore.store[:current_organization] = nil
         end
 
-        it "does not render the blob URL" do
-          expect(Nokogiri::HTML(subject).at("img").attr(:src)).to be_blank
+        it "keeps the blob reference without rendering a URL" do
+          image_src = Nokogiri::HTML(subject).at("img").attr(:src)
+          expect(image_src).to eq(image_blob.to_global_id.to_s)
+          expect(subject).not_to include("/rails/active_storage/")
+          expect(subject).not_to include("/private_downloads/")
         end
       end
 
