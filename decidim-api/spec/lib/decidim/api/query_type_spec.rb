@@ -105,6 +105,35 @@ module Decidim
           expect(response["users"]).not_to include("id" => user3.id.to_s)
           expect(response["users"]).not_to include("id" => user4.id.to_s)
         end
+
+        context "when the avatar is requested for several users" do
+          let(:query) { %({ users { nickname name avatarUrl } }) }
+
+          def avatar_queries(&)
+            queries = []
+            callback = lambda do |_name, _start, _finish, _id, payload|
+              sql = payload[:sql]
+              queries << sql if sql&.match?(/FROM "active_storage_attachments"/)
+            end
+
+            ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &)
+            queries
+          end
+
+          it "returns the avatar url for each user" do
+            expect(response["users"].map { |user| user["avatarUrl"] }).to all(be_present)
+          end
+
+          it "eager loads the avatar instead of querying it for each user" do
+            few_queries = avatar_queries { execute_query(query, {}) }
+
+            create_list(:user, 3, :confirmed, organization: current_organization)
+
+            many_queries = avatar_queries { execute_query(query, {}) }
+
+            expect(many_queries.size).to eq(few_queries.size)
+          end
+        end
       end
 
       describe "moderated_users" do
