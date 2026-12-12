@@ -99,6 +99,17 @@ module Decidim
 
         let(:query) { %({ users { id }}) }
 
+        def avatar_queries(&)
+          queries = []
+          callback = lambda do |_name, _start, _finish, _id, payload|
+            sql = payload[:sql]
+            queries << sql if sql&.match?(/FROM "active_storage_attachments"/)
+          end
+
+          ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &)
+          queries
+        end
+
         it "returns all the users" do
           expect(response["users"]).to include("id" => user1.id.to_s)
           expect(response["users"]).to include("id" => user2.id.to_s)
@@ -106,19 +117,12 @@ module Decidim
           expect(response["users"]).not_to include("id" => user4.id.to_s)
         end
 
+        it "does not query the attachments when the avatar is not requested" do
+          expect(avatar_queries { execute_query(query, {}) }).to be_empty
+        end
+
         context "when the avatar is requested for several users" do
           let(:query) { %({ users { nickname name avatarUrl } }) }
-
-          def avatar_queries(&)
-            queries = []
-            callback = lambda do |_name, _start, _finish, _id, payload|
-              sql = payload[:sql]
-              queries << sql if sql&.match?(/FROM "active_storage_attachments"/)
-            end
-
-            ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &)
-            queries
-          end
 
           it "returns the avatar url for each user" do
             expect(response["users"].map { |user| user["avatarUrl"] }).to all(be_present)
