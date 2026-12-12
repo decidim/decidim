@@ -1,0 +1,59 @@
+# frozen_string_literal: true
+
+require "spec_helper"
+
+module Decidim::Core
+  describe UserEntityList do
+    subject { described_class.new.call(nil, arguments, context, lookahead:) }
+
+    let(:organization) { create(:organization) }
+    let(:context) { { current_organization: organization, current_user: nil } }
+    let(:arguments) { { filter: {}, order: {} } }
+    let(:lookahead) { instance_double(GraphQL::Execution::Lookahead) }
+    let!(:users) { create_list(:user, 3, :confirmed, organization:) }
+    let!(:foreign_user) { create(:user, :confirmed, organization: create(:organization)) }
+
+    before do
+      allow(lookahead).to receive(:selects?).and_return(false)
+    end
+
+    it "returns the visible user entities of the current organization" do
+      expect(subject).to match_array(users)
+      expect(subject).not_to include(foreign_user)
+    end
+
+    it "does not eager load associations which the selection does not use" do
+      expect(subject.to_a).to all(satisfy { |user| !user.association(:avatar_attachment).loaded? })
+    end
+
+    context "when the selection requests the avatar url" do
+      before { allow(lookahead).to receive(:selects?).with(:avatar_url).and_return(true) }
+
+      it "eager loads the avatar chain used to build the url" do
+        users = subject.to_a
+        expect(users).to all(satisfy { |user| user.association(:avatar_attachment).loaded? })
+
+        attachments = users.map(&:avatar_attachment)
+        expect(attachments).to all(satisfy { |attachment| attachment.association(:blob).loaded? })
+
+        blobs = attachments.map(&:blob)
+        expect(blobs).to all(satisfy { |blob| blob.association(:attachments).loaded? })
+
+        blob_attachments = blobs.flat_map(&:attachments)
+        expect(blob_attachments).to all(satisfy { |attachment| attachment.association(:record).loaded? })
+        expect(blob_attachments.map(&:record)).to match_array(users)
+      end
+    end
+
+    context "when the selection requests the organization name" do
+      before { allow(lookahead).to receive(:selects?).with(:organization_name).and_return(true) }
+
+      it "eager loads the organization" do
+        users = subject.to_a
+        expect(users).to all(satisfy { |user| user.association(:organization).loaded? })
+
+        expect(users.map(&:organization)).to eq([organization] * users.size)
+      end
+    end
+  end
+end
