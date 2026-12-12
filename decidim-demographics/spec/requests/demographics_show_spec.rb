@@ -26,9 +26,13 @@ RSpec.describe "Demographics show" do
     queries.grep(/^SELECT "decidim_forms_display_conditions"\.\*/).reject { |query| query.include?("mandatory") }
   end
 
-  # The choices of the saved responses are read by `ResponseForm#map_model`.
+  # The choices and the attachments of the saved responses are read by `ResponseForm#map_model`.
   def response_choices_queries(queries)
     queries.grep(/^SELECT "decidim_forms_response_choices"\.\*/)
+  end
+
+  def response_attachments_queries(queries)
+    queries.grep(/^SELECT "decidim_attachments"\.\*/)
   end
 
   # With more than one record, an eager loaded association is fetched in batches, so a query
@@ -47,7 +51,10 @@ RSpec.describe "Demographics show" do
   end
 
   def respond_to(question)
-    create(:response_choice, response: create(:response, question:, questionnaire:, user:), response_option: question.response_options.first)
+    response = create(:response, question:, questionnaire:, user:)
+    create(:response_choice, response:, response_option: question.response_options.first)
+    create(:attachment, :with_image, attached_to: response)
+    response
   end
 
   def visit_demographics
@@ -95,6 +102,14 @@ RSpec.describe "Demographics show" do
       expect(response).to have_http_status(:ok)
       expect(response_choices_queries(queries)).to all(include("IN ("))
       expect(per_record_queries(response_choices_queries(queries))).to be_empty
+    end
+
+    it "does not query the attachments for each saved response" do
+      queries = count_queries { visit_demographics }
+
+      expect(response).to have_http_status(:ok)
+      expect(response_attachments_queries(queries)).to all(include("IN ("))
+      expect(per_record_queries(response_attachments_queries(queries))).to be_empty
     end
   end
 end
