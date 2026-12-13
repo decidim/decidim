@@ -29,7 +29,7 @@ module Decidim
         end
 
         context "when content has one gid" do
-          let(:meeting) { create(:meeting, published_at: Time.current) }
+          let(:meeting) { create(:meeting, :published) }
           let(:content) do
             "This content references meeting #{meeting.to_global_id}."
           end
@@ -38,9 +38,9 @@ module Decidim
         end
 
         context "when content has many links" do
-          let(:meeting1) { create(:meeting, published_at: Time.current) }
-          let(:meeting2) { create(:meeting, published_at: Time.current) }
-          let(:meeting3) { create(:meeting, published_at: Time.current) }
+          let(:meeting1) { create(:meeting, :published) }
+          let(:meeting2) { create(:meeting, :published) }
+          let(:meeting3) { create(:meeting, :published) }
           let(:content) do
             gid1 = meeting1.to_global_id
             gid2 = meeting2.to_global_id
