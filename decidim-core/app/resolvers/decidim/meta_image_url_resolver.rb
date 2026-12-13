@@ -67,29 +67,33 @@ module Decidim
 
     # Extracts the first image blob from the resource description.
     #
+    # Only a limited number of distinct image sources are inspected so that
+    # descriptions with many rejected image tags cannot trigger repeated blob
+    # lookups.
+    #
     # @return [ActiveStorage::Blob, nil] - The image blob or nil if not found.
     def blob_from_description
-      DESCRIPTION_FIELDS.each do |field|
-        html = resource.try(field)
-        next unless html
+      inspected_urls = Set.new
 
-        html = translated_attribute(html).strip if html.is_a?(Hash)
+      DESCRIPTION_FIELDS.each do |field|
+        html = description_field_html(field)
         next if html.blank?
 
-        image_element = Nokogiri::HTML(html).css("img").first
-        next unless image_element
-
-        image_url = image_element["src"]
-        next if image_url.blank?
-
-        blob = find_blob_by_id(image_url.split("/").last)
+        blob = blob_from_description_html(html, inspected_urls)
         return blob if blob.present?
-
-        blob = find_blob_from_url(image_url)
-        return blob if blob.present?
+        return nil if inspected_urls.size >= MAX_DESCRIPTION_IMAGES
       end
 
       nil
+    end
+
+    def description_field_html(field)
+      html = resource.try(field)
+      return if html.blank?
+
+      return translated_attribute(html).strip if html.is_a?(Hash)
+
+      html
     end
 
     # Fetches the image blob from the participatory space.
@@ -100,6 +104,22 @@ module Decidim
       return unless participatory_space
 
       MetaImageUrlResolver.new(participatory_space, organization).blob
+    end
+
+    def blob_from_description_html(html, inspected_urls)
+      Nokogiri::HTML(html).css("img").each do |image_element|
+        image_url = image_element["src"]
+        next if image_url.blank?
+        next if inspected_urls.include?(image_url)
+        break if inspected_urls.size >= MAX_DESCRIPTION_IMAGES
+
+        inspected_urls << image_url
+
+        blob = find_blob_from_url(image_url)
+        return blob if blob.present? && allowed_blob?(blob) && blob.variable?
+      end
+
+      nil
     end
 
     # Fetches the default homepage image blob.
