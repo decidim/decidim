@@ -26,6 +26,8 @@ module Decidim::Core
       expect(subject.to_a).to all(satisfy { |user| !user.association(:avatar_attachment).loaded? })
     end
 
+    # Bullet reports the eager loaded associations that no field reads, so the examples read them the
+    # same way the fields do.
     context "when the selection requests the avatar url" do
       before { allow(lookahead).to receive(:selects?).with(:avatar_url).and_return(true) }
 
@@ -42,10 +44,23 @@ module Decidim::Core
         blob_attachments = blobs.flat_map(&:attachments)
         expect(blob_attachments).to all(satisfy { |attachment| attachment.association(:record).loaded? })
         expect(blob_attachments.map(&:record)).to match_array(users)
+
+        # The organization provides the host for the asset url
+        expect(users).to all(satisfy { |user| user.association(:organization).loaded? })
+        expect(users.map(&:organization)).to eq([organization] * users.size)
       end
 
-      it "eager loads the organization used for the default avatar url and the storage url host" do
-        expect(subject.to_a).to all(satisfy { |user| user.association(:organization).loaded? })
+      context "when the users do not have an avatar" do
+        let!(:users) { create_list(:user, 3, :confirmed, organization:, avatar: nil) }
+
+        it "eager loads the organization used for the default avatar url" do
+          users = subject.to_a
+          expect(users).to all(satisfy { |user| user.association(:organization).loaded? })
+
+          # Reading it uses the preloaded organization instead of querying it for each user
+          expect(users.map(&:organization)).to eq([organization] * users.size)
+          expect(users.map(&:avatar_attachment)).to all(be_blank)
+        end
       end
     end
 
@@ -53,7 +68,10 @@ module Decidim::Core
       before { allow(lookahead).to receive(:selects?).with(:profile_path).and_return(true) }
 
       it "eager loads the organization used to build the profile path host" do
-        expect(subject.to_a).to all(satisfy { |user| user.association(:organization).loaded? })
+        users = subject.to_a
+        expect(users).to all(satisfy { |user| user.association(:organization).loaded? })
+
+        expect(users.map(&:organization)).to eq([organization] * users.size)
       end
     end
 
@@ -61,7 +79,10 @@ module Decidim::Core
       before { allow(lookahead).to receive(:selects?).with(:badges).and_return(true) }
 
       it "eager loads the organization used to check whether badges are enabled" do
-        expect(subject.to_a).to all(satisfy { |user| user.association(:organization).loaded? })
+        users = subject.to_a
+        expect(users).to all(satisfy { |user| user.association(:organization).loaded? })
+
+        expect(users.map(&:organization)).to eq([organization] * users.size)
       end
     end
 

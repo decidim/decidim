@@ -99,6 +99,15 @@ module Decidim
 
         let(:query) { %({ users { id }}) }
 
+        # The avatar url reads the organization host only when there is no asset host configured and the
+        # current host has not been resolved yet, which is the state the organization is eager loaded for.
+        # Keep it for the whole block so every user reads the eager loaded organization instead of only
+        # the first one, otherwise Bullet reports the eager loading as unused.
+        before do
+          allow(Rails.configuration.action_controller).to receive(:asset_host).and_return(nil)
+          allow(ActiveStorage::Current).to receive(:url_options).and_return({})
+        end
+
         def avatar_queries(&)
           queries = []
           callback = lambda do |_name, _start, _finish, _id, payload|
@@ -162,9 +171,6 @@ module Decidim
           end
 
           it "eager loads the organization used for the default avatar url instead of querying it for each user" do
-            # The first execution performs extra one-off loads, so warm it up before counting.
-            execute_query(query, {})
-
             few_queries = organization_queries { execute_query(query, {}) }
 
             create_list(:user, 3, :confirmed, organization: current_organization, avatar: nil)
