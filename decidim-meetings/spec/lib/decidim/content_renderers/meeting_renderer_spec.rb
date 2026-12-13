@@ -58,6 +58,15 @@ module Decidim
           it { is_expected.to eq("This content references meeting .") }
         end
 
+        context "when the meeting is hidden by moderation" do
+          let(:meeting) { create(:meeting, :published) }
+          let(:content) { "This content references meeting #{meeting.to_global_id}." }
+
+          before { create(:moderation, :hidden, reportable: meeting) }
+
+          it { is_expected.to eq("This content references meeting .") }
+        end
+
         context "when the meeting is private and not transparent" do
           let(:meeting) { create(:meeting, published_at: Time.current, private_meeting: true, transparent: false) }
           let(:content) { "This content references meeting #{meeting.to_global_id}." }
