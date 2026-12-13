@@ -110,6 +110,17 @@ module Decidim
           queries
         end
 
+        def organization_queries(&)
+          queries = []
+          callback = lambda do |_name, _start, _finish, _id, payload|
+            sql = payload[:sql]
+            queries << sql if sql&.match?(/FROM "decidim_organizations"/)
+          end
+
+          ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &)
+          queries
+        end
+
         it "returns all the users" do
           expect(response["users"]).to include("id" => user1.id.to_s)
           expect(response["users"]).to include("id" => user2.id.to_s)
@@ -134,6 +145,31 @@ module Decidim
             create_list(:user, 3, :confirmed, organization: current_organization)
 
             many_queries = avatar_queries { execute_query(query, {}) }
+
+            expect(many_queries.size).to eq(few_queries.size)
+          end
+        end
+
+        context "when the avatar is requested for users without an avatar" do
+          let(:query) { %({ users { nickname name avatarUrl } }) }
+
+          before do
+            create_list(:user, 2, :confirmed, organization: current_organization, avatar: nil)
+          end
+
+          it "returns the default avatar url for users without an avatar" do
+            expect(response["users"].map { |user| user["avatarUrl"] }).to all(be_present)
+          end
+
+          it "eager loads the organization used for the default avatar url instead of querying it for each user" do
+            # The first execution performs extra one-off loads, so warm it up before counting.
+            execute_query(query, {})
+
+            few_queries = organization_queries { execute_query(query, {}) }
+
+            create_list(:user, 3, :confirmed, organization: current_organization, avatar: nil)
+
+            many_queries = organization_queries { execute_query(query, {}) }
 
             expect(many_queries.size).to eq(few_queries.size)
           end

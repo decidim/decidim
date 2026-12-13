@@ -42,9 +42,18 @@ module Decidim
         return [] unless lookahead
 
         associations = []
-        associations << :organization if lookahead.selects?(:organization_name)
+        associations << :organization if organization_selected?(lookahead)
         associations << { avatar_attachment: { blob: { attachments: :record } } } if lookahead.selects?(:avatar_url)
         associations
+      end
+
+      # Some fields read the user's organization without requesting `organizationName`: the default
+      # avatar url and the storage url host use `organization.host`, `profilePath` builds its router
+      # with the organization host and `badges` checks whether badges are enabled. Without eager
+      # loading, each of those fields performs one organization query per user, which Bullet reports
+      # as an N+1 query.
+      def organization_selected?(lookahead)
+        [:organization_name, :avatar_url, :profile_path, :badges].any? { |field| lookahead.selects?(field) }
       end
     end
   end

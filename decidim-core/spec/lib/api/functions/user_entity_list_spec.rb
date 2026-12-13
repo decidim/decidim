@@ -43,6 +43,26 @@ module Decidim::Core
         expect(blob_attachments).to all(satisfy { |attachment| attachment.association(:record).loaded? })
         expect(blob_attachments.map(&:record)).to match_array(users)
       end
+
+      it "eager loads the organization used for the default avatar url and the storage url host" do
+        expect(subject.to_a).to all(satisfy { |user| user.association(:organization).loaded? })
+      end
+    end
+
+    context "when the selection requests the profile path" do
+      before { allow(lookahead).to receive(:selects?).with(:profile_path).and_return(true) }
+
+      it "eager loads the organization used to build the profile path host" do
+        expect(subject.to_a).to all(satisfy { |user| user.association(:organization).loaded? })
+      end
+    end
+
+    context "when the selection requests the badges" do
+      before { allow(lookahead).to receive(:selects?).with(:badges).and_return(true) }
+
+      it "eager loads the organization used to check whether badges are enabled" do
+        expect(subject.to_a).to all(satisfy { |user| user.association(:organization).loaded? })
+      end
     end
 
     context "when the selection requests the organization name" do
