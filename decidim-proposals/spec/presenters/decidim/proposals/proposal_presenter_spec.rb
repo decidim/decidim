@@ -141,6 +141,28 @@ module Decidim
         end
       end
 
+      describe "when the body references a blob from a private record of another organization" do
+        let(:other_organization) { create(:organization) }
+        let(:private_export) { create(:private_export, organization: other_organization) }
+        let(:content) { %(<p>File: #{private_export.file.blob.to_global_id}</p>) }
+
+        it "does not render the private download URL" do
+          expect(subject.body).not_to include("/private_downloads/")
+        end
+      end
+
+      describe "when the body references a blob from a private record of the same organization" do
+        let(:organization) { create(:organization) }
+        let(:proposal) { build(:proposal, component: create(:proposal_component, organization:), body: content) }
+        let(:private_export) { create(:private_export, organization:) }
+        let(:content) { %(<p>File: #{private_export.file.blob.to_global_id}</p>) }
+
+        it "renders the private download URL" do
+          expect(subject.body).to include("/private_downloads/")
+          expect(subject.body).not_to include("/rails/active_storage/")
+        end
+      end
+
       describe "#versions", versioning: true do
         subject { presenter.versions }
 
