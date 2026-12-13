@@ -151,6 +151,10 @@ module Decidim
           expect(subject).to include("/private_downloads/")
           expect(subject).not_to include("/rails/active_storage/")
         end
+
+        it "renders an absolute private download URL" do
+          expect(subject).to include("http://#{organization.host}/private_downloads/")
+        end
       end
 
       context "when the blob is attached to an attachment in a restricted space" do

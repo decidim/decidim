@@ -257,6 +257,17 @@ module Decidim
             expect(attachment.private_download_authorized?(user, "other")).to be(false)
           end
         end
+
+        describe "#url" do
+          let(:attachment) { create(:attachment, :with_pdf, attached_to: owner) }
+
+          it "returns the private download URL as an absolute URL for the given host" do
+            url = URI.parse(attachment.url(host: organization.host))
+
+            expect(url.host).to eq(organization.host.split(":").first)
+            expect(url.path).to include("/private_downloads/")
+          end
+        end
       end
 
       it "does not have a thumbnail" do

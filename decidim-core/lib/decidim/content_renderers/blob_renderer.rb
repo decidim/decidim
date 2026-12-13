@@ -158,10 +158,13 @@ module Decidim
         record.organization
       end
 
+      # The URL is absolute when the organization is known, because the content
+      # is also rendered outside a request context (e.g. emails and exports).
       def private_download_url(attachment)
-        Decidim::Core::Engine.routes.url_helpers.private_download_path(
-          Decidim::PrivateDownload.for(attachment.record, attachment_name: attachment.name).token
-        )
+        token = Decidim::PrivateDownload.for(attachment.record, attachment_name: attachment.name).token
+        return Decidim::Core::Engine.routes.url_helpers.private_download_path(token) if @organization.blank?
+
+        Decidim::Core::Engine.routes.url_helpers.private_download_url(token, host: @organization.host)
       end
 
       def blob_url(blob, variation = nil)
