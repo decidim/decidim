@@ -545,6 +545,7 @@ ja:
             dummy_global_attribute2: ダミーステータス2
             dummy_global_translatable_text: ダミー翻訳可能なテキスト
             enable_pads_creation: パッドの作成を有効にする
+            error_honeypot_number: エラーハニーポット(数値)。デフォルトのままにする
             no_taxonomy_filters_found: タクソノミーフィルタが見つかりません。
             resources_permissions_enabled: リソースの権限を有効にする
             taxonomy_filters: コンポーネントのフィルタを選択
