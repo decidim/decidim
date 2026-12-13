@@ -20,8 +20,9 @@ module Decidim
       # a link to the resource.
       #
       # @return [String] the content ready to display (contains HTML)
-      def render(editor: false, plain: false, organization: nil, **_)
+      def render(editor: false, plain: false, organization: nil, viewer: nil, **_)
         @organization = organization || (RequestStore.store[:current_organization] if defined?(RequestStore))
+        @viewer = viewer || request_viewer
 
         if plain
           replace_plain_text(content)

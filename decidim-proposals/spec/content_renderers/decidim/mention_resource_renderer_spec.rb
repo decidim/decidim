@@ -155,10 +155,46 @@ module Decidim
         let(:restricted_process) { create(:participatory_process, :published, :restricted) }
         let(:component) { create(:proposal_component, participatory_space: restricted_process) }
         let(:proposal) { create(:proposal, component:) }
+        let(:user) { create(:user, organization: proposal.organization) }
 
-        it "does not render the mention" do
+        subject { renderer.render(viewer: user) }
+
+        it "does not render the mention for a visitor" do
+          rendered = described_class.new(content).render
+
+          expect(rendered).not_to include("editor-mention")
+          expect(Nokogiri::HTML(rendered).at_css("a")).to be_nil
+        end
+
+        it "does not render the mention for a user that is not a member of the space" do
           expect(subject).not_to include("editor-mention")
           expect(Nokogiri::HTML(subject).at_css("a")).to be_nil
+        end
+
+        context "when the user is a member of the space" do
+          before { create(:member, participatory_space: restricted_process, user:) }
+
+          it "renders the mention" do
+            expect(subject).to include("editor-mention")
+            expect(Nokogiri::HTML(subject).at_css("a")["href"]).to eq(proposal_path)
+          end
+
+          it "keeps the reference in editor mode" do
+            result = renderer.render(editor: true, viewer: user)
+
+            expect(Loofah.fragment(result).at_css(%(span[data-type="mentionResource"]))["data-label"]).to eq(title.to_s)
+          end
+
+          context "when the user of the request is the viewer" do
+            before { RequestStore.store[:current_user] = user }
+            after { RequestStore.store[:current_user] = nil }
+
+            it "renders the mention" do
+              rendered = described_class.new(content).render
+
+              expect(rendered).to include("editor-mention")
+            end
+          end
         end
       end
 

@@ -29,11 +29,11 @@ module Decidim
       # verification documents or private exports) are rendered through the
       # authorized private download endpoint instead of exposing a signed
       # Active Storage URL. Blobs that are not attached to any record, that
-      # belong to a record that is not publicly visible, or that belong to
-      # another organization when the organization is known, are not rendered
-      # at all. When the organization is unknown the blob would be a signed
-      # URL that works across tenants, so the public URL is not rendered
-      # either.
+      # belong to a record that is not visible to the viewer (see
+      # `BaseRenderer#visible_to_viewer?`), or that belong to another
+      # organization when the organization is known, are not rendered at all.
+      # When the organization is unknown the blob would be a signed URL that
+      # works across tenants, so the public URL is not rendered either.
       #
       # @param options [Hash, nil] rendering options. The `:organization`
       #   option is used to scope the rendered blobs to the current tenant. The
@@ -44,6 +44,7 @@ module Decidim
       # @return [String] the content ready to display (contains HTML)
       def render(options = nil)
         @organization = render_organization(options)
+        @viewer = render_viewer(options)
         @editor = options.is_a?(Hash) && (options[:editor] || options["editor"])
 
         replace_pattern(content, GLOBAL_ID_REGEX)
@@ -87,7 +88,7 @@ module Decidim
       end
 
       def render_public_blob(blob, variation_key, attachments, reference)
-        return preserve_or_blank(reference) unless publicly_renderable?(attachments)
+        return preserve_or_blank(reference) unless public_blob_renderable?(attachments)
 
         variation = Decidim::BlobVariation.parse(variation_key)
         variation = nil unless variation && blob.respond_to?(:variable?) && blob.variable?
@@ -134,19 +135,19 @@ module Decidim
         record_organization(attachment.record) == @organization
       end
 
-      # A blob can only be rendered publicly when it is attached to at least
-      # one record, all the records using it are publicly visible, and, when
-      # the current organization is known, all the records using it belong to
-      # that organization. Unattached blobs are rejected because they may be
+      # A blob can only be rendered with its public URL when it is attached to
+      # at least one record, all the records using it are visible to the
+      # viewer, and, when the current organization is known, all the records
+      # using it belong to that organization. Unattached blobs are rejected because they may be
       # uploads that are not yet attached to a record (for example an
       # in-progress verification document). Without a known organization the
       # public URL is not rendered either, because it would work across
       # tenants.
-      def publicly_renderable?(attachments)
+      def public_blob_renderable?(attachments)
         records = attachments.map(&:record).compact
         return false if records.empty?
         return false if @organization.blank?
-        return false unless records.all? { |record| publicly_visible?(record) }
+        return false unless records.all? { |record| visible_to_viewer?(record) }
 
         records.all? { |record| record_organization(record) == @organization }
       end

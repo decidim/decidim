@@ -12,6 +12,7 @@ module Decidim
       # @return [String] the content ready to display (contains HTML)
       def render(options = nil)
         @organization = render_organization(options)
+        @viewer = render_viewer(options)
 
         replace_pattern_by_context(content, regex, on_missing: proc { |match, _| "~#{match.split("/").last}" }) do |resource_gid, context|
           resource = renderable_resource(resource_gid)

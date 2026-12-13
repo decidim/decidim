@@ -25,6 +25,9 @@ module Decidim
       # @return [String] the content to be formatted
       attr_reader :content
 
+      # @return [Decidim::User, nil] the user the content is rendered for
+      attr_reader :viewer
+
       # Gets initialized with the `content` to format
       #
       # @param content [String] content to be formatted
@@ -68,15 +71,19 @@ module Decidim
         fragment.to_s
       end
 
-      # Whether the record behind a content reference is publicly accessible.
+      # Whether the record behind a content reference can be rendered for the
+      # current viewer.
+      #
       # The references are written by participants, so a reference to a record
       # that is not published (drafts, unpublished components or spaces), that
-      # is hidden by moderation, or that lives in a restricted space must not
-      # be rendered to visitors that could not open the record themselves.
+      # is hidden by moderation, or that belongs to another organization must
+      # not be rendered. A record that is not publicly accessible is rendered
+      # only to the viewers that can access it: the members of a restricted
+      # space and the participants of a private meeting.
       #
       # @param record [ActiveRecord::Base, nil] the record referenced in the content
       # @return [Boolean]
-      def publicly_visible?(record)
+      def visible_to_viewer?(record)
         record = record.attached_to if record.is_a?(Decidim::Attachment)
         return false if record.blank?
 
@@ -86,8 +93,8 @@ module Decidim
         component_published?(component) &&
           record_published?(record) &&
           !record_hidden?(record) &&
-          !record_private?(record) &&
-          space_public?(space)
+          space_visible_to_viewer?(space) &&
+          private_meeting_visible_to_viewer?(record)
       end
 
       def component_published?(component)
@@ -102,21 +109,26 @@ module Decidim
         record.respond_to?(:hidden?) && record.hidden?
       end
 
-      # Certain records are not visible to visitors even when they are
-      # published, such as private meetings that are not transparent.
-      def record_private?(record)
-        return false unless record.respond_to?(:private_meeting?)
-        return false unless record.private_meeting?
-
-        !(record.respond_to?(:transparent?) && record.transparent?)
-      end
-
-      def space_public?(space)
+      # Restricted spaces are only visible to the users that can participate in
+      # them. Without a viewer the content is rendered for visitors, so the
+      # records of a restricted space are not rendered.
+      def space_visible_to_viewer?(space)
         return true if space.blank?
         return false if space.respond_to?(:published?) && !space.published?
-        return false if space.respond_to?(:restricted?) && space.restricted?
+        return true unless space.respond_to?(:restricted?) && space.restricted?
+        return false if viewer.blank?
 
-        true
+        space.respond_to?(:can_participate?) && space.can_participate?(viewer)
+      end
+
+      # A private meeting that is not transparent is only visible to the users
+      # that can visit it (its participants and the space administrators).
+      def private_meeting_visible_to_viewer?(record)
+        return true unless record.respond_to?(:private_meeting?) && record.private_meeting?
+        return true if record.respond_to?(:transparent?) && record.transparent?
+        return false if viewer.blank? || !record.respond_to?(:current_user_can_visit_meeting?)
+
+        record.current_user_can_visit_meeting?(viewer)
       end
 
       # Extracts the organization from the rendering options. Falls back to the
@@ -129,8 +141,27 @@ module Decidim
         organization || (RequestStore.store[:current_organization] if defined?(RequestStore))
       end
 
+      # Extracts the viewer (the user the content is rendered for) from the
+      # rendering options. Falls back to the user of the current request, if
+      # there is one.
+      #
+      # @param options [Hash, nil] the rendering options
+      # @return [Decidim::User, nil]
+      def render_viewer(options)
+        viewer = options[:viewer] || options["viewer"] if options.is_a?(Hash)
+        viewer || request_viewer
+      end
+
+      # The user of the current request, stored by the controllers so it is
+      # available to the presenters and cells that render the content.
+      #
+      # @return [Decidim::User, nil]
+      def request_viewer
+        RequestStore.store[:current_user] if defined?(RequestStore)
+      end
+
       # Resolves a Global ID found in participant writable content, but only
-      # when the referenced record is publicly visible and belongs to the
+      # when the referenced record is visible to the viewer and belongs to the
       # current organization (when it is known).
       #
       # @param resource_gid [String] the Global ID found in the content
@@ -138,7 +169,7 @@ module Decidim
       def renderable_resource(resource_gid)
         resource = GlobalID::Locator.locate(resource_gid)
         return unless resource
-        return unless publicly_visible?(resource)
+        return unless visible_to_viewer?(resource)
         return if @organization.present? && resource_organization(resource) != @organization
 
         resource

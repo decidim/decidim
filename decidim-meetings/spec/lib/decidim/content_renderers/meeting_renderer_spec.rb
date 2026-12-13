@@ -68,10 +68,25 @@ module Decidim
         end
 
         context "when the meeting is private and not transparent" do
-          let(:meeting) { create(:meeting, published_at: Time.current, private_meeting: true, transparent: false) }
+          let(:meeting) { create(:meeting, :published, private_meeting: true, transparent: false) }
           let(:content) { "This content references meeting #{meeting.to_global_id}." }
+          let(:user) { create(:user, organization: meeting.organization) }
 
           it { is_expected.to eq("This content references meeting .") }
+
+          context "when the viewer is registered in the meeting" do
+            subject { renderer.render(viewer: user) }
+
+            before { create(:registration, meeting:, user:) }
+
+            it { is_expected.to eq("This content references meeting #{resource_as_html_link(meeting)}.") }
+          end
+
+          context "when the viewer is not registered in the meeting" do
+            subject { renderer.render(viewer: user) }
+
+            it { is_expected.to eq("This content references meeting .") }
+          end
         end
 
         context "when the meeting belongs to another organization" do
