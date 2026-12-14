@@ -43,9 +43,6 @@ module Decidim
       end
 
       def safe_json(current_user = nil, vote_counts: nil, user_vote_weight: nil)
-        vote_counts ||= suggestion.votes.group(:weight).count
-        user_vote_weight = vote_weight(current_user) if user_vote_weight.nil?
-
         {
           id:,
           changeset: sanitized_changeset,
@@ -55,18 +52,18 @@ module Decidim
           applicable: applicable?,
           error:,
           createdAt: created_at,
-          upVotesCount: vote_counts[1] || 0,
-          downVotesCount: vote_counts[-1] || 0,
-          voteWeight: user_vote_weight
+          **vote_data(current_user, vote_counts:, user_vote_weight:)
         }
       end
 
-      def vote_data(user)
-        counts = suggestion.votes.group(:weight).count
+      def vote_data(user = nil, vote_counts: nil, user_vote_weight: nil)
+        vote_counts ||= suggestion.votes.group(:weight).count
+        user_vote_weight = vote_weight(user) if user_vote_weight.nil?
+
         {
-          upVotesCount: counts[1] || 0,
-          downVotesCount: counts[-1] || 0,
-          voteWeight: vote_weight(user)
+          upVotesCount: vote_counts[1] || 0,
+          downVotesCount: vote_counts[-1] || 0,
+          voteWeight: user_vote_weight
         }
       end
 
