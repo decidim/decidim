@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Meetings Breadcrumb" do
   include_context "with a component"
+
   let(:manifest_name) { "meetings" }
 
   let!(:meeting) { create(:meeting, :published, component:) }

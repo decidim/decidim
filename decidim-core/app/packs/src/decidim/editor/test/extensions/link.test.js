@@ -64,6 +64,68 @@ describe("Link", () => {
     );
   });
 
+  it("allows opening the dialog by double clicking the link", async () => {
+    editorElement.focus();
+    await updateContent(editorElement,
+      '<p>Hello, <a href="https://decidim.org" target="_blank" >world</a>!</p>'
+    );
+
+    // Set the editor cursor inside the link
+    await selectRange(editorElement, editorElement.querySelector("p a").firstChild, { start: 3, end: 3 });
+
+    const mockEvent = new MouseEvent("dblclick", {
+      bubbles: true,
+      cancelable: true,
+      clientX: 10,
+      clientY: 10
+    });
+
+    editorElement.dispatchEvent(mockEvent);
+    await sleep(50);
+
+    expect(editorElement.classList.contains("dialog-open")).toBe(true);
+
+    const dialog = document.querySelector("[data-dialog][aria-hidden='false']");
+    dialog.querySelector("[data-input='href'] input").value = "https://docs.decidim.org";
+    dialog.querySelector("[data-dialog-actions] button[data-action='save']").click();
+    await sleep(50);
+
+    expect(editor.getHTML()).toEqual(
+      '<p>Hello, <a href="https://docs.decidim.org" target="_blank">world</a>!</p>'
+    );
+  });
+
+  it("does not open the dialog by double clicking a read-only editor", async () => {
+    editorElement.focus();
+    await updateContent(editorElement,
+      '<p>Hello, <a href="https://decidim.org" target="_blank" >world</a>!</p>'
+    );
+
+    // Set the editor cursor inside the link
+    let linkStart = null;
+    editor.state.doc.descendants((node, pos) => {
+      if (linkStart === null && node.isText && node.marks.some((mark) => mark.type.name === "link")) {
+        linkStart = pos;
+      }
+    });
+    editor.chain().focus().setTextSelection(linkStart + 1).run();
+
+    // The editor is read-only, as it is when the form field is disabled
+    editor.setEditable(false);
+
+    const mockEvent = new MouseEvent("dblclick", {
+      bubbles: true,
+      cancelable: true,
+      clientX: 10,
+      clientY: 10
+    });
+
+    editorElement.dispatchEvent(mockEvent);
+    await sleep(50);
+
+    expect(editorElement.classList.contains("dialog-open")).toBe(false);
+  });
+
   describe("bubble menu", () => {
     let bubbleMenu = null;
 

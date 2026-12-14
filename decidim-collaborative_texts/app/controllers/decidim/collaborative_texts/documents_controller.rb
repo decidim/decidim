@@ -39,11 +39,16 @@ module Decidim
       private
 
       def document
-        @document ||= document_collection.find_by(id: params[:id])
+        @document ||= document_collection.includes(
+          coauthorships: {
+            author: [:organization, { avatar_attachment: { blob: { attachments: :record } } }]
+          }
+        ).find_by(id: params[:id])
       end
 
       def document_collection
-        collection = Document.includes(:component, :document_versions, :coauthorships).where(component: current_component)
+        collection = Document.includes(:component, :document_versions, :coauthorships)
+                             .where(component: current_component)
         current_user&.admin? ? collection : collection.published
       end
 

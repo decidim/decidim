@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Explore versions", versioning: true do
   include_context "with a component"
+
   let(:manifest_name) { "debates" }
   let!(:debate) { create(:debate, component:) }
   let(:debate_path) { Decidim::ResourceLocatorPresenter.new(debate).path }

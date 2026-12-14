@@ -52,12 +52,12 @@ describe "Decidim::Api::QueryType" do
             id
           }
           versionsCount
-          weight
         }
       }
     )
     end
   end
+
   let(:component_type) { "Budgets" }
   let!(:current_component) { create(:budgets_component, :published, participatory_space: participatory_process) }
   let!(:budget) { create(:budget, component: current_component) }
@@ -101,8 +101,7 @@ describe "Decidim::Api::QueryType" do
       "updatedAt" => budget.updated_at.to_time.iso8601,
       "url" => Decidim::EngineRouter.main_proxy(budget.component).budget_url(budget),
       "versions" => [],
-      "versionsCount" => 0,
-      "weight" => budget.weight
+      "versionsCount" => 0
     }
   end
 
@@ -161,8 +160,7 @@ describe "Decidim::Api::QueryType" do
         "updatedAt" => budget.updated_at.to_time.iso8601,
         "url" => Decidim::EngineRouter.main_proxy(budget.component).budget_url(budget),
         "versions" => [],
-        "versionsCount" => 0,
-        "weight" => budget.weight
+        "versionsCount" => 0
       }
     end
 
@@ -190,7 +188,6 @@ describe "Decidim::Api::QueryType" do
                 id
               }
               versionsCount
-              weight
             }
           }
         }
@@ -258,8 +255,7 @@ describe "Decidim::Api::QueryType" do
         "updatedAt" => budget.updated_at.to_time.iso8601,
         "url" => Decidim::EngineRouter.main_proxy(budget.component).budget_url(budget),
         "versions" => [],
-        "versionsCount" => 0,
-        "weight" => budget.weight
+        "versionsCount" => 0
       }
     end
     let(:process_space_factory) { :participatory_process }
@@ -300,7 +296,6 @@ describe "Decidim::Api::QueryType" do
             id
           }
           versionsCount
-          weight
         }
       }
     )
@@ -460,7 +455,6 @@ describe "Decidim::Api::QueryType" do
             id
           }
           versionsCount
-          weight
         }
       }
     )
