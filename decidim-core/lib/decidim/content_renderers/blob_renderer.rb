@@ -219,11 +219,18 @@ module Decidim
 
       # The URL is absolute when the organization is known, because the content
       # is also rendered outside a request context (e.g. emails and exports).
+      # The protocol is passed explicitly because the Rails route helpers
+      # default to HTTP, which would downgrade the links when the application
+      # forces SSL.
       def private_download_url(attachment)
         token = Decidim::PrivateDownload.for(attachment.record, attachment_name: attachment.name).token
         return Decidim::Core::Engine.routes.url_helpers.private_download_path(token) if @organization.blank?
 
-        Decidim::Core::Engine.routes.url_helpers.private_download_url(token, host: @organization.host)
+        Decidim::Core::Engine.routes.url_helpers.private_download_url(token, host: @organization.host, protocol: url_protocol)
+      end
+
+      def url_protocol
+        Decidim::UrlOptionResolver.new.protocol
       end
 
       def blob_url(blob, variation = nil)

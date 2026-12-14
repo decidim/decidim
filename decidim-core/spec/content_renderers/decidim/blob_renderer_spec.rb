@@ -206,6 +206,14 @@ module Decidim
         it "renders an absolute private download URL" do
           expect(subject).to include("http://#{organization.host}/private_downloads/")
         end
+
+        context "when the application forces SSL" do
+          before { allow(Rails.application.config).to receive(:force_ssl).and_return(true) }
+
+          it "renders an HTTPS private download URL" do
+            expect(subject).to include("https://#{organization.host}/private_downloads/")
+          end
+        end
       end
 
       context "when the blob is attached to an attachment in a restricted space" do

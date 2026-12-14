@@ -202,6 +202,18 @@ module Decidim
             expect(url.host).to eq(organization.host)
             expect(url.path).to include("/rails/active_storage/")
           end
+
+          it "returns an HTTP URL for the given host when SSL is not forced" do
+            expect(subject.url(host: organization.host)).to start_with("http://")
+          end
+
+          context "when the application forces SSL" do
+            before { allow(Rails.application.config).to receive(:force_ssl).and_return(true) }
+
+            it "returns an HTTPS URL for the given host" do
+              expect(subject.url(host: organization.host)).to start_with("https://")
+            end
+          end
         end
 
         context "when attached to a restricted space" do
@@ -222,6 +234,18 @@ module Decidim
             )
 
             expect(subject.url(host: organization.host)).to eq(expected_url)
+          end
+
+          it "returns an HTTP URL for the given host when SSL is not forced" do
+            expect(subject.url(host: organization.host)).to start_with("http://")
+          end
+
+          context "when the application forces SSL" do
+            before { allow(Rails.application.config).to receive(:force_ssl).and_return(true) }
+
+            it "returns an HTTPS URL for the given host" do
+              expect(subject.url(host: organization.host)).to start_with("https://")
+            end
           end
         end
       end
