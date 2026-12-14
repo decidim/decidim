@@ -8,6 +8,14 @@ const initDialog = (manager) => {
   const dialogWrapper = document.querySelector("#dc-dialog-wrapper");
   dialogWrapper.hidden = false
 
+  // The dialog is fixed to the bottom of the screen. Its height is used to keep the
+  // element with keyboard focus from scrolling behind it (see _cookies.scss).
+  const setDialogHeight = () => {
+    document.documentElement.style.setProperty("--dc-dialog-height", `${dialogWrapper.offsetHeight}px`);
+  };
+  setDialogHeight();
+  new ResizeObserver(setDialogHeight).observe(dialogWrapper);
+
   const acceptAllButton = dialogWrapper.querySelector("#dc-dialog-accept");
   const rejectAllButton = dialogWrapper.querySelector("#dc-dialog-reject");
   const settingsButton = dialogWrapper.querySelector("#dc-dialog-settings");

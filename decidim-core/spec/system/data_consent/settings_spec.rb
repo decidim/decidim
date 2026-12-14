@@ -31,6 +31,21 @@ describe "Data consent" do
       expect(page).to have_no_text(cookies_description)
     end
 
+    it "keeps the focused element from being hidden behind the dialog" do
+      dialog_height = page.evaluate_script("document.getElementById('dc-dialog-wrapper').offsetHeight")
+      expect(dialog_height).to be_positive
+      expect(page.evaluate_script("getComputedStyle(document.documentElement).scrollPaddingBottom")).to eq("#{dialog_height}px")
+      expect(page.evaluate_script("getComputedStyle(document.body).paddingBottom")).to eq("#{dialog_height}px")
+
+      within "#dc-dialog-wrapper" do
+        click_on "Accept all"
+      end
+
+      expect(page).to have_no_text(cookies_description)
+      expect(page.evaluate_script("getComputedStyle(document.documentElement).scrollPaddingBottom")).to eq("auto")
+      expect(page.evaluate_script("getComputedStyle(document.body).paddingBottom")).not_to eq("#{dialog_height}px")
+    end
+
     it "user rejects the cookies and dialog is not shown anymore'" do
       expect(page).to have_text(cookies_description)
 
