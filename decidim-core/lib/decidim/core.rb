@@ -357,6 +357,10 @@ module Decidim
   #
   #   Decidim::ContentParsers::UserParser < BaseParser
   #   Decidim::ContentRenderers::UserRenderer < BaseRenderer
+  #
+  # The renderers are always called with the rendering options, including the
+  # `organization` option, so they can scope the rendered content to the
+  # current tenant.
   mattr_accessor :content_processors, default: Decidim::Env.new("DECIDIM_CONTENT_PROCESSORS", "").to_array
 
   # Exposes a configuration option: an object to configure geocoder

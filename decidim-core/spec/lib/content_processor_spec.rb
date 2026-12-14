@@ -122,8 +122,8 @@ module Decidim
         let(:processor_type) { :dummy_foo }
         let(:renderer_class) { Decidim::ContentRenderers::DummyFooRenderer }
 
-        it "does not pass the organization to the renderer" do
-          expect(renderer).to receive(:render).with(no_args)
+        it "passes the organization to the renderer" do
+          expect(renderer).to receive(:render).with(organization:)
 
           expect(subject).to eq("rendered")
         end
