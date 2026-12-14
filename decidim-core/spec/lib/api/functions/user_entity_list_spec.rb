@@ -15,6 +15,9 @@ module Decidim::Core
 
     before do
       allow(lookahead).to receive(:selects?).and_return(false)
+      # Avatar selection depends on the asset host being blank, so stub it instead of relying on the
+      # ambient app configuration
+      allow(Rails.configuration.action_controller).to receive(:asset_host).and_return(nil)
     end
 
     it "returns the visible user entities of the current organization" do
