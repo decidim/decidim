@@ -107,11 +107,56 @@ module Decidim
         component = record.try(:component)
         space = component&.participatory_space || record.try(:participatory_space)
 
+        published_and_not_hidden?(record) &&
+          space_visible_to_viewer?(space) &&
+          private_meeting_visible_to_viewer?(record)
+      end
+
+      # Whether the record behind a content reference is published and not
+      # hidden, and its component and participatory space are published too.
+      #
+      # Unlike `visible_to_viewer?`, this check does not depend on the viewer
+      # or on the space being publicly accessible. It is used for attachments
+      # served through the private download endpoint: the endpoint authorizes
+      # every request (space membership, ownership of a verification document,
+      # ...), so a published attachment in a restricted space can be
+      # referenced from content rendered outside a request (exports, emails)
+      # while unpublished or hidden records must never be referenced.
+      #
+      # @param record [ActiveRecord::Base, Decidim::Attachment, nil] the
+      #   record referenced in the content
+      # @return [Boolean]
+      #
+      # The result is memoized per record because the same record can be
+      # referenced several times in the content and each check loads its
+      # component and participatory space. The result does not depend on the
+      # organization or the viewer, so those are not part of the key.
+      def published_and_not_hidden?(record)
+        record = record.attached_to if record.is_a?(Decidim::Attachment)
+        return false if record.blank?
+        return published_and_not_hidden_uncached?(record) if record.id.nil?
+
+        @published_and_not_hidden_cache ||= {}
+        cache_key = [record.class.name, record.id]
+        return @published_and_not_hidden_cache[cache_key] if @published_and_not_hidden_cache.has_key?(cache_key)
+
+        @published_and_not_hidden_cache[cache_key] = published_and_not_hidden_uncached?(record)
+      end
+
+      # Performs the published and not hidden check, loading the component and
+      # participatory space of the record.
+      def published_and_not_hidden_uncached?(record)
+        component = record.try(:component)
+        space = component&.participatory_space || record.try(:participatory_space)
+
         component_published?(component) &&
           record_published?(record) &&
           !record_hidden?(record) &&
-          space_visible_to_viewer?(space) &&
-          private_meeting_visible_to_viewer?(record)
+          space_published?(space)
+      end
+
+      def space_published?(space)
+        space.blank? || !space.respond_to?(:published?) || space.published?
       end
 
       def component_published?(component)

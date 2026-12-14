@@ -30,8 +30,10 @@ module Decidim
       # authorized private download endpoint instead of exposing a signed
       # Active Storage URL. Blobs that are not attached to any record, that
       # belong to a record that is not visible to the viewer (see
-      # `BaseRenderer#visible_to_viewer?`), or that belong to another
-      # organization when the organization is known, are not rendered at all.
+      # `BaseRenderer#visible_to_viewer?`), that belong to an unpublished or
+      # hidden record (see `BaseRenderer#published_and_not_hidden?`), or that
+      # belong to another organization when the organization is known, are not
+      # rendered at all.
       # When the organization is unknown the blob would be a signed URL that
       # works across tenants, so the public URL is not rendered either.
       #
@@ -71,6 +73,7 @@ module Decidim
         @rendered_blobs = nil
         @record_organizations = nil
         @visible_to_viewer_cache = nil
+        @published_and_not_hidden_cache = nil
       end
 
       # Loads all the blobs referenced in the content with a single query,
@@ -122,8 +125,16 @@ module Decidim
       # Private attachments are only served through the private download
       # endpoint. In editor mode the reference is kept, because that URL cannot
       # be converted back to the original blob reference when the form is saved.
+      #
+      # The organization check only prevents cross-tenant references. The
+      # record behind the attachment may still be unpublished or hidden (for
+      # example an unpublished proposal in a restricted space the viewer is a
+      # member of), and the private download endpoint only checks that the user
+      # can participate in the space, not whether the record is published. Such
+      # attachments must not be rendered either.
       def render_private_blob(attachment, reference)
         return preserve_or_blank(reference) unless private_attachment_renderable?(attachment)
+        return preserve_or_blank(reference) unless published_and_not_hidden?(attachment.record)
         return preserve_or_blank(reference) if editor_mode?
 
         private_download_url(attachment)
