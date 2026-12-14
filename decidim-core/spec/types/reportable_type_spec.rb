@@ -7,6 +7,7 @@ module Decidim
   module Core
     describe ReportableType do
       include_context "with a graphql class type"
+
       let!(:model) { create(:report, details: "Testing reason", locale: "en") }
 
       include_examples "timestamps interface"

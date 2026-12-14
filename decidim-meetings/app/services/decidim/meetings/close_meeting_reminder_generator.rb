@@ -58,13 +58,17 @@ module Decidim
         end
       end
 
+      # Collects the organization admins and the users with the admin role in the
+      # component's participatory space. Users are eager loaded to avoid querying
+      # them once per user role, and the result is memoized per component: the
+      # generator processes every meetings component, so a single memoized value
+      # would return the admins of the first component's space for all the others.
       def space_admins(component)
-        @space_admins ||= begin
-          space_admins = if component.participatory_space.respond_to?(:user_roles)
-                           component.participatory_space.user_roles(:admin).collect(&:user)
-                         else
-                           []
-                         end
+        @space_admins ||= {}
+        @space_admins[component] ||= begin
+          roles = component.participatory_space.respond_to?(:user_roles) ? component.participatory_space.user_roles(:admin) : []
+          roles = roles.includes(:user) if roles.respond_to?(:includes)
+          space_admins = roles.to_a.collect(&:user)
           global_admins = component.organization.admins
           (global_admins + space_admins).uniq
         end

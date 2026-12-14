@@ -6,6 +6,7 @@ describe "Search meetings" do
   include ActionView::Helpers::SanitizeHelper
 
   include_context "with a component"
+
   let(:manifest_name) { "meetings" }
 
   context "when meetings are published" do

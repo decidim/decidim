@@ -27,7 +27,7 @@ module Decidim
 
       def edit
         @form = form(Decidim::Forms::QuestionnaireForm).from_model(questionnaire)
-        @form.add_responses!(questionnaire:, session_token:, ip_hash:)
+        @form.add_responses!(questionnaire:, session_token:)
         @form.allow_editing_responses = questionnaire.questionnaire_for&.allow_editing_responses?
 
         render template: "decidim/forms/questionnaires/edit"
@@ -97,7 +97,7 @@ module Decidim
       end
 
       def search_collection
-        @search_collection ||= Decidim::Surveys::Survey.where(component: current_component)
+        @search_collection ||= Decidim::Surveys::Survey.includes(:component, :questionnaire).where(component: current_component)
       end
 
       def default_filter_params

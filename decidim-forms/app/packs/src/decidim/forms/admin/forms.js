@@ -276,7 +276,7 @@ export default function createEditableForm() {
 
   const createDynamicFieldsForDisplayConditions = (fieldId) => {
     return createDynamicFields({
-      placeholderId: "questionnaire-question-display-condition-id",
+      placeholderId: "questionnaire-display-condition-id",
       wrapperSelector: `#${fieldId} ${displayConditionsWrapperSelector}`,
       containerSelector: ".questionnaire-question-display-conditions-list",
       fieldSelector: displayConditionFieldSelector,

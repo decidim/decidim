@@ -6,6 +6,7 @@ module Decidim
   module Comments
     describe CommentByFollowedUserEvent do
       include_context "when it is a comment event"
+
       let(:author) { comment.author }
       let(:resource) { comment.root_commentable }
       let(:event_name) { "decidim.events.comments.comment_by_followed_user" }

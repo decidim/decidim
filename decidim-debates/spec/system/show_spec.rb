@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "show" do
   include_context "with a component"
+
   let(:manifest_name) { "debates" }
 
   let(:description) { generate_localized_description(:debate_description) }
@@ -90,11 +91,11 @@ describe "show" do
       end
     end
 
-    context "with the step's settings" do
+    context "with the phase's settings" do
       before do
         component.update!(
-          step_settings: {
-            component.participatory_space.active_step.id => { announcement: }
+          phase_settings: {
+            component.participatory_space.active_phase.id => { announcement: }
           }
         )
         visit debate_path
