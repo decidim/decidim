@@ -179,6 +179,27 @@ module Decidim
 
             expect(many_queries.size).to eq(few_queries.size)
           end
+
+          context "when an asset host is configured" do
+            # Every returned user has no avatar, so the url is built from the configured asset host
+            # instead of the organization host and nothing reads the organization. The resolver must
+            # not eager load it, as Bullet reports an eager loaded association nothing reads
+            let!(:current_user) { create(:user, :confirmed, organization: current_organization, avatar: nil) }
+            let!(:user1) { create(:user, :confirmed, organization: current_organization, avatar: nil) }
+            let!(:user2) { create(:user, :confirmed, organization: current_organization, avatar: nil) }
+
+            before do
+              allow(Rails.configuration.action_controller).to receive(:asset_host).and_return("https://cdn.example.com")
+            end
+
+            it "builds the default avatar url from the asset host without reading the organization" do
+              # No organization query runs: the resolver does not eager load it and the url is built
+              # from the asset host, so Bullet does not report an unused eager loading either
+              expect(organization_queries { execute_query(query, {}) }).to be_empty
+
+              expect(response["users"].map { |user| user["avatarUrl"] }).to all(include("cdn.example.com"))
+            end
+          end
         end
       end
 

@@ -47,13 +47,20 @@ module Decidim
         associations
       end
 
-      # Some fields read the user's organization without requesting `organizationName`: the default
-      # avatar url and the storage url host use `organization.host`, `profilePath` builds its router
-      # with the organization host and `badges` checks whether badges are enabled. Without eager
-      # loading, each of those fields performs one organization query per user, which Bullet reports
-      # as an N+1 query.
+      # Some fields read the user's organization without requesting `organizationName`: `profilePath`
+      # builds its router with the organization host, `badges` checks whether badges are enabled and
+      # the avatar url falls back to `organization.host` for the default avatar url and the storage
+      # url host. Without eager loading, each of those fields performs one organization query per
+      # user, which Bullet reports as an N+1 query.
+      #
+      # The `avatarUrl` fallback only reads the organization when no asset host is configured: when
+      # `action_controller.asset_host` is set, the url is built from it instead, so `avatarUrl` alone
+      # must not add the organization to the eager loads as nothing reads it and Bullet reports the
+      # load as an unused eager loading instead.
       def organization_selected?(lookahead)
-        [:organization_name, :avatar_url, :profile_path, :badges].any? { |field| lookahead.selects?(field) }
+        return true if [:organization_name, :profile_path, :badges].any? { |field| lookahead.selects?(field) }
+
+        lookahead.selects?(:avatar_url) && Rails.configuration.action_controller.asset_host.blank?
       end
     end
   end

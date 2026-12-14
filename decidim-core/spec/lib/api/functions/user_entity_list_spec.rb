@@ -61,6 +61,22 @@ module Decidim::Core
           expect(users.map(&:organization)).to eq([organization] * users.size)
           expect(users.map(&:avatar_attachment)).to all(be_blank)
         end
+
+        context "when an asset host is configured" do
+          before { allow(Rails.configuration.action_controller).to receive(:asset_host).and_return("https://cdn.example.com") }
+
+          it "does not eager load the organization the avatar url does not read" do
+            users = subject.to_a
+
+            # The url is built from the configured asset host, so no field reads the organization and
+            # eager loading it would be reported as an unused eager loading
+            expect(users).to all(satisfy { |user| !user.association(:organization).loaded? })
+
+            # The avatar chain is still loaded and read the way the field uses it
+            expect(users).to all(satisfy { |user| user.association(:avatar_attachment).loaded? })
+            expect(users.map(&:avatar_attachment)).to all(be_blank)
+          end
+        end
       end
     end
 
