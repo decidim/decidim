@@ -347,6 +347,42 @@ module Decidim::Meetings
 
         it { is_expected.to be(false) }
       end
+
+      context "when the meeting is public in a restricted space" do
+        let(:participatory_space) { create(:participatory_process, :restricted, organization:) }
+        let(:component) { create(:meeting_component, :published, organization:, participatory_space:) }
+        let(:meeting) { create(:meeting, :published, component:, private_meeting: false) }
+
+        context "when the user is a member of the space" do
+          before { create(:member, user:, participatory_space:) }
+
+          it { is_expected.to be(true) }
+        end
+
+        context "when the user is a space administrator" do
+          before { create(:participatory_process_user_role, user:, participatory_process: participatory_space, role: :admin) }
+
+          it { is_expected.to be(true) }
+        end
+
+        context "when the user is not a member of the space" do
+          it { is_expected.to be(false) }
+        end
+
+        context "when the user is an organization administrator" do
+          let(:user) { create(:user, :admin, :confirmed, organization:) }
+
+          it { is_expected.to be(true) }
+        end
+      end
+
+      context "when the meeting is public in an open space" do
+        let(:participatory_space) { create(:participatory_process, :open, organization:) }
+        let(:component) { create(:meeting_component, :published, organization:, participatory_space:) }
+        let(:meeting) { create(:meeting, :published, component:, private_meeting: false) }
+
+        it { is_expected.to be(true) }
+      end
     end
 
     describe "#salt" do

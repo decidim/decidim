@@ -278,6 +278,9 @@ module Decidim
         return false if user.blank?
         return false unless user.organization == organization
         return true if user.admin?
+        # `Meeting.visible_for` accepts every public meeting, even in a
+        # restricted space, so the space participation must be checked here.
+        return false unless can_participate_in_space?(user)
 
         current_user_can_visit_meeting?(user)
       end
