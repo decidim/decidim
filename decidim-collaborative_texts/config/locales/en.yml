@@ -55,6 +55,8 @@ en:
           edit_settings:
             title: Configure collaborative texts
             update: Update
+          form:
+            body_help: Only text formatting is supported. Images, videos, and embedded content such as iframes are not supported.
           index:
             title: Collaborative texts
           manage_trash:
@@ -101,10 +103,17 @@ en:
       document:
         apply: Apply
         cancel: Cancel
+        card_status:
+          accepting_suggestions: Accepting suggestions
+          draft: In review
+          not_accepting_suggestions: Not accepting suggestions
         consolidate:
           confirm: This action will consolidate all accepted suggestions into a new version of the document. Non-accepted suggestions will be transferred to the new version for further review. This action will maintain the suggestions enabled status.
           new: Consolidate accepted suggestions
         consolidate_counter: Consolidate will merge the %{applied} applied suggestions and move the %{pending} pending suggestions to the new version.
+        contributors_count:
+          one: "%{count} contributor"
+          other: "%{count} contributors"
         controls_label: Suggestion controls
         draft_counter: Draft will merge the %{applied} applied suggestions and discard the %{pending} pending suggestions.
         index: Index
@@ -113,20 +122,29 @@ en:
           confirm: This action will create a new draft version of the document and you will be redirected to the edit page for final refinements. The current version will remain public and suggestions will be disabled.
           invalid: There was a problem creating a new version of the document (%{errors}).
           new: Draft a new version
+          non_applicable: Some accepted suggestions cannot be applied. Review them and try again.
         save: Suggest changes
         status:
           accepting_suggestions: To suggest changes, select or double-click on the text you want to edit, then click the 'Suggest changes' button.
           draft: This document is currently under review by the administrators. Suggestions are not allowed at this time, but you can view suggestions made by other participants.
           not_accepting_suggestions: Suggestions are not allowed at this time.
           selection_active: A selection is active. Please cancel the current selection to make a new one.
-        suggestions_count: "%{count} suggestions"
+        suggestions_count:
+          one: "%{count} suggestion"
+          other: "%{count} suggestions"
         toggle: Show/hide suggestions
       documents:
+        filters:
+          all: All
+          state: Status
+          state_values:
+            accepting_suggestions: Accepting suggestions
+            not_accepting_suggestions: Not accepting suggestions
         index:
           count:
             one: "%{count} collaborative text"
             other: "%{count} collaborative texts"
-          empty: There are no collaborative texts yet.
+          empty: No collaborative texts match your search criteria.
         show:
           contributors: Contributors
       models:
@@ -137,15 +155,22 @@ en:
             title: Title
       suggestion:
         add_html: <span class="type">Add:</span> <span class="text">%{text}</span>
+        document_changed: This suggestion no longer matches the document content.
+        not_applicable: This suggestion is too large to apply.
         remove_html: <span class="type">Remove:</span> <span class="text">%{text}</span>
         replace_html: <span class="type">Replace:</span> <span class="text">%{text}</span>
+        unsupported_content: This suggestion contains content that is not supported.
       suggestions:
         create:
           invalid: There was a problem creating the suggestion.
           success: Suggestion successfully created.
         errors:
           blank_changeset: Changeset cannot be blank.
+          changeset_too_large: The suggestion is too large.
+          invalid_changeset: Changeset is invalid.
           invalid_nodes: Invalid selected nodes.
+          outdated_page: This page is outdated. Reload the page and try again.
+          too_many_nodes: The suggestion affects too many nodes.
     components:
       collaborative_texts:
         actions:
@@ -157,7 +182,7 @@ en:
           global:
             announcement: Announcement
             comments_blocked: Comments blocked
-          step:
+          phase:
             announcement: Announcement
     statistics:
       all_collaborative_texts_count: All collaborative texts

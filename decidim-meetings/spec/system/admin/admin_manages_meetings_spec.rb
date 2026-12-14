@@ -24,7 +24,7 @@ describe "Admin manages meetings" do
   let!(:follow) { create(:follow, followable: meeting, user:) }
 
   include_context "when managing a component as an admin" do
-    let(:participatory_process) { create(:participatory_process, :published, :with_steps, organization:) }
+    let(:participatory_process) { create(:participatory_process, :published, :with_phases, organization:) }
     let!(:component) { create(:component, :published, manifest:, participatory_space:) }
   end
 
@@ -110,6 +110,7 @@ describe "Admin manages meetings" do
     before { click_on "New meeting" }
 
     it_behaves_like "having a rich text editor", "new_meeting", "full"
+    it_behaves_like "an admin form with unsaved changes", ".new_meeting", "meeting_title_en", "Components"
   end
 
   describe "when rendering the text in the update page" do

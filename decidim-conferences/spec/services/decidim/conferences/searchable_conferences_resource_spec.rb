@@ -32,13 +32,13 @@ module Decidim
       let(:participatory_space2) { conference2 }
       let(:searchable_resource_attrs_mapper) do
         lambda { |space, locale|
-          d = I18n.transliterate(translated(space.description, locale:))
+          d = searchable_content(space.description, locale)
           d += " "
-          d += I18n.transliterate(translated(space.objectives, locale:))
+          d += searchable_content(space.objectives, locale)
           {
-            "content_a" => I18n.transliterate(translated(space.title, locale:)),
-            "content_b" => I18n.transliterate(strip_tags(translated(space.slogan, locale:))),
-            "content_c" => I18n.transliterate(translated(space.short_description, locale:)),
+            "content_a" => searchable_content(space.title, locale),
+            "content_b" => searchable_content(space.slogan, locale),
+            "content_c" => searchable_content(space.short_description, locale),
             "content_d" => d
           }
         }

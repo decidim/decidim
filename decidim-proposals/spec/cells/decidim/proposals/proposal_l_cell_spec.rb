@@ -35,7 +35,7 @@ module Decidim::Proposals
       end
 
       context "and is a proposal" do
-        it "renders the proposal state (nil by default)" do
+        it "renders the proposal status (nil by default)" do
           expect(subject).to have_no_css("span.label")
         end
       end
@@ -62,9 +62,9 @@ module Decidim::Proposals
           expect(subject).to have_css("div.card__list-metadata div", text: "Amendment")
         end
 
-        it "renders the emendation state (evaluating by default)" do
+        it "renders the emendation status (evaluating by default)" do
           expect(subject).to have_css(".warning")
-          expect(subject).to have_css("span.label", text: emendation.state.capitalize)
+          expect(subject).to have_css("span.label", text: emendation.status.capitalize)
         end
       end
     end
@@ -201,19 +201,19 @@ module Decidim::Proposals
       end
 
       context "when the active participatory space step change" do
-        let(:step1) { create(:participatory_process_step, participatory_process:, active: step_1_active) }
-        let(:step_1_active) { true }
-        let(:step2) { create(:participatory_process_step, participatory_process:, active: step_2_active) }
-        let(:step_2_active) { false }
-        let(:step3) { create(:participatory_process_step, participatory_process:, active: step_3_active) }
-        let(:step_3_active) { false }
+        let(:phase1) { create(:participatory_process_phase, participatory_process:, active: phase_1_active) }
+        let(:phase_1_active) { true }
+        let(:phase2) { create(:participatory_process_phase, participatory_process:, active: phase_2_active) }
+        let(:phase_2_active) { false }
+        let(:phase3) { create(:participatory_process_phase, participatory_process:, active: phase_3_active) }
+        let(:phase_3_active) { false }
         let(:component) do
           create(:proposal_component,
                  participatory_space: participatory_process,
-                 step_settings: {
-                   step1.id => { votes_enabled: false },
-                   step2.id => { votes_enabled: true },
-                   step3.id => { votes_enabled: false }
+                 phase_settings: {
+                   phase1.id => { votes_enabled: false },
+                   phase2.id => { votes_enabled: true },
+                   phase3.id => { votes_enabled: false }
                  })
         end
         let(:participatory_process) { create(:participatory_process) }
@@ -222,8 +222,8 @@ module Decidim::Proposals
           it "generates a different hash" do
             old_hash = my_cell.send(:cache_hash)
 
-            step1.update!(active: false)
-            step2.update!(active: true)
+            phase1.update!(active: false)
+            phase2.update!(active: true)
             proposal.reload
 
             my_cell.remove_instance_variable(:@cache_hash)
@@ -232,14 +232,14 @@ module Decidim::Proposals
         end
 
         context "when the voting period ends" do
-          let(:step_1_active) { false }
-          let(:step_2_active) { true }
+          let(:phase_1_active) { false }
+          let(:phase_2_active) { true }
 
           it "generates a different hash" do
             old_hash = my_cell.send(:cache_hash)
 
-            step2.update!(active: false)
-            step3.update!(active: true)
+            phase2.update!(active: false)
+            phase3.update!(active: true)
             proposal.reload
 
             my_cell.remove_instance_variable(:@cache_hash)

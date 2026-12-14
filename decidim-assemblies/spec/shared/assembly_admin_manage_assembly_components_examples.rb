@@ -1,11 +1,6 @@
 # frozen_string_literal: true
 
 shared_examples "assembly admin manage assembly components" do
-  before do
-    switch_to_host(organization.host)
-    login_as user, scope: :user
-  end
-
   describe "add a component" do
     before do
       visit decidim_admin_assemblies.components_path(assembly)
@@ -34,10 +29,10 @@ shared_examples "assembly admin manage assembly components" do
           all("input[type=checkbox]").last.click
         end
 
-        within ".default-step-settings" do
+        within ".default-phase-settings" do
           fill_in_i18n_editor(
-            :component_default_step_settings_dummy_step_translatable_text,
-            "#default-step-settings-dummy_step_translatable_text-tabs",
+            :component_default_phase_settings_dummy_phase_translatable_text,
+            "#default-phase-settings-dummy_phase_translatable_text-tabs",
             en: "Dummy Text for Step"
           )
           all("input[type=checkbox]").first.click
@@ -65,7 +60,7 @@ shared_examples "assembly admin manage assembly components" do
           expect(all("input[type=checkbox]").last).to be_checked
         end
 
-        within ".default-step-settings" do
+        within ".default-phase-settings" do
           expect(all("input[type=checkbox]").first).to be_checked
         end
       end
@@ -114,7 +109,7 @@ shared_examples "assembly admin manage assembly components" do
           all("input[type=checkbox]").last.click
         end
 
-        within ".default-step-settings" do
+        within ".default-phase-settings" do
           all("input[type=checkbox]").first.click
         end
 
@@ -133,7 +128,7 @@ shared_examples "assembly admin manage assembly components" do
         expect(all("input[type=checkbox]").last).to be_checked
       end
 
-      within ".default-step-settings" do
+      within ".default-phase-settings" do
         expect(all("input[type=checkbox]").first).to be_checked
       end
     end

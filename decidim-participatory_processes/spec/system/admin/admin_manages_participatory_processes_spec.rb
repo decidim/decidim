@@ -69,6 +69,7 @@ describe "Admin manages participatory processes", versioning: true do
       it_behaves_like "having a rich text editor for field", ".tabs-content[data-tabs-content='participatory_process-#{field}-tabs']", "full"
     end
     it_behaves_like "having no taxonomy filters defined"
+    it_behaves_like "an admin form with unsaved changes", ".new_participatory_process", "participatory_process_title_en", "Processes"
 
     it "creates a new participatory process" do
       within ".new_participatory_process" do
@@ -102,7 +103,7 @@ describe "Admin manages participatory processes", versioning: true do
       expect(last_participatory_process.taxonomies).to contain_exactly(taxonomy)
 
       within "[data-content]" do
-        expect(page).to have_current_path decidim_admin_participatory_processes.participatory_process_steps_path(Decidim::ParticipatoryProcess.last)
+        expect(page).to have_current_path decidim_admin_participatory_processes.participatory_process_phases_path(Decidim::ParticipatoryProcess.last)
         expect(page).to have_text("Phases")
         expect(page).to have_text("Introduction")
       end

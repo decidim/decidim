@@ -6,26 +6,20 @@ module Decidim
     # has been updated through time.
     class VersionsController < Decidim::Accountability::ApplicationController
       helper Decidim::Accountability::BreadcrumbHelper
-      helper_method :result
-
       include Decidim::ResourceVersionsConcern
 
       private
 
       def versioned_resource
-        result
-      end
-
-      def result
-        @result ||= Result.includes(:milestones, versions: [:item]).where(component: current_component).find(params.expect(:result_id))
+        @versioned_resource ||= Result.where(component: current_component).find(params.expect(:result_id))
       end
 
       def add_breadcrumb_item
-        return {} if result.blank?
+        return {} if versioned_resource.blank?
 
         {
-          label: translated_attribute(result.title),
-          url: Decidim::EngineRouter.main_proxy(current_component).result_path(result),
+          label: translated_attribute(versioned_resource.title),
+          url: Decidim::EngineRouter.main_proxy(current_component).result_path(versioned_resource),
           active: false
         }
       end

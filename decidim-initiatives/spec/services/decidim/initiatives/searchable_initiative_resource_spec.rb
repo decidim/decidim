@@ -27,10 +27,10 @@ module Decidim
       let(:searchable_resource_attrs_mapper) do
         lambda { |space, locale|
           {
-            "content_a" => I18n.transliterate(translated(space.title, locale:)),
+            "content_a" => searchable_content(space.title, locale),
             "content_b" => "",
             "content_c" => "",
-            "content_d" => I18n.transliterate(translated(space.description, locale:))
+            "content_d" => searchable_content(space.description, locale)
           }
         }
       end
