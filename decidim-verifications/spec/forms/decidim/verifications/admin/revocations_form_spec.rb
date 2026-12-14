@@ -26,13 +26,31 @@ module Decidim::Verifications::Admin
       it { is_expected.to be_invalid }
     end
 
-    context "when the params point to another organization having the method" do
-      subject { described_class.from_params(params.merge(organization_id: other_organization.id)).with_context(current_organization: organization) }
+    context "when protected fields are passed in the params" do
+      subject { described_class.from_params(params.merge(protected_params)).with_context(current_organization: organization) }
 
-      let(:other_organization) { create(:organization, available_authorizations: [name]) }
-      let(:name) { "other_method" }
+      let(:other_organization) { create(:organization, available_authorizations: ["other_method"]) }
+      let(:protected_params) do
+        {
+          organization: other_organization,
+          organization_id: other_organization.id,
+          user_id: create(:user, organization: other_organization).id,
+          role: "admin",
+          admin: true,
+          state: "granted"
+        }
+      end
 
-      it { is_expected.to be_invalid }
+      it "does not assign them" do
+        expect(subject.to_h.keys).to contain_exactly(:name, :impersonated_only, :before_date)
+        expect(subject.organization).to eq(organization)
+      end
+
+      context "when the method is only available in the other organization" do
+        let(:name) { "other_method" }
+
+        it { is_expected.to be_invalid }
+      end
     end
 
     context "when impersonated_only is true" do
