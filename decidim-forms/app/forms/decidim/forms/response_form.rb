@@ -126,10 +126,14 @@ module Decidim
       end
 
       def min_choices
+        return if selected_choices.blank?
+
         errors.add(:choices, :missing) if grouped_choices.count != question.matrix_rows.count
       end
 
       def all_choices
+        return if selected_choices.blank?
+
         errors.add(:choices, :missing) if selected_choices.size != question.number_of_options
       end
 

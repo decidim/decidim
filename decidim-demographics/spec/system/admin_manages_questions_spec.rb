@@ -42,6 +42,21 @@ describe "Admin manages demographic questions" do
 
   it_behaves_like "questionnaire admin access", allow_process_admin: false, denied_error: 403
 
+  context "with an unsaved question" do
+    let!(:question) { create(:questionnaire_question, questionnaire:, body: { en: "This is the first question" }) }
+
+    before do
+      visit decidim_admin_demographics.edit_questions_questions_path
+      expand_all_questions
+    end
+
+    it_behaves_like "an admin form with unsaved changes", "form.edit_questions_survey", :unsaved_form_question_body, "Settings"
+
+    def unsaved_form_question_body
+      find_nested_form_field_locator("body_en")
+    end
+  end
+
   shared_examples_for "add questions" do
     shared_examples_for "updating the max choices selector according to the configured options" do
       it "updates them" do
@@ -781,20 +796,6 @@ describe "Admin manages demographic questions" do
         visit_manage_questions_and_expand_all
       end
 
-      shared_examples_for "switching questions order" do
-        it "properly reorders the questions" do
-          within ".questionnaire-question:first-of-type" do
-            expect(page).to have_nested_field("body_en", with: "Second")
-            expect(page).to look_like_first_question
-          end
-
-          within ".questionnaire-question:last-of-type" do
-            expect(page).to have_nested_field("body_en", with: "First")
-            expect(page).to look_like_last_question
-          end
-        end
-      end
-
       describe "collapsible questions" do
         context "when clicking on Expand all button" do
           it "expands all questions" do
@@ -823,18 +824,6 @@ describe "Admin manages demographic questions" do
             within ".questionnaire-question:last-of-type" do
               expect(page).to have_no_css(".collapsible", visible: :visible)
             end
-          end
-        end
-
-        shared_examples_for "uncollapsing a question" do
-          it "changes the toggle button" do
-            within ".questionnaire-question:last-of-type" do
-              expect(page).to have_css(".icon-collapse")
-            end
-          end
-
-          it "shows the question card section" do
-            expect(page).to have_css(".collapsible", visible: :visible)
           end
         end
 

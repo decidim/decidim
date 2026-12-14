@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Meetings in process home" do
   include_context "with a component"
+
   let(:manifest_name) { "meetings" }
   let(:meetings_count) { 5 }
   let(:meetings_selector) { "[id^='meetings__meeting_']" }
@@ -59,6 +60,29 @@ describe "Meetings in process home" do
         upcoming_meetings.sort_by { |m| [m.start_time, m.end_time] }.first(3).each do |meeting|
           expect(page).to have_text(translated(meeting.title))
         end
+      end
+    end
+  end
+
+  context "when there are meetings linked from another space" do
+    let(:other_space) { create(:assembly, :published, organization:) }
+    let(:other_component) { create(:meeting_component, :published, participatory_space: other_space) }
+    let!(:own_meeting) { create(:meeting, :published, :upcoming, component:) }
+    let!(:linked_meeting) { create(:meeting, :published, :upcoming, component: other_component) }
+    let!(:not_linked_meeting) { create(:meeting, :published, :upcoming, component: other_component) }
+
+    before do
+      create(:meeting_link, meeting: linked_meeting, component:)
+    end
+
+    it "shows the linked meetings together with the space meetings" do
+      visit resource_locator(participatory_process).path
+
+      within("#participatory-process-homepage-highlighted-meetings") do
+        expect(page).to have_css(meetings_selector, count: 2)
+        expect(page).to have_text(translated(own_meeting.title))
+        expect(page).to have_text(translated(linked_meeting.title))
+        expect(page).to have_no_text(translated(not_linked_meeting.title))
       end
     end
   end

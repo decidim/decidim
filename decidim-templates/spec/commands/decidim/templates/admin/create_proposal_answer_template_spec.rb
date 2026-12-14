@@ -13,7 +13,7 @@ module Decidim
         let(:component_constraint) { 0 }
         let(:name) { { "en" => "name" } }
         let(:description) { { "en" => "description" } }
-        let!(:proposal_state_id) { rand(1..10) }
+        let!(:proposal_status_id) { rand(1..10) }
         let(:select_component) { false }
 
         let(:form) do
@@ -26,7 +26,7 @@ module Decidim
             select_component:,
             name:,
             description:,
-            proposal_state_id:,
+            proposal_status_id:,
             component_constraint:
           )
         end
@@ -75,10 +75,26 @@ module Decidim
             expect(Decidim::Templates::Template.where(target: :proposal_answer).count).to eq(1)
           end
 
-          context "when changing the proposal_state_id" do
-            it "saves the internal state" do
+          context "when changing the proposal_status_id" do
+            it "saves the internal status" do
               subject.call
-              expect(Decidim::Templates::Template.where(target: :proposal_answer).last.field_values["proposal_state_id"]).to eq(proposal_state_id)
+              expect(Decidim::Templates::Template.where(target: :proposal_answer).last.field_values["proposal_status_id"]).to eq(proposal_status_id)
+            end
+          end
+
+          context "when the form has no component constraint" do
+            let(:component_constraint) { nil }
+
+            it "does not look up a component" do
+              expect(Decidim::Component).not_to receive(:for_organization)
+
+              expect { subject.call }.to broadcast(:ok)
+            end
+
+            it "associates the organization" do
+              subject.call
+
+              expect(Decidim::Templates::Template.where(target: :proposal_answer).last.templatable).to eq(organization)
             end
           end
 
@@ -91,6 +107,18 @@ module Decidim
                 expect(Decidim::Templates::Template.where(target: :proposal_answer).count).to eq(0)
                 expect { subject.call }.to broadcast(:ok)
                 expect(Decidim::Templates::Template.where(target: :proposal_answer).last.templatable).to eq(component)
+              end
+            end
+
+            context "and the component belongs to another organization" do
+              let(:other_organization) { create(:organization) }
+              let(:other_organization_component) { create(:proposal_component, organization: other_organization) }
+              let(:component_constraint) { other_organization_component.id }
+
+              it "does not associate the component from another organization" do
+                expect { subject.call }.to broadcast(:ok)
+
+                expect(Decidim::Templates::Template.where(target: :proposal_answer).last.templatable).not_to eq(other_organization_component)
               end
             end
           end

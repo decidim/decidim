@@ -77,7 +77,7 @@ module Decidim
               name: component.name,
               participatory_space: @duplicated_assembly,
               settings: component.settings,
-              step_settings: component.step_settings,
+              phase_settings: component.phase_settings,
               weight: component.weight
             )
             component.manifest.run_hooks(:duplicate, new_component:, old_component: component)
@@ -85,7 +85,8 @@ module Decidim
         end
 
         def duplicate_landing_page_blocks
-          blocks = Decidim::ContentBlock.where(scoped_resource_id: @assembly.id, scope_name: "assembly_homepage", organization: @assembly.organization)
+          blocks = Decidim::ContentBlock.where(scoped_resource_id: @assembly.id, scope_name: "assembly_homepage",
+                                               organization: @assembly.organization).includes(:organization, :attachments)
           return if blocks.blank?
 
           blocks.each do |block|

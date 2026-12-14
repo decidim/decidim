@@ -36,17 +36,14 @@ module Decidim::Meetings
           let(:closed_at) { 2.days.ago }
 
           it "does not send the reminder" do
-            expect(Decidim::Meetings::SendCloseMeetingReminderJob).not_to receive(:perform_later)
-
             expect { subject.generate }.not_to change(Decidim::Reminder, :count)
+            expect { subject.generate }.not_to have_enqueued_job(Decidim::Meetings::SendCloseMeetingReminderJob)
           end
         end
 
         context "and the user meeting is not closed" do
           it "sends reminder" do
-            expect(Decidim::Meetings::SendCloseMeetingReminderJob).to receive(:perform_later)
-
-            expect { subject.generate }.to change(Decidim::Reminder, :count).by(1)
+            expect { subject.generate }.to change(Decidim::Reminder, :count).by(1).and have_enqueued_job(Decidim::Meetings::SendCloseMeetingReminderJob)
           end
         end
 
@@ -57,9 +54,7 @@ module Decidim::Meetings
           let!(:meeting) { create(:meeting, :published, :official, component:, start_time:, end_time:, closed_at:) }
 
           it "sends reminder" do
-            expect(Decidim::Meetings::SendCloseMeetingReminderJob).to receive(:perform_later)
-
-            expect { subject.generate }.to change(Decidim::Reminder, :count).by(1)
+            expect { subject.generate }.to change(Decidim::Reminder, :count).by(1).and have_enqueued_job(Decidim::Meetings::SendCloseMeetingReminderJob)
           end
 
           context "and there are space admins" do
@@ -68,9 +63,7 @@ module Decidim::Meetings
               let!(:process_admin) { create(:process_admin, participatory_process: participatory_space) }
 
               it "sends reminder" do
-                expect(Decidim::Meetings::SendCloseMeetingReminderJob).to receive(:perform_later).twice
-
-                expect { subject.generate }.to change(Decidim::Reminder, :count).by(2)
+                expect { subject.generate }.to change(Decidim::Reminder, :count).by(2).and have_enqueued_job(Decidim::Meetings::SendCloseMeetingReminderJob).twice
               end
             end
 
@@ -79,9 +72,7 @@ module Decidim::Meetings
               let!(:process_admin) { create(:assembly_admin, assembly: participatory_space) }
 
               it "sends reminder" do
-                expect(Decidim::Meetings::SendCloseMeetingReminderJob).to receive(:perform_later).twice
-
-                expect { subject.generate }.to change(Decidim::Reminder, :count).by(2)
+                expect { subject.generate }.to change(Decidim::Reminder, :count).by(2).and have_enqueued_job(Decidim::Meetings::SendCloseMeetingReminderJob).twice
               end
             end
           end
@@ -96,18 +87,15 @@ module Decidim::Meetings
           let(:closed_at) { 2.days.ago }
 
           it "does not send the reminder" do
-            expect(Decidim::Meetings::SendCloseMeetingReminderJob).not_to receive(:perform_later)
-
             expect { subject.generate }.not_to change(Decidim::Reminder, :count)
+            expect { subject.generate }.not_to have_enqueued_job(Decidim::Meetings::SendCloseMeetingReminderJob)
             expect(Decidim::Reminder.first).to be_nil
           end
         end
 
         context "when the meeting is not closed" do
           it "sends reminder" do
-            expect(Decidim::Meetings::SendCloseMeetingReminderJob).to receive(:perform_later)
-
-            expect { subject.generate }.to change(Decidim::Reminder, :count).by(1)
+            expect { subject.generate }.to change(Decidim::Reminder, :count).by(1).and have_enqueued_job(Decidim::Meetings::SendCloseMeetingReminderJob)
             expect(Decidim::Reminder.first.records.count).to eq(1)
           end
         end
@@ -118,9 +106,8 @@ module Decidim::Meetings
         let(:end_time) { 9.days.ago }
 
         it "does not send the reminder" do
-          expect(Decidim::Meetings::SendCloseMeetingReminderJob).not_to receive(:perform_later)
-
           expect { subject.generate }.not_to change(Decidim::Reminder, :count)
+          expect { subject.generate }.not_to have_enqueued_job(Decidim::Meetings::SendCloseMeetingReminderJob)
           expect(Decidim::Reminder.first).to be_nil
         end
       end
@@ -131,9 +118,69 @@ module Decidim::Meetings
         let(:end_time) { 3.days.ago }
 
         it "sends existing reminder" do
-          expect(Decidim::Meetings::SendCloseMeetingReminderJob).to receive(:perform_later)
-
           expect { subject.generate }.not_to change(Decidim::Reminder, :count)
+          expect { subject.generate }.to have_enqueued_job(Decidim::Meetings::SendCloseMeetingReminderJob)
+        end
+      end
+
+      context "when the meeting is official and the space has admins" do
+        let(:intervals) { [3.days] }
+        let(:start_time) { 4.days.ago }
+        let(:end_time) { 3.days.ago }
+        let!(:meeting) { create(:meeting, :published, :official, component:, start_time:, end_time:, closed_at:) }
+
+        def count_queries
+          queries = []
+          callback = lambda do |_name, _start, _finish, _id, payload|
+            queries << payload[:sql] unless payload[:name] == "SCHEMA"
+          end
+
+          ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { yield }
+
+          queries
+        end
+
+        # Only the users loaded through the user roles, so the organization admins
+        # query does not interfere with the count.
+        def user_queries(queries)
+          queries.grep(/FROM "decidim_users" WHERE .*"decidim_users"\."id"/)
+        end
+
+        def create_admin_roles(count, space)
+          count.times.collect do
+            create(
+              :participatory_process_user_role,
+              participatory_process: space,
+              role: "admin",
+              user: create(:user, organization: space.organization)
+            )
+          end
+        end
+
+        it "eager loads the users instead of querying them per user role" do
+          create_admin_roles(1, participatory_space)
+          few = count_queries { described_class.new.generate }
+
+          create_admin_roles(3, participatory_space)
+          many = count_queries { described_class.new.generate }
+
+          expect(user_queries(many).size).to eq(user_queries(few).size)
+        end
+
+        it "uses the admins of each component's own participatory space" do
+          other_space = create(:participatory_process, organization:)
+          other_component = create(:component, :published, manifest_name: "meetings", participatory_space: other_space)
+          create(:meeting, :published, :official, component: other_component, start_time:, end_time:)
+
+          first_admin = create_admin_roles(1, participatory_space).first.user
+          second_admin = create_admin_roles(1, other_space).first.user
+
+          subject.generate
+
+          expect(Decidim::Reminder.pluck(:decidim_user_id, :decidim_component_id)).to contain_exactly(
+            [first_admin.id, component.id],
+            [second_admin.id, other_component.id]
+          )
         end
       end
     end

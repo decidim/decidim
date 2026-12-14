@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require "decidim/proposals/test/factories"
 
 module Decidim
   module Comments
@@ -57,6 +58,22 @@ module Decidim
 
       it "has an associated participatory_process" do
         expect(comment.participatory_space).to eq(component.participatory_space)
+      end
+
+      describe ".for_organization" do
+        let(:organization) { commentable.organization }
+        let(:other_organization) { create(:organization) }
+        let(:other_participatory_space) { create(:participatory_process, organization: other_organization) }
+        let(:other_component) { create(:component, manifest_name: "dummy", participatory_space: other_participatory_space) }
+        let!(:other_commentable) { create(:dummy_resource, component: other_component) }
+        let!(:other_comment) { create(:comment, commentable: other_commentable) }
+
+        it "returns only comments from the given organization" do
+          comments = described_class.for_organization(organization:)
+
+          expect(comments).to include(comment)
+          expect(comments).not_to include(other_comment)
+        end
       end
 
       it "is valid if its parent is a comment and can accept new comments" do
@@ -245,6 +262,35 @@ module Decidim
             expect(comment.formatted_body).to eq(result)
           end
         end
+
+        describe "when the comment contains a proposal mention" do
+          before { allow(Decidim).to receive(:content_processors).and_return([:mention_resource]) }
+
+          let(:payload) { %(Check this proposal"><img src=x onerror="alert(document.cookie)">) }
+          let(:proposal) { create(:proposal, title: { en: payload }) }
+          let(:comment) { create(:comment, commentable: proposal, body: { en: "See #{proposal.to_global_id}" }) }
+
+          it "escapes the title of the mentioned proposal" do
+            fragment = Loofah.fragment(comment.formatted_body)
+            mention = fragment.at_css(".editor-mention")
+
+            expect(mention.at_css("span").text).to eq(proposal.presenter.title)
+            expect(fragment.css("img[onerror]")).to be_empty
+            expect(fragment.css('img[src="x"]')).to be_empty
+          end
+        end
+      end
+
+      describe "#formatted_body with an unsafe blob variation" do
+        let(:blob) { create(:blob, :image) }
+        let(:encoded_variation) do
+          Base64.strict_encode64(ActiveSupport::JSON.encode("instance_eval" => "1", "format" => "png"))
+        end
+        let(:comment) { create(:comment, body: "hello ![x](#{blob.to_global_id}/#{encoded_variation})") }
+
+        it "does not render a representation URL" do
+          expect(comment.formatted_body).not_to include("/rails/active_storage/representations/")
+        end
       end
 
       describe "#comment_threads count" do
@@ -338,6 +384,93 @@ module Decidim
 
           it "returns the actions" do
             expect(comment.extra_actions_for(author)).to eq(actions)
+          end
+        end
+      end
+
+      describe "#thread_root" do
+        let!(:reply) { create(:comment, commentable: comment, root_commentable: commentable) }
+        let!(:nested_reply) { create(:comment, commentable: reply, root_commentable: commentable) }
+
+        it "returns itself for a top level comment" do
+          expect(comment.thread_root).to eq(comment)
+        end
+
+        it "returns the top level comment for a direct reply" do
+          expect(reply.thread_root).to eq(comment)
+        end
+
+        it "returns the top level comment for a nested reply" do
+          expect(nested_reply.thread_root).to eq(comment)
+        end
+
+        context "when an ancestor has been deleted" do
+          before { reply.update!(deleted_at: Time.current) }
+
+          it "returns the top level comment" do
+            expect(nested_reply.thread_root).to eq(comment)
+          end
+        end
+
+        context "when an ancestor has been hidden" do
+          before do
+            create(
+              :moderation,
+              :hidden,
+              reportable: reply,
+              participatory_space: commentable.participatory_space
+            )
+          end
+
+          it "returns the top level comment" do
+            expect(nested_reply.thread_root).to eq(comment)
+          end
+        end
+      end
+
+      describe "#thread_chain_ids" do
+        let!(:reply) { create(:comment, commentable: comment, root_commentable: commentable) }
+        let!(:nested_reply) { create(:comment, commentable: reply, root_commentable: commentable) }
+
+        it "returns only its own id for a top level comment" do
+          expect(comment.thread_chain_ids).to eq([comment.id])
+        end
+
+        it "returns the ids from the thread root down to itself" do
+          expect(nested_reply.thread_chain_ids).to eq([comment.id, reply.id, nested_reply.id])
+        end
+
+        it "ends with the comment itself" do
+          expect(nested_reply.thread_chain_ids.last).to eq(nested_reply.id)
+        end
+
+        it "returns the whole chain for a comment at the maximum depth" do
+          deepest = create(:comment, commentable: nested_reply, root_commentable: commentable)
+
+          expect(deepest.depth).to eq(described_class::MAX_DEPTH)
+          expect(deepest.thread_chain_ids).to eq([comment.id, reply.id, nested_reply.id, deepest.id])
+        end
+
+        context "when an ancestor has been deleted" do
+          before { reply.update!(deleted_at: Time.current) }
+
+          it "keeps the deleted ancestor in the chain" do
+            expect(nested_reply.thread_chain_ids).to eq([comment.id, reply.id, nested_reply.id])
+          end
+        end
+
+        context "when an ancestor has been hidden" do
+          before do
+            create(
+              :moderation,
+              :hidden,
+              reportable: reply,
+              participatory_space: commentable.participatory_space
+            )
+          end
+
+          it "keeps the hidden ancestor in the chain" do
+            expect(nested_reply.thread_chain_ids).to eq([comment.id, reply.id, nested_reply.id])
           end
         end
       end

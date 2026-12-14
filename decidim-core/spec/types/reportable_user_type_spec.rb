@@ -7,6 +7,7 @@ module Decidim
   module Core
     describe ReportableUserType do
       include_context "with a graphql class type"
+
       let(:organization) { create(:organization) }
       let!(:model) { create(:user_report, details: "Testing reason", user: build(:user, :confirmed, organization:)) }
 

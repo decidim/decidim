@@ -5,6 +5,7 @@ require "decidim/api/test"
 
 describe "Decidim::Api::QueryType" do
   include_context "with a graphql class type"
+
   let(:schema) { Decidim::Api::Schema }
 
   let(:locale) { "en" }
