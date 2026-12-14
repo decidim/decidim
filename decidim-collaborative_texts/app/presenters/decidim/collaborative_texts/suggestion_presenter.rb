@@ -61,6 +61,15 @@ module Decidim
         }
       end
 
+      def vote_data(user)
+        counts = suggestion.votes.group(:weight).count
+        {
+          upVotesCount: counts[1] || 0,
+          downVotesCount: counts[-1] || 0,
+          voteWeight: vote_weight(user)
+        }
+      end
+
       # Whether the suggestion can be applied to the current rendered version.
       # It only depends on the changeset, so callers that do not need the
       # serialized votes (like the rollout form) can check it directly.

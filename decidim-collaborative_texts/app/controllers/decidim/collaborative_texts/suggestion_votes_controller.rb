@@ -17,7 +17,7 @@ module Decidim
 
         VoteSuggestion.call(suggestion, current_user, weight:, remove:) do
           on(:ok) do
-            render json: suggestion.presenter.safe_json(current_user).slice(:upVotesCount, :downVotesCount, :voteWeight)
+            render json: suggestion.presenter.vote_data(current_user)
           end
 
           on(:invalid) { render_invalid_vote }
