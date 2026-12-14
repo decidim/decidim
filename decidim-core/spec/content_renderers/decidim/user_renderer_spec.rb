@@ -111,5 +111,110 @@ module Decidim
         expect(link.text).to eq("Link to user")
       end
     end
+
+    context "when the user belongs to the current organization" do
+      let(:content) { "This text mentions #{user.to_global_id}" }
+
+      it "renders the mention" do
+        expect(renderer.render(organization: user.organization)).to eq(
+          %(This text mentions <a data-external-link="false" href="#{profile_url}">@#{user.nickname}</a>)
+        )
+      end
+    end
+
+    context "when the organization is only available from the request store" do
+      let(:other_organization) { create(:organization) }
+      let(:other_user) { create(:user, :confirmed, organization: other_organization) }
+      let(:content) { "This text mentions #{other_user.to_global_id} and #{user.to_global_id}" }
+
+      around do |example|
+        RequestStore.store[:current_organization] = user.organization
+        example.run
+      ensure
+        RequestStore.store[:current_organization] = nil
+      end
+
+      it "renders only the mention of the user of the current organization" do
+        rendered = renderer.render
+
+        expect(rendered).to include("@#{user.nickname}")
+        expect(rendered).not_to include(other_user.nickname)
+      end
+    end
+
+    context "when the user belongs to another organization" do
+      let(:other_organization) { create(:organization) }
+      let(:other_user) { create(:user, :confirmed, organization: other_organization) }
+      let(:content) { "This text mentions #{other_user.to_global_id}" }
+
+      it "does not render the mention" do
+        expect(renderer.render(organization: user.organization)).to eq("This text mentions ")
+      end
+
+      it "does not render the nickname in plain text" do
+        expect(renderer.render(plain: true, organization: user.organization)).to eq("This text mentions ")
+      end
+
+      it "does not render the profile path when the GID is inside an attribute" do
+        renderer = described_class.new(%(<a href="#{other_user.to_global_id}">Link to user</a>))
+        fragment = Loofah.fragment(renderer.render(organization: user.organization))
+
+        expect(fragment.at_css("a")["href"]).to be_empty
+      end
+
+      it "does not render the mention in editor mode" do
+        rendered = renderer.render(editor: true, organization: user.organization)
+
+        expect(rendered).not_to include(%(data-type="mention"))
+        expect(rendered).not_to include(other_user.nickname)
+      end
+    end
+
+    context "when the user is blocked" do
+      let(:blocked_user) { create(:user, :confirmed, :blocked, organization: user.organization) }
+      let(:content) { "This text mentions #{blocked_user.to_global_id}" }
+
+      it "does not render the mention" do
+        expect(renderer.render(organization: user.organization)).to eq("This text mentions ")
+      end
+
+      it "does not render the nickname in plain text" do
+        expect(renderer.render(plain: true, organization: user.organization)).to eq("This text mentions ")
+      end
+
+      it "does not render the profile path when the GID is inside an attribute" do
+        renderer = described_class.new(%(<a href="#{blocked_user.to_global_id}">Link to user</a>))
+        fragment = Loofah.fragment(renderer.render(organization: user.organization))
+
+        expect(fragment.at_css("a")["href"]).to be_empty
+      end
+
+      it "keeps the reference in editor mode without exposing the nickname" do
+        rendered = renderer.render(editor: true, organization: user.organization)
+        span = Loofah.fragment(rendered).at_css(%(span[data-type="mention"]))
+
+        expect(span["data-id"]).to eq(blocked_user.to_global_id.to_s)
+        expect(span["data-label"]).to be_empty
+        expect(span.text).to be_empty
+        expect(rendered).not_to include(blocked_user.nickname)
+      end
+    end
+
+    context "when the user is deleted" do
+      let(:deleted_user) { create(:user, :confirmed, :deleted, organization: user.organization) }
+      let(:content) { "This text mentions #{deleted_user.to_global_id}" }
+
+      it "does not render the mention" do
+        expect(renderer.render(organization: user.organization)).to eq("This text mentions ")
+      end
+
+      it "keeps the reference in editor mode without exposing the nickname" do
+        rendered = renderer.render(editor: true, organization: user.organization)
+        span = Loofah.fragment(rendered).at_css(%(span[data-type="mention"]))
+
+        expect(span["data-id"]).to eq(deleted_user.to_global_id.to_s)
+        expect(span["data-label"]).to be_empty
+      end
+    end
   end
 end

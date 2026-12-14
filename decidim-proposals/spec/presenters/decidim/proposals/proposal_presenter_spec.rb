@@ -234,6 +234,8 @@ module Decidim
 
       describe "#editor_body" do
         let(:organization) { create(:organization) }
+        let(:component) { create(:proposal_component, organization:) }
+        let(:proposal) { build(:proposal, body: content, component:) }
         let(:html) do
           <<~HTML
             <p>Paragraph with a user mention #{user.to_global_id} and another user mention #{user2.to_global_id}</p>

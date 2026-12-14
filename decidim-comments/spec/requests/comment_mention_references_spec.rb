@@ -39,6 +39,15 @@ describe "Comment body mention references" do
       expect(content).to include("editor-mention")
       expect(content).to include(Decidim::ResourceLocatorPresenter.new(published_proposal).path)
     end
+
+    it "renders the mention of a user of the current organization" do
+      mentioned_user = create(:user, :confirmed, organization:)
+      content = comment_content(post_comment("Hello #{mentioned_user.to_global_id}"))
+      presenter = Decidim::UserPresenter.new(mentioned_user)
+
+      expect(content).to include(presenter.nickname)
+      expect(content).to include(presenter.profile_path)
+    end
   end
 
   describe "security" do
@@ -74,6 +83,16 @@ describe "Comment body mention references" do
       content = comment_content(post_comment("See #{proposal.to_global_id}"))
 
       expect(content).not_to include("editor-mention")
+      expect(Nokogiri::HTML(content).at_css("a")).to be_nil
+    end
+
+    it "does not render the mention of a user of another organization" do
+      other_user = create(:user, :confirmed, organization: create(:organization))
+      content = comment_content(post_comment("Hello #{other_user.to_global_id}"))
+      presenter = Decidim::UserPresenter.new(other_user)
+
+      expect(content).not_to include(other_user.nickname)
+      expect(content).not_to include(presenter.profile_path)
       expect(Nokogiri::HTML(content).at_css("a")).to be_nil
     end
   end

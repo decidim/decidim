@@ -107,6 +107,17 @@ module Decidim
         end
       end
 
+      context "when the processor is the user renderer" do
+        let(:processor_type) { :user }
+        let(:renderer_class) { Decidim::ContentRenderers::UserRenderer }
+
+        it "passes the organization to the renderer" do
+          expect(renderer).to receive(:render).with(organization:)
+
+          expect(subject).to eq("rendered")
+        end
+      end
+
       context "when the processor is another renderer" do
         let(:processor_type) { :dummy_foo }
         let(:renderer_class) { Decidim::ContentRenderers::DummyFooRenderer }
