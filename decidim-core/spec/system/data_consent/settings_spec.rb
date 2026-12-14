@@ -46,6 +46,20 @@ describe "Data consent" do
       expect(page.evaluate_script("getComputedStyle(document.body).paddingBottom")).not_to eq("#{dialog_height}px")
     end
 
+    [[1280, 900], [390, 844]].each do |width, height|
+      it "keeps the last link of the page above the dialog when it gets keyboard focus at #{width}x#{height}" do
+        page.current_window.resize_to(width, height)
+        footer_links = all("footer a")
+        footer_links[-2].send_keys(:tab)
+
+        expect(page.evaluate_script("document.activeElement === arguments[0]", footer_links.last)).to be(true)
+        focused_bottom, dialog_top = page.evaluate_script(<<~JS)
+          [document.activeElement.getBoundingClientRect().bottom, document.getElementById("dc-dialog-wrapper").getBoundingClientRect().top]
+        JS
+        expect(focused_bottom).to be <= dialog_top
+      end
+    end
+
     it "user rejects the cookies and dialog is not shown anymore'" do
       expect(page).to have_text(cookies_description)
 
