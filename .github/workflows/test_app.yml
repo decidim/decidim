@@ -43,7 +43,7 @@ on:
       chrome_version:
         description: 'Chrome & Chromedriver version'
         required: false
-        default: "151.0.7922.108"
+        default: "159.0.8154.59"
         type: string
 
 jobs:
