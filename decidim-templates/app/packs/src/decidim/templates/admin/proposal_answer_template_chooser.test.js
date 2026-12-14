@@ -24,7 +24,7 @@ describe("proposal answer template chooser", () => {
         <option value="">Select a template</option>
         <option value="2">Template</option>
       </select>
-      <input type="radio" id="proposal_answer_internal_state_rejected">
+      <input type="radio" id="proposal_answer_internal_status_rejected">
       <div class="editor" id="proposal_answer_answer_en">
         <input type="hidden" name="proposal_answer[answer_en]" value="">
         <div class="editor-container" data-controller="editor">
@@ -47,7 +47,7 @@ describe("proposal answer template chooser", () => {
     global.fetch = jest.fn(() => Promise.resolve({
       ok: true,
       json: () => Promise.resolve({
-        state: "rejected",
+        status: "rejected",
         template: { en: templateContent }
       })
     }));
