@@ -46,6 +46,8 @@ module Decidim
         @organization = render_organization(options)
         @viewer = render_viewer(options)
         @editor = options.is_a?(Hash) && (options[:editor] || options["editor"])
+        reset_render_caches
+        preload_blobs(content)
 
         replace_pattern(content, GLOBAL_ID_REGEX)
       end
@@ -58,9 +60,49 @@ module Decidim
           blob_gid = match_data[1]
           variation_key = match_data[3]
 
-          blob = GlobalID::Locator.locate(blob_gid)
-          render_blob(blob, variation_key, match)
+          render_cached_blob(blob_gid, variation_key, match)
         end
+      end
+
+      # Each rendering starts with empty caches so the cached values cannot
+      # leak between renders (the organization or the viewer may change).
+      def reset_render_caches
+        @blobs_by_id = {}
+        @rendered_blobs = nil
+        @record_organizations = nil
+        @visible_to_viewer_cache = nil
+      end
+
+      # Loads all the blobs referenced in the content with a single query,
+      # including their attachments and the records they are attached to, so
+      # rendering does not trigger one attachment query per reference.
+      def preload_blobs(text)
+        return unless text.respond_to?(:scan)
+
+        ids = text.scan(GLOBAL_ID_REGEX).filter_map { |blob_gid, _variation, _encoded| GlobalID.parse(blob_gid)&.model_id }
+        return if ids.empty?
+
+        @blobs_by_id = ActiveStorage::Blob.where(id: ids.uniq).includes(attachments: :record).index_by { |blob| blob.id.to_s }
+      end
+
+      # The same blob reference is rendered only once, so repeated references
+      # reuse the same replacement.
+      def render_cached_blob(blob_gid, variation_key, reference)
+        @rendered_blobs ||= {}
+        cache_key = [blob_gid, variation_key]
+        return @rendered_blobs[cache_key] if @rendered_blobs.has_key?(cache_key)
+
+        @rendered_blobs[cache_key] = render_blob(blob_for(blob_gid), variation_key, reference)
+      end
+
+      # References that could not be preloaded (for example deleted blobs) fall
+      # back to the one-by-one lookup, which keeps the existing behavior.
+      def blob_for(blob_gid)
+        blob_id = GlobalID.parse(blob_gid)&.model_id
+        blob = @blobs_by_id[blob_id] if blob_id
+        return blob if blob
+
+        GlobalID::Locator.locate(blob_gid)
       end
 
       # Blobs attached to these attachment names hold personal data exports and
@@ -155,8 +197,13 @@ module Decidim
       def record_organization(record)
         return record if record.is_a?(Decidim::Organization)
         return unless record.respond_to?(:organization)
+        return record.organization if record.id.nil?
 
-        record.organization
+        @record_organizations ||= {}
+        cache_key = [record.class.name, record.id]
+        return @record_organizations[cache_key] if @record_organizations.has_key?(cache_key)
+
+        @record_organizations[cache_key] = record.organization
       end
 
       # The URL is absolute when the organization is known, because the content

@@ -69,6 +69,57 @@ module Decidim
         it_behaves_like "correctly rendered blob URLs"
       end
 
+      context "when the content references existing blobs" do
+        let(:content) do
+          <<~HTML.squish
+            <p><img src="#{image_blob.to_global_id}/#{image_variant_encoded}" alt="Representation image"></p>
+            <p><img src="#{image_blob.to_global_id}" alt="Blob image"></p>
+            <p><a href="#{document_blob.to_global_id}">Link to document</a></p>
+          HTML
+        end
+
+        it "preloads the blobs instead of locating them one by one" do
+          expect(GlobalID::Locator).not_to receive(:locate)
+
+          document = Nokogiri::HTML(subject)
+          expect(document.at("a").attr(:href)).to be_blob_url(document_blob)
+          expect(document.at("img[alt='Blob image']").attr(:src)).to be_blob_url(image_blob)
+        end
+      end
+
+      context "when the same blob is referenced multiple times" do
+        let(:single_reference) { %(<p>#{document_blob.to_global_id}</p>) }
+        let(:repeated_references) { Array.new(5) { single_reference }.join }
+
+        before { document_blob }
+
+        it "does not run additional queries for each reference" do
+          count_queries = lambda do |html|
+            count = 0
+            callback = lambda do |_name, _start, _finish, _id, payload|
+              count += 1 unless payload[:name] == "SCHEMA"
+            end
+
+            ActiveRecord::Base.connection.clear_query_cache
+            ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+              described_class.new(html).render(organization:)
+            end
+            count
+          end
+
+          single_count = count_queries.call(single_reference)
+          expect(count_queries.call(repeated_references)).to eq(single_count)
+        end
+
+        it "renders the same replacement for every reference" do
+          rendered = described_class.new(repeated_references).render(organization:)
+          sources = Nokogiri::HTML(rendered).css("p").map(&:inner_html)
+
+          expect(sources.uniq.size).to eq(1)
+          expect(sources.first).to be_blob_url(document_blob)
+        end
+      end
+
       context "when blob GID is inside a code tag" do
         let(:content) do
           <<~HTML.squish

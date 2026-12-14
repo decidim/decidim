@@ -83,10 +83,27 @@ module Decidim
       #
       # @param record [ActiveRecord::Base, nil] the record referenced in the content
       # @return [Boolean]
+      #
+      # The visibility check is memoized per record because the same record can
+      # be referenced several times in the content and each check loads its
+      # component and participatory space. The organization and the viewer are
+      # part of the key because the same renderer instance can be used to render
+      # the content for different viewers.
       def visible_to_viewer?(record)
         record = record.attached_to if record.is_a?(Decidim::Attachment)
         return false if record.blank?
+        return visible_to_viewer_uncached?(record) if record.id.nil?
 
+        @visible_to_viewer_cache ||= {}
+        cache_key = [@organization&.id, viewer&.id, record.class.name, record.id]
+        return @visible_to_viewer_cache[cache_key] if @visible_to_viewer_cache.has_key?(cache_key)
+
+        @visible_to_viewer_cache[cache_key] = visible_to_viewer_uncached?(record)
+      end
+
+      # Performs the visibility check, loading the component and participatory
+      # space of the record.
+      def visible_to_viewer_uncached?(record)
         component = record.try(:component)
         space = component&.participatory_space || record.try(:participatory_space)
 

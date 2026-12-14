@@ -171,6 +171,19 @@ module Decidim
           expect(Nokogiri::HTML(subject).at_css("a")).to be_nil
         end
 
+        it "does not reuse the visibility decision of another viewer" do
+          member = create(:user, organization: proposal.organization)
+          create(:member, participatory_space: restricted_process, user: member)
+          non_member = create(:user, organization: proposal.organization)
+
+          rendered_for_member = renderer.render(viewer: member)
+          rendered_for_non_member = renderer.render(viewer: non_member)
+
+          expect(rendered_for_member).to include("editor-mention")
+          expect(rendered_for_non_member).not_to include("editor-mention")
+          expect(Nokogiri::HTML(rendered_for_non_member).at_css("a")).to be_nil
+        end
+
         context "when the user is a member of the space" do
           before { create(:member, participatory_space: restricted_process, user:) }
 
