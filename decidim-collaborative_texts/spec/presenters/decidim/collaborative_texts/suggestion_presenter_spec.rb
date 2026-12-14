@@ -127,6 +127,29 @@ module Decidim
         end
       end
 
+      describe "#vote_data" do
+        let(:suggestion) { create(:collaborative_text_suggestion) }
+        let(:user) { create(:user, :confirmed, organization: suggestion.organization) }
+
+        before do
+          create(:collaborative_text_suggestion_vote, suggestion:, author: user, weight: 1)
+          create(:collaborative_text_suggestion_vote, suggestion:, weight: 1)
+          create(:collaborative_text_suggestion_vote, suggestion:, weight: -1)
+        end
+
+        it "returns only the counters and the current user vote" do
+          expect(presenter.vote_data(user)).to eq(upVotesCount: 2, downVotesCount: 1, voteWeight: 1)
+        end
+
+        it "returns a neutral vote when the user has not voted" do
+          expect(presenter.vote_data(create(:user, organization: suggestion.organization))).to eq(
+            upVotesCount: 2,
+            downVotesCount: 1,
+            voteWeight: 0
+          )
+        end
+      end
+
       describe "#safe_json" do
         let(:document_version) { build(:collaborative_text_version, body: "<p>Hello</p>") }
         let(:changeset) do
