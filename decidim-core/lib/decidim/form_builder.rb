@@ -869,8 +869,9 @@ module Decidim
     # Private: creates a lightweight preview for the editor content. The actual
     # editor is initialized later by JavaScript when the field becomes visible.
     # The preview is focusable so keyboard users can reach editors that are
-    # outside the viewport. Disabled editors are never initialized, so their
-    # preview must not limit the height of the content nor add a tab stop.
+    # outside the viewport. Disabled editors are initialized later as read-only
+    # editors, so their preview must show the whole content while it is the only
+    # representation of the field, and must not add a tab stop.
     def editor_preview(value, lines, context, disabled: false)
       preview = if value.present?
                   context == "participant" ? @template.decidim_sanitize_editor(value) : @template.decidim_sanitize_editor_admin(value)

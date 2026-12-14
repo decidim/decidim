@@ -1,3 +1,4 @@
+/* eslint max-lines: ["error", 340] */
 /* global jest */
 
 import { Application } from "@hotwired/stimulus";
@@ -88,6 +89,43 @@ describe("EditorController", () => {
     expect(container.querySelector(".editor-preview").hidden).toBe(true);
     expect(container.querySelector(".editor-input").hidden).toBe(false);
     expect(document.activeElement).toBe(proseMirror);
+  });
+
+  it("initializes disabled editors as read-only when they intersect the viewport", async () => {
+    application.stop();
+    MockIntersectionObserver.instances = [];
+
+    document.body.innerHTML = `
+      <div class="editor">
+        <input type="hidden" value="<p>Hello</p>" name="record[body]" disabled>
+        <div class="editor-container" data-controller="editor" data-toolbar="basic" data-disabled="true" data-options="{&quot;context&quot;:&quot;admin&quot;}">
+          <div class="editor-preview" data-editor-preview><p>Hello</p></div>
+          <div class="editor-input" style="min-height: 10rem" hidden></div>
+        </div>
+      </div>
+    `;
+
+    container = document.querySelector(".editor-container");
+
+    application = Application.start();
+    application.register("editor", EditorController);
+    await sleep();
+
+    expect(document.querySelector(".ProseMirror")).toBeNull();
+    expect(MockIntersectionObserver.instances).toHaveLength(1);
+    expect(MockIntersectionObserver.instances[0].observed).toBe(true);
+
+    MockIntersectionObserver.instances[0].callback([{ isIntersecting: true }]);
+    await sleep();
+
+    const proseMirror = container.querySelector(".editor-input .ProseMirror");
+    expect(proseMirror).not.toBeNull();
+    expect(proseMirror.getAttribute("contenteditable")).toBe("false");
+    expect(container.querySelector(".editor-toolbar").classList.contains("editor-toolbar-disabled")).toBe(true);
+    expect(container.querySelectorAll(".editor-toolbar button:not([disabled])")).toHaveLength(0);
+    expect(container.querySelectorAll(".editor-toolbar select:not([disabled])")).toHaveLength(0);
+    expect(container.querySelector(".editor-preview").hidden).toBe(true);
+    expect(container.querySelector(".editor-input").hidden).toBe(false);
   });
 
   it("does not initialize disabled editors when their preview receives focus", async () => {

@@ -79,13 +79,11 @@ describe "Admin edits documents" do
       fill_in "Title", with: "This is an edited title test"
       expect(page).to have_text("This document has suggestions and cannot be edited directly")
 
-      # The editor stays inactive and only a read-only preview of the body is
-      # rendered, so there is no ProseMirror instance to edit.
+      # The editor is rendered as a read-only instance, so the body cannot be
+      # edited while the document has suggestions.
       within("#document_body") do
         expect(page).to have_css(".editor-container[data-disabled='true']")
-        expect(page).to have_css(".editor-preview")
-        expect(page).to have_no_css(".editor-input:not([hidden])", visible: :all)
-        expect(page).to have_no_css(".ProseMirror", visible: :all)
+        expect(page).to have_css(".ProseMirror[contenteditable='false']")
       end
 
       uncheck "Enable suggestions"

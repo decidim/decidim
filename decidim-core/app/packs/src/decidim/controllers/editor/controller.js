@@ -18,15 +18,14 @@ export default class extends Controller {
       this.removeStaleEditor();
     }
 
-    if (this.isDisabled()) {
-      return;
-    }
-
     // The preview is focusable so keyboard users can reach editors that are
     // outside the viewport and therefore not initialized by the intersection
-    // observer yet.
+    // observer yet. Read-only editors are initialized by the observer and keep
+    // their preview unfocusable, so they do not add an extra tab stop.
     this.preview = this.element.querySelector(".editor-preview");
-    this.preview?.addEventListener("focus", this.boundPreviewFocus);
+    if (!this.isDisabled()) {
+      this.preview?.addEventListener("focus", this.boundPreviewFocus);
+    }
 
     if (typeof window.IntersectionObserver === "undefined") {
       this.initializeEditor();
@@ -77,10 +76,6 @@ export default class extends Controller {
     }
 
     this.removeStaleEditor();
-
-    if (this.isDisabled()) {
-      return null;
-    }
 
     this.observer?.disconnect();
     this.toggleElements();
