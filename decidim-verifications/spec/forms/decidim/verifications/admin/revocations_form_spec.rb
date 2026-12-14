@@ -26,6 +26,15 @@ module Decidim::Verifications::Admin
       it { is_expected.to be_invalid }
     end
 
+    context "when the params point to another organization having the method" do
+      subject { described_class.from_params(params.merge(organization_id: other_organization.id)).with_context(current_organization: organization) }
+
+      let(:other_organization) { create(:organization, available_authorizations: [name]) }
+      let(:name) { "other_method" }
+
+      it { is_expected.to be_invalid }
+    end
+
     context "when impersonated_only is true" do
       let(:impersonated_only) { true }
 

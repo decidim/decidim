@@ -55,6 +55,24 @@ module Decidim::Verifications
         expect(Decidim::ActionLog.last.version).to be_present
       end
 
+      it "revokes and traces nothing when it runs again" do
+        subject.perform_now(organization, current_user, name, false, nil)
+
+        expect do
+          subject.perform_now(organization, current_user, name, false, nil)
+        end.not_to(change { [all_authorizations_for_method.count, Decidim::ActionLog.count] })
+      end
+
+      it "keeps the authorizations that stopped matching before it runs" do
+        subject.perform_later(organization, current_user, name, false, nil)
+        granted_recent.update!(granted_at: nil)
+
+        perform_enqueued_jobs
+
+        expect(Decidim::Authorization.find_by(id: granted_recent.id)).to be_present
+        expect(Decidim::Authorization.find_by(id: granted_old.id)).to be_nil
+      end
+
       context "with a granted authorization in another organization" do
         let(:other_organization) { create(:organization) }
         let!(:other_organization_authorization) { create(:authorization, :granted, name:, user: create(:user, organization: other_organization)) }

@@ -19,6 +19,10 @@ describe "Authorizations revocation flow" do
   let!(:managed_authorization) { create(:authorization, name: authorization_name, user: managed_user) }
   let!(:other_method_authorization) { create(:authorization, name: other_authorization_name, user: other_method_user) }
 
+  def confirm_message(key, **)
+    Nokogiri::HTML5.fragment(I18n.t("decidim.admin.menu.authorization_revocation.destroy.confirm_message.#{key}", **)).text
+  end
+
   before do
     switch_to_host(organization.host)
     login_as admin, scope: :user
@@ -76,9 +80,7 @@ describe "Authorizations revocation flow" do
         end
       end
 
-      expect(message).to include(
-        strip_tags(I18n.t("decidim.admin.menu.authorization_revocation.destroy.confirm_message.impersonated.all_html", count: 1, workflow: workflow_fullname))
-      )
+      expect(message).to include(confirm_message("impersonated.all_html", count: 1, workflow: workflow_fullname))
     end
 
     it "includes the count and the method name in the total confirm dialog" do
@@ -89,9 +91,7 @@ describe "Authorizations revocation flow" do
         end
       end
 
-      expect(message).to include(
-        strip_tags(I18n.t("decidim.admin.menu.authorization_revocation.destroy.confirm_message.total.all_html", count: 2, workflow: workflow_fullname))
-      )
+      expect(message).to include(confirm_message("total.all_html", count: 2, workflow: workflow_fullname))
     end
 
     context "with authorizations created on different dates" do
@@ -116,9 +116,7 @@ describe "Authorizations revocation flow" do
           end
         end
 
-        expect(message).to include(
-          strip_tags(I18n.t("decidim.admin.menu.authorization_revocation.destroy.confirm_message.total.before_date_html", count: 1, workflow: workflow_fullname, date: "15/03/2022"))
-        )
+        expect(message).to include(confirm_message("total.before_date_html", count: 1, workflow: workflow_fullname, date: "15/03/2022"))
       end
 
       it "warns and disables the revoke button when the picked date predates every authorization" do
@@ -153,9 +151,7 @@ describe "Authorizations revocation flow" do
           end
         end
 
-        expect(message).to include(
-          strip_tags(I18n.t("decidim.admin.menu.authorization_revocation.destroy.confirm_message.total.all_html", count: 2, workflow: workflow_fullname))
-        )
+        expect(message).to include(confirm_message("total.all_html", count: 2, workflow: workflow_fullname))
       end
 
       it "counts every authorization when the picked date is in the future" do
@@ -172,9 +168,7 @@ describe "Authorizations revocation flow" do
           end
         end
 
-        expect(message).to include(
-          strip_tags(I18n.t("decidim.admin.menu.authorization_revocation.destroy.confirm_message.total.before_date_html", count: 2, workflow: workflow_fullname, date: tomorrow))
-        )
+        expect(message).to include(confirm_message("total.before_date_html", count: 2, workflow: workflow_fullname, date: tomorrow))
       end
     end
   end
