@@ -32,6 +32,12 @@ module Decidim
           expect(serialized[:question]).to eq(id: question.id, body: translated(question.body), description: translated(question.description))
         end
 
+        it "uses the default language of the organization for the texts that are not translated" do
+          question.update!(body: { "ca" => "", "en" => "Your name" })
+
+          expect(I18n.with_locale(:ca) { serialized }[:question]).to include(body: "Your name")
+        end
+
         it "includes the text response" do
           expect(serialized).to include(response: response.value)
         end

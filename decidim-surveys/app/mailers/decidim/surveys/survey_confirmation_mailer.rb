@@ -12,8 +12,8 @@ module Decidim
 
         with_user(user) do
           @user = user
-          @questionnaire_title = translated_attribute(questionnaire.title)
-          @participatory_space_title = translated_attribute(questionnaire.questionnaire_for.component.participatory_space.title)
+          @questionnaire_title = translated_attribute(questionnaire.title, user.organization)
+          @participatory_space_title = translated_attribute(questionnaire.questionnaire_for.component.participatory_space.title, user.organization)
           @organization = user.organization
 
           add_file_with_responses(Decidim::Forms::QuestionnaireUserResponses.for(questionnaire).where(id: submissions.map(&:id)))

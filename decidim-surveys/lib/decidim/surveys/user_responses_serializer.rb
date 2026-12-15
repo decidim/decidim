@@ -5,6 +5,8 @@ module Decidim
     class UserResponsesSerializer < Decidim::Exporters::Serializer
       include Decidim::TranslationsHelper
 
+      delegate :organization, to: :resource
+
       # Public: Exports a hash with the serialized data for the user response.
       def serialize
         # Returns a csv export of surveys responses only if they have been published.
@@ -32,18 +34,6 @@ module Decidim
 
       def normalize_body(response)
         response.text_value.presence || response.selections.map { |selection| response.selection_label(selection) }.join(", ")
-      end
-
-      def translated_attribute(attribute)
-        if attribute.is_a?(Hash)
-          attribute[I18n.locale.to_s] || attribute[organization.default_locale] || attribute.values.first
-        else
-          attribute.to_s
-        end
-      end
-
-      def organization
-        resource.question.questionnaire.questionnaire_for.organization
       end
     end
   end

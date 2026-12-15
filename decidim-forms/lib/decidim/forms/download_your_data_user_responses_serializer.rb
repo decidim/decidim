@@ -5,6 +5,8 @@ module Decidim
     class DownloadYourDataUserResponsesSerializer < Decidim::Exporters::Serializer
       include Decidim::TranslationsHelper
 
+      delegate :organization, to: :resource
+
       # Serializes an user response for download your data
       def serialize
         {

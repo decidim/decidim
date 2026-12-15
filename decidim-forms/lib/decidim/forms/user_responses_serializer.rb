@@ -22,6 +22,11 @@ module Decidim
         submission_hash.merge(questions_hash)
       end
 
+      # Public: the organization whose default language is used for the texts without a translation.
+      def organization
+        @organization ||= submission.questionnaire.questionnaire_for.try(:organization)
+      end
+
       private
 
       attr_reader :submission

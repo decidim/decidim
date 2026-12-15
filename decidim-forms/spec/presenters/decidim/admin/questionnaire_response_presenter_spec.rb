@@ -11,6 +11,14 @@ module Decidim
     let(:question) { create(:questionnaire_question, questionnaire:, question_type:) }
     let(:response) { create(:response, questionnaire:, question:) }
 
+    describe "#question" do
+      it "returns the title in the default language of the organization when it is not translated" do
+        question.update!(body: { "ca" => "", "en" => "Your name" })
+
+        expect(I18n.with_locale(:ca) { subject.question }).to eq("Your name")
+      end
+    end
+
     describe "#body" do
       context "when the response has a text" do
         let(:response) { create(:response, questionnaire:, question:, value: "abc") }

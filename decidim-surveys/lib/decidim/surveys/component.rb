@@ -87,7 +87,7 @@ Decidim.register_component(:surveys) do |component|
         .where.not(value: nil)
         .where.not(decidim_forms_questions: { question_type: %w(separator title_and_description) })
         .where.not(decidim_forms_questions: { survey_responses_published_at: nil })
-        .preload(:submission, question: [:response_options, :matrix_rows])
+        .preload(:submission, question: [:response_options, :matrix_rows, :questionnaire])
     end
 
     exports.formats []

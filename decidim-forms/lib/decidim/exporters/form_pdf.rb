@@ -43,8 +43,8 @@ module Decidim
       protected
 
       def add_data!
-        composer.text(decidim_sanitize(translated_attribute(questionnaire.title), strip_tags: true), style: :h1)
-        composer.text(decidim_sanitize(translated_attribute(questionnaire.description), strip_tags: true), style: :description)
+        composer.text(decidim_sanitize(translated_attribute(questionnaire.title, organization), strip_tags: true), style: :h1)
+        composer.text(decidim_sanitize(translated_attribute(questionnaire.description, organization), strip_tags: true), style: :description)
         composer.text(I18n.t("title", scope: "decidim.forms.admin.questionnaires.responses.index", total: participants.size), style: :section_title)
 
         participants.each_with_index do |record, index|
@@ -57,6 +57,8 @@ module Decidim
       end
 
       def questionnaire = participants.first.questionnaire
+
+      def organization = questionnaire.questionnaire_for.try(:organization)
 
       def styles
         {

@@ -61,7 +61,8 @@ module Decidim
 
       # Public: the current label of the chosen option, or the label stored with the selection once the option is deleted.
       def selection_label(selection)
-        question.response_options.find { |option| option.id == selection["option"] }&.translated_body || translated_attribute(selection["label"])
+        option = question.response_options.find { |response_option| response_option.id == selection["option"] }
+        translated_attribute(option ? option.body : selection["label"])
       end
 
       # Public: the current label of the matrix row of a selection, "" once the row is deleted.

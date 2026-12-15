@@ -11,6 +11,8 @@ module Decidim
 
         include Decidim::TranslatableAttributes
 
+        delegate :organization, to: :response
+
         def response
           __getobj__.fetch(:response)
         end

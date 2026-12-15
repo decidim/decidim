@@ -162,6 +162,17 @@ module Decidim
           end
         end
 
+        context "when the question and its options are not translated" do
+          before do
+            multichoice_question.update!(body: { "ca" => "", "en" => "Colours" })
+            multichoice_response_options.each { |response_option| response_option.update!(body: { "ca" => "", "en" => "Red" }) }
+          end
+
+          it "uses the default language of the organization" do
+            expect(I18n.with_locale(:ca) { serialized }).to include("#{multichoice_question.position + 1}. Colours" => %w(Red Red))
+          end
+        end
+
         context "when time zone is UTC" do
           let(:time_zone) { "UTC" }
           let(:created_at) { Time.new(2000, 1, 2, 3, 4, 5, 0) }

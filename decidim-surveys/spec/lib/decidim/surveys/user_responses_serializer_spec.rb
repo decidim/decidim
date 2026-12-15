@@ -52,6 +52,17 @@ module Decidim
           end
         end
 
+        context "when the question and its options are not translated" do
+          let(:question) { create(:questionnaire_question, questionnaire:, question_type: "single_option", position: 3, body: { "ca" => "", "en" => "Colour" }) }
+          let(:response_option) { create(:response_option, question:, body: { "ca" => "", "en" => "Red" }) }
+
+          before { create(:response_choice, response:, response_option:) }
+
+          it "uses the default language of the organization" do
+            expect(I18n.with_locale(:ca) { serialized }).to include(question: "3. Colour", body: "Red")
+          end
+        end
+
         context "when question is single choice with free text" do
           let(:question) { create(:questionnaire_question, questionnaire:, question_type: "single_option") }
           let(:response_option) { create(:response_option, :free_text_enabled, question:) }

@@ -184,6 +184,12 @@ module Decidim
           expect(response.selection_label({ "option" => option.id, "label" => "Old" })).to eq(option.body["en"])
         end
 
+        it "returns the label in the default language of the organization when it is not translated" do
+          option.update!(body: { "ca" => "", "en" => "Yes" })
+
+          expect(I18n.with_locale(:ca) { response.selection_label({ "option" => option.id }) }).to eq("Yes")
+        end
+
         it "falls back to the label stored with a deleted option" do
           expect(response.selection_label({ "option" => option.id + 1000, "label" => "Gone" })).to eq("Gone")
         end
