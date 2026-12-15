@@ -234,7 +234,7 @@ describe Capybara do
                   ["Storage.clearDataForOrigin", { origin: "#{protocol}://127.0.0.1:#{Capybara.server_port}", storageTypes: "local_storage" }],
                   ["Storage.clearDataForOrigin", { origin: "#{protocol}://localhost:#{Capybara.server_port}", storageTypes: "local_storage" }],
                   ["Storage.clearDataForOrigin", { origin: "http://2.lvh.me", storageTypes: "local_storage" }],
-                  ["Storage.clearDataForOrigin", { origin: "http://0.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }]
+                  ["Storage.clearDataForOrigin", { origin: "#{protocol}://0.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }]
                 ]
               )
             ensure
