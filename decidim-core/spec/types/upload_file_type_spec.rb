@@ -7,6 +7,7 @@ module Decidim
   module Core
     describe UploadFileType, type: :graphql do
       include_context "with a graphql class mutation"
+
       let(:variables) do
         {
           input: { file: }
