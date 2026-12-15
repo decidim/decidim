@@ -43,7 +43,8 @@ module Decidim
           mentionable: true,
           data: {
             controller: "mention",
-            search_prompt: t("decidim.shared.mentions.search_prompt")
+            search_prompt: t("decidim.shared.mentions.search_prompt"),
+            no_results: t("decidim.shared.mentions.no_results")
           }
         )
       end
