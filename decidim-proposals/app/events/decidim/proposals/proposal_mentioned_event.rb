@@ -18,7 +18,7 @@ module Decidim
       private
 
       def mentioned_proposal_title
-        present(mentioned_proposal).title
+        present(mentioned_proposal).title(html_escape: true)
       end
 
       def mentioned_proposal

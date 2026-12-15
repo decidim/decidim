@@ -60,4 +60,16 @@ describe Decidim::Proposals::ProposalMentionedEvent do
       end
     end
   end
+
+  context "when the mentioned proposal title contains HTML" do
+    let(:payload) { %(Check this proposal"><img src=x onerror=alert("XSS")>) }
+    let(:mentioned_proposal) { create(:proposal, component: create(:proposal_component, organization:), title: { en: payload }) }
+
+    it "escapes the title in notifications and emails" do
+      expect(subject.notification_title).to include("&lt;img")
+      expect(subject.notification_title).not_to include("<img")
+      expect(subject.email_intro).to include("&lt;img")
+      expect(subject.email_intro).not_to include("<img")
+    end
+  end
 end
