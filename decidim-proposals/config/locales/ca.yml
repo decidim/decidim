@@ -108,7 +108,7 @@ ca:
         one: Nota
         other: Notes
       decidim/proposals/proposal_vote:
-        one: Donar suport
+        one: Suport
         other: Suports
   decidim:
     admin:
@@ -157,7 +157,7 @@ ca:
           comment: Comentar
           create: Crear una proposta
           like: '"M''agrada"'
-          vote: Donar suport
+          vote: Dona-hi suport
           vote_comment: Votar el comentari
           withdraw: Retirar
         name: Propostes
@@ -905,8 +905,8 @@ ca:
           already_voted_hover: Retirar el suport
           maximum_votes_reached: S'ha arribat al límit de suports
           no_votes_remaining: No hi ha suports restants
-          vote: Donar suport
-          votes_blocked: Donar suport
+          vote: Dona-hi suport
+          votes_blocked: Dona-hi suport
         votes_count:
           count:
             one: Suport
