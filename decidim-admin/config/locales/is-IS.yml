@@ -393,7 +393,6 @@ is-IS:
           title: Ný síða
       titles:
         areas: Svæði
-        authorization_workflows: Staðfestingaraðferðir
         scopes: Scopes
       users:
         form:
