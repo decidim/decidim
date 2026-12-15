@@ -88,6 +88,8 @@ describe Capybara do
           described_class.app_host = "https://6.lvh.me"
           described_class.app_host = "https://7.lvh.me:443"
           described_class.app_host = "https://8.lvh.me:443/"
+          described_class.app_host = "http://9.lvh.me:123"
+          described_class.app_host = "http://10.lvh.me:123/"
 
           calls = []
           parent_method = driver.method(:execute_cdp).super_method
@@ -111,7 +113,9 @@ describe Capybara do
                 ["Storage.clearDataForOrigin", { origin: "http://5.lvh.me", storageTypes: "local_storage" }],
                 ["Storage.clearDataForOrigin", { origin: "https://6.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }],
                 ["Storage.clearDataForOrigin", { origin: "https://7.lvh.me", storageTypes: "local_storage" }],
-                ["Storage.clearDataForOrigin", { origin: "https://8.lvh.me", storageTypes: "local_storage" }]
+                ["Storage.clearDataForOrigin", { origin: "https://8.lvh.me", storageTypes: "local_storage" }],
+                ["Storage.clearDataForOrigin", { origin: "http://9.lvh.me:123", storageTypes: "local_storage" }],
+                ["Storage.clearDataForOrigin", { origin: "http://10.lvh.me:123", storageTypes: "local_storage" }]
               ]
             )
           ensure
