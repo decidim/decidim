@@ -1713,6 +1713,7 @@ ca-IT:
         please_log_in: Si us plau, inicia la sessió
         sign_up: Crea un compte
       mentions:
+        no_results: No s'han trobat resultats
         search_prompt: Escriu aquí per cercar entre les participants
       mentions_modal:
         remove_recipient: Eliminar destinatària %{name}
