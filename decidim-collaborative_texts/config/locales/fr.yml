@@ -145,6 +145,11 @@ fr:
         remove_html: <span class="type">Supprimer :</span> <span class="text">%{text}</span>
         replace_html: <span class="type">Remplacer :</span> <span class="text">%{text}</span>
         unsupported_content: Cette suggestion contient du contenu qui n'est pas pris en charge.
+      suggestion_votes:
+        create:
+          error: Un problème est survenu lors de l'enregistrement de votre vote.
+        downvote: Voter contre
+        upvote: Voter pour
       suggestions:
         create:
           invalid: Il y a eu un problème lors de la création de la suggestion.
