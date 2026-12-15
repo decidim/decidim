@@ -277,6 +277,14 @@ describe("SuggestionsList", () => {
     expect(suggestionsList.linkedCommentId).toBe(null);
   });
 
+  it("navigates to the linked comment-only thread", () => {
+    suggestionsList.commentThreads = [{ id: 999, suggestionUrl: "http://example.com/suggestions/999" }];
+    window.history.pushState({}, "", "/?suggestionId=999&commentId=456");
+    suggestionsList._openLinkedComments();
+
+    expect(window.location.href).toBe("http://example.com/suggestions/999?full=true&tab=comments");
+  });
+
   it("does not highlight the suggestion when hovering its comments", () => {
     suggestion.commentsContainer.dispatchEvent(new MouseEvent("mouseenter"));
     expect(suggestion.highlightWrapper).toBe(null);

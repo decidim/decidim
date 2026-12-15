@@ -7,6 +7,7 @@ export default class SuggestionsList {
     this.doc = document.doc;
     this.i18n = document.i18n || {};
     this.suggestions = [];
+    this.commentThreads = [];
     this.linkedCommentId = null;
     this.linkedCommentsContainer = null;
     this.linkedCommentsTimeout = null;
@@ -81,8 +82,16 @@ export default class SuggestionsList {
     }).
       then((response) => response.json()).
       then((data) => {
-        data.forEach((item) => {
-          let suggestion = new Suggestion(this, item)
+        let suggestions = data;
+        let commentThreads = [];
+        if (!Array.isArray(data)) {
+          suggestions = data.suggestions || [];
+          commentThreads = data.commentThreads || [];
+        }
+        this.commentThreads = commentThreads;
+
+        suggestions.forEach((item) => {
+          let suggestion = new Suggestion(this, item);
           if (suggestion.valid) {
             this.suggestions.push(suggestion);
           }
@@ -102,6 +111,10 @@ export default class SuggestionsList {
 
     const suggestion = this.suggestions.find((item) => `${item.id}` === suggestionId);
     if (!suggestion) {
+      const commentThread = this.commentThreads.find((item) => `${item.id}` === suggestionId);
+      if (commentThread) {
+        window.location.href = `${commentThread.suggestionUrl}?full=true&tab=comments`;
+      }
       return;
     }
 

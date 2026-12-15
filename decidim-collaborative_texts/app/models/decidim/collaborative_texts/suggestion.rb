@@ -15,6 +15,7 @@ module Decidim
       COMMENTS_PAGE_THRESHOLD = 3
 
       scope :suggestions_only, -> { where("COALESCE(changeset->>'comment_only', 'false') != 'true'") }
+      scope :comment_only, -> { where("COALESCE(changeset->>'comment_only', 'false') = 'true'") }
 
       # The keys allowed in a changeset. Shared by the form validation and the
       # presenter sanitization.

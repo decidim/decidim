@@ -10,8 +10,12 @@ module Decidim
 
       def index
         enforce_permission_to(:read, :collaborative_text, document:)
+        version = document.consolidated_version
 
-        render json: suggestions_for(document.consolidated_version)
+        render json: {
+          suggestions: suggestions_for(version),
+          commentThreads: comment_threads_for(version)
+        }
       end
 
       def show
@@ -74,6 +78,20 @@ module Decidim
           )
           suggestion_json[:votesUrl] = router.document_suggestion_votes_path(document, suggestion) if document.suggestions_enabled?
           suggestion_json
+        end
+      end
+
+      # Comment-only threads are not replacement suggestions, but still need
+      # to be reachable from links that point to their discussion.
+      def comment_threads_for(version)
+        router = Decidim::EngineRouter.main_proxy(current_component)
+
+        version.suggestions.comment_only.map do |suggestion|
+          {
+            id: suggestion.id,
+            suggestionUrl: router.suggestion_path(suggestion),
+            commentsUrl: router.comments_suggestion_path(suggestion)
+          }
         end
       end
 

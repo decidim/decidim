@@ -33,7 +33,7 @@ module Decidim
         it "returns a success response" do
           get(:index, params:)
           expect(response).to have_http_status(:ok)
-          body = response.parsed_body
+          body = response.parsed_body["suggestions"]
           suggestion1_json = body.find { |item| item["id"] == suggestion1.id }
           expect(body.first.keys).to contain_exactly("applicable", "changeset", "commentableGid", "commentsCount", "commentsUrl", "createdAt", "createdAtLabel", "downVotesCount", "error", "id", "profileHtml", "status", "suggestionUrl", "summary", "type", "upVotesCount", "voteWeight", "votesUrl")
           expect(body.pluck("id")).to contain_exactly(suggestion1.id, suggestion2.id)
@@ -71,6 +71,38 @@ module Decidim
           ActiveSupport::Notifications.unsubscribe(subscriber)
         end
 
+        context "when the document has a comment-only thread" do
+          let!(:comment_thread) do
+            create(
+              :collaborative_text_suggestion,
+              document_version: document.current_version,
+              author: suggestion_authors.first,
+              changeset: {
+                firstNode: "1",
+                lastNode: "1",
+                original: ["<p>First paragraph</p>"],
+                replace: ["<p>First paragraph</p>"],
+                comment_only: true
+              }
+            )
+          end
+
+          it "exposes it as comment navigation data without including it as a suggestion" do
+            get(:index, params:)
+
+            expect(response).to have_http_status(:ok)
+            body = response.parsed_body
+            expect(body["suggestions"].pluck("id")).not_to include(comment_thread.id)
+            expect(body["commentThreads"]).to contain_exactly(
+              hash_including(
+                "id" => comment_thread.id,
+                "suggestionUrl" => include("/suggestions/#{comment_thread.id}"),
+                "commentsUrl" => include("/suggestions/#{comment_thread.id}/comments")
+              )
+            )
+          end
+        end
+
         context "when the document is not accepting suggestions" do
           let(:document) { build(:collaborative_text_document, :published, :not_accepting_suggestions, component:) }
 
@@ -80,7 +112,7 @@ module Decidim
             get(:index, params:)
 
             expect(response).to have_http_status(:ok)
-            suggestion1_json = response.parsed_body.find { |item| item["id"] == suggestion1.id }
+            suggestion1_json = response.parsed_body["suggestions"].find { |item| item["id"] == suggestion1.id }
             expect(suggestion1_json["upVotesCount"]).to eq(1)
             expect(suggestion1_json).not_to have_key("votesUrl")
           end
@@ -96,7 +128,7 @@ module Decidim
             get(:index, params:)
 
             expect(response).to have_http_status(:ok)
-            response.parsed_body.each do |item|
+            response.parsed_body["suggestions"].each do |item|
               expect(item).not_to have_key("votesUrl")
             end
           end
@@ -138,7 +170,7 @@ module Decidim
             get(:index, params:)
 
             expect(response).to have_http_status(:ok)
-            official_suggestion = response.parsed_body.find { |item| item["id"] == suggestion1.id }
+            official_suggestion = response.parsed_body["suggestions"].find { |item| item["id"] == suggestion1.id }
             expect(official_suggestion["profileHtml"]).to include(I18n.t("decidim.author.official_author"))
           end
         end
@@ -167,7 +199,7 @@ module Decidim
             get(:index, params:)
 
             expect(response).to have_http_status(:ok)
-            changeset = response.parsed_body.find { |item| item["id"] == suggestion1.id }["changeset"]
+            changeset = response.parsed_body["suggestions"].find { |item| item["id"] == suggestion1.id }["changeset"]
             sanitized_original = changeset["original"].join
             sanitized_replace = changeset["replace"].join
 
@@ -199,7 +231,7 @@ module Decidim
             get(:index, params:)
 
             expect(response).to have_http_status(:ok)
-            legacy_suggestion = response.parsed_body.find { |item| item["id"] == suggestion1.id }
+            legacy_suggestion = response.parsed_body["suggestions"].find { |item| item["id"] == suggestion1.id }
 
             expect(legacy_suggestion["applicable"]).to be(false)
             expect(legacy_suggestion["error"]).to eq(I18n.t("decidim.collaborative_texts.suggestion.unsupported_content"))
@@ -226,7 +258,7 @@ module Decidim
             get(:index, params:)
 
             expect(response).to have_http_status(:ok)
-            legacy_suggestion = response.parsed_body.find { |item| item["id"] == suggestion1.id }
+            legacy_suggestion = response.parsed_body["suggestions"].find { |item| item["id"] == suggestion1.id }
 
             expect(legacy_suggestion["applicable"]).to be(false)
             expect(legacy_suggestion["error"]).to eq(I18n.t("decidim.collaborative_texts.suggestion.not_applicable"))
@@ -260,7 +292,7 @@ module Decidim
             get(:index, params:)
 
             expect(response).to have_http_status(:ok)
-            shifted_suggestion = response.parsed_body.find { |item| item["id"] == suggestion1.id }
+            shifted_suggestion = response.parsed_body["suggestions"].find { |item| item["id"] == suggestion1.id }
 
             expect(shifted_suggestion["applicable"]).to be(false)
             expect(shifted_suggestion["error"]).to eq(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
