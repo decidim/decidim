@@ -134,6 +134,8 @@ module Capybara
       return unless url
 
       uri = URI.parse(url)
+      return "#{uri.scheme}://#{uri.host}:#{uri.port}" if url.match?(%r{\A[a-z][a-z0-9+\-.]*://(?:[^/@]+@)?(?:\[[^\]]+\]|[^/:?#]+):\d+}i)
+
       "#{uri.scheme}://#{uri.host}#{":#{uri.port}" unless uri.port == uri.default_port}"
     rescue URI::InvalidURIError
       nil
