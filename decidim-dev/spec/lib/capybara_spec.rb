@@ -68,12 +68,16 @@ describe Capybara do
     end
 
     it "calls the correct CDP commands" do
+      described_class.app_host = "http://0.lvh.me"
+
       described_class.using_driver(:headless_chrome) do
         described_class.using_session(:capybara_extensions) do |session|
           session.visit("/")
 
           driver = session.driver
           driver.browser
+
+          Capybara.clear_utilized_app_hosts
 
           described_class.app_host = "http://1.lvh.me/"
           described_class.app_host = "http://2.lvh.me/"
@@ -91,25 +95,29 @@ describe Capybara do
             calls << args
           end
 
-          described_class.reset_sessions!
+          begin
+            described_class.reset_sessions!
 
-          expect(calls).to eq(
-            [
-              ["Network.clearBrowserCookies"],
-              ["Storage.clearDataForOrigin", { origin: "http://127.0.0.1:#{Capybara.server_port}", storageTypes: "local_storage" }],
-              ["Storage.clearDataForOrigin", { origin: "http://localhost:#{Capybara.server_port}", storageTypes: "local_storage" }],
-              ["Storage.clearDataForOrigin", { origin: "http://1.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }],
-              ["Storage.clearDataForOrigin", { origin: "http://2.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }],
-              ["Storage.clearDataForOrigin", { origin: "http://3.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }],
-              ["Storage.clearDataForOrigin", { origin: "http://4.lvh.me", storageTypes: "local_storage" }],
-              ["Storage.clearDataForOrigin", { origin: "http://5.lvh.me", storageTypes: "local_storage" }],
-              ["Storage.clearDataForOrigin", { origin: "https://6.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }],
-              ["Storage.clearDataForOrigin", { origin: "https://7.lvh.me", storageTypes: "local_storage" }],
-              ["Storage.clearDataForOrigin", { origin: "https://8.lvh.me", storageTypes: "local_storage" }]
-            ]
-          )
+            protocol = ENV["TEST_SSL"] ? "https" : "http"
 
-          parent_method.owner.define_method(:execute_cdp, original_method)
+            expect(calls).to eq(
+              [
+                ["Network.clearBrowserCookies"],
+                ["Storage.clearDataForOrigin", { origin: "#{protocol}://127.0.0.1:#{Capybara.server_port}", storageTypes: "local_storage" }],
+                ["Storage.clearDataForOrigin", { origin: "#{protocol}://localhost:#{Capybara.server_port}", storageTypes: "local_storage" }],
+                ["Storage.clearDataForOrigin", { origin: "http://1.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }],
+                ["Storage.clearDataForOrigin", { origin: "http://2.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }],
+                ["Storage.clearDataForOrigin", { origin: "http://3.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }],
+                ["Storage.clearDataForOrigin", { origin: "http://4.lvh.me", storageTypes: "local_storage" }],
+                ["Storage.clearDataForOrigin", { origin: "http://5.lvh.me", storageTypes: "local_storage" }],
+                ["Storage.clearDataForOrigin", { origin: "https://6.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }],
+                ["Storage.clearDataForOrigin", { origin: "https://7.lvh.me", storageTypes: "local_storage" }],
+                ["Storage.clearDataForOrigin", { origin: "https://8.lvh.me", storageTypes: "local_storage" }]
+              ]
+            )
+          ensure
+            parent_method.owner.define_method(:execute_cdp, original_method)
+          end
         end
       end
     end
