@@ -28,10 +28,6 @@ nl:
       menu:
         authorization_revocation:
           before_date_info: Nuttig als het proces al is begonnen en u de machtigingen van het vorige proces wilt intrekken.
-          button: Alles intrekken
-          button_before: Intrekken voor datum
-          info: Er zijn een totaal van %{count} geverifieerde deelnemers.
-          title: Autorisaties intrekken
         authorization_workflows: Authorisaties
     admin_log:
       organization:
@@ -55,11 +51,9 @@ nl:
       csv_census:
         name: De ledenadministratie van de organisatie
       direct: direct
-      help: Help
       id_documents:
         name: Identiteitsdocumenten
       multistep: Multi-Step
-      name: Naam
       postal_letter:
         name: Code per post brief
     verifications:
