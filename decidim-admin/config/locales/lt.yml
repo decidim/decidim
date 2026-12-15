@@ -787,7 +787,6 @@ lt:
           success: Puslapis atnaujintas.
       titles:
         areas: Aplinkos
-        authorization_workflows: Verifikacijos metodai
         panel: Administratorius
         scopes: Apimtys
       users:
