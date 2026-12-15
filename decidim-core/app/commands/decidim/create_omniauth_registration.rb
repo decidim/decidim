@@ -107,7 +107,7 @@ module Decidim
     end
 
     # When an admin whose password has expired authenticates through omniauth, we do not want to force
-    # them to change a password they never typed. Instead we reset their password
+    # them to change a password. Instead we reset their password
     # to a random value and clear `password_updated_at`. Because an omniauth user
     # always has an identity, a nil `password_updated_at` makes
     # `needs_password_update?` return false, so the "change your password" flow
