@@ -3,6 +3,7 @@ import MapMarkersController from "src/decidim/map/controller/markers";
 
 describe("MapMarkersController", () => {
   const icon = '<svg class="fill-current"></svg>';
+  const injection = "<img src=x onerror=alert(1)>";
   const marker = {
     latitude: 41.385063,
     longitude: 2.173404,
@@ -10,8 +11,7 @@ describe("MapMarkersController", () => {
     link: "/processes/test/f/1/proposals/1",
     items: JSON.stringify([
       { icon, text: "Jane Doe" },
-      { icon: null, text: '<span class="label success">Accepted</span>' },
-      { icon, text: "Parks &lt;b&gt;and&lt;/b&gt; gardens" }
+      { icon: null, text: "Accepted", label: { "class": "label success", style: "color: red;" } }
     ])
   };
 
@@ -46,14 +46,20 @@ describe("MapMarkersController", () => {
       expect(popup.querySelector("h3 b")).toBeNull();
     });
 
-    it("renders the icon and the text of each item as HTML", () => {
+    it("renders the icon, the text and the label of each item", () => {
       const items = popupOf(startMap(template)).querySelectorAll("[data-popup-items] > span");
 
-      expect(items).toHaveLength(3);
+      expect(items).toHaveLength(2);
       expect(items[0].innerHTML).toEqual(`${icon}Jane Doe`);
-      expect(items[1].querySelector("span.label.success").textContent).toEqual("Accepted");
-      expect(items[2].textContent).toEqual("Parks <b>and</b> gardens");
-      expect(items[2].querySelector("b")).toBeNull();
+      expect(items[1].innerHTML).toEqual('<span class="label success" style="color: red;">Accepted</span>');
+    });
+
+    it("escapes the text of the items", () => {
+      const markers = [{ ...marker, items: JSON.stringify([{ text: injection }, { text: injection, label: { "class": "label" } }]) }];
+      const items = popupOf(startMap(template, { markers })).querySelector("[data-popup-items]");
+
+      expect(items.querySelector("img")).toBeNull();
+      expect(Array.from(items.children).map((item) => item.textContent)).toEqual([injection, injection]);
     });
 
     it("leaves empty the values that the marker does not have", () => {

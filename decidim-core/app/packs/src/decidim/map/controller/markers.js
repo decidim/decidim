@@ -83,15 +83,36 @@ export default class MapMarkersController extends MapController {
       title.textContent = markerData.title;
     }
     if (items) {
-      // The icon and the text of the items are HTML rendered by the server.
-      JSON.parse(markerData.items ?? "[]").forEach((item) => {
-        const element = document.createElement("span");
-        element.innerHTML = `${item.icon ?? ""}${item.text ?? ""}`;
-        items.appendChild(element);
-      });
+      JSON.parse(markerData.items ?? "[]").forEach((item) => items.append(this.createPopupItem(item)));
     }
 
     return content;
+  }
+
+  /**
+   * Creates an item of the popup. Only the icon is HTML, the text is always escaped.
+   *
+   * @param {Object} item The data of the item.
+   * @param {String} item.icon The HTML of the icon.
+   * @param {String} item.text The text.
+   * @param {Object} item.label The class and the style of the label that wraps the text, if any.
+   * @returns {HTMLSpanElement} The element of the item.
+   */
+  createPopupItem({ icon, text, label }) {
+    const element = document.createElement("span");
+    element.innerHTML = icon ?? "";
+
+    if (label) {
+      const labelElement = document.createElement("span");
+      labelElement.className = label.class ?? "";
+      labelElement.style.cssText = label.style ?? "";
+      labelElement.textContent = text;
+      element.append(labelElement);
+    } else {
+      element.append(text ?? "");
+    }
+
+    return element;
   }
 
   clearMarkers() {
