@@ -408,7 +408,6 @@ uk:
           error: При спробі оновити цю сторінку сталася помилка.
       titles:
         areas: Дільниці
-        authorization_workflows: Методи підтвердження особи
         scopes: Обсяги
       users:
         create:
