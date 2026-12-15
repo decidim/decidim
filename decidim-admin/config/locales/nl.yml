@@ -697,7 +697,6 @@ nl:
           error: Er is een fout opgetreden bij het bijwerken van deze pagina.
       titles:
         areas: Onderwerpen
-        authorization_workflows: Verificatiemethoden
         panel: Admin
         scopes: Scopes
       users:
