@@ -18,7 +18,7 @@ module Decidim
         end
 
         def view_context
-          __getobj__.fetch(:view_context, ActionController::Base.new.view_context)
+          @view_context ||= __getobj__.fetch(:view_context) { ActionController::Base.new.view_context }
         end
 
         def question

@@ -34,7 +34,8 @@ module Decidim
       end
 
       def options_column_chart_wrapper(question)
-        tally = question.responses.flat_map { |response| response.selections.map { |selection| response.selection_label(selection) } }.tally
+        labels = {}
+        tally = question.responses.flat_map { |response| response.selections.map { |selection| labels[selection] ||= response.selection_label(selection) } }.tally
 
         column_chart(tally, download: true)
       end
@@ -58,10 +59,13 @@ module Decidim
 
       def matrix_stack_chart_wrapper(question)
         counts = Hash.new { |hash, key| hash[key] = Hash.new(0) }
+        labels = {}
 
         question.responses.each do |response|
           response.selections.each do |selection|
-            counts[response.selection_label(selection)][response.matrix_row_label(selection)] += 1
+            name, row = labels[selection] ||= [response.selection_label(selection), response.matrix_row_label(selection)]
+
+            counts[name][row] += 1
           end
         end
 
@@ -77,10 +81,13 @@ module Decidim
 
       def sorting_stack_chart_wrapper(question)
         counts = Hash.new { |hash, key| hash[key] = Hash.new(0) }
+        labels = {}
 
         question.responses.each do |response|
           response.selections.each_with_index do |selection, index|
-            counts[index + 1][response.selection_label(selection)] += 1
+            name = labels[selection] ||= response.selection_label(selection)
+
+            counts[index + 1][name] += 1
           end
         end
 

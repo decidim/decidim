@@ -16,10 +16,12 @@ module Decidim
         def body
           return { string: response.text_value } if response.text_value.present?
           return { attachments: response.attachments } if response.attachments.any?
-          return { string: "-" } if response.selections.empty?
-          return { single_option: choice(response.selections.first) } if response.question.question_type == "single_option"
 
-          { multiple_option: response.selections.map { |selection| choice(selection) } }
+          selections = response.selections
+          return { string: "-" } if selections.empty?
+          return { single_option: choice(selections.first) } if response.question.question_type == "single_option"
+
+          { multiple_option: selections.map { |selection| choice(selection) } }
         end
 
         private
@@ -106,7 +108,8 @@ module Decidim
       end
 
       def add_response_body(response)
-        return composer.text(response.body[:string], style: :question_response) if response.body.has_key?(:string)
+        body = response.body
+        return composer.text(body[:string], style: :question_response) if body.has_key?(:string)
 
         if response.attachments.any?
           composer.list(marker_type: :disc) do |sub_list|
@@ -124,13 +127,13 @@ module Decidim
           return
         end
 
-        if response.body.has_key?(:single_option)
+        if body.has_key?(:single_option)
           composer.list(marker_type: :disc) do |sub_list|
-            sub_list.text(response.body[:single_option], style: :question_response)
+            sub_list.text(body[:single_option], style: :question_response)
           end
         else
           composer.list(marker_type: :disc) do |sub_list|
-            response.body[:multiple_option].map { |choice| sub_list.text(choice, style: :question_response) }
+            body[:multiple_option].map { |choice| sub_list.text(choice, style: :question_response) }
           end
         end
       end

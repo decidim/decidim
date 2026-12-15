@@ -83,6 +83,10 @@ module Decidim
               .to have_enqueued_job(Decidim::Forms::ExportQuestionnaireResponsesJob)
               .with(user, "survey_user_responses_#{submission.session_token}", [submission], :survey_user_responses)
           end
+
+          it "does not find the submission of another questionnaire" do
+            expect { get(:export_response, params: params.merge(id: create(:submission).id)) }.to raise_error(ActiveRecord::RecordNotFound)
+          end
         end
 
         describe "destroy_all" do

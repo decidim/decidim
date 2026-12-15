@@ -229,6 +229,14 @@ module Decidim
         it "returns the answered responses of the user's submissions" do
           expect(described_class.user_collection(user)).to contain_exactly(answered)
         end
+
+        it "loads the questions with their options and the files" do
+          create(:attachment, :with_image, attached_to: answered)
+          response = described_class.user_collection(user).first
+
+          expect(response.question.association(:response_options)).to be_loaded
+          expect(response.attachments.map { |attachment| attachment.association(:file_attachment) }).to all(be_loaded)
+        end
       end
 
       describe ".newsletter_participant_ids" do

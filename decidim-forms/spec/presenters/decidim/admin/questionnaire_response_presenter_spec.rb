@@ -86,6 +86,16 @@ module Decidim
         end
       end
 
+      context "when the label and the free text contain a malicious script" do
+        let(:question_type) { "multiple_option" }
+        let(:payload) { "<script>alert('XSS');</script>" }
+        let(:response) { create(:response, questionnaire:, question:, value: [{ "option" => 0, "label" => payload, "text" => payload }]) }
+
+        it "escapes them instead of rendering the script" do
+          expect(subject.body).to eq("<ul><li>#{ERB::Util.h(payload)} (#{ERB::Util.h(payload)})</li></ul>")
+        end
+      end
+
       context "when the response is a matrix" do
         let(:question_type) { "matrix_single" }
         let(:response_option) { create(:response_option, question:) }

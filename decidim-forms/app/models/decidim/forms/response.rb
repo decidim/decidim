@@ -27,7 +27,9 @@ module Decidim
       scope :not_title_and_description, -> { joins(:question).where.not(decidim_forms_questions: { question_type: Decidim::Forms::Question::TITLE_AND_DESCRIPTION_TYPE }) }
 
       def self.user_collection(user)
-        joins(:submission).where(decidim_forms_submissions: { decidim_user_id: user.id }).not_separator.not_title_and_description.where.not(value: nil)
+        joins(:submission)
+          .where(decidim_forms_submissions: { decidim_user_id: user.id }).not_separator.not_title_and_description.where.not(value: nil)
+          .preload(question: [:response_options, :matrix_rows, :questionnaire], attachments: { file_attachment: :blob })
       end
 
       def self.export_serializer
@@ -73,7 +75,7 @@ module Decidim
       end
 
       def organization
-        question&.questionnaire&.questionnaire_for.try(:organization)
+        @organization ||= question&.questionnaire&.questionnaire_for.try(:organization)
       end
 
       private

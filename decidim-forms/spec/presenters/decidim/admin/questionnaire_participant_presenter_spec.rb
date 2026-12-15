@@ -47,7 +47,9 @@ module Decidim
 
     describe "#responses" do
       it "presents every question but the separators and titles, in position order" do
-        expect(subject.responses.map { |presenter| presenter.response.question }).to eq([short_question, long_question, option_question, files_question])
+        files_question.update!(position: 0)
+
+        expect(subject.responses.map { |presenter| presenter.response.question }).to eq([files_question, short_question, long_question, option_question])
       end
 
       it "presents the unanswered questions with a hyphen" do
