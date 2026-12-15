@@ -11,7 +11,7 @@ module Decidim
   # individually causing potentially a lot of unnecessary database queries
   # performed during the job.
   #
-  # The best way to use this is to have a named argument `organization` defined
+  # The best way to use this is to have a positional argument named `organization` defined
   # for the `#perform` method of the job that has the associated organization.
   # This module will resolve the organization from the value passed to that
   # argument position. Alternatively, if one of the arguments passed to the
@@ -100,7 +100,7 @@ module Decidim
 
       attr_reader :source_method, :values
 
-      # Finds the position of the named argument `organization` if such argument
+      # Finds the position of the argument `organization` if such argument
       # is defined for the source method. If defined, fetches its value and
       # returns it if it is a `Decidim::Organization`.
       #
