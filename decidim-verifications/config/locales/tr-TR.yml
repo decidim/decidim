@@ -28,9 +28,6 @@ tr:
       menu:
         authorization_revocation:
           before_date_info: İşlem zaten başladıysa ve önceki işlemin izinlerini iptal etmek istiyorsanız kullanışlıdır.
-          button: Tümünü İptal Et
-          button_before: Tarihten önce iptal et
-          info: Toplam %{count} doğrulanmış katılımcı var.
     authorization_handlers:
       admin:
         id_documents:
@@ -48,11 +45,9 @@ tr:
       csv_census:
         name: Kuruluşun nüfus sayımı
       direct: direkt
-      help: yardım et
       id_documents:
         name: Kimlik belgeleri
       multistep: Çok Adım
-      name: isim
       postal_letter:
         name: Posta mektubu ile kod
     verifications:
