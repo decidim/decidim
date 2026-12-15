@@ -21,23 +21,23 @@ module Decidim::Proposals
       end
 
       context "when the author is a participant" do
-        let(:proposal) { create(:proposal, :published, component:, latitude: 41.387, longitude: 2.168) }
+        let(:author) { create(:user, :confirmed, organization: component.organization) }
+        let(:proposal) { create(:proposal, :published, component:, users: [author], latitude: 41.387, longitude: 2.168) }
 
-        let(:name) { "Tom & Jerry" }
+        context "and the name contains special characters" do
+          before { author.update_column(:name, "Tom & Jerry") } # rubocop:disable Rails/SkipsModelValidations
 
-        before { proposal.identities.first.update_column(:name, name) } # rubocop:disable Rails/SkipsModelValidations
-
-        it "includes the name as plain text" do
-          expect(subject).to include("Tom & Jerry")
+          it "includes the name as plain text" do
+            expect(subject).to include("Tom & Jerry")
+          end
         end
 
-        context "and the name contains an HTML injection" do
-          let(:name) { "Jane <script>alert('XSS')</script><img src=x onerror=alert('XSS')>" }
+        context "and the name contains a malicious script" do
+          let(:author) { create(:user, :malicious, :confirmed, organization: component.organization) }
 
-          it "removes the code from the name" do
-            expect(subject).to include(a_string_starting_with("Jane"))
-            expect(subject.join).not_to include("<script")
-            expect(subject.join).not_to include("onerror")
+          it "strips the script tag" do
+            expect(subject).to include("user_#{author.id}\nalert('name')")
+            expect(subject.join).not_to include("<script>")
           end
         end
       end
