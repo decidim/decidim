@@ -42,16 +42,7 @@ es-PY:
       menu:
         authorization_revocation:
           before_date_info: Útil si el proceso ya ha comenzado y quieres revocar los permisos del proceso anterior.
-          button: Revocar todo
-          button_before: Revocar antes de la fecha
-          destroy:
-            confirm: La revocación de las autorizaciones anteriores a esta fecha no se puede deshacer. ¿Seguro que quieres continuar?
-            confirm_all: La revocación de todas las autorizaciones no se puede deshacer. ¿Seguro que quieres continuar?
           destroy_nok: Se ha producido un error al revocar las autorizaciones.
-          destroy_ok: La revocación de las autorizaciones está en curso. Esto puede tardar unos minutos en completarse.
-          info: Hay un total de %{count} participantes verificadas.
-          no_data: No hay participantes verificadas.
-          title: Revocación de autorizaciones
         authorization_workflows: Autorizaciones
     admin_log:
       organization:
@@ -105,12 +96,10 @@ es-PY:
         explanation: Verifícate utilizando el censo de la organización.
         name: Censo de la organización
       direct: Directo
-      help: Ayuda
       id_documents:
         explanation: Sube tus documentos de identidad para que podamos verificarla.
         name: Documentos de identidad
       multistep: Con varios pasos
-      name: Nombre
       postal_letter:
         explanation: Te enviaremos una carta postal con un código que deberás introducir para que podamos verificar tu dirección.
         name: Código por carta postal
