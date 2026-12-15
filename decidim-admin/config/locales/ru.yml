@@ -451,7 +451,6 @@ ru:
           error: При попытке обновить эту страницу произошла ошибка.
       titles:
         areas: Участки
-        authorization_workflows: Методы подтверждения личности
         scopes: Охваты
       users:
         create:
