@@ -248,6 +248,9 @@ hu:
           success: Melléklet frissítése sikeres.
       attachments_privacy_warning:
         message: Legyen óvatos a mellékletek kezelése során. Bármely résztvevő megoszthatja a dokumentumokat bárkivel.
+      authorization_workflows:
+        index:
+          title: Ellenőrzési módszerek
       autocomplete:
         no_results: Nincs találat
         search_prompt: A kereséshez írjon be legalább három karaktert.
