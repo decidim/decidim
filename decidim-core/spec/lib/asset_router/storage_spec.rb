@@ -171,7 +171,8 @@ module Decidim::AssetRouter
           end
 
           it "does not pass the route options to the storage service" do
-            expect(asset.blob).to receive(:url).with(no_args).and_call_original
+            blob = asset.is_a?(ActiveStorage::Blob) ? asset : asset.blob
+            expect(blob).to receive(:url).with(no_args).and_call_original
 
             subject
           end
