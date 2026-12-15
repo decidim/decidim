@@ -247,6 +247,9 @@ ro:
           success: Atașamentul a fost actualizat cu succes.
       attachments_privacy_warning:
         message: Fiți precaut atunci când lucrați cu atașamente într-un spațiu privat. Orice participant poate distribui acest document altora.
+      authorization_workflows:
+        index:
+          title: Metode de verificare
       autocomplete:
         no_results: Nu a fost găsit niciun rezultat
         search_prompt: Tastați cel puțin trei caractere pentru a căuta.
