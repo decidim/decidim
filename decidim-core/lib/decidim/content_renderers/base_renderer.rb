@@ -78,8 +78,9 @@ module Decidim
       # that is not published (drafts, unpublished components or spaces), that
       # is hidden by moderation, or that belongs to another organization must
       # not be rendered. A record that is not publicly accessible is rendered
-      # only to the viewers that can access it: the members of a restricted
-      # space and the participants of a private meeting.
+      # only when the viewer can access it according to the record's own
+      # participation and visibility rules, for example the members of a
+      # restricted space.
       #
       # @param record [ActiveRecord::Base, nil] the record referenced in the content
       # @return [Boolean]
@@ -101,15 +102,43 @@ module Decidim
         @visible_to_viewer_cache[cache_key] = visible_to_viewer_uncached?(record)
       end
 
-      # Performs the visibility check, loading the component and participatory
-      # space of the record.
+      # Performs the visibility check, using the record's own participation and
+      # visibility rules when they are available.
       def visible_to_viewer_uncached?(record)
-        component = record.try(:component)
-        space = component&.participatory_space || record.try(:participatory_space)
-
         published_and_not_hidden?(record) &&
-          space_visible_to_viewer?(space) &&
-          private_meeting_visible_to_viewer?(record)
+          can_participate_in_space?(record) &&
+          visible_for_viewer?(record)
+      end
+
+      # Whether the viewer can participate in the space of the record. Records
+      # with a component, such as proposals, delegate this check to the component
+      # through `can_participate_in_space?`. Spaces rely on their own
+      # `can_participate?` rules.
+      def can_participate_in_space?(record)
+        return record.can_participate_in_space?(viewer) if record.respond_to?(:can_participate_in_space?)
+        return true if space_access_mode_visible?(record)
+        return record.can_participate?(viewer) if record.respond_to?(:can_participate?)
+
+        space = record.try(:component)&.participatory_space || record.try(:participatory_space)
+        space_accessible_to_viewer?(space)
+      end
+
+      def space_access_mode_visible?(space)
+        space.respond_to?(:access_mode_visible?) && space.access_mode_visible?
+      end
+
+      def space_accessible_to_viewer?(space)
+        return true if space.blank?
+        return true if space_access_mode_visible?(space)
+        return true unless space.respond_to?(:can_participate?)
+
+        space.can_participate?(viewer)
+      end
+
+      # Records can define their own viewer-dependent visibility rules through
+      # the generic `visible_for?` hook.
+      def visible_for_viewer?(record)
+        !record.respond_to?(:visible_for?) || record.visible_for?(viewer)
       end
 
       # Whether the record behind a content reference is published and not
@@ -149,48 +178,18 @@ module Decidim
         component = record.try(:component)
         space = component&.participatory_space || record.try(:participatory_space)
 
-        component_published?(component) &&
-          record_published?(record) &&
+        published_or_not_applicable?(component) &&
+          published_or_not_applicable?(record) &&
           !record_hidden?(record) &&
-          space_published?(space)
+          published_or_not_applicable?(space)
       end
 
-      def space_published?(space)
-        space.blank? || !space.respond_to?(:published?) || space.published?
-      end
-
-      def component_published?(component)
-        component.blank? || component.published?
-      end
-
-      def record_published?(record)
-        !record.respond_to?(:published?) || record.published?
+      def published_or_not_applicable?(record)
+        record.blank? || !record.respond_to?(:published?) || record.published?
       end
 
       def record_hidden?(record)
         record.respond_to?(:hidden?) && record.hidden?
-      end
-
-      # Restricted spaces are only visible to the users that can participate in
-      # them. Without a viewer the content is rendered for visitors, so the
-      # records of a restricted space are not rendered.
-      def space_visible_to_viewer?(space)
-        return true if space.blank?
-        return false if space.respond_to?(:published?) && !space.published?
-        return true unless space.respond_to?(:restricted?) && space.restricted?
-        return false if viewer.blank?
-
-        space.respond_to?(:can_participate?) && space.can_participate?(viewer)
-      end
-
-      # A private meeting that is not transparent is only visible to the users
-      # that can visit it (its participants and the space administrators).
-      def private_meeting_visible_to_viewer?(record)
-        return true unless record.respond_to?(:private_meeting?) && record.private_meeting?
-        return true if record.respond_to?(:transparent?) && record.transparent?
-        return false if viewer.blank? || !record.respond_to?(:current_user_can_visit_meeting?)
-
-        record.current_user_can_visit_meeting?(viewer)
       end
 
       # Extracts the organization from the rendering options. Falls back to the

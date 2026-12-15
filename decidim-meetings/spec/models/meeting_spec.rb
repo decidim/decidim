@@ -98,6 +98,64 @@ module Decidim::Meetings
       end
     end
 
+    describe "#visible_for?" do
+      subject { meeting.visible_for?(user) }
+
+      let(:meeting) { create(:meeting, :published, private_meeting:, transparent:) }
+      let(:user) { create(:user, organization: meeting.component.organization) }
+
+      context "when the meeting is public" do
+        let(:private_meeting) { false }
+        let(:transparent) { false }
+
+        it { is_expected.to be(true) }
+
+        context "when there is no user" do
+          let(:user) { nil }
+
+          it { is_expected.to be(true) }
+        end
+      end
+
+      context "when the meeting is private and transparent" do
+        let(:private_meeting) { true }
+        let(:transparent) { true }
+
+        it { is_expected.to be(true) }
+
+        context "when there is no user" do
+          let(:user) { nil }
+
+          it { is_expected.to be(true) }
+        end
+      end
+
+      context "when the meeting is private and not transparent" do
+        let(:private_meeting) { true }
+        let(:transparent) { false }
+
+        it { is_expected.to be(false) }
+
+        context "when there is no user" do
+          let(:user) { nil }
+
+          it { is_expected.to be(false) }
+        end
+
+        context "when the user is registered in the meeting" do
+          before { create(:registration, meeting:, user:) }
+
+          it { is_expected.to be(true) }
+        end
+
+        context "when the user is an administrator of the participatory space" do
+          before { create(:participatory_process_user_role, user:, participatory_process: meeting.participatory_space, role: :admin) }
+
+          it { is_expected.to be(true) }
+        end
+      end
+    end
+
     describe "#can_be_joined_by?" do
       subject { meeting.can_be_joined_by?(user) }
 

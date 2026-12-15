@@ -261,6 +261,16 @@ module Decidim
         can_participate_in_space?(user) && can_participate_in_meeting?(user)
       end
 
+      # Whether the meeting is visible to the given user. Private meetings that
+      # are not transparent are only visible to the users that can visit them.
+      def visible_for?(user)
+        return true unless private_meeting?
+        return true if transparent?
+        return false if user.blank?
+
+        current_user_can_visit_meeting?(user)
+      end
+
       def current_user_can_visit_meeting?(user)
         Decidim::Meetings::Meeting.visible_for(user).exists?(id:)
       end
