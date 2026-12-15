@@ -878,7 +878,6 @@ bg:
           all: Всички
       titles:
         areas: Области
-        authorization_workflows: Методи за проверка
         menu: Меню
         panel: Администратор
         scopes: Обхвати
