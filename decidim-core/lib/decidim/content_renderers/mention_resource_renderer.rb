@@ -47,6 +47,8 @@ module Decidim
         text.gsub(GLOBAL_ID_REGEX) do
           resource = GlobalID::Locator.locate(Regexp.last_match[0])
           resource ? presenter_for(resource).title : ""
+        rescue ActiveRecord::RecordNotFound
+          ""
         end
       end
 

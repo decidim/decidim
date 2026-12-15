@@ -44,6 +44,8 @@ module Decidim
         text.gsub(GLOBAL_ID_REGEX) do
           user = GlobalID::Locator.locate(Regexp.last_match[0])
           user ? presenter_for(user).nickname : ""
+        rescue ActiveRecord::RecordNotFound
+          ""
         end
       end
 
