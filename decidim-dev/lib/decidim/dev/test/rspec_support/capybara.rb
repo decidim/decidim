@@ -102,9 +102,15 @@ end
 module Capybara
   class << self
     def app_host=(url)
-      uri = URI.parse(url)
-      parsed = "#{uri.scheme}://#{uri.host}#{":#{uri.port}" unless uri.port == uri.default_port}"
-      utilized_app_hosts << parsed unless utilized_app_hosts.include?(parsed)
+      if url
+        begin
+          uri = URI.parse(url)
+          parsed = "#{uri.scheme}://#{uri.host}#{":#{uri.port}" unless uri.port == uri.default_port}"
+          utilized_app_hosts << parsed unless utilized_app_hosts.include?(parsed)
+        rescue InvalidURIError
+          # Invalid URIs don't need to be stored
+        end
+      end
       config.app_host = url
     end
 
