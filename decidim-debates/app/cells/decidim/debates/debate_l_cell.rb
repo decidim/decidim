@@ -35,7 +35,7 @@ module Decidim
         text = html_truncate(text, length: 240)
 
         text = Decidim::ContentRenderers::BlobRenderer.new(text).render(organization: model.organization)
-        text = Decidim::ContentRenderers::UserRenderer.new(text).render(plain: true)
+        text = Decidim::ContentRenderers::UserRenderer.new(text).render(plain: true, organization: model.organization)
         text = Decidim::ContentRenderers::MentionResourceRenderer.new(text).render(plain: true, organization: model.organization)
 
         decidim_sanitize(text, strip_tags: true)

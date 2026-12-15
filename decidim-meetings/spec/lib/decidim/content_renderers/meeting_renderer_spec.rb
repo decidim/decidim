@@ -29,6 +29,8 @@ module Decidim
         end
 
         context "when content has one gid" do
+          subject { renderer.render(organization: meeting.organization) }
+
           let(:meeting) { create(:meeting, :published) }
           let(:content) do
             "This content references meeting #{meeting.to_global_id}."
@@ -38,9 +40,12 @@ module Decidim
         end
 
         context "when content has many links" do
-          let(:meeting1) { create(:meeting, :published) }
-          let(:meeting2) { create(:meeting, :published) }
-          let(:meeting3) { create(:meeting, :published) }
+          subject { renderer.render(organization: meeting1.organization) }
+
+          let(:component) { create(:meeting_component) }
+          let(:meeting1) { create(:meeting, :published, component:) }
+          let(:meeting2) { create(:meeting, :published, component:) }
+          let(:meeting3) { create(:meeting, :published, component:) }
           let(:content) do
             gid1 = meeting1.to_global_id
             gid2 = meeting2.to_global_id
@@ -52,6 +57,8 @@ module Decidim
         end
 
         context "when the meeting is not published" do
+          subject { renderer.render(organization: meeting.organization) }
+
           let(:meeting) { create(:meeting) }
           let(:content) { "This content references meeting #{meeting.to_global_id}." }
 
@@ -59,6 +66,8 @@ module Decidim
         end
 
         context "when the meeting is hidden by moderation" do
+          subject { renderer.render(organization: meeting.organization) }
+
           let(:meeting) { create(:meeting, :published) }
           let(:content) { "This content references meeting #{meeting.to_global_id}." }
 
@@ -68,6 +77,8 @@ module Decidim
         end
 
         context "when the meeting is private and not transparent" do
+          subject { renderer.render(organization: meeting.organization) }
+
           let(:meeting) { create(:meeting, :published, private_meeting: true, transparent: false) }
           let(:content) { "This content references meeting #{meeting.to_global_id}." }
           let(:user) { create(:user, organization: meeting.organization) }
@@ -75,7 +86,7 @@ module Decidim
           it { is_expected.to eq("This content references meeting .") }
 
           context "when the viewer is registered in the meeting" do
-            subject { renderer.render(viewer: user) }
+            subject { renderer.render(organization: meeting.organization, viewer: user) }
 
             before { create(:registration, meeting:, user:) }
 
@@ -83,10 +94,19 @@ module Decidim
           end
 
           context "when the viewer is not registered in the meeting" do
-            subject { renderer.render(viewer: user) }
+            subject { renderer.render(organization: meeting.organization, viewer: user) }
 
             it { is_expected.to eq("This content references meeting .") }
           end
+        end
+
+        context "when no organization is given" do
+          subject { renderer.render }
+
+          let(:meeting) { create(:meeting, :published) }
+          let(:content) { "This content references meeting #{meeting.to_global_id}." }
+
+          it { is_expected.to eq("This content references meeting .") }
         end
 
         context "when the meeting belongs to another organization" do

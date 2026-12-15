@@ -23,7 +23,7 @@ module Decidim
     end
 
     describe "#render" do
-      subject { renderer.render }
+      subject { renderer.render(organization: proposal.organization) }
 
       it "transforms GIDs to links with mentions tags" do
         fragment = Loofah.fragment(subject)
@@ -59,7 +59,7 @@ module Decidim
       end
 
       context "when GID is inside an anchor tag in editor mode" do
-        subject { renderer.render(editor: true) }
+        subject { renderer.render(editor: true, organization: proposal.organization) }
 
         let(:content) do
           <<~HTML.squish
@@ -89,14 +89,14 @@ module Decidim
         let(:proposal) { create(:proposal, title: { en: title }) }
 
         it "escapes the title in editor mode" do
-          result = renderer.render(editor: true)
+          result = renderer.render(editor: true, organization: proposal.organization)
 
           expect(result).to include("&lt;img")
           expect(result).not_to include("<img")
         end
 
         it "escapes the title in rendered links" do
-          result = renderer.render
+          result = renderer.render(organization: proposal.organization)
           fragment = Loofah.fragment(result)
 
           expect(result).to include("&lt;img")
@@ -114,11 +114,11 @@ module Decidim
         end
 
         it "does not render the mention in plain text" do
-          expect(renderer.render(plain: true)).not_to include(proposal.title["en"])
+          expect(renderer.render(plain: true, organization: proposal.organization)).not_to include(proposal.title["en"])
         end
 
         it "keeps the reference in editor mode without exposing the title" do
-          result = renderer.render(editor: true)
+          result = renderer.render(editor: true, organization: proposal.organization)
           fragment = Loofah.fragment(result)
           span = fragment.at_css(%(span[data-type="mentionResource"]))
 
@@ -138,12 +138,12 @@ module Decidim
         end
 
         it "removes the mention in editor mode" do
-          expect(renderer.render(editor: true)).not_to include("mentionResource")
+          expect(renderer.render(editor: true, organization: proposal.organization)).not_to include("mentionResource")
         end
       end
 
       context "when the proposal no longer exists and plain text is rendered" do
-        subject { renderer.render(plain: true) }
+        subject { renderer.render(plain: true, organization: proposal.organization) }
 
         before { proposal.really_destroy! }
 
@@ -152,7 +152,7 @@ module Decidim
         end
 
         it "does not raise an exception" do
-          expect { renderer.render(plain: true) }.not_to raise_error
+          expect { renderer.render(plain: true, organization: proposal.organization) }.not_to raise_error
         end
       end
 
@@ -171,10 +171,10 @@ module Decidim
         let(:proposal) { create(:proposal, component:) }
         let(:user) { create(:user, organization: proposal.organization) }
 
-        subject { renderer.render(viewer: user) }
+        subject { renderer.render(viewer: user, organization: proposal.organization) }
 
         it "does not render the mention for a visitor" do
-          rendered = described_class.new(content).render
+          rendered = described_class.new(content).render(organization: proposal.organization)
 
           expect(rendered).not_to include("editor-mention")
           expect(Nokogiri::HTML(rendered).at_css("a")).to be_nil
@@ -190,8 +190,8 @@ module Decidim
           create(:member, participatory_space: restricted_process, user: member)
           non_member = create(:user, organization: proposal.organization)
 
-          rendered_for_member = renderer.render(viewer: member)
-          rendered_for_non_member = renderer.render(viewer: non_member)
+          rendered_for_member = renderer.render(viewer: member, organization: proposal.organization)
+          rendered_for_non_member = renderer.render(viewer: non_member, organization: proposal.organization)
 
           expect(rendered_for_member).to include("editor-mention")
           expect(rendered_for_non_member).not_to include("editor-mention")
@@ -207,7 +207,7 @@ module Decidim
           end
 
           it "keeps the reference in editor mode" do
-            result = renderer.render(editor: true, viewer: user)
+            result = renderer.render(editor: true, viewer: user, organization: proposal.organization)
 
             expect(Loofah.fragment(result).at_css(%(span[data-type="mentionResource"]))["data-label"]).to eq(title.to_s)
           end
@@ -217,11 +217,39 @@ module Decidim
             after { RequestStore.store[:current_user] = nil }
 
             it "renders the mention" do
-              rendered = described_class.new(content).render
+              rendered = described_class.new(content).render(organization: proposal.organization)
 
               expect(rendered).to include("editor-mention")
             end
           end
+        end
+      end
+
+      context "when no organization is given" do
+        it "does not render the mention" do
+          result = described_class.new(content).render
+
+          expect(result).not_to include("editor-mention")
+          expect(result).not_to include(title.to_s)
+          expect(Nokogiri::HTML(result).at_css("a")).to be_nil
+        end
+
+        it "does not render the mention in plain text" do
+          result = described_class.new(content).render(plain: true)
+
+          expect(result).not_to include(title.to_s)
+        end
+
+        it "keeps the reference in editor mode without exposing the title" do
+          result = described_class.new(content).render(editor: true)
+          fragment = Loofah.fragment(result)
+          span = fragment.at_css(%(span[data-type="mentionResource"]))
+
+          expect(span["data-id"]).to eq(proposal.to_global_id.to_s)
+          expect(span["data-label"]).to be_empty
+          expect(span.text).to be_empty
+          expect(result).not_to include(title.to_s)
+          expect(fragment.at_css("a")).to be_nil
         end
       end
 

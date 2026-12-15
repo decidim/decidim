@@ -222,16 +222,18 @@ module Decidim
       end
 
       # Resolves a Global ID found in participant writable content, but only
-      # when the referenced record is visible to the viewer and belongs to the
-      # current organization (when it is known).
+      # when the organization is known, the referenced record is visible to the
+      # viewer and it belongs to the current organization.
       #
       # @param resource_gid [String] the Global ID found in the content
       # @return [ActiveRecord::Base, nil]
       def renderable_resource(resource_gid)
+        return if @organization.blank?
+
         resource = GlobalID::Locator.locate(resource_gid)
         return unless resource
         return unless visible_to_viewer?(resource)
-        return if @organization.present? && resource_organization(resource) != @organization
+        return if resource_organization(resource) != @organization
 
         resource
       end
