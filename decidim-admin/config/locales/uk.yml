@@ -139,6 +139,9 @@ uk:
         update:
           error: При спробі оновити цей вкладений файл сталася помилка.
           success: Вкладений файл успішно оновлено.
+      authorization_workflows:
+        index:
+          title: Методи підтвердження особи
       autocomplete:
         no_results: Нічого не знайдено
       categories:
