@@ -68,7 +68,8 @@ describe Capybara do
     end
 
     it "calls the correct CDP commands" do
-      described_class.app_host = "http://0.lvh.me"
+      protocol = ENV["TEST_SSL"] ? "https" : "http"
+      described_class.app_host = "#{protocol}://0.lvh.me"
 
       described_class.using_driver(:headless_chrome) do
         described_class.using_session(:capybara_extensions) do |session|
@@ -90,15 +91,13 @@ describe Capybara do
 
           calls = []
           parent_method = driver.method(:execute_cdp).super_method
-          original_method = parent_method.owner.instance_method(:execute_cdp)
           parent_method.owner.define_method(:execute_cdp) do |*args|
             calls << args
           end
+          parent_method.owner.send(:private, :execute_cdp)
 
           begin
             described_class.reset_sessions!
-
-            protocol = ENV["TEST_SSL"] ? "https" : "http"
 
             expect(calls).to eq(
               [
@@ -116,7 +115,9 @@ describe Capybara do
               ]
             )
           ensure
-            parent_method.owner.define_method(:execute_cdp, original_method)
+            # Reload the chromedriver to revert the method to original
+            load "capybara/selenium/driver_specializations/chrome_driver.rb"
+            Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetWithoutWildcard)
           end
         end
       end
