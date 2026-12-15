@@ -243,6 +243,9 @@ lt:
           success: Priedas atnaujintas.
       attachments_privacy_warning:
         message: Elkitės atsargiai su priedais privačiose aplinkose. Bet koks dalyvis gali pasidalinti dokumentais su kitais.
+      authorization_workflows:
+        index:
+          title: Verifikacijos metodai
       autocomplete:
         no_results: Rezultatų nerasta
         search_prompt: Įveskite bent tris raides paieškai pradėti.
