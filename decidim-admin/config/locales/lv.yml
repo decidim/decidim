@@ -500,7 +500,6 @@ lv:
           error: Šīs lapas atjaunināšanas laikā radās problēma.
       titles:
         areas: Jomas
-        authorization_workflows: Verifikācijas metodes
         scopes: Darbības tvērums
       users:
         create:
