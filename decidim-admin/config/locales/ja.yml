@@ -297,9 +297,6 @@ ja:
           success: 添付ファイルが更新されました。
       attachments_privacy_warning:
         message: プライベートスペースで添付ファイルを扱う場合は注意してください．すべての参加者がこの文書を他の人と共有することができます．
-      authorization_workflows:
-        index:
-          title: 検証方法
       autocomplete:
         no_results: 結果が見つかりませんでした
         search_prompt: 検索には3文字以上入力してください。
@@ -1268,7 +1265,6 @@ ja:
           title: '%{taxonomy} の新しい項目'
       titles:
         areas: エリア
-        authorization_workflows: 確認方法
         menu: メニュー
         panel: 管理者
         scopes: スコープ
