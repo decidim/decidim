@@ -117,6 +117,13 @@ module Decidim
           expect(fragment.css("img[onerror]")).to be_empty
           expect(fragment.css('img[src="x"]')).to be_empty
         end
+
+        it "escapes the title in plain text" do
+          result = renderer.render(plain: true)
+
+          expect(result).to include("&lt;img")
+          expect(result).not_to include("<img")
+        end
       end
     end
   end

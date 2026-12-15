@@ -46,7 +46,7 @@ module Decidim
       def replace_plain_text(text)
         text.gsub(GLOBAL_ID_REGEX) do
           resource = GlobalID::Locator.locate(Regexp.last_match[0])
-          resource ? presenter_for(resource).title : ""
+          resource ? CGI.escapeHTML(presenter_for(resource).title.to_s) : ""
         rescue ActiveRecord::RecordNotFound
           ""
         end
