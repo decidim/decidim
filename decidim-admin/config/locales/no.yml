@@ -702,7 +702,6 @@
           error: Det oppstod et problem med å oppdatere denne siden.
       titles:
         areas: Områder
-        authorization_workflows: Verifiseringsmetoder
         menu: Meny
         panel: Administrator
         scopes: Tema
