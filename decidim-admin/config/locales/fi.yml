@@ -300,7 +300,7 @@ fi:
         message: Ole varovainen, kun työskentelet liitetiedostojen kanssa yksityisessä tilassa. Kuka tahansa osallistuja voi jakaa tämän asiakirjan muille.
       authorization_workflows:
         index:
-          title: Tunnistautumistavat
+          title: Vahvistustavat
       autocomplete:
         no_results: Ei tuloksia
         search_prompt: Kirjoita vähintään kolme merkkiä hakeaksesi.
