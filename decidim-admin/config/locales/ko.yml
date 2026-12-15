@@ -558,7 +558,6 @@ ko:
           success: 페이지가 성공적으로 업데이트되었습니다.
       titles:
         areas: 영역
-        authorization_workflows: 인증 방식
         menu: 메뉴
         panel: 관리자
         scopes: 범위
