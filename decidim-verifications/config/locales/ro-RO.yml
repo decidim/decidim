@@ -34,10 +34,6 @@ ro:
       menu:
         authorization_revocation:
           before_date_info: Este util dacă procesul a început deja și dorești să revoci drepturile procesului anterior.
-          button: Revocați toate autorizările
-          button_before: Revocați toate autorizările înainte de data
-          info: Există un total de %{count} participanți verificați.
-          title: Revocarea autorizațiilor
         authorization_workflows: Autorizări
     admin_log:
       organization:
@@ -62,12 +58,10 @@ ro:
         explanation: Obțineți verificarea folosind recensământul organizației.
         name: Recensământul organizației
       direct: Directă
-      help: Ajutor
       id_documents:
         explanation: Încărcați documentele dumneavoastră de identitate pentru a vă putea verifica identitatea.
         name: Documente de identitate
       multistep: Mai multe etape
-      name: Nume
       postal_letter:
         explanation: Vă vom trimite o scrisoare poștală cu un cod pe care va trebui să îl introduceți pentru a vă putea verifica adresa.
         name: Cod primit prin scrisoare poștală
