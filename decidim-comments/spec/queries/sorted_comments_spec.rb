@@ -21,23 +21,37 @@ module Decidim::Comments
     let!(:comment) { create(:comment, commentable:, author:) }
     let!(:order_by) { nil }
 
+    # Runs the block failing when a query is executed, which means the
+    # associations were not eager loaded by the query.
+    def without_queries
+      subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") do |_, _, _, _, data|
+        raise RSpec::Expectations::ExpectationNotMetError, "N+1 detected - #{data[:sql]}" if data[:sql] =~ /SELECT\s+.*\s+FROM\s/
+      end
+
+      yield
+    ensure
+      ActiveSupport::Notifications.unsubscribe(subscriber)
+    end
+
     it "returns the commentable's comments" do
       expect(subject.query.to_a).to eq [comment]
     end
 
     it "eager loads comment's author" do
       comment = subject.query[0]
-      begin
-        subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") do |_, _, _, _, data|
-          raise RSpec::Expectations::ExpectationNotMetError, "N+1 detected - #{data[:sql]}" if data[:sql] =~ /SELECT\s+.*\s+FROM\s/
-        end
+      without_queries { expect(comment.author.name).to be_present }
+    end
 
-        expect(comment.author.name).to be_present
-      rescue RSpec::Expectations::ExpectationNotMetError => e
-        ActiveSupport::Notifications.unsubscribe(subscriber)
-        raise e
-      ensure
-        ActiveSupport::Notifications.unsubscribe(subscriber)
+    it "eager loads comment's moderation, used for the hidden state" do
+      comment = subject.query[0]
+      without_queries { expect(comment.hidden?).to be false }
+    end
+
+    it "eager loads comment's commentable and root_commentable, used for the organization and the comment path" do
+      comment = subject.query[0]
+      without_queries do
+        expect(comment.commentable).to eq(commentable)
+        expect(comment.root_commentable).to eq(commentable)
       end
     end
 

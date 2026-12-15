@@ -34,11 +34,13 @@ module Decidim
       end
 
       # Finds the Comments for a resource that can have comments and eager
-      # loads comments replies. It uses Comment's MAX_DEPTH to load a maximum
-      # level of nested replies.
+      # loads the associations needed to render them: the author, the moderation
+      # (used for the hidden/reported state) and the commentable records, which
+      # the comment cells read through `organization` and the comment path.
+      # It uses Comment's MAX_DEPTH to load a maximum level of nested replies.
       def query
         scope = base_scope
-                .includes(:author)
+                .includes(:author, :commentable, :root_commentable, :moderation)
 
         sorted_scope = case @options[:order_by]
                        when "recent"
