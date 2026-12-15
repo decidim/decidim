@@ -42,6 +42,7 @@ module Decidim
             current_user,
             visibility: "all"
           ) do
+            document.coauthorships = [Decidim::Coauthorship.new(author: document.component.organization)] if document.coauthorships.blank?
             document.publish!
             document
           end
