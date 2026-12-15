@@ -299,7 +299,10 @@ eu:
         message: Kontuz ibili eranskinekin espazio pribatu batean lan egiten duzunean. Edozein parte-hartzailek parteka dezake dokumentu hau beste pertsona batzuekin.
       authorization_workflows:
         index:
-          title: Egiaztapen-metodoak
+          intro: |-
+            Baimenei esker, egiaztapen-prozesua amaitu duten parte-hartzaileei parte hartzeko eskubide espezifikoak eman ahal izango zaizkie. Erabilera-kasu bakoitzaren beharren arabera, egiaztapen-mekanismo desberdinak erabil daitezke egiaztapen-prozesuaren baliozkotasuna eta segurtasuna bermatzeko.
+            Baimena gaitzeko, Sistema panelerako sarbidea izan behar duzu edo eskatu zure Decidim ezartzaileari. Jarraian, eskuragarri dauden baimen-metodoak ikus ditzakezu:
+          title: Baimenak
       autocomplete:
         no_results: Ez da emaitzarik aurkitu
         search_prompt: Idatzi gutxienez hiru karaktere bilatzeko.
@@ -1276,7 +1279,6 @@ eu:
           title: 'Beste elementu bat hemen: %{taxonomy}'
       titles:
         areas: Arloak
-        authorization_workflows: Egiaztapen-metodoak
         menu: Menua
         panel: Administratzailea
         scopes: Eremuak
