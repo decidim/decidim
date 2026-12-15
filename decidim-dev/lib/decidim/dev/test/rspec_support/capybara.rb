@@ -102,7 +102,9 @@ end
 module Capybara
   class << self
     def app_host=(url)
-      utilized_app_hosts << url unless utilized_app_hosts.include?(url)
+      uri = URI.parse(url)
+      parsed = "#{uri.scheme}://#{uri.host}#{":#{uri.port}" unless uri.port == uri.default_port}"
+      utilized_app_hosts << parsed unless utilized_app_hosts.include?(parsed)
       config.app_host = url
     end
 
