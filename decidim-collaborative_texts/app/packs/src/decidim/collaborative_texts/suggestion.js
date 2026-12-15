@@ -358,7 +358,7 @@ export default class Suggestion {
 
   // Link to the dedicated snippet page once the section has too many comments for inline comments
   _updateBoxCommentsLink() {
-    const existing = this.boxItems.querySelector(".button.button__sm.button__text-secondary");
+    const existing = this.boxItems.querySelector(".collaborative-texts-suggestions-box-comments-link");
     if (!this.url || this._boxCommentsCount() < COMMENTS_PAGE_THRESHOLD) {
       if (existing) {
         existing.remove();
@@ -367,7 +367,7 @@ export default class Suggestion {
     }
 
     const link = existing || window.document.createElement("a");
-    link.className = "button button__sm button__text-secondary";
+    link.className = "collaborative-texts-suggestions-box-comments-link button button__sm button__text-secondary";
     link.href = `${this.url}?tab=comments`;
     link.textContent = this.suggestionsList.i18n.commentsPage;
     this.boxItems.appendChild(link);
