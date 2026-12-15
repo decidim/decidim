@@ -102,15 +102,8 @@ end
 module Capybara
   class << self
     def app_host=(url)
-      if url
-        begin
-          uri = URI.parse(url)
-          parsed = "#{uri.scheme}://#{uri.host}#{":#{uri.port}" unless uri.port == uri.default_port}"
-          utilized_app_hosts << parsed unless utilized_app_hosts.include?(parsed)
-        rescue URI::InvalidURIError
-          # Invalid URIs don't need to be stored
-        end
-      end
+      host = normalized_host(url)
+      utilized_app_hosts << host if host && utilized_app_hosts.exclude?(host)
       config.app_host = url
     end
 
@@ -131,7 +124,19 @@ module Capybara
 
       # In case `Capybara.app_host=` is not called, the current app host might
       # be left untracked.
-      utilized_app_hosts << config.app_host
+      host = normalized_host(config.app_host)
+      utilized_app_hosts << host if host
+    end
+
+    private
+
+    def normalized_host(uri)
+      return unless uri
+
+      uri = URI.parse(url)
+      "#{uri.scheme}://#{uri.host}#{":#{uri.port}" unless uri.port == uri.default_port}"
+    rescue URI::InvalidURIError
+      nil
     end
   end
 end
