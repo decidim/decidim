@@ -22,7 +22,10 @@ module Decidim
       # the options and the files needed to show them.
       def query
         @questionnaire.submissions
-                      .preload(responses: { question: [:response_options, :matrix_rows, :questionnaire], attachments: { file_attachment: :blob } })
+                      .preload(
+                        questionnaire: { questions: :matrix_rows },
+                        responses: { question: [:response_options, :matrix_rows, :questionnaire], attachments: { file_attachment: :blob } }
+                      )
                       .order(:created_at, :id)
       end
     end

@@ -20,6 +20,14 @@ describe Decidim::Forms::QuestionnaireUserResponses do
     expect(subject.query.map(&:questionnaire)).to all(equal(questionnaire))
   end
 
+  it "loads the questions with their matrix rows" do
+    create_list(:questionnaire_question, 2, questionnaire:, question_type: "matrix_single")
+
+    questions = subject.query.first.questionnaire.questions
+    expect(questions.size).to eq(2)
+    expect(questions.map { |question| question.association(:matrix_rows) }).to all(be_loaded)
+  end
+
   context "when a user has several submissions" do
     let!(:legacy_submission) { create(:submission, questionnaire:, user:, session_token: "legacy") }
 
