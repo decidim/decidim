@@ -207,6 +207,7 @@ shared_examples "comments" do
     before do
       login_as user, scope: :user
       visit resource_path
+      expect(page).to have_button(id: "trigger-dropdown-account")
     end
 
     it "shows form to add comments to user" do
@@ -994,9 +995,7 @@ shared_examples "comments" do
         let!(:user) { create(:user, :admin, :confirmed, organization:) }
 
         before do
-          switch_to_host(organization.host)
-          login_as user, scope: :user
-          visit resource_path
+          expect(page).to have_css("#admin-bar")
         end
 
         it "hides the comment" do
