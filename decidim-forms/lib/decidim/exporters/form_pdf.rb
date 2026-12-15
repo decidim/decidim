@@ -45,16 +45,18 @@ module Decidim
       def add_data!
         composer.text(decidim_sanitize(translated_attribute(questionnaire.title), strip_tags: true), style: :h1)
         composer.text(decidim_sanitize(translated_attribute(questionnaire.description), strip_tags: true), style: :description)
-        composer.text(I18n.t("title", scope: "decidim.forms.admin.questionnaires.responses.index", total: collection.count), style: :section_title)
+        composer.text(I18n.t("title", scope: "decidim.forms.admin.questionnaires.responses.index", total: participants.size), style: :section_title)
 
-        local_collection = collection.map { |submission| ParticipantPresenter.new(participant: submission) }
-
-        local_collection.each_with_index do |record, index|
+        participants.each_with_index do |record, index|
           add_response_box(record, index)
         end
       end
 
-      def questionnaire = collection.first.questionnaire
+      def participants
+        @participants ||= collection.map { |submission| ParticipantPresenter.new(participant: submission) }
+      end
+
+      def questionnaire = participants.first.questionnaire
 
       def styles
         {

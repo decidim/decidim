@@ -16,7 +16,7 @@ module Decidim
           @participatory_space_title = translated_attribute(questionnaire.questionnaire_for.component.participatory_space.title)
           @organization = user.organization
 
-          add_file_with_responses(submissions)
+          add_file_with_responses(Decidim::Forms::QuestionnaireUserResponses.for(questionnaire).where(id: submissions.map(&:id)))
 
           mail(to: "#{@user.name} <#{@user.email}>", subject: t(".subject", questionnaire_title: @questionnaire_title))
         end

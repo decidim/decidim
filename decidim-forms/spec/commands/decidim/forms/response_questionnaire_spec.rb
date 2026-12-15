@@ -297,7 +297,7 @@ module Decidim
 
             it "does not save a response" do
               expect { command.call }.to broadcast(:ok)
-              expect(questionnaire.responses).to be_empty
+              expect(questionnaire.responses).not_to exist
             end
           end
 

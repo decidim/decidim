@@ -45,7 +45,7 @@ module Decidim
             def export_response
               enforce_permission_to :export_response, permission_subject
 
-              submission = participants_query.participant(params[:id])
+              submission = questionnaire.submissions.find(params.expect(:id))
 
               # i18n-tasks-use t("decidim.forms.admin.questionnaires.responses.export_response.title")
               file_name = t("export_response.title", scope: i18n_scope, token: submission.session_token)

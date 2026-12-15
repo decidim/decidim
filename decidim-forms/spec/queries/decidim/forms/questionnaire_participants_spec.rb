@@ -26,6 +26,16 @@ describe Decidim::Forms::QuestionnaireParticipants do
     it "raises when the submission belongs to another questionnaire" do
       expect { subject.participant(other_participant.id) }.to raise_error(ActiveRecord::RecordNotFound)
     end
+
+    it "loads the responses with their attachments and the options of their questions" do
+      create(:response, questionnaire:, submission: tie, user: tie.user)
+
+      response = subject.participant(tie.id).responses.first
+
+      expect(response.association(:attachments)).to be_loaded
+      expect(response.question.association(:response_options)).to be_loaded
+      expect(response.question.association(:matrix_rows)).to be_loaded
+    end
   end
 
   describe "#count_participants" do

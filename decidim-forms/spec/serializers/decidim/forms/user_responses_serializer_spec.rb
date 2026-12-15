@@ -210,7 +210,8 @@ module Decidim
           end
 
           it "does not load the questionnaire description to memory for every submission" do
-            submissions = Decidim::Forms::QuestionnaireUserResponses.for(questionnaire)
+            # The submissions are loaded first, the example only measures their serialization.
+            submissions = Decidim::Forms::QuestionnaireUserResponses.for(questionnaire).load
 
             initial_memory = memory_usage
             submissions.each { |submission| described_class.new(submission).serialize }

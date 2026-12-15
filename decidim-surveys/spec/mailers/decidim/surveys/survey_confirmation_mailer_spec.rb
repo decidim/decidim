@@ -12,8 +12,7 @@ module Decidim
       let(:component) { survey.component }
       let(:questionnaire) { survey.questionnaire }
       let!(:questions) { create_list(:questionnaire_question, 3, questionnaire:) }
-      let!(:submission) { create(:submission, questionnaire:) }
-      let!(:responses) { questions.map { |question| create(:response, question:, questionnaire:, submission:, user: submission.user) } }
+      let!(:submission) { create(:submission, :with_responses, questionnaire:) }
 
       describe "confirmation" do
         let(:mail) { described_class.confirmation(user, questionnaire, [submission]) }

@@ -21,7 +21,7 @@ module Decidim
       # Finds the submissions of the questionnaire, oldest first, with the responses
       # and the options needed to serialize them.
       def query
-        @questionnaire.submissions.preload(responses: [{ question: [:response_options, :matrix_rows] }, :attachments]).order(:created_at, :id)
+        @questionnaire.submissions.preload(responses: [{ question: [:response_options, :matrix_rows, :questionnaire] }, :attachments]).order(:created_at, :id)
       end
     end
   end
