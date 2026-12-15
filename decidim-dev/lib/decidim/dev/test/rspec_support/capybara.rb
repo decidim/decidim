@@ -130,8 +130,8 @@ module Capybara
 
     private
 
-    def normalized_host(uri)
-      return unless uri
+    def normalized_host(url)
+      return unless url
 
       uri = URI.parse(url)
       "#{uri.scheme}://#{uri.host}#{":#{uri.port}" unless uri.port == uri.default_port}"
