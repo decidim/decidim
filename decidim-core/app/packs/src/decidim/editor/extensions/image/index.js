@@ -6,19 +6,17 @@ import { getDictionary } from "src/decidim/refactor/moved/i18n";
 import { fileNameToTitle } from "src/decidim/editor/utilities/file";
 import createNodeView from "src/decidim/editor/extensions/image/node_view";
 
-import UploadDialog from "src/decidim/editor/common/upload_dialog";
+import { getUploadDialog } from "src/decidim/editor/common/upload_dialog_registry";
 
-const createImageUploadDialog = (editor, { uploadDialogSelector }) => {
-  const i18nUpload = getDictionary("editor.upload");
-  return new UploadDialog(
-    document.querySelector(uploadDialogSelector),
-    {
-      i18n: i18nUpload,
-      onOpen: () => editor.commands.toggleDialog(true),
-      onClose: () => editor.chain().toggleDialog(false).focus(null, { scrollIntoView: false }).run()
-    }
-  );
-}
+const getImageUploadDialog = ({ uploadDialogSelector }) => {
+  const element = document.querySelector(uploadDialogSelector);
+  if (!element) {
+    console.error(`Upload dialog not found for selector: ${uploadDialogSelector}`);
+    return null;
+  }
+
+  return getUploadDialog(element, { i18n: getDictionary("editor.upload") });
+};
 
 const uploadImage = async (image, uploadUrl) => {
   const token = document.querySelector("meta[name='csrf-token']").getAttribute("content");
@@ -88,12 +86,16 @@ export default Image.extend({
 
   addCommands() {
     const i18n = getDictionary("editor.extensions.image");
-    const uploadDialog = createImageUploadDialog(this.editor, this.options);
 
     return {
       ...this.parent?.(),
       imageDialog: () => async ({ dispatch }) => {
         if (dispatch) {
+          const uploadDialog = getImageUploadDialog(this.options);
+          if (!uploadDialog) {
+            return false;
+          }
+
           let { src, alt, width, href, target } = this.editor.getAttributes("image");
 
           this.editor.commands.toggleDialog(true);
@@ -101,7 +103,9 @@ export default Image.extend({
             { src, alt },
             {
               inputLabel: i18n.altLabel,
-              uploadHandler: async (file) => uploadImage(file, this.options.uploadImagesPath)
+              uploadHandler: async (file) => uploadImage(file, this.options.uploadImagesPath),
+              onOpen: () => this.editor.commands.toggleDialog(true),
+              onClose: () => this.editor.chain().toggleDialog(false).focus(null, { scrollIntoView: false }).run()
             }
           );
           this.editor.commands.toggleDialog(false);

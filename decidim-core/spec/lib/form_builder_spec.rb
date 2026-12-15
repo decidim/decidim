@@ -189,6 +189,45 @@ module Decidim
         end
       end
 
+      context "when there are multiple editors" do
+        let(:output) do
+          builder.editor(:slug, toolbar: :full) + builder.editor(:proposal_title, toolbar: :full)
+        end
+
+        it "renders a single shared upload modal" do
+          expect(parsed.css(".upload-modal").count).to eq(1)
+          expect(parsed.css("[data-dialog='#{Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_MODAL_ID}']").count).to eq(1)
+
+          selectors = parsed.css(".editor-container").map do |container|
+            JSON.parse(container["data-options"])["uploadDialogSelector"]
+          end
+          expect(selectors.uniq).to eq(["##{Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_MODAL_ID}"])
+        end
+      end
+
+      context "when the template supports snippets" do
+        let(:helper) do
+          Class.new(ActionView::Base) do
+            include Decidim::SanitizeHelper
+
+            def snippets
+              @snippets ||= Decidim::Snippets.new
+            end
+          end.new(ActionView::LookupContext.new(ActionController::Base.view_paths), {}, [])
+        end
+        let(:output) do
+          builder.editor(:slug, toolbar: :full) + builder.editor(:proposal_title, toolbar: :full)
+        end
+
+        it "registers the shared upload modal as a page-level snippet" do
+          expect(parsed.css(".upload-modal")).to be_empty
+          expect(helper.snippets.for(Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_SNIPPET).size).to eq(1)
+          expect(helper.snippets.display(Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_SNIPPET)).to include(
+            "data-dialog=\"#{Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_MODAL_ID}\""
+          )
+        end
+      end
+
       context "when a help text is defined" do
         let(:field) { "editor-input" }
         let(:help_text_text) { "This is the help" }
@@ -289,6 +328,7 @@ module Decidim
           expect(parsed.css(".tabs-panel .editor input[type='hidden'][name='resource[short_description_de__CH]']")).not_to be_empty
 
           expect(parsed.css(".tabs-panel .editor .editor-container").count).to eq 3
+          expect(parsed.css(".upload-modal").count).to eq 1
         end
 
         context "with a single locale" do

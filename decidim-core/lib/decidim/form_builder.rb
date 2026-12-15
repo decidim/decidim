@@ -9,6 +9,9 @@ module Decidim
     include Decidim::Map::Autocomplete::FormBuilder
     include Decidim::TooltipHelper
 
+    EDITOR_IMAGE_UPLOAD_MODAL_ID = "decidim-editor-image-upload"
+    EDITOR_IMAGE_UPLOAD_SNIPPET = :foot
+
     # Public: generates a check boxes input from a collection and adds help
     # text and errors.
     #
@@ -890,7 +893,7 @@ module Decidim
     # upload modal.
     def editor_options(editor_image, options)
       upload_options = options.delete(:image_upload) || {}
-      upload_options[:modal_id] ||= "upload_#{SecureRandom.uuid}"
+      upload_options[:modal_id] ||= EDITOR_IMAGE_UPLOAD_MODAL_ID
 
       resource_mentionable = options.delete(:resource_mentionable)
 
@@ -923,12 +926,16 @@ module Decidim
       mention_options
     end
 
-    # Private: creates an upload modal for the editor that we use to dynamically
-    # upload the images to the editor.
+    # Private: creates a shared upload modal for the editors on the page. The
+    # modal is added as a page-level snippet when possible so it is not cloned
+    # with dynamic-field templates.
     def editor_upload(editor_image, options = {})
+      return "" if editor_upload_rendered?
+
       upload_options = {
         titled: true,
         modal_only: true,
+        modal_id: EDITOR_IMAGE_UPLOAD_MODAL_ID,
         resource_class: "Decidim::EditorImage",
         show_current: false,
         max_file_size: max_file_size(editor_image, :file),
@@ -950,7 +957,17 @@ module Decidim
         field = capture { form.upload(:file, upload_options) }
       end
 
-      field
+      @template.instance_variable_set(:@decidim_editor_image_upload_rendered, true)
+      if @template.respond_to?(:snippets)
+        @template.snippets.add(EDITOR_IMAGE_UPLOAD_SNIPPET, field)
+        ""
+      else
+        field
+      end
+    end
+
+    def editor_upload_rendered?
+      @template.instance_variable_defined?(:@decidim_editor_image_upload_rendered)
     end
   end
 end
