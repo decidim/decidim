@@ -57,24 +57,59 @@ describe "AddUniqueIndexToDecidimLikes", type: :migration do
       end
 
       context "when a like is created while the counters are repaired" do
+        # The worker is released at the resource-lock step and the absolute counter write waits
+        # for its insert, so the increment is always issued while the lock is held instead of
+        # possibly finishing before the migration takes the lock.
         it "does not overwrite the concurrent counter-cache increment" do
-          ready = Queue.new
-          start = Queue.new
+          events = []
+          mutex = Mutex.new
+          lock = Queue.new
+          in_flight = Queue.new
 
-          thread = Thread.new do
-            ActiveRecord::Base.connection_pool.with_connection do
-              ready.push(true)
-              start.pop
-              create(:like, resource: resource.class.find(resource.id), author: other_author)
+          allow(migration).to receive(:execute).and_wrap_original do |original, sql|
+            original.call(sql)
+
+            if sql.include?("FOR UPDATE")
+              mutex.synchronize { events << :lock }
+              lock.push(true)
+              # The absolute write has to run while the concurrent like is still uncommitted, so
+              # the count cannot already include it and the increment is the write at risk.
+              wait_for(in_flight, "the counter write ran without a concurrent insert in flight")
+            elsif sql.include?("SET likes_count =")
+              mutex.synchronize { events << :counter_write }
             end
           end
 
-          ready.pop
-          start.push(true)
+          thread = Thread.new do
+            ActiveRecord::Base.connection_pool.with_connection do |connection|
+              wait_for(lock, "the worker was not released at the resource-lock step")
+
+              # A like creation writes the row and increments the counter cache in the same
+              # transaction, so the increment blocks on the lock the migration already holds and
+              # can only apply on top of the value the repair writes.
+              connection.transaction do
+                connection.execute(<<~SQL.squish)
+                  INSERT INTO decidim_likes (resource_type, resource_id, decidim_author_type, decidim_author_id, created_at, updated_at)
+                  VALUES (#{connection.quote(resource.class.name)}, #{resource.id}, #{connection.quote(other_author.class.name)}, #{other_author.id}, NOW(), NOW())
+                SQL
+
+                mutex.synchronize { events << :concurrent_insert }
+                in_flight.push(true)
+
+                connection.execute(
+                  "UPDATE #{connection.quote_table_name(resource.class.table_name)} " \
+                  "SET likes_count = COALESCE(likes_count, 0) + 1 WHERE id = #{resource.id}"
+                )
+
+                mutex.synchronize { events << :concurrent_increment }
+              end
+            end
+          end
 
           migration.migrate(:up)
           thread.join
 
+          expect(events).to eq([:lock, :concurrent_insert, :counter_write, :concurrent_increment])
           expect(resource.reload.likes_count).to eq(2)
         end
       end
@@ -169,6 +204,14 @@ describe "AddUniqueIndexToDecidimLikes", type: :migration do
 
   def create_like(author:, created_at:)
     build(:like, resource:, author:, created_at:, updated_at: created_at).save!(validate: false)
+  end
+
+  # Bounded wait for a coordination event, so an example that never reaches the overlap fails
+  # with this message instead of hanging the test suite.
+  def wait_for(queue, message, timeout: 5)
+    Timeout.timeout(timeout) { queue.pop }
+  rescue Timeout::Error
+    raise message
   end
 
   def capture_queries
