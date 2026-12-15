@@ -197,6 +197,9 @@ lb:
         update:
           error: Beim Aktualisieren dieses Anhangs ist ein Fehler aufgetreten.
           success: Anhang wurde erfolgreich aktualisiert.
+      authorization_workflows:
+        index:
+          title: Verifizierungsmethoden
       autocomplete:
         no_results: keine Ergebnisse gefunden
       block_user:
