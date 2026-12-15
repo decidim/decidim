@@ -297,9 +297,6 @@ ca-IT:
           success: Adjunt actualitzat correctament.
       attachments_privacy_warning:
         message: Tingues cura quan treballis amb adjunts en un espai privat. Qualsevol participant pot compartir aquest document amb tercers.
-      authorization_workflows:
-        index:
-          title: Mètodes de verificació
       autocomplete:
         no_results: No s'han trobat resultats
         search_prompt: Escriu com a mínim tres caràcters per cercar.
@@ -332,7 +329,9 @@ ca-IT:
           title: Configura el component
           update: Actualitzar
         form:
+          default_phase_settings: Configuració predeterminada per a cada fase
           global_settings: Configuració global
+          phase_settings: Configuració per les fases
         hide:
           success: El component s'ha amagat correctament del menú.
         index:
@@ -1274,7 +1273,6 @@ ca-IT:
           title: Editar element a "%{taxonomy}"
       titles:
         areas: Àrees
-        authorization_workflows: Mètodes de verificació
         menu: Menú
         panel: Administradora
         scopes: Àmbits
