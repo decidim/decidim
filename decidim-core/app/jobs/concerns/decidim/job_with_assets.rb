@@ -11,13 +11,14 @@ module Decidim
   # individually causing potentially a lot of unnecessary database queries
   # performed during the job.
   #
-  # The best way to use this is to have a positional argument named `organization` defined
-  # for the `#perform` method of the job that has the associated organization.
-  # This module will resolve the organization from the value passed to that
-  # argument position. Alternatively, if one of the arguments passed to the
-  # `#perform` method return the organization through the `#organization` method
-  # or association, that will also work. Otherwise, the default host will be
-  # configured for the assets through `EngineRouter#default_url_options`.
+  # The best way to use this is to have a positional argument named
+  # `organization` defined for the `#perform` method of the job that has the
+  # associated organization. This module will resolve the organization from the
+  # value passed to that argument position. Alternatively, if one of the
+  # arguments passed to the `#perform` method return the organization through
+  # the `#organization` method or association, that will also work. Otherwise,
+  # the default host will be configured for the assets through
+  # `EngineRouter#default_url_options`.
   module JobWithAssets
     extend ActiveSupport::Concern
 
@@ -93,7 +94,7 @@ module Decidim
       # @return [Decidim::Organization, nil] The resolved organization record or
       #   nil if not found.
       def resolve
-        from_named_argument || from_argument_values || from_argument_value_associations
+        from_positional_argument || from_argument_values || from_argument_value_associations
       end
 
       private
@@ -106,7 +107,7 @@ module Decidim
       #
       # @return [Decidim::Organization, nil] The resolved organization record or
       #   nil if not found.
-      def from_named_argument
+      def from_positional_argument
         org_arg = source_method.parameters.find_index { |p| p[0] == :req && p[1] == :organization }
         org = values[org_arg] unless org_arg.nil?
         org if org.is_a?(Decidim::Organization)
