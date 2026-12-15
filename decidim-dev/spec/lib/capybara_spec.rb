@@ -14,6 +14,7 @@ describe Capybara do
       described_class.app_host = "http://3.lvh.me:5000"
       described_class.app_host = "http://4.lvh.me:80"
       described_class.app_host = "https://5.lvh.me:443"
+      described_class.app_host = "http://6.lvh.me:80/"
 
       expect(described_class.utilized_app_hosts).to eq(
         %w(
@@ -22,8 +23,10 @@ describe Capybara do
           http://3.lvh.me:5000
           http://4.lvh.me:80
           https://5.lvh.me:443
+          http://6.lvh.me:80
         )
       )
+      expect(described_class.app_host).to eq("http://6.lvh.me:80/")
     end
   end
 
