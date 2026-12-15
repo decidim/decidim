@@ -17,6 +17,20 @@ module Decidim
         expect(last_email_body).to include("Your download is ready.")
       end
 
+      it "does not change ActiveStorage::Current.url_options" do
+        expect { ExportJob.perform_now(user, component, "dummies", "CSV") }.not_to change(ActiveStorage::Current, :url_options)
+      end
+
+      it "changes the ActiveStorage::Current.url_options host during the job" do
+        allow(ExportMailer).to receive(:export) do |*|
+          expect(ActiveStorage::Current.url_options).to eq(host: organization.host, port: Capybara.server_port)
+
+          double(deliver_later: true)
+        end
+
+        ExportJob.perform_now(user, component, "dummies", "CSV")
+      end
+
       describe "CSV" do
         it "uses the CSV exporter" do
           export_data = double(read: "", filename: "dummies")
