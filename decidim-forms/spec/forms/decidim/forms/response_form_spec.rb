@@ -44,7 +44,7 @@ module Decidim
         )
       end
 
-      let(:body) { Decidim::Faker::Localized.sentence }
+      let(:body) { "A response" }
       let!(:response) { build(:response, user:, questionnaire:, question:, body:) }
 
       context "when everything is OK" do

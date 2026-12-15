@@ -162,6 +162,32 @@ module Decidim
           end
         end
 
+        context "when a chosen option of a matrix was deleted" do
+          let(:row) { matrixmultiple_rows.first }
+
+          before do
+            matrixmultiple_response.update!(value: { row.id.to_s => [{ "option" => matrixmultiple_response_options.first.id }, { "option" => 0, "label" => "Gone" }] })
+          end
+
+          it "adds the label stored with the selection after the current options" do
+            expect(serialized[key_for(matrixmultiple_question)]).to include(translated(row.body) => [translated(matrixmultiple_response_options.first.body), nil, nil, "Gone"])
+          end
+        end
+
+        context "when the type of a question was changed after the response" do
+          before do
+            questions.first.update!(question_type: "single_option")
+            singlechoice_question.update!(question_type: "short_response")
+          end
+
+          it "keeps the response" do
+            expect(serialized).to include(
+              key_for(questions.first) => responses.first.value,
+              key_for(singlechoice_question) => ["#{translated(singlechoice_response_options.first.body)} (Free text)"]
+            )
+          end
+        end
+
         context "when the question and its options are not translated" do
           before do
             multichoice_question.update!(body: { "ca" => "", "en" => "Colours" })
@@ -221,7 +247,7 @@ module Decidim
           end
 
           it "does not load the questionnaire description to memory for every submission" do
-            # The submissions are loaded first, the example only measures their serialization.
+            # Only the serialization is measured.
             submissions = Decidim::Forms::QuestionnaireUserResponses.for(questionnaire).load
 
             initial_memory = memory_usage

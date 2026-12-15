@@ -22,7 +22,7 @@ module Decidim
         submission_hash.merge(questions_hash)
       end
 
-      # Public: the organization whose default language is used for the texts without a translation.
+      # Public: used by translated_attribute.
       def organization
         @organization ||= submission.questionnaire.questionnaire_for.try(:organization)
       end
@@ -64,19 +64,26 @@ module Decidim
       end
 
       def normalize_selections(response)
-        selections = response.selections
-        return selections.map { |selection| selection_text(response, selection) } unless response.question.matrix?
+        return normalize_matrix_selections(response) if response.question.matrix?
+
+        response.selections.map { |selection| selection_text(response, selection) }
+      end
+
+      # The deleted options go after the current ones.
+      def normalize_matrix_selections(response)
+        option_ids = response.question.response_options.map(&:id)
+        selections = response.selections.group_by { |selection| selection["row"] }
 
         response.question.matrix_rows.to_h do |row|
-          cells = response.question.response_options.map do |option|
-            selection = selections.find { |candidate| candidate["row"] == row.id && candidate["option"] == option.id }
-            next unless selection
+          current, deleted = selections.fetch(row.id, []).partition { |selection| option_ids.include?(selection["option"]) }
+          cells = option_ids.map { |id| current.find { |selection| selection["option"] == id } } + deleted
 
-            selection["text"].presence || response.selection_label(selection)
-          end
-
-          [translated_attribute(row.body), cells]
+          [translated_attribute(row.body), cells.map { |selection| matrix_cell(response, selection) }]
         end
+      end
+
+      def matrix_cell(response, selection)
+        selection && (selection["text"].presence || response.selection_label(selection))
       end
 
       def selection_text(response, selection)

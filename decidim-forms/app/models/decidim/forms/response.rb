@@ -44,30 +44,27 @@ module Decidim
         Decidim::Forms::Submission.where(questionnaire: questionnaires).where.not(decidim_user_id: nil).distinct.pluck(:decidim_user_id)
       end
 
-      # Public: the text of a short or long response, nil for the other question types.
+      # Public: the text of a short or long response.
       def text_value
-        value if value.is_a?(String) && question.question_type.in?(%w(short_response long_response))
+        value if value.is_a?(String)
       end
 
-      # Public: the chosen options as Hashes with "option", "text" (free text), "label" (only for a deleted option) and,
-      # for matrix questions, "row". A sorting keeps its rank order; a matrix follows the row order of the question.
+      # Public: the chosen options, as Hashes with "option", "text", "label" (deleted option) and "row" (matrix).
       def selections
-        return [] unless question.multiple_choice?
-        return Array.wrap(value).grep(Hash) unless question.matrix?
-        return [] unless value.is_a?(Hash)
-
-        rows = question.matrix_rows.map(&:id)
-        selections = value.flat_map { |row_id, choices| Array.wrap(choices).grep(Hash).map { |choice| choice.merge("row" => row_id.to_i) } }
-        selections.sort_by.with_index { |selection, index| [rows.index(selection["row"]) || rows.size, index] }
+        case value
+        when Array then value.grep(Hash)
+        when Hash then value.keys.intersect?(%w(option text label)) ? [value] : matrix_selections
+        else []
+        end
       end
 
-      # Public: the current label of the chosen option, or the label stored with the selection once the option is deleted.
+      # Public: the label of the chosen option, also when it was deleted.
       def selection_label(selection)
         option = question.response_options.find { |response_option| response_option.id == selection["option"] }
         translated_attribute(option ? option.body : selection["label"])
       end
 
-      # Public: the current label of the matrix row of a selection, "" once the row is deleted.
+      # Public: the label of the matrix row, "" when it was deleted.
       def matrix_row_label(selection)
         return "" unless question.matrix?
 
@@ -79,6 +76,12 @@ module Decidim
       end
 
       private
+
+      def matrix_selections
+        rows = question.matrix_rows.map(&:id)
+        selections = value.flat_map { |row_id, choices| Array.wrap(choices).grep(Hash).map { |choice| choice.merge("row" => row_id.to_i) } }
+        selections.sort_by.with_index { |selection, index| [rows.index(selection["row"]) || rows.size, index] }
+      end
 
       def user_questionnaire_same_organization
         return if user.nil? || user&.organization == questionnaire.questionnaire_for&.organization

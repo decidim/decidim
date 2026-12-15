@@ -106,6 +106,13 @@ module Decidim
 
           it { expect(response.text_value).to be_nil }
         end
+
+        context "with a text stored before the question became a choice" do
+          let(:question_type) { "single_option" }
+          let(:value) { "hello" }
+
+          it { expect(response.text_value).to eq("hello") }
+        end
       end
 
       describe "#selections" do
@@ -169,9 +176,37 @@ module Decidim
           it { expect(response.selections).to eq([]) }
         end
 
-        context "with a value stored for another question type" do
+        context "with an option stored before the question became a text" do
+          let(:question_type) { "short_response" }
+          let(:value) { { "option" => 1 } }
+
+          it { expect(response.selections).to eq([{ "option" => 1 }]) }
+        end
+
+        context "with several options stored before the question became a matrix" do
           let(:question_type) { "matrix_multiple" }
-          let(:value) { [{ "option" => 1 }] }
+          let(:value) { [{ "option" => 1 }, { "option" => 2 }] }
+
+          it { expect(response.selections).to eq([{ "option" => 1 }, { "option" => 2 }]) }
+        end
+
+        context "with a matrix stored before the question became a choice" do
+          let(:question_type) { "single_option" }
+          let(:value) { { "101" => { "option" => 1 } } }
+
+          it { expect(response.selections).to eq([{ "option" => 1, "row" => 101 }]) }
+        end
+
+        context "with a deleted option that only has a label" do
+          let(:question_type) { "single_option" }
+          let(:value) { { "label" => "Gone" } }
+
+          it { expect(response.selections).to eq([{ "label" => "Gone" }]) }
+        end
+
+        context "with files" do
+          let(:question_type) { "files" }
+          let(:value) { [1, 2] }
 
           it { expect(response.selections).to eq([]) }
         end

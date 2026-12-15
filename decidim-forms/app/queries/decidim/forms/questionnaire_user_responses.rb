@@ -18,8 +18,6 @@ module Decidim
         @questionnaire = questionnaire
       end
 
-      # Finds the submissions of the questionnaire, oldest first, with the responses,
-      # the options and the files needed to show them.
       def query
         @questionnaire.submissions
                       .preload(

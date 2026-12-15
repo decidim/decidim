@@ -21,11 +21,9 @@ module Decidim
       private
 
       def serialize_responses
-        questionnaire = resource.meeting.questionnaire
-        return [] unless questionnaire
+        return [] unless resource.meeting.questionnaire
 
-        submission = Decidim::Forms::QuestionnaireUserResponses.for(questionnaire).where(user: resource.user).last
-        Decidim::Forms::UserResponsesSerializer.new(submission).serialize
+        Decidim::Forms::UserResponsesSerializer.new(resource.submission).serialize
       end
     end
   end

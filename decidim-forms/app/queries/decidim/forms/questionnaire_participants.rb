@@ -24,7 +24,7 @@ module Decidim
       end
       alias participants query
 
-      # Finds the participant by the id of its submission, with the responses and the options needed to show them.
+      # Finds a participant by the id of the submission.
       def participant(id)
         QuestionnaireUserResponses.for(@questionnaire).find(id)
       end

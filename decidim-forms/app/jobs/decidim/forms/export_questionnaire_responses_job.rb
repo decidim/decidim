@@ -21,7 +21,6 @@ module Decidim
 
       private
 
-      # Loads the submissions again with the responses and the options the PDF shows.
       def with_responses(submissions)
         QuestionnaireUserResponses.for(submissions.first.questionnaire).where(id: submissions.map(&:id))
       end

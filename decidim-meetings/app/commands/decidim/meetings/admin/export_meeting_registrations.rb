@@ -34,9 +34,17 @@ module Decidim
           ) do
             Decidim::Exporters
               .find_exporter(format)
-              .new(meeting.registrations.includes(:user, :meeting), Decidim::Meetings::RegistrationSerializer)
+              .new(registrations_with_submissions, Decidim::Meetings::RegistrationSerializer)
               .export
           end
+        end
+
+        def registrations_with_submissions
+          registrations = meeting.registrations.includes(:user, :meeting)
+          return registrations unless meeting.questionnaire
+
+          submissions = Decidim::Forms::QuestionnaireUserResponses.for(meeting.questionnaire).index_by(&:decidim_user_id)
+          registrations.each { |registration| registration.submission = submissions[registration.decidim_user_id] }
         end
       end
     end
