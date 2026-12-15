@@ -27,10 +27,13 @@ module Decidim
       header = request.env["HTTP_ACCEPT_LANGUAGE"]
       return if header.blank?
 
-      accept_languages(header).each do |name|
-        break if name == "*"
+      languages = accept_languages(header)
+      candidates = acceptable_locales(languages)
 
-        match = exact_accept_language(name) || prefix_accept_language(name)
+      languages.each do |name, quality|
+        break if name == "*" || quality.zero?
+
+        match = exact_accept_language(name, candidates) || prefix_accept_language(name, candidates)
         return match if match
       end
 
@@ -54,23 +57,28 @@ module Decidim
     end
 
     def accept_languages(header)
-      languages = header.gsub(/[^a-z0-9\-;,=.]/i, "").split(",").each_with_index.filter_map do |language, index|
+      languages = header.gsub(/[^a-z0-9\-;,=.]/i, "").split(",").each_with_index.map do |language, index|
         language += ";q=1.0" unless language =~ /;q=\d+(?:\.\d+)?$/
         name, quality = language.split(";q=")
-        next if quality.to_f.zero?
 
         [name, quality.to_f, index]
       end
 
-      languages.sort_by { |(_name, quality, index)| [-quality, index] }.map(&:first)
+      languages.sort_by { |(_name, quality, index)| [-quality, index] }.map { |name, quality, _index| [name, quality] }
     end
 
-    def exact_accept_language(name)
-      available_locales.detect { |available| available.to_s.casecmp?(name) }
+    def acceptable_locales(languages)
+      rejected = languages.filter_map { |name, quality| name if quality.zero? }
+
+      available_locales.reject { |available| rejected.any? { |name| available.to_s.casecmp?(name) } }
     end
 
-    def prefix_accept_language(name)
-      available_locales.detect { |available| available.to_s[0..1].casecmp?(name[0..1]) }
+    def exact_accept_language(name, candidates)
+      candidates.detect { |available| available.to_s.casecmp?(name) }
+    end
+
+    def prefix_accept_language(name, candidates)
+      candidates.detect { |available| available.to_s[0..1].casecmp?(name[0..1]) }
     end
 
     def available_locales

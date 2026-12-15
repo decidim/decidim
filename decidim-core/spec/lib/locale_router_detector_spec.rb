@@ -318,6 +318,10 @@ module Decidim
         "es, en-US;q=0.1, pt-BR;q=0.5, en" => "en",
         "de-CH;q=0.8, de;q=0.5" => "de-CH",
         "de-AT, de;q=0.5, de-CH;q=0.3" => "de",
+        "pt-PT,ca;q=0.8,pt-BR;q=0" => "ca",
+        "PT-pt,ca;q=0.8,pt-br;q=0" => "ca",
+        "pt-PT,pt-BR;q=0" => nil,
+        "de-AT,de;q=0" => "de-CH",
         "*" => nil,
         "" => nil
       }.each do |header, expected|
