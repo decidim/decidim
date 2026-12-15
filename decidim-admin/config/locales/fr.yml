@@ -297,9 +297,6 @@ fr:
           success: Document lié mis à jour avec succès.
       attachments_privacy_warning:
         message: Soyez prudent lorsque vous travaillez avec des pièces jointes dans un espace privé. Tout participant pourrait partager ce document à d'autres.
-      authorization_workflows:
-        index:
-          title: Méthodes de vérification
       autocomplete:
         no_results: Aucun résultat trouvé
         search_prompt: Renseignez au moins trois caractères pour lancer la recherche.
@@ -1274,7 +1271,6 @@ fr:
           title: Nouvel élément dans %{taxonomy}
       titles:
         areas: Périmètres d'assemblée
-        authorization_workflows: Méthodes de vérification
         menu: Menu
         panel: Administrateur
         scopes: Secteurs
