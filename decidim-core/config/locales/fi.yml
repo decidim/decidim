@@ -1712,6 +1712,7 @@ fi:
         please_log_in: Kirjaudu sisään
         sign_up: Luo tili
       mentions:
+        no_results: Tuloksia ei löytynyt
         search_prompt: Kirjoita etsiäksesi osallistujia
       mentions_modal:
         remove_recipient: Poista vastaanottaja %{name}
