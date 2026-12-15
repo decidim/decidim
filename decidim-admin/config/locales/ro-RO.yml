@@ -827,7 +827,6 @@ ro:
           success: Filtrul de taxonomie actualizat cu succes.
       titles:
         areas: Zone
-        authorization_workflows: Metode de verificare
         menu: Meniu
         panel: Administrator
         scopes: Domenii de interes
