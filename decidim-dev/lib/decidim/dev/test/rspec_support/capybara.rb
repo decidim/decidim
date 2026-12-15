@@ -107,7 +107,7 @@ module Capybara
           uri = URI.parse(url)
           parsed = "#{uri.scheme}://#{uri.host}#{":#{uri.port}" unless uri.port == uri.default_port}"
           utilized_app_hosts << parsed unless utilized_app_hosts.include?(parsed)
-        rescue InvalidURIError
+        rescue URI::InvalidURIError
           # Invalid URIs don't need to be stored
         end
       end
