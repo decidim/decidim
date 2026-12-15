@@ -27,9 +27,14 @@ module Decidim
       header = request.env["HTTP_ACCEPT_LANGUAGE"]
       return if header.blank?
 
-      languages = accept_languages(header)
-      language = exact_accept_language(languages) || prefix_accept_language(languages)
-      language == "*" ? nil : language
+      accept_languages(header).each do |name|
+        break if name == "*"
+
+        match = exact_accept_language(name) || prefix_accept_language(name)
+        return match if match
+      end
+
+      nil
     end
 
     private
@@ -60,17 +65,12 @@ module Decidim
       languages.sort_by { |(_name, quality, index)| [-quality, index] }.map(&:first)
     end
 
-    def exact_accept_language(languages)
-      languages.detect { |name| name == "*" || available_locales.map(&:to_s).include?(name.to_s) }
+    def exact_accept_language(name)
+      available_locales.detect { |available| available.to_s.casecmp?(name) }
     end
 
-    def prefix_accept_language(languages)
-      languages.each do |name|
-        match = available_locales.detect { |available| available.to_s[0..1] == name.to_s[0..1] }
-        return match if match
-      end
-
-      nil
+    def prefix_accept_language(name)
+      available_locales.detect { |available| available.to_s[0..1].casecmp?(name[0..1]) }
     end
 
     def available_locales

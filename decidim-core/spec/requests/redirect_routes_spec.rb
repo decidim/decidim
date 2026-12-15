@@ -70,6 +70,18 @@ describe "Redirect routes" do
       expect(response).to redirect_to("/es/#{url}")
     end
 
+    it "redirects old url (/#{url}) to the regional fallback of the preferred browser language (/es/#{url}) before less preferred exact matches" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "es-MX,en;q=0.1"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/es/#{url}")
+    end
+
+    it "redirects old url (/#{url}) to the browser language ignoring its case (/es/#{url})" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "ES-mx,en;q=0.1"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/es/#{url}")
+    end
+
     it "redirects old url (/#{url}) to the browser language with the highest quality (/es/#{url})" do
       get("/#{url}", headers: headers.merge("Accept-Language" => "en;q=0.800,zz;q=0.100,es;q=0.801"))
       expect(response).to have_http_status(:moved_permanently)

@@ -67,6 +67,26 @@ module Decidim
       end
     end
 
+    describe "request with a regional language preferred over a supported language" do
+      before do
+        request.headers["Accept-Language"] = "ca-ES,en;q=0.1"
+      end
+
+      it "locale matches the preferred language" do
+        expect(controller.detect_locale.to_s).to eq("ca")
+      end
+    end
+
+    describe "request with an uppercase supported language" do
+      before do
+        request.headers["Accept-Language"] = "PT-br"
+      end
+
+      it "locale matches the available locale" do
+        expect(controller.detect_locale.to_s).to eq("pt-BR")
+      end
+    end
+
     describe "request with GET locale parameter" do
       before do
         request.headers["Accept-Language"] = "ca-ES"
