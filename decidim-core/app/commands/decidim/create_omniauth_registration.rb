@@ -24,6 +24,7 @@ module Decidim
         if (@identity = existing_identity)
           @user = existing_identity.user
           verify_user_confirmed(@user)
+          reset_stale_admin_password!(@user)
 
           trigger_omniauth_event("decidim.user.omniauth_login")
           return broadcast(:ok, @user)
@@ -78,6 +79,7 @@ module Decidim
         end
         @user.tos_agreement = "1"
         @user.save!
+        reset_stale_admin_password!(@user)
       else
         @user.email = (verified_email || form.email)
         @user.name = form.name.gsub(REGEXP_SANITIZER, "")
@@ -102,6 +104,20 @@ module Decidim
       @user.avatar.attach(io: file, filename:)
     rescue OpenURI::HTTPError, Errno::ECONNREFUSED
       # Do not attach the avatar, as it fails to fetch it.
+    end
+
+    # When an admin whose password has expired authenticates through omniauth, we do not want to force
+    # them to change a password they never typed. Instead we reset their password
+    # to a random value and clear `password_updated_at`. Because an omniauth user
+    # always has an identity, a nil `password_updated_at` makes
+    # `needs_password_update?` return false, so the "change your password" flow
+    # does not kick in.
+    def reset_stale_admin_password!(user)
+      return unless user.needs_password_update?
+
+      user.update!(password: SecureRandom.hex)
+      # rubocop:disable-next Rails/SkipsModelValidations
+      user.update_column(:password_updated_at, nil)
     end
 
     def create_identity

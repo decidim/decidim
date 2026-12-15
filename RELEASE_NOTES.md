@@ -116,6 +116,14 @@ This change is part of the work to reduce profile spam tracked in issue [#17955]
 
 You can read more about this change on PR [#XXXX](https://github.com/decidim/decidim/pull/XXXX).
 
+### 2.7. OmniAuth authentication and expired passwords
+
+When signing in via OmniAuth, admin users with expired passwords will have their local password replaced with a randomly generated one and password_updated_at cleared, provided the admin password policy is enabled.
+This prevents expired passwords from remaining usable while allowing OmniAuth authentication to proceed normally.
+
+You can read more about this change on PR [#XXXX](https://github.com/decidim/decidim/pull/XXXX).
+
+
 ## 3. One time actions
 
 These are one time actions that need to be done after the code is updated in the production database.
