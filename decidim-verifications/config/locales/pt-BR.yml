@@ -42,15 +42,7 @@ pt-BR:
       menu:
         authorization_revocation:
           before_date_info: Útil se o processo já começou e você deseja revogar as permissões do processo anterior.
-          button: Revogar todos
-          button_before: Revogar antes da data
-          destroy:
-            confirm: Revogar antes da data as autorizações não podem ser desfeitas. Tem certeza que deseja continuar?
-            confirm_all: Revogar todas as autorizações não podem ser desfeito. Tem certeza que deseja continuar?
           destroy_nok: Ocorreu um problema ao revogar as autorizações.
-          info: Há um total de %{count} participantes verificados.
-          no_data: Nenhum participante verificado.
-          title: Revogação de Autorizações
         authorization_workflows: Autorizações
     admin_log:
       organization:
@@ -104,12 +96,10 @@ pt-BR:
         explanation: Obtenha a verificação usando o cadastro da organização.
         name: Recenseamento da organização
       direct: Direto
-      help: Ajuda
       id_documents:
         explanation: Faça o 'upload' dos seus documentos de identidade para podermos verificar sua identidade.
         name: Documentos de identidade
       multistep: Múltiplas etapas
-      name: Nome
       postal_letter:
         explanation: Enviaremos uma carta pelos correios com um código que você deverá inserir para podermos verificar seu endereço.
         name: Código por carta postal
