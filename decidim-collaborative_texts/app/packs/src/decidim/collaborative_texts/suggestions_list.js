@@ -113,7 +113,12 @@ export default class SuggestionsList {
     if (!suggestion) {
       const commentThread = this.commentThreads.find((item) => `${item.id}` === suggestionId);
       if (commentThread) {
-        window.location.href = `${commentThread.suggestionUrl}?full=true&tab=comments`;
+        const query = new URLSearchParams({ full: "true", tab: "comments" });
+        const commentId = params.get("commentId");
+        if (commentId) {
+          query.set("commentId", commentId);
+        }
+        window.location.href = `${commentThread.suggestionUrl}?${query.toString()}`;
       }
       return;
     }

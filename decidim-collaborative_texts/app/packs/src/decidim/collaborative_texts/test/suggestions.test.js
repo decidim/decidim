@@ -282,7 +282,7 @@ describe("SuggestionsList", () => {
     window.history.pushState({}, "", "/?suggestionId=999&commentId=456");
     suggestionsList._openLinkedComments();
 
-    expect(window.location.href).toBe("http://example.com/suggestions/999?full=true&tab=comments");
+    expect(window.location.href).toBe("http://example.com/suggestions/999?full=true&tab=comments&commentId=456");
   });
 
   it("does not highlight the suggestion when hovering its comments", () => {
