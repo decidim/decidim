@@ -453,7 +453,6 @@ id:
           error: Terjadi kesalahan saat memperbarui halaman ini.
       titles:
         areas: Area
-        authorization_workflows: Metode verifikasi
         scopes: Scopes
       users:
         create:
