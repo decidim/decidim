@@ -55,6 +55,8 @@ sv:
           edit_settings:
             title: Konfigurera kollaborativa texter
             update: Uppdatera
+          form:
+            body_help: Endast formatering av text stöds. Bilder, videos och inbäddat innehåll som iframes saknar stöd.
           index:
             title: Kollaborativa texter
           manage_trash:

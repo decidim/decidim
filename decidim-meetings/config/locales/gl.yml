@@ -372,7 +372,6 @@ gl:
           form:
             address_help: 'Enderezo: úsao o xeocodificador para atopar a localización'
             disclaimer: 'Aviso: ao usar un sistema externo de inscrición, aceptas que as persoas organizadoras de %{organization} non son responsables dos datos proporcionados polas persoas participantes ao servizo externo.'
-            iframe_embed_type_html: 'Só algúns servizos permiten inserir a reunión ou evento en directo desde os seguintes dominios: %{domains}'
             location_help: 'Localización: mensaxe dirixida ás persoas participantes que indica o lugar de encontro'
             location_hints_help: 'Indicacións da localización: información adicional. Por exemplo, o andar do edificio se é unha reunión presencial ou o contrasinal se é unha reunión en liña con acceso restrinxido.'
             online_meeting_url_help: 'Ligazón: permite ás persoas participantes conectarse directamente á reunión'
@@ -590,7 +589,6 @@ gl:
           address_help: 'Enderezo: úsao o xeocodificador para atopar a localización'
           available_slots_help: Déixao en 0 se tes prazas ilimitadas dispoñibles
           disclaimer: 'Aviso: ao usar un sistema externo de inscrición, aceptas que as persoas organizadoras de %{organization} non son responsables dos datos proporcionados polas persoas participantes ao servizo externo.'
-          iframe_embed_type_html: 'Só algúns servizos permiten inserir a reunión ou evento en directo desde os seguintes dominios: %{domains}'
           location_help: 'Localización: mensaxe dirixida ás persoas participantes que indica o lugar de encontro'
           location_hints_help: 'Indicacións da localización: información adicional. Por exemplo, o andar do edificio se é unha reunión presencial ou o contrasinal se é unha reunión en liña con acceso restrinxido.'
           online_meeting_url_help: 'Ligazón: permite ás persoas participantes conectarse directamente á reunión'

@@ -118,7 +118,6 @@ de:
         in_favor: Zustimmend
         loading: Kommentare werden geladen ...
         single_comment_warning: <a href="%{url}">Alle Kommentare anzeigen</a>
-        single_comment_warning_title: Ihnen wird ein einzelner Kommentar angezeigt
         title:
           one: "%{count} Kommentar"
           other: "%{count} Kommentare"

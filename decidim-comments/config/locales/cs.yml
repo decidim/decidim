@@ -128,7 +128,6 @@ cs:
         in_favor: Líbí se mi
         loading: Načítání komentářů ...
         single_comment_warning: <a href="%{url}">Zobrazit všechny komentáře</a>
-        single_comment_warning_title: Vidíte jeden komentář
         title:
           one: "%{count} komentář"
           few: "%{count} komentáře"

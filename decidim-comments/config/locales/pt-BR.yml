@@ -118,7 +118,6 @@ pt-BR:
         in_favor: A favor
         loading: Carregando comentários ...
         single_comment_warning: <a href="%{url}">Ver todos os comentários</a>
-        single_comment_warning_title: Você está vendo um único comentário
         title:
           one: "%{count} comentário"
           other: "%{count} comentários"

@@ -81,6 +81,10 @@ fr:
         password_confirmation: Confirmation du mot de passe
         remember_me: Retenir le mot de passe
     models:
+      decidim:
+        history:
+          one: Historique
+          other: Historique
       decidim/amendment:
         one: Amendement
         other: Amendements
@@ -1362,7 +1366,7 @@ fr:
         body_html: |
           <p>Nos journaux indiquent que vous avez créé un compte %{organization_name} en date du <strong>%{date_account_creation}</strong> et que vous n'avez pas été actif depuis le <strong>%{date_last_connection}</strong>.</p>
           <p>Pour protéger votre vie privée, ce compte a été programmé pour être automatiquement supprimé dans <strong>%{days} jours</strong>.</p>
-          <p>Si vous souhaitez conserver votre compte %{organization_name}, connectez-vous sur %{login_url} avant ce délai, et votre compte sera préservée.</p>
+          <p>Si vous souhaitez conserver votre compte %{organization_name}, connectez-vous sur %{login_url} avant ce délai, et votre compte sera préservé.</p>
         greetings_html: |
           Cordialement,<br>
           %{organization_name}
@@ -1440,6 +1444,8 @@ fr:
         success: Cette ressource a été masquée.
       parent_hidden:
         report_details: La ressource parente a été masquée
+    resource:
+      controls_label: Contrôles de la ressource
     resource_autocomplete:
       help: Tapez pour rechercher des propositions
     scopes:

@@ -115,7 +115,6 @@ gl:
         in_favor: A favor
         loading: Cargando comentarios ...
         single_comment_warning: <a href="%{url}">Ver todos os comentarios</a>
-        single_comment_warning_title: Estás a ver un único comentario
         title:
           one: "%{count} comentario"
           other: "%{count} comentarios"

@@ -62,7 +62,6 @@ lv:
         blocked_comments_for_user_warning: Pašlaik jūs nevarat komentēt, bet jūs varat izlasīt iepriekšējos komentārus.
         comment_details_title: Komentāra informācija
         loading: Notiek komentāru ielāde ...
-        single_comment_warning_title: Jūs redzat vienu komentāru
     events:
       comments:
         comment_by_followed_user:
