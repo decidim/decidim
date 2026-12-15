@@ -43,11 +43,9 @@ ar:
       csv_census:
         name: تعداد المنظمة
       direct: مباشرة
-      help: المساعدة
       id_documents:
         name: وثائق الهوية
       multistep: متعدد الخطوة
-      name: اسم
       postal_letter:
         name: رمز عن طريق البريد
     verifications:
