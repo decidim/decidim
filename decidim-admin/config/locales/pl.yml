@@ -845,7 +845,6 @@ pl:
           success: Strona została zaktualizowana.
       titles:
         areas: Kategorie
-        authorization_workflows: Metody weryfikacji
         menu: Menu
         panel: Administrator
         scopes: Zakresy
