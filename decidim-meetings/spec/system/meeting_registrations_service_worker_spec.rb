@@ -38,6 +38,15 @@ describe "Meeting registrations with the service worker" do
     end
   end
 
+  def cached_page(path)
+    page.evaluate_async_script(<<~JS, path)
+      const [path, done] = arguments;
+      caches.open("pages").then((cache) => cache.match(new URL(path, window.location.origin), { ignoreVary: true })).
+        then((response) => (response ? response.text() : null)).
+        then(done);
+    JS
+  end
+
   before do
     stub_geocoding_coordinates([meeting.latitude, meeting.longitude])
     meeting.update!(
@@ -47,8 +56,8 @@ describe "Meeting registrations with the service worker" do
       registration_terms: { en: "A legal text" }
     )
 
-    # Makes the meeting page take longer than the service worker network
-    # timeout only when the spec asks for it
+    # Makes the meeting page take longer than the old 3 seconds network
+    # timeout of the service worker, only when the spec asks for it
     allow(Decidim::Meetings::MeetingsController).to receive(:new).and_wrap_original do |method, *args|
       sleep 4 if server[:slow]
       method.call(*args)
@@ -86,5 +95,23 @@ describe "Meeting registrations with the service worker" do
 
     expect(page).to have_callout("You have left the meeting successfully.")
     expect(page).to have_no_text("You have joined the meeting successfully.")
+  end
+
+  it "does not keep the flash messages in the pages stored for offline use" do
+    click_on "Register"
+    within "#meeting-registration-confirm-#{meeting.id}" do
+      click_on "Confirm"
+    end
+    expect(page).to have_callout("You have joined the meeting successfully.")
+
+    cached_meeting_page = cached_page(resource_locator(meeting).path)
+    expect(cached_meeting_page).not_to include("You have joined the meeting successfully.")
+    expect(cached_meeting_page).to include("Register")
+
+    with_browser_in_offline_mode do
+      visit_meeting
+      expect(page).to have_text("Your network is offline.")
+      expect(page).to have_no_text("You have joined the meeting successfully.")
+    end
   end
 end
