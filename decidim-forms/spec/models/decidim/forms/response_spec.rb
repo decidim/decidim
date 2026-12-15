@@ -147,10 +147,11 @@ module Decidim
           let(:response) { create(:response, questionnaire:, question:, body: nil, value:) }
           let!(:first_row) { create(:question_matrix_row, question:, position: 1) }
           let!(:second_row) { create(:question_matrix_row, question:, position: 0) }
-          let(:value) { { first_row.id.to_s => [{ "option" => 1 }], second_row.id.to_s => [{ "option" => 2 }], "999" => [{ "option" => 3 }] } }
+          let(:unknown_row_id) { second_row.id + 1 }
+          let(:value) { { first_row.id.to_s => [{ "option" => 1 }], second_row.id.to_s => [{ "option" => 2 }], unknown_row_id.to_s => [{ "option" => 3 }] } }
 
           it "follows the row order of the question, unknown rows last" do
-            expect(response.selections.map { |selection| selection["row"] }).to eq([second_row.id, first_row.id, 999])
+            expect(response.selections.map { |selection| selection["row"] }).to eq([second_row.id, first_row.id, unknown_row_id])
           end
         end
 

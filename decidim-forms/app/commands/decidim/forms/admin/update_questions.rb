@@ -109,7 +109,7 @@ module Decidim
         def keep_label_in_responses(question, form_response_option, response_option)
           return unless form_response_option.deleted? && response_option.persisted?
 
-          question.responses.where.not(value: nil).find_each do |response|
+          question.responses.where.not(value: nil).lock.find_each do |response|
             next if response.selections.none? { |selection| selection["option"] == response_option.id }
 
             response.update_column(:value, with_label(response.value, response_option)) # rubocop:disable Rails/SkipsModelValidations
