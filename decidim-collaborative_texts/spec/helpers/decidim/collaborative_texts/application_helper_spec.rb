@@ -27,7 +27,7 @@ module Decidim
         let(:body) do
           "<p>Safe content</p><p>Danger <script>alert('xss')</script><img src=\"x\" onerror=\"alert('xss')\"></p>"
         end
-        let(:version) { double("Version", body:) }
+        let(:version) { build(:collaborative_text_version, body:) }
         let(:suggestions) do
           [double("Suggestion", changeset: { "firstNode" => "2", "lastNode" => "2" })]
         end
@@ -38,6 +38,35 @@ module Decidim
           expect(html).to include("Danger")
           expect(html).not_to include("<script")
           expect(html).not_to include("onerror")
+        end
+
+        context "when an unsupported element precedes the selected node" do
+          let(:body) { "<img src=\"x\"><p>Target paragraph</p><p>Other paragraph</p>" }
+          let(:suggestions) do
+            [double("Suggestion", changeset: { "firstNode" => "1", "lastNode" => "1" })]
+          end
+
+          it "renders the selected node from the scrubbed nodes" do
+            html = helper.collaborative_texts_snippet(version, suggestions)
+
+            expect(html).to include("Target paragraph")
+            expect(html).not_to include("<img")
+            expect(html).not_to include("Other paragraph")
+          end
+        end
+
+        context "when the nodes have saved identifiers" do
+          let(:body) { "<p id=\"ct-node-5\">One</p><p id=\"ct-node-9\">Two</p>" }
+          let(:suggestions) do
+            [double("Suggestion", changeset: { "firstNode" => "9", "lastNode" => "9" })]
+          end
+
+          it "selects the nodes by their saved identifiers" do
+            html = helper.collaborative_texts_snippet(version, suggestions)
+
+            expect(html).to include("Two")
+            expect(html).not_to include("One")
+          end
         end
       end
 

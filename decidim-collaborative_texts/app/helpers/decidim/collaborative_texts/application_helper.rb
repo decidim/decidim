@@ -16,12 +16,16 @@ module Decidim
         html = snippet_nodes(version, first, last).map(&:to_html).join
         return "".html_safe if html.blank?
 
-        decidim_sanitize(decidim_rich_text(html), { scrubber: Decidim::AdminInputScrubber.new })
+        html.html_safe
       end
 
       def snippet_nodes(version, first, last)
-        nodes = Nokogiri::HTML::DocumentFragment.parse(version.body.to_s).element_children.to_a
-        Array(nodes[(first - 1)..(last - 1)])
+        elements = version.rendered_body.first_level_elements
+        first_index = elements.index { |element| element[:id] == first }
+        last_index = elements.index { |element| element[:id] == last }
+        return [] if first_index.nil? || last_index.nil? || first_index > last_index
+
+        elements[first_index..last_index].map { |element| element[:node] }
       end
 
       def collaborative_texts_suggestion_change(suggestion)
