@@ -11,7 +11,7 @@ module Decidim::ParticipatoryProcesses
     let(:participatory_process_group) { create(:participatory_process_group, organization:, taxonomies: [taxonomy]) }
     let(:taxonomy) { create(:taxonomy, with_parent, organization:) }
     let(:errors) { double.as_null_object }
-    let!(:participatory_process) { create(:participatory_process, :with_steps) }
+    let!(:participatory_process) { create(:participatory_process, :with_phases) }
     let!(:content_block) { create(:content_block, manifest_name: :hero, organization: participatory_process.organization, scope_name: :participatory_process_homepage, scoped_resource_id: participatory_process.id) }
     let!(:component) { create(:component, manifest_name: :dummy, participatory_space: participatory_process) }
     let(:form) do
@@ -20,14 +20,14 @@ module Decidim::ParticipatoryProcesses
         invalid?: invalid,
         title: { en: "title" },
         slug: "duplicated-slug",
-        duplicate_steps?: duplicate_steps,
+        duplicate_phases?: duplicate_phases,
         duplicate_components?: duplicate_components,
         current_user:
       )
     end
 
     let(:invalid) { false }
-    let(:duplicate_steps) { false }
+    let(:duplicate_phases) { false }
     let(:duplicate_components) { false }
 
     context "when the form is not valid" do
@@ -45,7 +45,7 @@ module Decidim::ParticipatoryProcesses
         Admin::ParticipatoryProcessDuplicateForm.from_params({
                                                                title: { en: "title" },
                                                                slug: "duplicated-slug",
-                                                               duplicate_steps?: duplicate_steps,
+                                                               duplicate_phases?: duplicate_phases,
                                                                duplicate_components?: duplicate_components
                                                              })
                                                 .with_context({
@@ -130,20 +130,93 @@ module Decidim::ParticipatoryProcesses
       end
     end
 
-    context "when duplicate_steps exists" do
-      let(:duplicate_steps) { true }
+    describe "query efficiency" do
+      def duplicate(slug)
+        duplicate_form = instance_double(
+          Admin::ParticipatoryProcessDuplicateForm,
+          invalid?: false,
+          title: { en: "title" },
+          slug:,
+          duplicate_phases?: false,
+          duplicate_components?: false,
+          current_user:
+        )
 
-      it "duplicates a participatory process and the steps" do
-        expect { subject.call }.to change(Decidim::ParticipatoryProcessStep, :count).by(1)
-        expect(Decidim::ParticipatoryProcessStep.distinct.pluck(:decidim_participatory_process_id).count).to eq 2
+        described_class.new(duplicate_form, participatory_process).call
+      end
 
-        old_participatory_process_step = Decidim::ParticipatoryProcessStep.first
-        new_participatory_process_step = Decidim::ParticipatoryProcessStep.last
+      def organization_queries
+        queries = []
+        callback = lambda do |_name, _start, _finish, _id, payload|
+          sql = payload[:sql]
+          queries << sql if sql&.match?(/FROM "decidim_organizations"/)
+        end
 
-        expect(new_participatory_process_step.title).to eq(old_participatory_process_step.title)
-        expect(new_participatory_process_step.description).to eq(old_participatory_process_step.description)
-        expect(new_participatory_process_step.end_date).to eq(old_participatory_process_step.end_date)
-        expect(new_participatory_process_step.start_date).to eq(old_participatory_process_step.start_date)
+        ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { yield }
+
+        queries
+      end
+
+      def attachment_queries
+        queries = []
+        callback = lambda do |_name, _start, _finish, _id, payload|
+          sql = payload[:sql]
+          next unless sql&.match?(/SELECT .*FROM "decidim_content_block_attachments"/)
+
+          # The per attachment lookups done while saving the duplicated block are
+          # single record queries that cannot be eager loaded, so only the
+          # association loads are counted here.
+          queries << sql unless sql.match?(/"name" =/)
+        end
+
+        ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { yield }
+
+        queries
+      end
+
+      it "eager loads the organization instead of querying it per content block" do
+        # Resolve the lazily created records outside of the measured blocks, so
+        # that only the queries done by the command are counted.
+        participatory_process
+        current_user
+
+        create_list(:content_block, 2, organization: participatory_process.organization, scope_name: :participatory_process_homepage, scoped_resource_id: participatory_process.id)
+        few_queries = organization_queries { duplicate("process-1") }
+
+        create_list(:content_block, 2, organization: participatory_process.organization, scope_name: :participatory_process_homepage, scoped_resource_id: participatory_process.id)
+        many_queries = organization_queries { duplicate("process-2") }
+
+        expect(many_queries.size).to eq(few_queries.size)
+      end
+
+      it "eager loads the attachments instead of querying them per content block" do
+        participatory_process
+        current_user
+
+        create_list(:content_block, 2, organization: participatory_process.organization, scope_name: :participatory_process_homepage, scoped_resource_id: participatory_process.id)
+        few_queries = attachment_queries { duplicate("process-3") }
+
+        create_list(:content_block, 2, organization: participatory_process.organization, scope_name: :participatory_process_homepage, scoped_resource_id: participatory_process.id)
+        many_queries = attachment_queries { duplicate("process-4") }
+
+        expect(many_queries.size).to eq(few_queries.size)
+      end
+    end
+
+    context "when duplicate_phases exists" do
+      let(:duplicate_phases) { true }
+
+      it "duplicates a participatory process and the phases" do
+        expect { subject.call }.to change(Decidim::ParticipatoryProcessPhase, :count).by(1)
+        expect(Decidim::ParticipatoryProcessPhase.distinct.pluck(:decidim_participatory_process_id).count).to eq 2
+
+        old_participatory_process_phase = Decidim::ParticipatoryProcessPhase.first
+        new_participatory_process_phase = Decidim::ParticipatoryProcessPhase.last
+
+        expect(new_participatory_process_phase.title).to eq(old_participatory_process_phase.title)
+        expect(new_participatory_process_phase.description).to eq(old_participatory_process_phase.description)
+        expect(new_participatory_process_phase.end_date).to eq(old_participatory_process_phase.end_date)
+        expect(new_participatory_process_phase.start_date).to eq(old_participatory_process_phase.start_date)
       end
     end
 
@@ -164,8 +237,8 @@ module Decidim::ParticipatoryProcesses
         expect(last_component.name).to eq(component.name)
         expect(last_component.settings.attributes.except("dummy_global_translatable_text")).to eq(component.settings.attributes.except("dummy_global_translatable_text"))
         expect(last_component.settings.attributes["dummy_global_translatable_text"]).to include(component.settings.attributes["dummy_global_translatable_text"])
-        expect(last_component.step_settings.keys).not_to eq(component.step_settings.keys)
-        expect(last_component.step_settings.values).not_to eq(component.step_settings.values)
+        expect(last_component.phase_settings.keys).not_to eq(component.phase_settings.keys)
+        expect(last_component.phase_settings.values).not_to eq(component.phase_settings.values)
       end
     end
   end

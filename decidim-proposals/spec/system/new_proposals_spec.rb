@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Proposals" do
   include_context "with a component"
+
   let(:manifest_name) { "proposals" }
   let!(:user) { create(:user, :confirmed, organization:) }
   let!(:component) do
@@ -73,6 +74,14 @@ describe "Proposals" do
           expect(find("button[type='submit']")).not_to be_disabled
         end
       end
+    end
+
+    context "with unsaved changes" do
+      before do
+        click_on "New proposal"
+      end
+
+      it_behaves_like "a public form with unsaved changes", ".new_proposal", "Title", "Back"
     end
 
     context "and draft proposal exists for current users" do

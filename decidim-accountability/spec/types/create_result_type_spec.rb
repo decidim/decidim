@@ -90,6 +90,7 @@ module Decidim::Accountability
 
     shared_examples "handle linking resources" do
       include_context "with linking resources"
+
       let!(:proposal_ids) { [1234, foreign_proposal.id, proposal.id] }
       let!(:project_ids) { [1235, foreign_project.id, project.id] }
 

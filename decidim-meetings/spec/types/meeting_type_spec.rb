@@ -9,6 +9,7 @@ module Decidim
   module Meetings
     describe MeetingType, type: :graphql do
       include_context "with a graphql class type"
+
       let(:current_component) { create(:meeting_component) }
       let(:component) { current_component }
       let(:model) { create(:meeting, :published, component:) }
@@ -449,7 +450,7 @@ module Decidim
       end
 
       context "when participatory space is restricted" do
-        let(:participatory_space) { create(:participatory_process, :with_steps, :restricted, organization: current_organization) }
+        let(:participatory_space) { create(:participatory_process, :with_phases, :restricted, organization: current_organization) }
         let(:current_component) { create(:meeting_component, participatory_space:) }
         let(:model) { create(:meeting, component: current_component) }
         let(:query) { "{ id }" }
@@ -469,7 +470,7 @@ module Decidim
       end
 
       context "when participatory space is not published" do
-        let(:participatory_space) { create(:participatory_process, :with_steps, :unpublished, organization: current_organization) }
+        let(:participatory_space) { create(:participatory_process, :with_phases, :unpublished, organization: current_organization) }
         let(:current_component) { create(:meeting_component, participatory_space:) }
         let(:model) { create(:meeting, component: current_component) }
         let(:query) { "{ id }" }

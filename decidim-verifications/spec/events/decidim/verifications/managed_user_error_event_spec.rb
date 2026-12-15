@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe Decidim::Verifications::ManagedUserErrorEvent do
   include_context "when a simple event"
+
   include Decidim::Core::Engine.routes.url_helpers
 
   let(:event_name) { "decidim.events.verifications.managed_user_error_event" }

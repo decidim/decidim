@@ -33,6 +33,7 @@ Gem::Specification.new do |s|
   s.add_dependency "concurrent-ruby", "~> 1.3.0"
 
   s.add_dependency "active_link_to", "~> 1.0"
+  s.add_dependency "activerecord-session_store", "~> 2.3"
   s.add_dependency "acts_as_list", "~> 1.0"
   s.add_dependency "batch-loader", "~> 2.0"
   s.add_dependency "browser", "~> 6.2.0"
@@ -52,7 +53,7 @@ Gem::Specification.new do |s|
   s.add_dependency "fog-local", "~> 0.6"
   s.add_dependency "geocoder", "~> 1.8"
   s.add_dependency "hashdiff", ">= 0.4.0", "< 2.0.0"
-  s.add_dependency "hexapdf", ">= 1.1", "< 1.12"
+  s.add_dependency "hexapdf", ">= 1.1", "< 1.13"
   s.add_dependency "image_processing", ">= 1.2", "< 3.0"
   s.add_dependency "invisible_captcha", ">= 0.12", "< 3.0"
   s.add_dependency "json", "< 3.0"
@@ -83,7 +84,7 @@ Gem::Specification.new do |s|
   s.add_dependency "rubyXL", "~> 3.4"
   s.add_dependency "rubyzip", ">= 2", "< 4"
   s.add_dependency "shakapacker", "~> 10.3.1"
-  s.add_dependency "valid_email2", "~> 7.0"
+  s.add_dependency "valid_email2", ">= 7", "< 9"
   s.add_dependency "web-push", "~> 3.0"
   s.add_dependency "wisper", "~> 3.0"
 

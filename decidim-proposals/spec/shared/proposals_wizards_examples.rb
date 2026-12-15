@@ -2,6 +2,7 @@
 
 shared_examples "proposals wizards" do |options|
   include_context "with a component"
+
   let(:manifest_name) { "proposals" }
   let(:organization) { create(:organization) }
   let!(:user) { create(:user, :confirmed, organization:) }
