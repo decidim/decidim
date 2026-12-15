@@ -42,16 +42,7 @@ gl:
       menu:
         authorization_revocation:
           before_date_info: Útil se o proceso ten comezado e queres rexeitar os permisos do proceso anterior.
-          button: Rexeitar todo
-          button_before: Rexeitar antes da data
-          destroy:
-            confirm: Revogar autorizacións anteriores a unha data non se pode desfacer. Seguro que queres continuar?
-            confirm_all: Revogar todas as autorizacións non se pode desfacer. Seguro que queres continuar?
           destroy_nok: Produciuse un problema ao revogar as autorizacións.
-          destroy_ok: A revogación das autorizacións está en curso. Pode tardar uns minutos en completarse.
-          info: Hai un total de %{count} participantes verificados.
-          no_data: Non hai participantes verificados.
-          title: Revogación de autorización
         authorization_workflows: Autorizacións
     admin_log:
       organization:
@@ -105,12 +96,10 @@ gl:
         explanation: Verifícate usando o censo da organización.
         name: Censo da organización
       direct: Directo
-      help: Axuda
       id_documents:
         explanation: Carga os teus documentos de identidade para que poidamos comprobar a túa identidade.
         name: Documentos de identidade
       multistep: Paso múltiple
-      name: Nome
       postal_letter:
         explanation: Enviarémosche unha carta postal cun código que deberás introducir para que poidamos verificar o teu enderezo.
         name: Código por carta postal
