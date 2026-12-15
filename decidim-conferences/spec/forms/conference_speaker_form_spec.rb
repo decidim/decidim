@@ -127,6 +127,23 @@ module Decidim
             it { is_expected.to be_nil }
           end
         end
+
+        describe "meetings" do
+          context "when a meeting title contains HTML" do
+            let(:payload) { %(Check this meeting"><img src=x onerror=alert("XSS")>) }
+
+            before do
+              meetings.first.update!(title: { en: payload })
+            end
+
+            it "escapes the meeting title" do
+              title = form.meetings.find { |_, id| id == meetings.first.id }.first
+
+              expect(title).to include("&lt;img")
+              expect(title).not_to include("<img")
+            end
+          end
+        end
       end
     end
   end
