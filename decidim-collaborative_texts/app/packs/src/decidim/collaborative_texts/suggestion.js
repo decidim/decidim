@@ -12,6 +12,9 @@ export default class Suggestion {
     this.selection = suggestionsList.document.selection;
     this.templates = suggestionsList.document.templates;
     this.doc = suggestionsList.doc;
+    this.entry = entry;
+    this.votesUrl = entry.votesUrl;
+    this.voteWeight = entry.voteWeight;
     this.nodes = [];
     for (const node of suggestionsList.nodes) {
       if (node.id === `ct-node-${entry.changeset.firstNode}`) {
@@ -50,6 +53,7 @@ export default class Suggestion {
     if (this.valid) {
       this._createBoxWrapper();
       this._createBoxItem();
+      this._bindVoteEvents();
       if (this.applicable) {
         this._bindEvents();
       }
@@ -311,6 +315,13 @@ export default class Suggestion {
     this.content = this.item.querySelector(".collaborative-texts-suggestions-box-item-content");
     this.commentsButton = this.item.querySelector(".collaborative-texts-suggestions-box-item-comments-button");
     this.commentsContainer = this.item.querySelector(".collaborative-texts-suggestions-box-item-comments");
+    this.voteUpButton = this.item.querySelector(".js-collaborative-texts-vote-up");
+    this.voteDownButton = this.item.querySelector(".js-collaborative-texts-vote-down");
+    this.voteUpCount = this.item.querySelector(".js-collaborative-texts-vote-up-count");
+    this.voteDownCount = this.item.querySelector(".js-collaborative-texts-vote-down-count");
+    if (this.voteUpButton && this.voteDownButton) {
+      this._updateVotes(this.entry.upVotesCount, this.entry.downVotesCount, this.voteWeight);
+    }
     if (!this.applicable && this.error) {
       this.errorElement = window.document.createElement("div");
       this.errorElement.classList.add("collaborative-texts-suggestions-box-item-error");
@@ -472,6 +483,77 @@ export default class Suggestion {
     if (this.commentsButton && this.commentsContainer) {
       this.commentsButton.addEventListener("click", this.toggleComments.bind(this));
     }
+  }
+
+  _bindVoteEvents() {
+    if (!this.voteUpButton || !this.voteDownButton) {
+      return;
+    }
+    if (!this.votesUrl) {
+      this.voteUpButton.disabled = true;
+      this.voteDownButton.disabled = true;
+      return;
+    }
+    if (this.suggestionsList.document.signedIn) {
+      this.voteUpButton.addEventListener("click", () => this.vote(1));
+      this.voteDownButton.addEventListener("click", () => this.vote(-1));
+    } else {
+      this.voteUpButton.dataset.dialogOpen = "loginModal";
+      this.voteDownButton.dataset.dialogOpen = "loginModal";
+    }
+  }
+
+  // Add, change or remove the current user's vote
+  vote(weight) {
+    if (!this.votesUrl || this.votePending) {
+      return;
+    }
+    const remove = this.voteWeight === weight;
+    this.votePending = true;
+    this.voteUpButton.disabled = true;
+    this.voteDownButton.disabled = true;
+
+    fetch(this.votesUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+        "X-CSRF-Token": this.suggestionsList.document.csrfToken
+      },
+      body: JSON.stringify({ weight, remove })
+    }).
+      then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || data);
+        }
+        return data;
+      }).
+      then((data) => {
+        this._updateVotes(data.upVotesCount, data.downVotesCount, data.voteWeight);
+      }).
+      catch((error) => {
+        console.error("Error voting suggestion:", error);
+        this.suggestionsList.document.alert(error.message);
+      }).
+      finally(() => {
+        this.votePending = false;
+        this.voteUpButton.disabled = false;
+        this.voteDownButton.disabled = false;
+      });
+  }
+
+  _updateVotes(upVotesCount, downVotesCount, voteWeight) {
+    this.voteWeight = voteWeight || 0;
+    this.voteUpCount.textContent = upVotesCount || 0;
+    this.voteDownCount.textContent = downVotesCount || 0;
+
+    const upVoted = this.voteWeight === 1;
+    const downVoted = this.voteWeight === -1;
+    this.voteUpButton.classList.toggle("is-vote-selected", upVoted);
+    this.voteDownButton.classList.toggle("is-vote-selected", downVoted);
+    this.voteUpButton.setAttribute("aria-pressed", upVoted);
+    this.voteDownButton.setAttribute("aria-pressed", downVoted);
   }
 
   // An event handler for touchstart for mobile devices

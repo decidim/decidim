@@ -31,7 +31,10 @@ module Decidim
             applicable: true,
             error: nil,
             createdAt: suggestion.created_at,
-            commentsCount: suggestion.comments_count
+            commentsCount: suggestion.comments_count,
+            upVotesCount: 0,
+            downVotesCount: 0,
+            voteWeight: 0
           )
         end
 
@@ -93,6 +96,58 @@ module Decidim
               expect(suggestion.presenter.text).not_to include("<script>")
             end
           end
+        end
+      end
+
+      describe "#safe_json votes" do
+        let(:suggestion) { create(:collaborative_text_suggestion) }
+        let(:user) { create(:user, :confirmed, organization: suggestion.organization) }
+
+        before do
+          create(:collaborative_text_suggestion_vote, suggestion:, author: user, weight: 1)
+          create(:collaborative_text_suggestion_vote, suggestion:, weight: 1)
+          create(:collaborative_text_suggestion_vote, suggestion:, weight: -1)
+        end
+
+        it "returns the vote counts and the current user vote" do
+          json = presenter.safe_json(user)
+
+          expect(json[:upVotesCount]).to eq(2)
+          expect(json[:downVotesCount]).to eq(1)
+          expect(json[:voteWeight]).to eq(1)
+        end
+
+        it "returns a neutral vote when the user has not voted" do
+          expect(presenter.safe_json(create(:user, organization: suggestion.organization))[:voteWeight]).to eq(0)
+        end
+
+        it "uses the given vote data without querying the votes" do
+          json = presenter.safe_json(user, vote_counts: { 1 => 3, -1 => 2 }, user_vote_weight: -1)
+
+          expect(json).to include(upVotesCount: 3, downVotesCount: 2, voteWeight: -1)
+        end
+      end
+
+      describe "#vote_data" do
+        let(:suggestion) { create(:collaborative_text_suggestion) }
+        let(:user) { create(:user, :confirmed, organization: suggestion.organization) }
+
+        before do
+          create(:collaborative_text_suggestion_vote, suggestion:, author: user, weight: 1)
+          create(:collaborative_text_suggestion_vote, suggestion:, weight: 1)
+          create(:collaborative_text_suggestion_vote, suggestion:, weight: -1)
+        end
+
+        it "returns only the counters and the current user vote" do
+          expect(presenter.vote_data(user)).to eq(upVotesCount: 2, downVotesCount: 1, voteWeight: 1)
+        end
+
+        it "returns a neutral vote when the user has not voted" do
+          expect(presenter.vote_data(create(:user, organization: suggestion.organization))).to eq(
+            upVotesCount: 2,
+            downVotesCount: 1,
+            voteWeight: 0
+          )
         end
       end
 
