@@ -31,11 +31,9 @@ is-IS:
             - Þú merkir stafinn sem sendur er.
             - 
       direct: Bein
-      help: Hjálp
       id_documents:
         name: Kennimark
       multistep: Fjölþrep
-      name: Nafn
       postal_letter:
         name: Kóði með póstbréfi
     verifications:
