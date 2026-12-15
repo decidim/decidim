@@ -297,9 +297,6 @@ ca:
           success: Adjunt actualitzat correctament.
       attachments_privacy_warning:
         message: Tingues cura quan treballis amb adjunts en un espai privat. Qualsevol participant pot compartir aquest document amb tercers.
-      authorization_workflows:
-        index:
-          title: Mètodes de verificació
       autocomplete:
         no_results: No s'han trobat resultats
         search_prompt: Escriu com a mínim tres caràcters per cercar.
@@ -1276,7 +1273,6 @@ ca:
           title: Editar element a "%{taxonomy}"
       titles:
         areas: Àrees
-        authorization_workflows: Mètodes de verificació
         menu: Menú
         panel: Administradora
         scopes: Àmbits
