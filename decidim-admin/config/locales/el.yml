@@ -813,7 +813,6 @@ el:
           success: Η σελίδα ενημερώθηκε επιτυχώς.
       titles:
         areas: Τομείς
-        authorization_workflows: Μέθοδοι επαλήθευσης
         panel: Διαχειριστής
         scopes: Πεδία εφαρμογής
       users:
