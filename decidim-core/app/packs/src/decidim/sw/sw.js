@@ -57,11 +57,11 @@ registerRoute(
   new NetworkOnly()
 );
 
-// https://developers.google.com/web/tools/workbox/modules/workbox-recipes#pattern_3
+// Pages are always requested to the server, the cached copy is only used
+// when the network fails (for example, when the user is offline)
 registerRoute(
   ({ request }) => request.mode === "navigate",
   new NetworkFirst({
-    networkTimeoutSeconds: 3,
     cacheName: "pages",
     plugins: [
       new CacheableResponsePlugin({
