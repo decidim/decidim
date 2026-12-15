@@ -297,9 +297,6 @@ es:
           success: Adjunto actualizado correctamente.
       attachments_privacy_warning:
         message: Por favor ten cuidado al trabajar con archivos adjuntos en un espacio privado. Cualquier participante puede compartir este documento con otras.
-      authorization_workflows:
-        index:
-          title: Métodos de verificación
       autocomplete:
         no_results: No se han encontrado resultados
         search_prompt: Escribe al menos tres caracteres para buscar.
@@ -1276,7 +1273,6 @@ es:
           title: Editar elemento en "%{taxonomy}"
       titles:
         areas: Áreas
-        authorization_workflows: Métodos de verificación
         menu: Menú
         panel: Administradora
         scopes: Ámbitos
