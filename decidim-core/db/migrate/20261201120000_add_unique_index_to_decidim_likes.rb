@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class AddUniqueIndexToDecidimLikes < ActiveRecord::Migration[8.1]
+class AddUniqueIndexToDecidimLikes < ActiveRecord::Migration[7.2]
   disable_ddl_transaction!
 
   INDEX_NAME = "idx_likes_rsrcs_and_authors"
