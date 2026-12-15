@@ -66,5 +66,65 @@ describe Capybara do
       described_class.reset_sessions!
       expect(described_class.utilized_app_hosts).to eq(%w(http://3.lvh.me:80))
     end
+
+    context "with two resets" do
+      it "stores the host correctly" do
+        described_class.app_host = "http://1.lvh.me"
+        described_class.reset_sessions!
+        described_class.reset_sessions!
+        expect(described_class.utilized_app_hosts).to eq(%w(http://1.lvh.me))
+        expect(described_class.app_host).to eq("http://1.lvh.me")
+      end
+
+      it "stores the host correctly with a port" do
+        described_class.app_host = "http://1.lvh.me:5000"
+        described_class.reset_sessions!
+        described_class.reset_sessions!
+        expect(described_class.utilized_app_hosts).to eq(%w(http://1.lvh.me:5000))
+        expect(described_class.app_host).to eq("http://1.lvh.me:5000")
+      end
+
+      it "stores the host correctly with a default port" do
+        described_class.app_host = "http://1.lvh.me:80"
+        described_class.reset_sessions!
+        described_class.reset_sessions!
+        expect(described_class.utilized_app_hosts).to eq(%w(http://1.lvh.me:80))
+        expect(described_class.app_host).to eq("http://1.lvh.me:80")
+        described_class.app_host = "https://1.lvh.me:443"
+        described_class.reset_sessions!
+        described_class.reset_sessions!
+        expect(described_class.utilized_app_hosts).to eq(%w(https://1.lvh.me:443))
+        expect(described_class.app_host).to eq("https://1.lvh.me:443")
+      end
+
+      it "stores the host correctly with an ending slash" do
+        described_class.app_host = "http://1.lvh.me/"
+        described_class.reset_sessions!
+        described_class.reset_sessions!
+        expect(described_class.utilized_app_hosts).to eq(%w(http://1.lvh.me))
+        expect(described_class.app_host).to eq("http://1.lvh.me/")
+      end
+
+      it "stores the host correctly with an ending slash and port" do
+        described_class.app_host = "http://1.lvh.me:5000/"
+        described_class.reset_sessions!
+        described_class.reset_sessions!
+        expect(described_class.utilized_app_hosts).to eq(%w(http://1.lvh.me:5000))
+        expect(described_class.app_host).to eq("http://1.lvh.me:5000/")
+      end
+
+      it "stores the host correctly with an ending slash and default port" do
+        described_class.app_host = "http://1.lvh.me:80/"
+        described_class.reset_sessions!
+        described_class.reset_sessions!
+        expect(described_class.utilized_app_hosts).to eq(%w(http://1.lvh.me:80))
+        expect(described_class.app_host).to eq("http://1.lvh.me:80/")
+        described_class.app_host = "https://1.lvh.me:443/"
+        described_class.reset_sessions!
+        described_class.reset_sessions!
+        expect(described_class.utilized_app_hosts).to eq(%w(https://1.lvh.me:443))
+        expect(described_class.app_host).to eq("https://1.lvh.me:443/")
+      end
+    end
   end
 end
