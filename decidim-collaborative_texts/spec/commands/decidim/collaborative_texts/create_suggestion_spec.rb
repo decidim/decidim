@@ -29,7 +29,8 @@ module Decidim
           document:,
           current_user: user,
           current_organization: organization,
-          current_component: document.component
+          current_component: document.component,
+          duplicate_section_suggestion?: false
         )
       end
       let(:invalid) { false }
@@ -100,12 +101,78 @@ module Decidim
             document: other_document,
             current_user: user,
             current_organization: organization,
-            current_component: document.component
+            current_component: document.component,
+            duplicate_section_suggestion?: false
           )
         end
 
         it "does not lock a document from another organization" do
           expect { subject.call }.to raise_error(ActiveRecord::RecordNotFound)
+        end
+      end
+
+      context "when the section already has a suggestion after the lock is acquired" do
+        let(:form) do
+          double(
+            invalid?: false,
+            author: user,
+            document_version:,
+            changeset:,
+            render_format: RenderedBody::FORMAT,
+            document:,
+            current_user: user,
+            current_organization: organization,
+            current_component: document.component,
+            duplicate_section_suggestion?: true,
+            errors: double(add: nil)
+          )
+        end
+
+        it "broadcasts invalid without creating a suggestion" do
+          expect { subject.call }.to broadcast(:invalid)
+          expect(Decidim::CollaborativeTexts::Suggestion.count).to eq(0)
+        end
+      end
+
+      context "when two suggestions for the same section are created concurrently" do
+        include_context "with concurrency"
+
+        let!(:version) { create(:collaborative_text_version, document:) }
+        let(:users) { create_list(:user, 2, :confirmed, organization:) }
+        let(:forms) do
+          users.map do |user|
+            SuggestionForm.from_params(
+              changeset: {
+                firstNode: "1",
+                lastNode: "2",
+                original: ["Original line"],
+                replace: ["Replacement line"]
+              },
+              document_id: document.id,
+              render_format: RenderedBody::FORMAT
+            ).with_context(
+              current_user: user,
+              current_component: document.component,
+              current_organization: organization
+            )
+          end
+        end
+
+        it "saves only one suggestion" do
+          gate = Queue.new
+          threads = forms.map do |form|
+            Thread.new do
+              ActiveRecord::Base.connection_pool.with_connection do
+                gate.pop
+                described_class.new(form).call
+              end
+            end
+          end
+
+          2.times { gate << true }
+          threads.each(&:join)
+
+          expect(Decidim::CollaborativeTexts::Suggestion.where(document_version:).count).to eq(1)
         end
       end
 

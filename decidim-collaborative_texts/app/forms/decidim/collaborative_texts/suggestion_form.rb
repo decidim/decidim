@@ -36,6 +36,15 @@ module Decidim
         @document_version ||= document.current_version
       end
 
+      def duplicate_section_suggestion?
+        return false unless changeset.is_a?(Hash)
+        return false if comment_only
+
+        document_version.suggestions
+                        .suggestions_only
+                        .exists?(["changeset->>'firstNode' = ?", firstNode.to_s])
+      end
+
       private
 
       def changes_exists
@@ -122,13 +131,9 @@ module Decidim
       end
 
       def single_suggestion_per_section
-        return unless changeset.is_a?(Hash)
-        return if comment_only
+        return unless duplicate_section_suggestion?
 
-        exists = document_version.suggestions
-                                 .suggestions_only
-                                 .exists?(["changeset->>'firstNode' = ?", firstNode.to_s])
-        errors.add(:base, I18n.t("errors.suggestion_exists", scope: "decidim.collaborative_texts.suggestions")) if exists
+        errors.add(:base, I18n.t("errors.suggestion_exists", scope: "decidim.collaborative_texts.suggestions"))
       end
     end
   end
