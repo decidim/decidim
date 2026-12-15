@@ -1019,7 +1019,6 @@ it:
           name: Etichetta
       titles:
         areas: Ambiti territoriali
-        authorization_workflows: Metodi di verifica
         panel: Amministratrice/tore
         scopes: Ambiti
       users:
