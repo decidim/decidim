@@ -718,7 +718,6 @@ ar:
           save: حفظ
       titles:
         areas: المناطق
-        authorization_workflows: طرق التحقق
         menu: القائمة الرئيسية
         panel: مدير
         scopes: مجالات
