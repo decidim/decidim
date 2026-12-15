@@ -192,7 +192,6 @@ This prevents expired passwords from remaining usable while allowing OmniAuth au
 
 You can read more about this change on PR [#XXXX](https://github.com/decidim/decidim/pull/XXXX).
 
-
 ## 3. One time actions
 
 These are one time actions that need to be done after the code is updated in the production database.
