@@ -28,9 +28,6 @@ lv:
       menu:
         authorization_revocation:
           before_date_info: Noderīgs, ja process jau ir sācies un jūs vēlaties atsaukt iepriekšējā procesa atļaujas.
-          button: Atsaukt visas
-          button_before: Atsaukt, sākot ar datumu
-          info: Kopā ir %{count} verificētu dalībnieku.
     authorization_handlers:
       admin:
         id_documents:
@@ -48,11 +45,9 @@ lv:
       csv_census:
         name: Organizācijas skaitīšana
       direct: Tiešā
-      help: Palīdzība
       id_documents:
         name: Personu apliecinoši dokumenti
       multistep: Daudzpakāpju
-      name: Nosaukums
       postal_letter:
         name: Kods pa pastu
     verifications:
