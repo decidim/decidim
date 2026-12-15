@@ -185,6 +185,66 @@ describe Capybara do
         expect(described_class.utilized_app_hosts).to eq(%w(https://1.lvh.me:443))
         expect(described_class.app_host).to eq("https://1.lvh.me:443/")
       end
+
+      it "calls the correct CDP commands" do
+        protocol = ENV["TEST_SSL"] ? "https" : "http"
+        described_class.app_host = "#{protocol}://0.lvh.me"
+
+        described_class.using_driver(:headless_chrome) do
+          described_class.using_session(:capybara_extensions) do |session|
+            session.visit("/")
+
+            driver = session.driver
+            driver.browser
+
+            Capybara.clear_utilized_app_hosts
+
+            described_class.app_host = "http://1.lvh.me/"
+            described_class.app_host = "http://2.lvh.me:80/"
+
+            calls = []
+            parent_method = driver.method(:execute_cdp).super_method
+            parent_method.owner.define_method(:execute_cdp) do |*args|
+              calls << args
+            end
+            parent_method.owner.send(:private, :execute_cdp)
+
+            begin
+              described_class.reset_sessions!
+
+              expect(calls).to eq(
+                [
+                  ["Network.clearBrowserCookies"],
+                  ["Storage.clearDataForOrigin", { origin: "#{protocol}://127.0.0.1:#{Capybara.server_port}", storageTypes: "local_storage" }],
+                  ["Storage.clearDataForOrigin", { origin: "#{protocol}://localhost:#{Capybara.server_port}", storageTypes: "local_storage" }],
+                  ["Storage.clearDataForOrigin", { origin: "http://1.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }],
+                  ["Storage.clearDataForOrigin", { origin: "http://2.lvh.me", storageTypes: "local_storage" }]
+                ]
+              )
+
+              calls = []
+              described_class.app_host = "#{protocol}://0.lvh.me"
+              session.visit("/")
+
+              described_class.reset_sessions!
+
+              expect(calls).to eq(
+                [
+                  ["Network.clearBrowserCookies"],
+                  ["Storage.clearDataForOrigin", { origin: "#{protocol}://127.0.0.1:#{Capybara.server_port}", storageTypes: "local_storage" }],
+                  ["Storage.clearDataForOrigin", { origin: "#{protocol}://localhost:#{Capybara.server_port}", storageTypes: "local_storage" }],
+                  ["Storage.clearDataForOrigin", { origin: "http://2.lvh.me", storageTypes: "local_storage" }],
+                  ["Storage.clearDataForOrigin", { origin: "http://0.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }]
+                ]
+              )
+            ensure
+              # Reload the chromedriver to revert the method to original
+              load "capybara/selenium/driver_specializations/chrome_driver.rb"
+              Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetWithoutWildcard)
+            end
+          end
+        end
+      end
     end
   end
 end
