@@ -67,6 +67,53 @@ describe Capybara do
       expect(described_class.utilized_app_hosts).to eq(%w(http://3.lvh.me:80))
     end
 
+    it "calls the correct CDP commands" do
+      described_class.using_driver(:headless_chrome) do
+        described_class.using_session(:capybara_extensions) do |session|
+          session.visit("/")
+
+          driver = session.driver
+          driver.browser
+
+          described_class.app_host = "http://1.lvh.me/"
+          described_class.app_host = "http://2.lvh.me/"
+          described_class.app_host = "http://3.lvh.me"
+          described_class.app_host = "http://4.lvh.me:80"
+          described_class.app_host = "http://5.lvh.me:80/"
+          described_class.app_host = "https://6.lvh.me"
+          described_class.app_host = "https://7.lvh.me:443"
+          described_class.app_host = "https://8.lvh.me:443/"
+
+          calls = []
+          parent_method = driver.method(:execute_cdp).super_method
+          original_method = parent_method.owner.instance_method(:execute_cdp)
+          parent_method.owner.define_method(:execute_cdp) do |*args|
+            calls << args
+          end
+
+          described_class.reset_sessions!
+
+          expect(calls).to eq(
+            [
+              ["Network.clearBrowserCookies"],
+              ["Storage.clearDataForOrigin", { origin: "http://127.0.0.1:#{Capybara.server_port}", storageTypes: "local_storage" }],
+              ["Storage.clearDataForOrigin", { origin: "http://localhost:#{Capybara.server_port}", storageTypes: "local_storage" }],
+              ["Storage.clearDataForOrigin", { origin: "http://1.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }],
+              ["Storage.clearDataForOrigin", { origin: "http://2.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }],
+              ["Storage.clearDataForOrigin", { origin: "http://3.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }],
+              ["Storage.clearDataForOrigin", { origin: "http://4.lvh.me", storageTypes: "local_storage" }],
+              ["Storage.clearDataForOrigin", { origin: "http://5.lvh.me", storageTypes: "local_storage" }],
+              ["Storage.clearDataForOrigin", { origin: "https://6.lvh.me:#{Capybara.server_port}", storageTypes: "local_storage" }],
+              ["Storage.clearDataForOrigin", { origin: "https://7.lvh.me", storageTypes: "local_storage" }],
+              ["Storage.clearDataForOrigin", { origin: "https://8.lvh.me", storageTypes: "local_storage" }]
+            ]
+          )
+
+          parent_method.owner.define_method(:execute_cdp, original_method)
+        end
+      end
+    end
+
     context "with two resets" do
       it "stores the host correctly" do
         described_class.app_host = "http://1.lvh.me"
