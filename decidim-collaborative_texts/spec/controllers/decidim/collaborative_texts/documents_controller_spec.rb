@@ -74,6 +74,27 @@ module Decidim
           end
         end
 
+        context "when the document has user coauthors" do
+          let!(:document) do
+            create(
+              :collaborative_text_document,
+              :published,
+              component:,
+              users: create_list(:user, 3, :confirmed, organization: component.organization)
+            )
+          end
+
+          before { get :show, params: { id: document.id } }
+
+          it "preloads the coauthors and their avatars used by the author cells" do
+            document = controller.helpers.document
+
+            expect(document.association(:coauthorships)).to be_loaded
+            expect(document.coauthorships).to all(satisfy { |coauthorship| coauthorship.association(:author).loaded? })
+            expect(document.coauthorships.map(&:author)).to all(satisfy { |author| author.association(:avatar_attachment).loaded? })
+          end
+        end
+
         context "when document does not exist" do
           it "raises an ActionController::RoutingError error" do
             expect { get :show, params: { id: "non-existent" } }.to raise_error(ActionController::RoutingError)

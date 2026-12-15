@@ -47,6 +47,57 @@ shared_context "versions controller resource" do
   end
 end
 
+# The URL of the version shown by a versions controller, ready to be requested.
+#
+# Requires a `resource` belonging to a component.
+shared_context "versions controller request resource" do
+  let(:version_number) { resource.versions.count }
+
+  let(:version_path) do
+    route_helper = "#{resource.model_name.element}_version_path"
+
+    Decidim::EngineRouter.main_proxy(resource.component).send(route_helper, resource, version_number)
+  end
+
+  before do
+    host! resource.organization.host
+  end
+end
+
+# The `item` association of the displayed version must be eager loaded together with the
+# versions collection. Request specs cannot inspect the records the controller loaded, so the
+# eager loading is verified through the queries the request issues.
+#
+# Requires a `resource` that has more than one version.
+shared_examples "versions controller eager loading the version's item" do
+  include_context "versions controller request resource"
+
+  it "eager loads the version's item instead of lazy loading it" do
+    queries = []
+    callback = lambda do |_name, _start, _finish, _id, payload|
+      queries << payload unless payload[:name] == "SCHEMA"
+    end
+
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+      get version_path
+    end
+
+    expect(response).to have_http_status(:ok)
+
+    names = queries.map { |payload| payload[:name] }
+    versions_query_index = names.index("PaperTrail::Version Load")
+
+    expect(versions_query_index).not_to be_nil
+
+    # Bullet reports `PaperTrail::Version => [:item]` as an N+1 query when the versions are
+    # loaded as a collection and the `item` association of the displayed version is then fetched
+    # with its own query, when the diff cell asks for it. Eager loading keeps that query together
+    # with the collection load, so the item query must follow the versions query directly instead
+    # of happening during the rendering.
+    expect(names[versions_query_index + 1]).to eq("#{resource.class.name} Load")
+  end
+end
+
 shared_examples "versions controller" do
   include_context "versions controller resource"
 

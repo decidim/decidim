@@ -4,11 +4,11 @@ require "spec_helper"
 
 describe "Admin manages accountability" do
   include_context "when managing an accountability component as an admin"
+
   let(:manifest_name) { "accountability" }
 
   before do
     switch_to_host(organization.host)
-    login_as user, scope: :user
     visit_component_admin
   end
 

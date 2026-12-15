@@ -114,10 +114,10 @@ module Decidim
 
     def expected_searchable_resource_attrs(resource, locale)
       {
-        "content_a" => I18n.transliterate(translated(resource.title, locale:)),
+        "content_a" => searchable_content(resource.title, locale),
         "content_b" => "",
         "content_c" => "",
-        "content_d" => I18n.transliterate(translated(resource.description, locale:)),
+        "content_d" => searchable_content(resource.description, locale),
         "locale" => locale,
 
         "decidim_organization_id" => resource.component.organization.id,

@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Admin views proposal details from admin" do
   include_context "when admin manages proposals"
+
   include ActionView::Helpers::TextHelper
 
   let(:address) { "Some address" }

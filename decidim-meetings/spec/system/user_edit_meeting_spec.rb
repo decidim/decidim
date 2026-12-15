@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "User edit meeting" do
   include_context "with a component"
+
   let(:manifest_name) { "meetings" }
 
   let!(:user) { create(:user, :confirmed, organization: participatory_process.organization) }

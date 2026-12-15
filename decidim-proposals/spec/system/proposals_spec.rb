@@ -6,6 +6,7 @@ describe "Proposals" do
   include ActionView::Helpers::TextHelper
 
   include_context "with a component"
+
   let(:manifest_name) { "proposals" }
 
   let(:root_taxonomy) { create(:taxonomy, organization:) }
@@ -121,6 +122,7 @@ describe "Proposals" do
 
     context "when it is an official meeting proposal" do
       include_context "with rich text editor content"
+
       let!(:proposal) { create(:proposal, :official_meeting, body: content, component:) }
 
       before do
@@ -276,7 +278,7 @@ describe "Proposals" do
 
         expect(page).to have_text("Evaluating")
 
-        within ".flash[data-announcement]", style: proposal.proposal_state.css_style do
+        within ".flash[data-announcement]", style: proposal.proposal_status.css_style do
           expect(page).to have_text("This proposal is being evaluated")
           expect(page).to have_i18n_content(proposal.answer)
         end
@@ -296,7 +298,7 @@ describe "Proposals" do
 
         expect(page).to have_text("Rejected")
 
-        within ".flash[data-announcement]", style: proposal.proposal_state.css_style do
+        within ".flash[data-announcement]", style: proposal.proposal_status.css_style do
           expect(page).to have_text("This proposal has been rejected")
           expect(page).to have_i18n_content(proposal.answer)
         end
@@ -312,7 +314,7 @@ describe "Proposals" do
 
         expect(page).to have_text("Accepted")
 
-        within ".flash[data-announcement]", style: proposal.proposal_state.css_style do
+        within ".flash[data-announcement]", style: proposal.proposal_status.css_style do
           expect(page).to have_text("This proposal has been accepted")
           expect(page).to have_i18n_content(proposal.answer)
         end

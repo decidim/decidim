@@ -6,6 +6,7 @@ describe "Participatory texts" do
   include ActionView::Helpers::TextHelper
 
   include_context "with a component"
+
   let(:manifest_name) { "proposals" }
 
   def update_phase_settings(new_phase_settings)

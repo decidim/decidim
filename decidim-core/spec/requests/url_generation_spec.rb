@@ -13,7 +13,7 @@ describe "URL generation with untrusted parameters" do
   before do
     create_list(
       :action_log,
-      26,
+      Decidim::Paginable::OPTIONS.first + 6,
       organization:,
       user:,
       participatory_space:,
@@ -32,7 +32,7 @@ describe "URL generation with untrusted parameters" do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to match(/href="\s*javascript:/i)
-    expect(response.body).to include("/en/last_activities?per_page=25")
+    expect(response.body).to include("/en/last_activities?per_page=#{Decidim::Paginable::OPTIONS.first}")
     expect(response.body).to include("/en/last_activities?page=2")
   end
 
@@ -43,7 +43,7 @@ describe "URL generation with untrusted parameters" do
     )
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("/en/last_activities?per_page=25")
+    expect(response.body).to include("/en/last_activities?per_page=#{Decidim::Paginable::OPTIONS.first}")
   end
 
   it "keeps the intended page and ignores a nested params[page] option" do

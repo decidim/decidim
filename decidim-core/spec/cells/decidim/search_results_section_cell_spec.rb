@@ -10,8 +10,8 @@ describe Decidim::SearchResultsSectionCell, type: :cell do
   let(:organization) { create(:organization) }
   let(:participatory_space) { create(:participatory_process, :published, :with_phases, organization:) }
   let(:component) { create(:proposal_component, participatory_space:) }
-  let(:results) { Kaminari.paginate_array(create_list(:proposal, 26, component:)).page(1).per(25) }
-  let(:model) { { "Decidim::Proposals::Proposal" => { count: 26, results: } } }
+  let(:results) { Kaminari.paginate_array(create_list(:proposal, Decidim::Paginable::OPTIONS.first + 6, component:)).page(1).per(Decidim::Paginable::OPTIONS.first) }
+  let(:model) { { "Decidim::Proposals::Proposal" => { count: Decidim::Paginable::OPTIONS.first + 6, results: } } }
   # A real view_context is needed for Kaminari to find its `decidim` theme partials: without one
   # the cell uses `ActionController::Base.helpers`, whose lookup_context has no view paths.
   let(:my_cell) { cell("decidim/search_results_section", model, is_paginated: true, context: { view_context: controller.view_context }) }

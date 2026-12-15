@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Explore projects", :slow do
   include_context "with a component"
+
   let(:manifest_name) { "budgets" }
   let(:budget) { create(:budget, component:) }
   let(:projects_count) { 5 }
@@ -279,7 +280,7 @@ describe "Explore projects", :slow do
       end
 
       context "with a standard pagination option" do
-        let(:per_page) { 25 }
+        let(:per_page) { Decidim::Paginable::OPTIONS.first }
 
         it "displays the results per page selector" do
           expect(page).to have_text(I18n.t("decidim.shared.results_per_page.label"))

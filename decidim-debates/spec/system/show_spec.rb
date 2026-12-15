@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "show" do
   include_context "with a component"
+
   let(:manifest_name) { "debates" }
 
   let(:description) { generate_localized_description(:debate_description) }
