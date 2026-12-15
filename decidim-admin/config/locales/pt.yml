@@ -667,7 +667,6 @@ pt:
           error: Ocorreu um problema ao atualizar esta página.
       titles:
         areas: Áreas
-        authorization_workflows: Métodos de verificação
         panel: Administrador
         scopes: Âmbitos
       users:
