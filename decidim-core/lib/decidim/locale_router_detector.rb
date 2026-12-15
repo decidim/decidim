@@ -57,7 +57,7 @@ module Decidim
     end
 
     def accept_languages(header)
-      languages = header.gsub(/[^a-z0-9\-;,=.]/i, "").split(",").each_with_index.map do |language, index|
+      languages = header.gsub(/[^a-z0-9\-;,=.*]/i, "").split(",").each_with_index.map do |language, index|
         language += ";q=1.0" unless language =~ /;q=\d+(?:\.\d+)?$/
         name, quality = language.split(";q=")
 

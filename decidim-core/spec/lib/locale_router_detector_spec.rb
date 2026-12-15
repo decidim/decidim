@@ -323,6 +323,9 @@ module Decidim
         "pt-PT,pt-BR;q=0" => nil,
         "de-AT,de;q=0" => "de-CH",
         "*" => nil,
+        "*,ca;q=0.5" => nil,
+        "ca,*;q=0.5" => "ca",
+        "pt-PT,*;q=0.8,en;q=0.5" => "pt-BR",
         "" => nil
       }.each do |header, expected|
         context "when the header is #{header.inspect}" do

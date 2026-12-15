@@ -82,6 +82,12 @@ describe "Redirect routes" do
       expect(response).to redirect_to("/ca/#{url}")
     end
 
+    it "redirects old url (/#{url}) to default locale (/en/#{url}) when the browser prefers any language" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "*,es;q=0.5"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/en/#{url}")
+    end
+
     it "redirects old url (/#{url}) to the browser language ignoring its case (/es/#{url})" do
       get("/#{url}", headers: headers.merge("Accept-Language" => "ES-mx,en;q=0.1"))
       expect(response).to have_http_status(:moved_permanently)
