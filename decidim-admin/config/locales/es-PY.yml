@@ -297,9 +297,6 @@ es-PY:
           success: Adjunto actualizado correctamente.
       attachments_privacy_warning:
         message: Por favor ten cuidado al trabajar con archivos adjuntos en un espacio privado. Cualquier participante puede compartir este documento con otras.
-      authorization_workflows:
-        index:
-          title: Métodos de verificación
       autocomplete:
         no_results: No se han encontrado resultados
         search_prompt: Escriba al menos tres caracteres para buscar.
@@ -332,7 +329,9 @@ es-PY:
           title: Editar componente
           update: Actualizar
         form:
+          default_phase_settings: Configuración predeterminada para cada fase
           global_settings: Ajustes globales
+          phase_settings: Configuración para las fases
         hide:
           success: El componente se ha ocultado correctamente del menú.
         index:
@@ -1274,7 +1273,6 @@ es-PY:
           title: Editar elemento en "%{taxonomy}"
       titles:
         areas: Áreas
-        authorization_workflows: Métodos de verificación
         menu: Menú
         panel: Administradora
         scopes: Ámbitos
