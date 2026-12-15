@@ -766,7 +766,6 @@ zh-TW:
           success: 頁面已更新成功.
       titles:
         areas: 區域
-        authorization_workflows: 驗證方式
         panel: 管理員
         scopes: 範圍
       users:
