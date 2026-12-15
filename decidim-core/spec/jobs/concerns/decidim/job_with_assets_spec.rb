@@ -5,11 +5,7 @@ require "spec_helper"
 describe Decidim::JobWithAssets do
   let(:organization) { build(:organization) }
 
-  before do
-    allow(ENV).to receive(:fetch).and_call_original
-    allow(ENV).to receive(:fetch).with("HOSTNAME", "localhost").and_return("localhost")
-    allow(ENV).to receive(:fetch).with("HOSTNAME", nil).and_return(nil)
-  end
+  include_context "without ENV hostname"
 
   shared_examples "changed current URL options with host" do
     it "sets the current URL options correctly" do
