@@ -131,6 +131,21 @@ module Decidim::Meetings
             "#{title_question.position + 1}. #{translated(title_question.body, locale: I18n.locale)}" => ""
           )
         end
+
+        it "includes the latest submission of the user" do
+          create(:submission, questionnaire: meeting.questionnaire, user:, session_token: "legacy", created_at: 1.day.ago)
+
+          expect(serialized[:registration_form_responses]).to include("Response ID" => submission.session_token)
+        end
+
+        it "loads the attachments of all the responses at once" do
+          queries = []
+          callback = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?(%(FROM "decidim_attachments")) }
+
+          ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { subject.serialize }
+
+          expect(queries.size).to eq(1)
+        end
       end
     end
   end

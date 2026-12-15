@@ -34,7 +34,7 @@ module Decidim
           ) do
             Decidim::Exporters
               .find_exporter(format)
-              .new(meeting.registrations, Decidim::Meetings::RegistrationSerializer)
+              .new(meeting.registrations.includes(:user, :meeting), Decidim::Meetings::RegistrationSerializer)
               .export
           end
         end
