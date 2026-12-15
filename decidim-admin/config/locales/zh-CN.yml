@@ -522,7 +522,6 @@ zh-CN:
           error: 更新此页面时出现问题。
       titles:
         areas: 地区
-        authorization_workflows: 核查方法
         scopes: 范围
       users:
         create:
