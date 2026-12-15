@@ -57,6 +57,17 @@ registerRoute(
   new NetworkOnly()
 );
 
+// Pages displaying flash messages are not stored, as the messages only make
+// sense for the request that generated them (see FlashHelperExtensions)
+const skipFlashPagesPlugin = {
+  cacheWillUpdate: async ({ response }) => {
+    if (response.headers.get("X-Decidim-Flash")) {
+      return null;
+    }
+    return response;
+  }
+};
+
 // Pages are always requested to the server, the cached copy is only used
 // when the network fails (for example, when the user is offline)
 registerRoute(
@@ -69,7 +80,8 @@ registerRoute(
       }),
       new ExpirationPlugin({
         maxAgeSeconds: 60 * 60
-      })
+      }),
+      skipFlashPagesPlugin
     ]
   })
 );

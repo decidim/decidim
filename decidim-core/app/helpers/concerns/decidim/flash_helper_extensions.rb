@@ -22,6 +22,10 @@ module Decidim
       #
       # Allow flash messages with links inside.
       #
+      # When there is any message to display, it marks the response with the
+      # +X-Decidim-Flash+ header so the service worker does not store the page
+      # in its cache, as the message only makes sense for the current request.
+      #
       # @param closable [Boolean] - Whether the displayed flash messages
       #                             should be closable by the user. Defaults to true.
       # @param key_matching [Hash] - A mapping of the flash keys to the
@@ -36,6 +40,7 @@ module Decidim
           flash.each do |key, value|
             next if ignored_key?(key.to_sym)
 
+            mark_response_with_flash_messages
             alert_class = key_matching[key.to_sym]
             concat alert_box(value.try(:html_safe), alert_class, closable)
           end
@@ -43,6 +48,13 @@ module Decidim
       end
 
       private
+
+      # Lets the service worker know that the page displays flash messages.
+      #
+      # @private
+      def mark_response_with_flash_messages
+        response&.set_header("X-Decidim-Flash", "true")
+      end
 
       # Adding accessibility tags to announcement boxes.
       #
