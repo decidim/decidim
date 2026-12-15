@@ -163,6 +163,9 @@ ru:
         update:
           error: При попытке обновить этот прикрепленный файл произошла ошибка.
           success: Прикрепленный файл успешно обновлен.
+      authorization_workflows:
+        index:
+          title: Методы подтверждения личности
       autocomplete:
         no_results: Ничего не найдено
       categories:

@@ -249,6 +249,9 @@ pl:
           success: Załącznik został zaktualizowany.
       attachments_privacy_warning:
         message: Zachowaj ostrożność podczas pracy z załącznikami w przestrzeni prywatnej. Każdy uczestnik może udostępniać ten dokument innym.
+      authorization_workflows:
+        index:
+          title: Metody weryfikacji
       autocomplete:
         no_results: Brak wyników
         search_prompt: Wpisz co najmniej trzy znaki, żeby wyszukać.

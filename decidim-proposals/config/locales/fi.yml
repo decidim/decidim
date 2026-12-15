@@ -132,7 +132,7 @@ fi:
             values:
               accepted: Hyväksytty
               evaluating: Arvioitavana
-              not_answered: Ei vastattu
+              not_answered: Vastaamaton
               published: Julkaistu
               rejected: Hylätty
               validating: Teknisessä validoinnissa
@@ -142,7 +142,7 @@ fi:
           with_any_state:
             label: Vastattu
             values:
-              state_not_published: Ei vastattu
+              state_not_published: Vastaamaton
               state_published: Vastattu
       tooltips:
         cannot_edit_proposal_info: Tätä ehdotusta ei voi muokata, koska se on osallistujan luoma tai sitä on jo äänestetty
@@ -361,7 +361,7 @@ fi:
         proposal_state_changed:
           affected_user:
             email_intro: 'Ehdotuksen "%{resource_title}" tilaksi on muutettu "%{state}". Voit lukea vastauksen täältä:'
-            email_outro: Tämä ilmoitus on lähetetty sinulle, koska olet luonut kohteen "%{resource_title}".
+            email_outro: Tämä ilmoitus on lähetetty sinulle, koska olet laatinut kohteen "%{resource_title}".
             email_subject: Ehdotuksesi tila on muuttunut (%{state})
             notification_title: Ehdotuksesi <a href="%{resource_path}">%{resource_title}</a> tilaksi on muutettu "%{state}".
           follower:
@@ -371,7 +371,7 @@ fi:
             notification_title: Ehdotuksen <a href="%{resource_path}">%{resource_title}</a> tilaksi on muutettu "%{state}".
         proposal_state_changed_for_authors:
           affected_user:
-            email_intro: 'Ehdotuksesi "%{resource_title}" tilaksi on muutettu "%{state}". Voit lukea vastauksen täältä:'
+            email_intro: 'Ehdotuksen "%{resource_title}" tilaksi on muutettu "%{state}". Voit lukea vastauksen täältä:'
             email_outro: Tämä ilmoitus on lähetetty sinulle, koska olet laatinut kohteen "%{resource_title}".
             email_subject: Ehdotuksesi tila on muuttunut (%{state})
             notification_title: Ehdotuksesi <a href="%{resource_path}">%{resource_title}</a> tilaksi on muutettu "%{state}".

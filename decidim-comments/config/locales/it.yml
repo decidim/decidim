@@ -87,7 +87,6 @@ it:
         comment_details_title: Dettagli commento
         loading: Sto caricando i commenti ...
         single_comment_warning: <a href="%{url}">Visualizza tutti i commenti</a>
-        single_comment_warning_title: Stai vedendo un singolo commento
         title:
           one: "%{count} commento"
           other: "%{count} commenti"

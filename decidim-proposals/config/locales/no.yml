@@ -76,10 +76,14 @@
             values:
               accepted: Aksepterte
               evaluating: Vurderer
+              not_answered: Ikke besvart
               published: Publisert
               rejected: Avvist
               validating: Teknisk validering
-              withdrawn: Tilbakekalt
+              withdrawn: Trukket tilbake
+          with_any_state:
+            values:
+              state_not_published: Ikke besvart
     components:
       proposals:
         actions:
@@ -138,8 +142,8 @@
             creation_enabled: Deltakerne kan opprette forslag
             default_sort_order: Standard sortering av forslag
             default_sort_order_options:
-              most_commented: Mest kommentert
-              most_followed: Mest fulgt
+              most_commented: Flest kommentarer
+              most_followed: Mest fulgte
               random: Tilfeldig
               recent: Nylig
               with_more_authors: Med flere forfattere
@@ -174,6 +178,12 @@
           email_intro: Forslaget "%{resource_title}" er blitt lagt til "%{participatory_space_title}" som du følger.
           email_outro: Du har mottatt denne varslingen fordi du følger "%{participatory_space_title}". Du kan slutte å motta varsler hvis du følger den forrige lenken.
           email_subject: Nytt forslag "%{resource_title}" lagt til %{participatory_space_title}
+        proposal_state_changed:
+          affected_user:
+            email_outro: Du har mottatt denne varslingen fordi du er en forfatter av "%{resource_title}".
+        proposal_state_changed_for_authors:
+          affected_user:
+            email_outro: Du har mottatt denne varslingen fordi du er en forfatter av "%{resource_title}".
         voting_enabled:
           email_outro: Du har mottatt denne varslingen fordi du følger %{participatory_space_title}. Du kan slutte å motta varsler hvis du følger den forrige lenken.
     gamification:
@@ -273,6 +283,13 @@
             note: Merk
             submit: Send inn
           title: Private notater
+        proposal_states:
+          edit:
+            update: Oppdater
+          form:
+            preview: Forhåndsvis
+          new:
+            create: Opprett
         proposals:
           edit:
             title: Oppdater forslag

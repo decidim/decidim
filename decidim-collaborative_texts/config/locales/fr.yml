@@ -54,6 +54,8 @@ fr:
           edit_settings:
             title: Configurer les textes collaboratifs
             update: Mettre à jour
+          form:
+            body_help: Seul le formatage de texte est pris en charge. Les images, les vidéos et les contenus intégrés tels que les iframes ne sont pas pris en charge.
           index:
             title: Textes collaboratifs
           manage_trash:
@@ -102,7 +104,7 @@ fr:
           confirm: Cette action permettra de regrouper toutes les suggestions acceptées dans une nouvelle version du document. Les suggestions non acceptées seront transférées vers la nouvelle version en vue d'un examen plus approfondi. Cette action permettra de conserver le statut « actif » des suggestions.
           new: Regrouper les suggestions acceptées
         consolidate_counter: La consolidation fusionnera les suggestions %{applied} déjà appliquées et transférera les suggestions %{pending} en attente vers la nouvelle version.
-        controls_label: Contrôles de suggestion
+        controls_label: Contrôles de la suggestion
         draft_counter: La version préliminaire intégrera les suggestions %{applied} déjà appliquées et n'inclura pas les suggestions %{pending} en attente.
         index: Index
         restore: Restaurer
@@ -110,6 +112,7 @@ fr:
           confirm: Cette action créera une nouvelle version préliminaire du document et vous serez redirigé vers la page d'édition pour y apporter les dernières modifications. La version actuelle restera publique et les suggestions seront désactivées.
           invalid: Il y a eu un problème lors de la création d'une nouvelle version du document (%{errors}).
           new: Rédiger une nouvelle version
+          non_applicable: Certaines suggestions acceptées ne peuvent pas être appliquées. Vérifiez-les et réessayez.
         save: Suggérer des modifications
         status:
           accepting_suggestions: Pour suggérer des modifications, sélectionnez ou double-cliquez sur le texte que vous souhaitez modifier, puis cliquez sur le bouton « Suggérer des modifications ».
@@ -134,15 +137,22 @@ fr:
             title: Titre
       suggestion:
         add_html: <span class="type">Ajouter :</span> <span class="text">%{text}</span>
+        document_changed: Cette suggestion ne correspond plus au contenu du document.
+        not_applicable: Cette suggestion est trop longue pour être appliquée.
         remove_html: <span class="type">Supprimer :</span> <span class="text">%{text}</span>
         replace_html: <span class="type">Remplacer :</span> <span class="text">%{text}</span>
+        unsupported_content: Cette suggestion contient du contenu qui n'est pas pris en charge.
       suggestions:
         create:
           invalid: Il y a eu un problème lors de la création de la suggestion.
           success: Suggestion créée avec succès.
         errors:
           blank_changeset: L'ensemble de modifications ne peut pas être vide.
+          changeset_too_large: La suggestion est trop longue.
+          invalid_changeset: L'ensemble de modifications n'est pas valide.
           invalid_nodes: Nœuds sélectionnés non valides.
+          outdated_page: Cette page est obsolète. Rechargez la page et réessayez.
+          too_many_nodes: La suggestion concerne trop de nœuds.
     components:
       collaborative_texts:
         actions:

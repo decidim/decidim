@@ -300,7 +300,7 @@ cs:
         message: Buďte opatrní při práci s přílohami v soukromém prostoru. Každý účastník by mohl sdílet tento dokument s ostatními.
       authorization_workflows:
         index:
-          title: Metody ověřování
+          title: Metody ověření
       autocomplete:
         no_results: Nenalezeny žádné výsledky
         search_prompt: Zadejte alespoň tři znaky pro vyhledávání.

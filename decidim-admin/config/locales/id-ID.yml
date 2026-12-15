@@ -157,6 +157,9 @@ id:
         update:
           error: Ada kesalahan saat memperbarui lampiran ini.
           success: Lampiran berhasil diperbarui.
+      authorization_workflows:
+        index:
+          title: Metode verifikasi
       autocomplete:
         no_results: Tidak ada hasil yang ditemukan
       categories:

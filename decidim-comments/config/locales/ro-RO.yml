@@ -119,7 +119,6 @@ ro:
         in_favor: Pentru
         loading: Comentariile se încarcă ...
         single_comment_warning: <a href="%{url}">Vedeți toate comentariile</a>
-        single_comment_warning_title: Puteți vedea un singur comentariu
         title:
           one: "%{count} comentariu"
           few: "%{count} comentarii"

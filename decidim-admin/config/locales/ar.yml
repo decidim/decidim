@@ -234,6 +234,9 @@ ar:
         update:
           error: حدثت مشكلة أثناء تحديث هذا المرفق.
           success: تم تحديث المرفق بنجاح.
+      authorization_workflows:
+        index:
+          title: طرق التحقق
       autocomplete:
         no_results: لا توجد نتائج
       block_user:

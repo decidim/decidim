@@ -98,7 +98,6 @@ hu:
         comment_details_title: Megjegyzés részletei
         loading: Hozzászólások betöltése ...
         single_comment_warning: <a href="%{url}"><a href="%{url}">Minden hozzászólás megtekintése</a>
-        single_comment_warning_title: Egyetlen megjegyzést látsz
         title:
           one: "%{count} hozzászólás"
           other: "%{count} hozzászólás"

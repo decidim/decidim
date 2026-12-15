@@ -262,6 +262,9 @@ it:
           success: Allegato modificato con successo.
       attachments_privacy_warning:
         message: Fai attenzione quando lavori con gli allegati in uno spazio privato. Ogni utente potrebbe condividere questo documento con gli altri.
+      authorization_workflows:
+        index:
+          title: Metodi di verifica
       autocomplete:
         no_results: Nessun risultato trovato
         search_prompt: Digitare almeno tre caratteri da cercare.

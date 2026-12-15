@@ -84,6 +84,9 @@ ga:
       attachments:
         edit:
           update: Nuashonraigh
+      authorization_workflows:
+        index:
+          title: Modhanna deimhnithe
       categories:
         index:
           categories_title: Catagóirí

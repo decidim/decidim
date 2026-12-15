@@ -248,6 +248,12 @@ bg:
             email_outro: Получавате това известие, защото следвате "%{resource_title}". Може да премахнете следването чрез предната връзка.
             email_subject: Предложение, което следвате, е променило състоянието си (%{state})
             notification_title: Вашето предложение <a href="%{resource_path}">%{resource_title}</a> промени състоянието си на „%{state}“.
+        proposal_state_changed_for_authors:
+          affected_user:
+            email_intro: 'Предложението „%{resource_title}“ беше отхвърлено. Можете да прочетете отговора на тази страница:'
+            email_outro: Получавате това известие, защото сте автор на %{resource_title}".
+            email_subject: Вашето предложение е променило състоянието си
+            notification_title: Вашето предложение <a href="%{resource_path}">%{resource_title}</a> промени състоянието си на „%{state}“.
         voting_enabled:
           email_intro: 'Можете да гласувате за предложения в %{participatory_space_title}! Започнете да участвате в тази страница:'
           email_outro: Получавате това известие, защото следвате %{participatory_space_title}. Може да прекратите известията чрез предходния линк.
