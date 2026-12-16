@@ -66,9 +66,8 @@ module Decidim
 
         tables = queries.filter_map { |sql| sql[/FROM "([^"]+)"/, 1] }.tally
 
-        # Three suggestions of the same document: the version and the document
-        # are loaded once for the resource type, and presenting the log does not
-        # query any of them again.
+        # The three suggestions share the document, so the whole path chain is
+        # preloaded once for the resource type.
         expect(tables["decidim_collaborative_texts_versions"]).to eq(1)
         expect(tables["decidim_collaborative_texts_documents"]).to eq(1)
         expect(tables["decidim_collaborative_texts_suggestions"]).to eq(1)

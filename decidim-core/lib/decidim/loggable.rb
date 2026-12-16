@@ -28,12 +28,10 @@ module Decidim
         Decidim::Log::BasePresenter
       end
 
-      # Public: The associations the log presenters read for the records of this
-      # class, in addition to the ones that can be eager loaded together with the
-      # polymorphic `resource` association. Models that resolve their path
-      # through a parent resource have to declare them here, as they cannot be
-      # eager loaded along with the polymorphic association and would be queried
-      # once per log.
+      # Public: Associations the log presenters read beyond the polymorphic
+      # `resource`, which cannot be eager loaded with it. Models whose path goes
+      # through a parent resource must declare them here to avoid one query per
+      # log.
       #
       # Returns an Array of association names.
       def log_resource_associations

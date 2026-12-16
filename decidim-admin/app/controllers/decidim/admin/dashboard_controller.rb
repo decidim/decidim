@@ -33,11 +33,9 @@ module Decidim
         end
       end
 
-      # Private: `resource` is a polymorphic association, so Rails cannot eager
-      # load the associations the log presenters need together with it, even
-      # though they use them to build the path to each logged resource. Grouping
-      # the loaded resources by type keeps the loading to one query per resource
-      # type instead of one query per log.
+      # Private: polymorphic associations cannot be eager loaded with the
+      # presenter's path associations, so preload per resource type to avoid one
+      # query per log.
       def preload_resource_associations(logs)
         logs.group_by(&:resource_type).each do |resource_type, group|
           klass = resource_type.safe_constantize

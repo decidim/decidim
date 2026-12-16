@@ -33,9 +33,8 @@ module Decidim
         Decidim::CollaborativeTexts::AdminLog::SuggestionPresenter
       end
 
-      # The path presented for a logged suggestion is the one of the document it
-      # belongs to, which is only reachable through `document_version`, so the
-      # whole chain has to be eager loaded when a collection of logs is rendered.
+      # The log path is the document's, reachable only through `document_version`,
+      # so it cannot be eager loaded with the polymorphic `resource`.
       def self.log_resource_associations
         [{ document: { component: { participatory_space: :organization } } }]
       end
