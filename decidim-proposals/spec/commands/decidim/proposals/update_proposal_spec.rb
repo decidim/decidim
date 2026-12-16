@@ -148,7 +148,7 @@ module Decidim
 
           context "with an author" do
             it "sets the author" do
-              command.call
+              expect { command.call }.not_to change(Decidim::Coauthorship, :count)
               proposal = Decidim::Proposals::Proposal.last
 
               expect(proposal).to be_authored_by(author)

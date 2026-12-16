@@ -67,7 +67,7 @@ module Decidim
         end
 
         def update_proposal_author
-          proposal.coauthorships.clear
+          proposal.coauthorships.destroy_all
           proposal.add_coauthor(form.author)
           proposal.save!
           proposal
