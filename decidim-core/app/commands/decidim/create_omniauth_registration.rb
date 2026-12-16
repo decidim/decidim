@@ -34,6 +34,7 @@ module Decidim
         initialize_user
         transaction do
           @identity = existing_identity || create_identity
+          reset_stale_admin_password!(@user)
         end
         trigger_omniauth_event
 
@@ -79,7 +80,6 @@ module Decidim
         end
         @user.tos_agreement = "1"
         @user.save!
-        reset_stale_admin_password!(@user)
       else
         @user.email = (verified_email || form.email)
         @user.name = form.name.gsub(REGEXP_SANITIZER, "")
@@ -116,9 +116,10 @@ module Decidim
       return unless user.needs_password_update?
 
       user.with_lock do
+        user.reload
         # Re-check inside the lock in case a concurrent change already refreshed
         # the password while we were waiting to acquire it.
-        break unless user.needs_password_update?
+        break if user.password_updated_at.nil? && user.previous_passwords.present?
 
         previous_passwords = [
           user.encrypted_password,
