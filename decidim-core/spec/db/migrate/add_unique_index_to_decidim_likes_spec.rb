@@ -57,9 +57,8 @@ describe "AddUniqueIndexToDecidimLikes", type: :migration do
       end
 
       context "when a like is created while the counters are repaired" do
-        # The worker is released at the resource-lock step and the absolute counter write waits
-        # for its insert, so the increment is always issued while the lock is held instead of
-        # possibly finishing before the migration takes the lock.
+        # Queue-based coordination makes the race deterministic: the worker only starts once the
+        # migration holds the lock, and the counter write only runs while the insert is uncommitted.
         it "does not overwrite the concurrent counter-cache increment" do
           events = []
           mutex = Mutex.new
@@ -72,8 +71,8 @@ describe "AddUniqueIndexToDecidimLikes", type: :migration do
             if sql.include?("FOR UPDATE")
               mutex.synchronize { events << :lock }
               lock.push(true)
-              # The absolute write has to run while the concurrent like is still uncommitted, so
-              # the count cannot already include it and the increment is the write at risk.
+              # Enforce the overlap here: an uncommitted insert keeps the stored count stale, so the
+              # increment is the write under test rather than a value that already includes it.
               wait_for(in_flight, "the counter write ran without a concurrent insert in flight")
             elsif sql.include?("SET likes_count =")
               mutex.synchronize { events << :counter_write }
@@ -84,9 +83,8 @@ describe "AddUniqueIndexToDecidimLikes", type: :migration do
             ActiveRecord::Base.connection_pool.with_connection do |connection|
               wait_for(lock, "the worker was not released at the resource-lock step")
 
-              # A like creation writes the row and increments the counter cache in the same
-              # transaction, so the increment blocks on the lock the migration already holds and
-              # can only apply on top of the value the repair writes.
+              # Raw SQL mirrors like creation, where the insert and the counter-cache increment share one
+              # transaction, so the increment waits for the lock the migration already holds.
               connection.transaction do
                 connection.execute(<<~SQL.squish)
                   INSERT INTO decidim_likes (resource_type, resource_id, decidim_author_type, decidim_author_id, created_at, updated_at)
@@ -206,8 +204,8 @@ describe "AddUniqueIndexToDecidimLikes", type: :migration do
     build(:like, resource:, author:, created_at:, updated_at: created_at).save!(validate: false)
   end
 
-  # Bounded wait for a coordination event, so an example that never reaches the overlap fails
-  # with this message instead of hanging the test suite.
+  # Bounded wait for a coordination event so a run that never reaches the expected overlap fails
+  # with this message instead of hanging the suite.
   def wait_for(queue, message, timeout: 5)
     Timeout.timeout(timeout) { queue.pop }
   rescue Timeout::Error
