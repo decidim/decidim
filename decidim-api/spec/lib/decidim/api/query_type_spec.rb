@@ -131,17 +131,43 @@ module Decidim
         end
 
         it "returns all the users" do
-          expect(response["users"]).to include("id" => user1.id.to_s)
-          expect(response["users"]).to include("id" => user2.id.to_s)
-          expect(response["users"]).not_to include("id" => user3.id.to_s)
-          expect(response["users"]).not_to include("id" => user4.id.to_s)
+          queries = organization_queries do
+            expect(response["users"]).to include("id" => user1.id.to_s)
+            expect(response["users"]).to include("id" => user2.id.to_s)
+            expect(response["users"]).not_to include("id" => user3.id.to_s)
+            expect(response["users"]).not_to include("id" => user4.id.to_s)
+          end
+
+          expect(queries).to be_empty
         end
 
         it "does not query the attachments when the avatar is not requested" do
           expect(avatar_queries { execute_query(query, {}) }).to be_empty
         end
 
-        context "when the avatar is requested for several users" do
+        context "when the selection reads the organization" do
+          let(:query) do
+            %({
+              users {
+                organizationName { translation(locale: "en") }
+                profilePath
+                badges { name }
+              }
+            })
+          end
+
+          it "eager loads the organization instead of querying it for each user" do
+            few_queries = organization_queries { execute_query(query, {}) }
+
+            create_list(:user, 3, :confirmed, organization: current_organization)
+
+            many_queries = organization_queries { execute_query(query, {}) }
+
+            expect(many_queries.size).to eq(few_queries.size)
+          end
+        end
+
+        context "when the avatar is requested" do
           let(:query) { %({ users { nickname name avatarUrl } }) }
 
           it "returns the avatar url for each user" do
@@ -157,27 +183,25 @@ module Decidim
 
             expect(many_queries.size).to eq(few_queries.size)
           end
-        end
 
-        context "when the avatar is requested for users without an avatar" do
-          let(:query) { %({ users { nickname name avatarUrl } }) }
+          context "when the users do not have an avatar" do
+            before do
+              create_list(:user, 2, :confirmed, organization: current_organization, avatar: nil)
+            end
 
-          before do
-            create_list(:user, 2, :confirmed, organization: current_organization, avatar: nil)
-          end
+            it "returns the default avatar url for users without an avatar" do
+              expect(response["users"].map { |user| user["avatarUrl"] }).to all(be_present)
+            end
 
-          it "returns the default avatar url for users without an avatar" do
-            expect(response["users"].map { |user| user["avatarUrl"] }).to all(be_present)
-          end
+            it "eager loads the organization used for the default avatar url instead of querying it for each user" do
+              few_queries = organization_queries { execute_query(query, {}) }
 
-          it "eager loads the organization used for the default avatar url instead of querying it for each user" do
-            few_queries = organization_queries { execute_query(query, {}) }
+              create_list(:user, 3, :confirmed, organization: current_organization, avatar: nil)
 
-            create_list(:user, 3, :confirmed, organization: current_organization, avatar: nil)
+              many_queries = organization_queries { execute_query(query, {}) }
 
-            many_queries = organization_queries { execute_query(query, {}) }
-
-            expect(many_queries.size).to eq(few_queries.size)
+              expect(many_queries.size).to eq(few_queries.size)
+            end
           end
 
           context "when an asset host is configured" do

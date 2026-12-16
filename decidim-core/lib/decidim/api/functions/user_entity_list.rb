@@ -33,34 +33,21 @@ module Decidim
 
       private
 
-      # Only the associations needed by the fields in the selection are eager loaded. The `avatarUrl`
-      # field walks the avatar attachment, its blob and the blob's attachments (the asset host is
-      # taken from the attachment record), so the whole chain is loaded at once instead of once per
-      # user, which Bullet reports as an N+1 query. Loading associations that no requested field uses
-      # is what Bullet reports as an unused eager loading instead.
+      # Eager load only what the selected fields read, avoiding both N+1 queries and unused eager loads.
       def eager_loaded_associations(lookahead)
         return [] unless lookahead
 
         associations = []
-        associations << :organization if organization_selected?(lookahead)
+        associations << :organization if organization_needed?(lookahead)
         associations << { avatar_attachment: { blob: { attachments: :record } } } if lookahead.selects?(:avatar_url)
         associations
       end
 
-      # Some fields read the user's organization without requesting `organizationName`: `profilePath`
-      # builds its router with the organization host, `badges` checks whether badges are enabled and
-      # the avatar url falls back to `organization.host` for the default avatar url and the storage
-      # url host. Without eager loading, each of those fields performs one organization query per
-      # user, which Bullet reports as an N+1 query.
-      #
-      # The `avatarUrl` fallback only reads the organization when no asset host is configured: when
-      # `action_controller.asset_host` is set, the url is built from it instead, so `avatarUrl` alone
-      # must not add the organization to the eager loads as nothing reads it and Bullet reports the
-      # load as an unused eager loading instead.
-      def organization_selected?(lookahead)
-        return true if [:organization_name, :profile_path, :badges].any? { |field| lookahead.selects?(field) }
-
-        lookahead.selects?(:avatar_url) && Rails.configuration.action_controller.asset_host.blank?
+      # `profilePath`, `badges` and `avatarUrl` read the organization without selecting `organizationName`;
+      # `avatarUrl` only does so when no asset host is configured, otherwise loading it would be unused.
+      def organization_needed?(lookahead)
+        [:organization_name, :profile_path, :badges].any? { |field| lookahead.selects?(field) } ||
+          (Rails.configuration.action_controller.asset_host.blank? && lookahead.selects?(:avatar_url))
       end
     end
   end
