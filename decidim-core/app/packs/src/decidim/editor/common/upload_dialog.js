@@ -35,7 +35,6 @@ export default class UploadDialog {
     this.dropZoneEnabled = true;
     this.exitMode = "cancel";
     this.closeTimer = null;
-
     const listen = (target, type, handler) => {
       target.addEventListener(type, handler);
       this.listeners.push([target, type, handler]);
@@ -160,7 +159,7 @@ export default class UploadDialog {
         console.error(`Upload dialog not initialized for: ${dialogId}`);
       }
 
-      this.callback = resolve;
+      this.session = this.callback = resolve;
       if (this.activeOnOpen) {
         this.activeOnOpen(this);
       }
@@ -204,8 +203,11 @@ export default class UploadDialog {
     if (!this.uploadHandler) {
       return;
     }
-
+    const session = this.session;
     const response = await this.uploadHandler(file);
+    if (session !== this.session) {
+      return;
+    }
     if (!response.url) {
       const items = this.dropZone.querySelector("[data-dropzone-items]");
       const locales = JSON.parse(items.dataset.locales);
@@ -250,7 +252,7 @@ export default class UploadDialog {
     }
 
     const resolve = this.callback;
-    this.callback = null;
+    this.session = this.callback = null;
     if (resolve) {
       resolve(this.exitMode);
     }
@@ -275,7 +277,7 @@ export default class UploadDialog {
     this.listeners = [];
 
     const resolve = this.callback;
-    this.callback = null;
+    this.session = this.callback = null;
     this.uploadHandler = null;
     this.activeOnOpen = null;
     this.activeOnClose = null;

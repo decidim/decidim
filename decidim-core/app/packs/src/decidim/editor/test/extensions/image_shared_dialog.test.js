@@ -139,4 +139,55 @@ describe("Image shared upload dialog", () => {
     expect(uploadDialogElement.querySelectorAll("[data-dropzone]")).toHaveLength(1);
     expect(uploadDialogElement.querySelectorAll(".upload-modal__text")).toHaveLength(1);
   });
+
+  const startPendingUpload = () => {
+    let resolveUpload = null;
+    global.fetch = jest.fn(() => new Promise((resolve) => {
+      resolveUpload = resolve;
+    }));
+
+    editorOne.view.dom.focus();
+    openImageDialog(editorOne);
+
+    const dropZone = uploadDialogElement.querySelector("[data-dropzone]");
+    dropZone.files = [{ name: "stale.jpg" }];
+    dropZone.dispatchEvent(new CustomEvent("change"));
+
+    return resolveUpload;
+  };
+
+  const closeAndReopenInSecondEditor = async () => {
+    uploadDialogElement.dispatchEvent(new CustomEvent("close.dialog"));
+    await sleep(0);
+
+    editorTwo.view.dom.focus();
+    openImageDialog(editorTwo);
+  };
+
+  it("ignores a pending upload from a closed session when reopened for another editor", async () => {
+    const resolveUpload = startPendingUpload();
+    await closeAndReopenInSecondEditor();
+
+    resolveUpload({
+      ok: true,
+      json: () => Promise.resolve({ url: "/path/to/stale.jpg" })
+    });
+    await sleep(0);
+
+    expect(uploadDialogElement.querySelector("input[name='alt']").value).toEqual("");
+    expect(uploadDialogElement.querySelector("[data-dropzone-items]").innerHTML).toEqual("");
+    expect(uploadDialogElement.querySelector("[data-dropzone-save]").disabled).toBe(true);
+  });
+
+  it("ignores a failed upload from a closed session when reopened for another editor", async () => {
+    const resolveUpload = startPendingUpload();
+    await closeAndReopenInSecondEditor();
+
+    resolveUpload({ ok: false });
+    await sleep(0);
+
+    expect(uploadDialogElement.querySelector("input[name='alt']").value).toEqual("");
+    expect(uploadDialogElement.querySelector("[data-dropzone-items]").innerHTML).toEqual("");
+    expect(uploadDialogElement.querySelector("[data-dropzone-save]").disabled).toBe(true);
+  });
 });
