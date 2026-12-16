@@ -628,7 +628,7 @@ GEM
       cgi
       omniauth-oauth (~> 1.2)
       rack
-    openssl (4.0.2)
+    openssl (4.1.0)
     orm_adapter (0.5.0)
     ostruct (0.6.3)
     package_json (0.2.0)
@@ -872,7 +872,7 @@ GEM
     spring-watcher-listen (2.1.0)
       listen (>= 2.7, < 4.0)
       spring (>= 4)
-    stringio (3.2.0)
+    stringio (3.2.1)
     strscan (3.2.0)
     temple (0.10.4)
     terminal-table (4.1.0)
