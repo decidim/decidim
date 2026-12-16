@@ -8,12 +8,9 @@ module Decidim
 
       description "Upload a file via multipart form"
 
-      # The permission system only checks the role of the user, so the scopes
-      # granted to the OAuth token are checked here too. Uploading a file is an
-      # administrative action, so only the administrative scopes are accepted: a
-      # token granted the participant scopes cannot upload files, even when it has
-      # `api:write`. These scopes also make `api_scope` return `:admin`, so the
-      # permission check is done against the administrative permissions.
+      # The permission system only checks the role of the user, so the token scopes are checked here.
+      # Uploading is an administrative action, so the participant scopes are not enough even with
+      # `api:write`; the administrative scopes also make `api_scope` return `:admin`.
       required_scopes "api:read", "api:write", "admin:read", "admin:write"
 
       argument :file, ApolloUploadServer::Upload, description: "File being uploaded", required: true
@@ -35,14 +32,11 @@ module Decidim
 
       private
 
-      # The blob is not a Decidim record, so this is the only place where the upload leaves an audit trail.
-      # Only the blob reference is recorded: the filename is content controlled by the client, so the audit
-      # trail stays free of it.
       def log_blob(blob)
         user = context[:current_user]
         return if user.blank?
 
-        Decidim::ActionLogger.log(:create, user, blob, nil)
+        Decidim::ActionLogger.log(:create, user, blob, nil, resource: { title: blob.key })
       end
     end
   end

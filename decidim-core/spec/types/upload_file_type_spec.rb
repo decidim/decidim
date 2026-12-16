@@ -58,9 +58,8 @@ module Decidim
 
         it_behaves_like "file upload validation rules"
 
-        # What the entry point does with the stored file is checked here, as the
-        # shared examples only check the blob, which is the result common to every
-        # entry point which receives an upload.
+        # Checked here because the shared examples only check the blob, the result common to every entry
+        # point which receives an upload.
         it "returns the stored blob" do
           expect { response }.to change(ActiveStorage::Blob, :count).by(1)
 
@@ -74,16 +73,17 @@ module Decidim
           )
         end
 
-        it "writes the audit trail for the blob, without the client filename" do
+        it "writes the audit trail for the blob, identifying it with the server-generated key" do
           expect { response }.to change(Decidim::ActionLog, :count).by(1)
 
           log = Decidim::ActionLog.last
+          blob = ActiveStorage::Blob.last
           expect(log.action).to eq("create")
-          expect(log.resource).to eq(ActiveStorage::Blob.last)
+          expect(log.resource).to eq(blob)
           expect(log.user).to eq(current_user)
 
-          # The entry references the blob; the filename the client sent is not recorded.
-          expect(log.extra["resource"]).to eq({})
+          # The name the log presents comes from this payload, and it is the key, not the client filename.
+          expect(log.extra["resource"]).to eq({ "title" => blob.key })
         end
       end
 
@@ -94,8 +94,7 @@ module Decidim
       end
 
       context "with an api user granted only the participant scopes" do
-        # Uploading a file is an administrative action, so the administrative
-        # scopes are required even when the token has the participant write one.
+        # Uploading is an administrative action, so the participant write scope alone is not enough.
         let!(:user_type) { :api_user }
 
         it "does not upload the file" do
