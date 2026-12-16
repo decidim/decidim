@@ -297,6 +297,12 @@ es:
           success: Adjunto actualizado correctamente.
       attachments_privacy_warning:
         message: Por favor ten cuidado al trabajar con archivos adjuntos en un espacio privado. Cualquier participante puede compartir este documento con otras.
+      authorization_workflows:
+        index:
+          intro: |-
+            Las autorizaciones te permiten otorgar derechos de participación específicos a las participantes que hayan completado un proceso de verificación. En función de las necesidades de cada caso de uso, se pueden emplear diferentes mecanismos de verificación para garantizar la validez y la seguridad del proceso de verificación.
+            Para activar una autorización, debes tener acceso al panel «Sistema» o solicitarlo a tu responsable de implementación de Decidim. A continuación puedes ver los métodos de autorización disponibles:
+          title: Autorizaciones
       autocomplete:
         no_results: No se han encontrado resultados
         search_prompt: Escribe al menos tres caracteres para buscar.
