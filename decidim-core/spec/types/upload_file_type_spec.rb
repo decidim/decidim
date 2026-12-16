@@ -43,6 +43,14 @@ module Decidim
         let(:api_scopes) { ::Doorkeeper::OAuth::Scopes.from_array(["api:read", "api:write", "admin:read", "admin:write"]) }
 
         it_behaves_like "file upload validation rules"
+
+        it "records the machine account as the author of the audit trail entry" do
+          expect { response }.to change(Decidim::ActionLog, :count).by(1)
+
+          log = Decidim::ActionLog.last
+          expect(log.user).to eq(current_user)
+          expect(log.resource_type).to eq("ActiveStorage::Blob")
+        end
       end
 
       context "with an admin user" do
@@ -64,6 +72,18 @@ module Decidim
             "signedId" => blob.signed_id,
             "byteSize" => blob.byte_size
           )
+        end
+
+        it "writes the audit trail for the blob, without the client filename" do
+          expect { response }.to change(Decidim::ActionLog, :count).by(1)
+
+          log = Decidim::ActionLog.last
+          expect(log.action).to eq("create")
+          expect(log.resource).to eq(ActiveStorage::Blob.last)
+          expect(log.user).to eq(current_user)
+
+          # The entry references the blob; the filename the client sent is not recorded.
+          expect(log.extra["resource"]).to eq({})
         end
       end
 

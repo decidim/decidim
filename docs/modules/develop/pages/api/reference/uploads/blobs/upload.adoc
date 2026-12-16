@@ -82,6 +82,15 @@ so it is not exposed for the files which must be served through the private
 downloads controller. For those files `src` is the url of the endpoint which checks
 the access on every request.
 
+The upload writes an entry in the audit trail (`Decidim::ActionLog`): the blob is the
+resource, the account which performed the request is the author, and the entry has the
+`admin-only` visibility the administrative actions have. Only the blob reference is
+recorded, as the filename is content controlled by the client and the audit trail does
+not carry it. This is the only file operation which stores a record without an existing
+Decidim record behind it, so it is also the only one whose audit trail is written by the
+API entry point itself; the attachment and collection mutations log through their
+commands.
+
 == Error Handling
 
 * xref:develop:api/reference/errors/unauthorized_field.adoc[Unauthorized Field Error - UNAUTHORIZED_FIELD_ERROR] - when the token does not have the required scopes

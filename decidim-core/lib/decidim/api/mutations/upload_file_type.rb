@@ -21,13 +21,28 @@ module Decidim
       field :blob, Decidim::Core::BlobType, description: "Blob of the uploaded file", null: true
 
       def resolve(file:)
-        { blob: create_blob!(file) }
+        blob = create_blob!(file)
+        log_blob(blob)
+
+        { blob: }
       end
 
       def authorized?(file:)
         raise Decidim::Api::Errors::MutationNotAuthorizedError, I18n.t("decidim.api.errors.unauthorized_mutation") unless super && allowed_to?(:create, :blob, nil, context)
 
         true
+      end
+
+      private
+
+      # The blob is not a Decidim record, so this is the only place where the upload leaves an audit trail.
+      # Only the blob reference is recorded: the filename is content controlled by the client, so the audit
+      # trail stays free of it.
+      def log_blob(blob)
+        user = context[:current_user]
+        return if user.blank?
+
+        Decidim::ActionLogger.log(:create, user, blob, nil)
       end
     end
   end
