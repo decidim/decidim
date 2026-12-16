@@ -115,9 +115,17 @@ module Decidim
     def reset_stale_admin_password!(user)
       return unless user.needs_password_update?
 
-      user.update!(password: SecureRandom.hex)
-      # rubocop:disable-next Rails/SkipsModelValidations
-      user.update_column(:password_updated_at, nil)
+      user.with_lock do
+        # Re-check inside the lock in case a concurrent change already refreshed
+        # the password while we were waiting to acquire it.
+        break unless user.needs_password_update?
+
+        # rubocop:disable-next Rails/SkipsModelValidations
+        user.update_columns(
+          encrypted_password: user.send(:password_digest, SecureRandom.hex(32)),
+          password_updated_at: nil
+        )
+      end
     end
 
     def create_identity
