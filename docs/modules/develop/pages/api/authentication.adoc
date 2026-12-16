@@ -93,3 +93,14 @@ curl -s -o /dev/null -w "HTTP %{http_code}\n" \
   -H "Authorization: Bearer token" \
   -X DELETE http://DOMAIN/api/sign_out
 ```
+
+== Blocked accounts
+
+A blocked account is refused before the request reaches the operation, for both authentication methods:
+the session cookie of a participant and the credentials of a machine account. The API answers `403` with
+the JSON error, which is what a client can read, instead of the flash message and the redirect the website
+answers:
+
+```json
+{ "error": "This account has been blocked due to terms of service violation" }
+```

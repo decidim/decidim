@@ -12,6 +12,7 @@ module Decidim
       include NeedsPermission
       include ImpersonateUsers
       include ForceAuthentication
+      include UserBlockedChecker
       include DisableRedirectionToExternalHost
 
       register_permissions(::Decidim::Api::ApplicationController,
@@ -42,6 +43,20 @@ module Decidim
             render json: { error: "Access denied" }, status: :unauthorized
           end
         end
+      end
+
+      # The block is checked on the account the request is authenticated as, which for the API is the machine
+      # account for a JWT and the participant for the session cookie. `Decidim::UserBlockedChecker` answers
+      # with a flash and a redirect, which is not an API response, so the answer here is the JSON error.
+      def check_user_not_blocked
+        check_user_block_status(api_user)
+      end
+
+      def check_user_block_status(user)
+        return if user.blank? || !user.blocked?
+
+        sign_out user
+        render json: { error: t("decidim.account.blocked") }, status: :forbidden
       end
 
       def context
