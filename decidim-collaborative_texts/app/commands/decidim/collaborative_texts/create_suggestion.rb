@@ -25,7 +25,8 @@ module Decidim
         Decidim::CollaborativeTexts::Document.where(component: form.current_component).lock.find(document.id)
         document.document_versions.lock.find(version.id) if version.persisted?
 
-        return unless form.duplicate_section_suggestion?
+        duplicate = ActiveRecord::Base.uncached { form.duplicate_section_suggestion? }
+        return unless duplicate
 
         form.errors.add(:base, I18n.t("errors.suggestion_exists", scope: "decidim.collaborative_texts.suggestions"))
         raise Decidim::Commands::HookError

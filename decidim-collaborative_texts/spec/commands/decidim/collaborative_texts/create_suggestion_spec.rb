@@ -176,6 +176,55 @@ module Decidim
         end
       end
 
+      context "when the section validation was cached before a competing suggestion was created" do
+        include_context "with concurrency"
+
+        let!(:version) { create(:collaborative_text_version, document:) }
+        let(:other_user) { create(:user, :confirmed, organization:) }
+        let(:build_form) do
+          lambda do |form_user|
+            SuggestionForm.from_params(
+              changeset: {
+                firstNode: "1",
+                lastNode: "2",
+                original: ["Original line"],
+                replace: ["Replacement line"]
+              },
+              document_id: document.id,
+              render_format: RenderedBody::FORMAT
+            ).with_context(
+              current_user: form_user,
+              current_component: document.component,
+              current_organization: organization
+            )
+          end
+        end
+
+        it "rechecks the section after the lock without using the cached result" do
+          form_a = build_form.call(user)
+          form_b = build_form.call(other_user)
+          primed = Queue.new
+          proceed = Queue.new
+
+          thread = Thread.new do
+            ActiveRecord::Base.connection_pool.with_connection do
+              ActiveRecord::Base.cache do
+                primed << form_b.duplicate_section_suggestion?
+                proceed.pop
+                described_class.new(form_b).call
+              end
+            end
+          end
+
+          expect(primed.pop).to be(false)
+          described_class.new(form_a).call
+          proceed << true
+          thread.value
+
+          expect(Decidim::CollaborativeTexts::Suggestion.where(document_version: version).count).to eq(1)
+        end
+      end
+
       def capture_queries
         queries = []
         subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") { |_, _, _, _, data| queries << data[:sql] }
