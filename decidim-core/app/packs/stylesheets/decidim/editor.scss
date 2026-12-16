@@ -23,6 +23,23 @@
   .editor-toolbar {
     @apply py-1.5 px-2.5 border-b border-b-neutral-200;
 
+    &.editor-toolbar-disabled {
+      .editor-toolbar-control,
+      select {
+        @apply cursor-not-allowed opacity-50;
+      }
+
+      .editor-toolbar-control {
+        &.active,
+        &:hover,
+        &:focus {
+          svg {
+            fill: currentColor;
+          }
+        }
+      }
+    }
+
     .editor-toolbar-group {
       @apply inline-block mx-2.5;
 
@@ -58,6 +75,22 @@
     .editor-toolbar-icon {
       @apply w-5 h-5;
     }
+  }
+
+  .editor-preview {
+    @apply relative flex-auto p-2.5 overflow-hidden prose max-w-none;
+
+    a,
+    button,
+    input,
+    iframe,
+    video {
+      pointer-events: none;
+    }
+  }
+
+  &[data-disabled="true"] .editor-preview {
+    @apply cursor-not-allowed bg-background-3 text-gray-2;
   }
 
   .editor-input {
@@ -103,7 +136,7 @@
       }
 
       &[contenteditable="false"] {
-        @apply cursor-not-allowed bg-[var(--editor-disabled-color)];
+        @apply cursor-not-allowed bg-background-3 text-gray-2;
       }
 
       .editor-content-image {
