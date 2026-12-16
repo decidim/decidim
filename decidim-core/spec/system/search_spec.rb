@@ -88,7 +88,7 @@ describe "Search" do
   end
 
   context "when there is a malformed URL" do
-    let(:participatory_space) { create(:participatory_process, :published, :with_steps, organization:) }
+    let(:participatory_space) { create(:participatory_process, :published, :with_phases, organization:) }
     let!(:proposal_component) { create(:proposal_component, participatory_space:) }
     let!(:proposals) { create_list(:proposal, 50, component: proposal_component) }
 
@@ -97,7 +97,7 @@ describe "Search" do
     end
 
     it "displays the results page" do
-      visit %{/search?filter[with_resource_type]=Decidim::Proposals::Proposal&page=2&per_page=25'"()%26%25<zzz><ScRiPt >alert("XSS")</ScRiPt>}
+      visit %{/search?filter[with_resource_type]=Decidim::Proposals::Proposal&page=2&per_page=#{Decidim::Paginable::OPTIONS.first}'"()%26%25<zzz><ScRiPt >alert("XSS")</ScRiPt>}
 
       expect(page).to have_text("100 results for the search")
       expect(page).to have_text("Results per page")

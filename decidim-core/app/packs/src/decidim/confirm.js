@@ -22,7 +22,7 @@ class ConfirmDialog {
 
   confirm(message, title, iconName) {
     if (title) {
-      this.$title.html(title);
+      this.$title.text(title);
     }
     if (iconName) {
       this.$iconContainer.html(icon(iconName, { width: null, height: null }));
@@ -34,23 +34,45 @@ class ConfirmDialog {
     this.$buttonCancel.off("click");
 
     return new Promise((resolve) => {
+      const dialog = this.$modal[0];
+      let settled = false;
+      let onClose = null;
+      const settle = (answer) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        dialog?.removeEventListener("close.dialog", onClose);
+        resolve(answer);
+      };
+      // The escape key, the close button and the backdrop close the dialog
+      // without going through the buttons, so the callers must be released.
+      onClose = () => {
+        if (!this.closing) {
+          this.$source?.focus();
+          settle(false);
+        }
+      };
+      dialog?.addEventListener("close.dialog", onClose);
 
       this.$buttonConfirm.on("click", (ev) => {
         ev.preventDefault();
 
-        this.close(() => resolve(true));
+        this.close(() => settle(true));
       });
 
       this.$buttonCancel.on("click", (ev) => {
         ev.preventDefault();
 
-        this.close(() => resolve(false));
+        this.close(() => settle(false));
       });
     });
   }
 
   close(afterClose) {
+    this.closing = true;
     window.Decidim.currentDialogs["confirm-modal"].close()
+    this.closing = false;
     afterClose();
     if (this.$source) {
       this.$source.focus();
@@ -79,10 +101,10 @@ const runConfirm = (message, sourceElement = null, opts = {}) => new Promise((re
 // The old approach is broken according to https://github.com/rails/rails/issues/36686#issuecomment-514213323
 // so for the moment this needs to be executed **before** Rails.start()
 const allowAction = (ev, element) => {
-  const message = $(element).data("confirm");
+  const message = element.getAttribute("data-confirm");
   const opts = {
-    title: $(element).data("confirm-title"),
-    iconName: $(element).data("confirm-icon")
+    title: element.getAttribute("data-confirm-title"),
+    iconName: element.getAttribute("data-confirm-icon")
   };
   if (!message) {
     return true;

@@ -7,10 +7,11 @@
 
 <div class="response-questionnaire mt-12">
   <ol class="response-questionnaire__step">
+    <% questions = @questionnaire.questions.preload(:matrix_rows, :response_options).not_conditioned.not_separator %>
     <%= cell(
       "decidim/forms/question_readonly",
-      collection: @questionnaire.questions.not_conditioned.not_separator,
-      indexed_items: @questionnaire.questions.not_conditioned.not_separator.not_title_and_description.pluck(:id)
+      collection: questions,
+      indexed_items: questions.reject(&:title_and_description?).map(&:id)
     ) %>
   </ol>
 </div>

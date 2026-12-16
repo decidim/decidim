@@ -1,4 +1,5 @@
 /* eslint-disable prefer-reflect */
+/* eslint max-lines: ["error", 425] */
 /* global global, jest, process */
 
 import Document from "src/decidim/collaborative_texts/document";
@@ -21,6 +22,7 @@ describe("SuggestionsList", () => {
          data-collaborative-texts-suggestions-box-template="#collaborative-texts-suggestions-box-template"
          data-collaborative-texts-suggestions-box-item-template="#collaborative-texts-suggestions-box-item-template"
          data-collaborative-texts-i18n='${JSON.stringify(i18n)}'
+         data-collaborative-texts-signed-in="true"
          data-collaborative-texts-suggestions-url="${suggestionsUrl}"
          data-collaborative-texts-rollout-url="${rolloutUrl}">
         <h2>This is a collaborative text</h2>
@@ -76,6 +78,14 @@ describe("SuggestionsList", () => {
           </div>
         </div>
         <div class="collaborative-texts-suggestions-box-item-text"></div>
+        <div class="collaborative-texts-suggestions-box-item-votes">
+          <button class="js-collaborative-texts-vote-up">
+            <span class="js-collaborative-texts-vote-up-count">0</span>
+          </button>
+          <button class="js-collaborative-texts-vote-down">
+            <span class="js-collaborative-texts-vote-down-count">0</span>
+          </button>
+        </div>
       </script>
     </body>
   `;
@@ -86,6 +96,7 @@ describe("SuggestionsList", () => {
   let firstSuggestion = null;
   let fetchResult = [
     {
+      "id": 1,
       "changeset": {
         "original": ["some content"],
         "replace": ["This is another replacement"],
@@ -94,8 +105,13 @@ describe("SuggestionsList", () => {
       },
       "status": "pending",
       "profileHtml": "<div>Profile</div>",
-      "summary": "This is another summary"
+      "summary": "This is another summary",
+      "upVotesCount": 0,
+      "downVotesCount": 0,
+      "voteWeight": 0,
+      "votesUrl": "http://example.com/suggestions/1/votes"
     }, {
+      "id": 2,
       "changeset": {
         "original": ["some content"],
         "replace": ["This is a replacement"],
@@ -104,7 +120,11 @@ describe("SuggestionsList", () => {
       },
       "status": "pending",
       "profileHtml": "<div>Profile</div>",
-      "summary": "This is a summary"
+      "summary": "This is a summary",
+      "upVotesCount": 0,
+      "downVotesCount": 0,
+      "voteWeight": 0,
+      "votesUrl": "http://example.com/suggestions/2/votes"
     }
 
   ];
@@ -151,6 +171,7 @@ describe("SuggestionsList", () => {
     expect(suggestion.firstNode).toBe(suggestionsList.nodes[1]);
     expect(suggestion.lastNode).toBe(suggestionsList.nodes[1]);
     expect(suggestion.replace).toEqual(["This is a replacement"]);
+    expect(suggestion.applicable).toBe(true);
     expect(suggestion.applied).toBe(false);
     expect(suggestion.nodes[0].classList.contains("collaborative-texts-hidden")).toBe(false);
     expect(suggestionsList.defaultSuggestions()).not.toContain(suggestion);
@@ -175,6 +196,38 @@ describe("SuggestionsList", () => {
     expect(doc.doc.querySelector(".collaborative-texts-hidden").innerHTML).toContain("Some content");
     expect(suggestionsList.defaultSuggestions()).toContain(suggestion);
     expect(suggestionsList.defaultSuggestions()).not.toContain(firstSuggestion);
+  });
+
+  it("does not apply a suggestion marked as not applicable", () => {
+    const nonApplicable = new Suggestion(suggestionsList, {
+      "id": 3,
+      "changeset": {
+        "original": ["some content"],
+        "replace": ["This is a replacement"],
+        "firstNode": 2,
+        "lastNode": 2
+      },
+      "status": "pending",
+      "profileHtml": "<div>Profile</div>",
+      "summary": "This is a summary",
+      "applicable": false,
+      "error": "This suggestion is too large to apply."
+    });
+    suggestionsList.suggestions.push(nonApplicable);
+
+    expect(nonApplicable.valid).toBe(true);
+    expect(nonApplicable.applicable).toBe(false);
+    expect(nonApplicable.item.textContent).toContain("This suggestion is too large to apply.");
+    expect(nonApplicable.item.querySelector(".button-apply")).toBe(null);
+    expect(nonApplicable.item.querySelector(".button-restore")).toBe(null);
+
+    nonApplicable.apply();
+
+    expect(nonApplicable.applied).toBe(false);
+    expect(nonApplicable.changesWrapper).toBe(null);
+    expect(suggestionsList.getApplied()).not.toContain(nonApplicable);
+    expect(suggestionsList.getPending()).toContain(nonApplicable);
+    expect(doc.doc.querySelector(".collaborative-texts-changes")).toBe(null);
   });
 
   it("restores a suggestion", () => {
@@ -218,9 +271,38 @@ describe("SuggestionsList", () => {
   it("highlights a suggestion on mouseover", () => {
     suggestion.highlight();
     expect(suggestion.highlightWrapper).toBeInstanceOf(HTMLElement);
-    expect(suggestion.highlightWrapper.textContent).toBe("This is a replacement");
+    expect([...suggestion.highlightWrapper.querySelectorAll("del")].map((node) => node.textContent).join(" ")).toBe("some content");
+    expect([...suggestion.highlightWrapper.querySelectorAll("ins")].map((node) => node.textContent).join(" ")).toBe("This is a replacement");
     expect(doc.doc.querySelector(".collaborative-texts-highlight-hidden").innerHTML).toContain("Some content");
-    expect(doc.doc.querySelector(".collaborative-texts-highlight").innerHTML).toContain("This is a replacement");
+  });
+
+  it("only marks the changed words on mouseover", () => {
+    suggestion.replace = ["some updated text"];
+    suggestion.highlight();
+    expect(suggestion.highlightWrapper.textContent).toBe("some content updated text");
+    expect(suggestion.highlightWrapper.querySelector("del").textContent).toBe("content");
+    expect(suggestion.highlightWrapper.querySelector("ins").textContent).toBe("updated text");
+    suggestion.blur();
+    suggestion.original = ["<p>First <b>paragraph</b></p>"];
+    suggestion.replace = ["<p>First paragraph</p>"];
+    suggestion.highlight();
+    expect(suggestion.highlightWrapper.querySelector("del b")).toBeInstanceOf(HTMLElement);
+    expect(suggestion.highlightWrapper.querySelector("ins b")).toBe(null);
+  });
+
+  it("keeps literal markup and line breaks on mouseover", () => {
+    suggestion.original = [""];
+    suggestion.replace = ["&lt;b&gt;literal&lt;/b&gt;"];
+    suggestion.highlight();
+    expect(suggestion.highlightWrapper.textContent).toBe("<b>literal</b>");
+    suggestion.blur();
+    suggestion.replace = ["<ul><li>First</li><li>Second</li></ul>"];
+    suggestion.highlight();
+    expect([...suggestion.highlightWrapper.querySelectorAll("p")].map((node) => node.textContent)).toEqual(["First", "Second"]);
+    suggestion.blur();
+    suggestion.replace = ["<p>First<br>Second<br><br>Third</p>"];
+    suggestion.highlight();
+    expect([...suggestion.highlightWrapper.querySelectorAll("p")].map((node) => node.textContent)).toEqual(["First", "Second", "", "Third"]);
   });
 
   it("blurs a suggestion on mouseout", () => {
@@ -229,5 +311,115 @@ describe("SuggestionsList", () => {
     expect(suggestion.highlightWrapper).toBe(null);
     expect(doc.doc.querySelector(".collaborative-texts-hidden")).toBe(null);
     expect(doc.doc.querySelector(".collaborative-texts-highlight")).toBe(null);
+  });
+
+  it("votes a suggestion", async () => {
+    global.fetch.mockImplementationOnce(() => Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({ upVotesCount: 1, downVotesCount: 0, voteWeight: 1 })
+    }));
+
+    const button = suggestion.item.querySelector(".js-collaborative-texts-vote-up");
+    button.click();
+    await new Promise(process.nextTick);
+
+    expect(button.querySelector(".js-collaborative-texts-vote-up-count").textContent).toBe("1");
+    expect(button.classList.contains("is-vote-selected")).toBe(true);
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(global.fetch).toHaveBeenCalledWith(suggestion.votesUrl, expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ weight: 1, remove: false })
+    }));
+  });
+
+  it("removes the vote when voting the same option again", async () => {
+    suggestion.voteWeight = 1;
+    global.fetch.mockImplementationOnce(() => Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({ upVotesCount: 0, downVotesCount: 0, voteWeight: 0 })
+    }));
+
+    const button = suggestion.item.querySelector(".js-collaborative-texts-vote-up");
+    button.click();
+    await new Promise(process.nextTick);
+
+    expect(button.querySelector(".js-collaborative-texts-vote-up-count").textContent).toBe("0");
+    expect(global.fetch).toHaveBeenCalledWith(suggestion.votesUrl, expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ weight: 1, remove: true })
+    }));
+  });
+
+  it("votes a suggestion that is not applicable", async () => {
+    global.fetch.mockImplementationOnce(() => Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({ upVotesCount: 1, downVotesCount: 0, voteWeight: 1 })
+    }));
+
+    const notApplicable = new Suggestion(suggestionsList, { ...fetchResult[0], applicable: false, error: "Document changed" });
+    const button = notApplicable.item.querySelector(".js-collaborative-texts-vote-up");
+    button.click();
+    await new Promise(process.nextTick);
+
+    expect(button.querySelector(".js-collaborative-texts-vote-up-count").textContent).toBe("1");
+    expect(global.fetch).toHaveBeenCalledWith(notApplicable.votesUrl, expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ weight: 1, remove: false })
+    }));
+  });
+
+  it("disables voting when there is no votes URL but keeps the counts", () => {
+    const unvotable = new Suggestion(suggestionsList, { ...fetchResult[0], votesUrl: null, upVotesCount: 3, downVotesCount: 1 });
+
+    expect(unvotable.voteUpButton.disabled).toBe(true);
+    expect(unvotable.voteDownButton.disabled).toBe(true);
+    expect(unvotable.voteUpCount.textContent).toBe("3");
+    expect(unvotable.voteDownCount.textContent).toBe("1");
+  });
+
+  it("reveals applied changes when a sibling preview is blurred", () => {
+    suggestion.apply();
+    firstSuggestion.highlight();
+    expect(suggestion.changesWrapper.classList.contains("collaborative-texts-highlight-hidden")).toBe(true);
+    firstSuggestion.blur();
+    expect(suggestion.changesWrapper.classList.contains("collaborative-texts-highlight-hidden")).toBe(false);
+  });
+
+  it("does not duplicate the highlight when triggered twice", () => {
+    suggestion.highlight();
+    suggestion.highlight();
+    expect(doc.doc.querySelectorAll(".collaborative-texts-highlight").length).toBe(1);
+    suggestion.blur();
+    expect(doc.doc.querySelector(".collaborative-texts-highlight")).toBe(null);
+    expect(doc.doc.querySelector(".collaborative-texts-highlight-hidden")).toBe(null);
+  });
+
+  it("toggles the highlight on touchstart", () => {
+    suggestion.item.dispatchEvent(new Event("touchstart", { bubbles: true }));
+    expect(suggestion.highlightWrapper).toBeInstanceOf(HTMLElement);
+    suggestion.item.dispatchEvent(new Event("touchstart", { bubbles: true }));
+    expect(suggestion.highlightWrapper).toBe(null);
+    suggestion.apply();
+    suggestion.item.dispatchEvent(new Event("touchstart", { bubbles: true }));
+    expect(suggestion.changesWrapper.classList.contains("collaborative-texts-highlight")).toBe(true);
+    suggestion.item.dispatchEvent(new Event("touchstart", { bubbles: true }));
+    expect(suggestion.changesWrapper.classList.contains("collaborative-texts-highlight")).toBe(false);
+  });
+
+  it("closes the previous preview when touching another suggestion for the same text", () => {
+    suggestion.item.dispatchEvent(new Event("touchstart", { bubbles: true }));
+    expect(suggestion.highlightWrapper).toBeInstanceOf(HTMLElement);
+    firstSuggestion.item.dispatchEvent(new Event("touchstart", { bubbles: true }));
+    expect(suggestion.highlightWrapper).toBe(null);
+    expect(firstSuggestion.highlightWrapper).toBeInstanceOf(HTMLElement);
+    expect(doc.doc.querySelector(".collaborative-texts-highlight-hidden")).not.toBe(null);
+    firstSuggestion.item.dispatchEvent(new Event("touchstart", { bubbles: true }));
+    expect(doc.doc.querySelector(".collaborative-texts-highlight-hidden")).toBe(null);
+  });
+
+  it("does not toggle the highlight when touching the suggestion actions", () => {
+    suggestion.item.querySelector(".button-apply").dispatchEvent(new Event("touchstart", { bubbles: true }));
+    suggestion.item.querySelector(".button-restore").dispatchEvent(new Event("touchstart", { bubbles: true }));
+    expect(suggestion.highlightWrapper).toBe(null);
   });
 });

@@ -3,7 +3,7 @@
 require "spec_helper"
 
 describe "Amend Proposal", versioning: true do
-  let!(:participatory_space) { create(:participatory_process, :with_steps) }
+  let!(:participatory_space) { create(:participatory_process, :with_phases) }
   let!(:component) { create(:proposal_component, participatory_space:) }
   let!(:proposal) { create(:proposal, title: { en: "Long enough title" }, component:) }
   let!(:emendation) { create(:proposal, title: { en: "Amended Long enough title" }, component:) }
@@ -13,7 +13,7 @@ describe "Amend Proposal", versioning: true do
   let(:emendation_body) { translated(emendation.body) }
   let(:user) { proposal.creator_author }
 
-  let(:active_step_id) { participatory_space.active_step.id }
+  let(:active_phase_id) { participatory_space.active_phase.id }
   let(:emendation_path) { Decidim::ResourceLocatorPresenter.new(emendation).path }
   let(:proposal_path) { Decidim::ResourceLocatorPresenter.new(proposal).path }
 
@@ -41,7 +41,7 @@ describe "Amend Proposal", versioning: true do
 
     context "when amendment CREATION is enabled" do
       before do
-        component.update!(step_settings: { active_step_id => { amendment_creation_enabled: true } })
+        component.update!(phase_settings: { active_phase_id => { amendment_creation_enabled: true } })
       end
 
       context "and visits an amendable proposal" do
@@ -57,7 +57,7 @@ describe "Amend Proposal", versioning: true do
 
     context "when amendment REACTION is enabled" do
       before do
-        component.update!(step_settings: { active_step_id => { amendment_reaction_enabled: true } })
+        component.update!(phase_settings: { active_phase_id => { amendment_reaction_enabled: true } })
       end
 
       context "and the proposal author visits an emendation to their proposal" do
@@ -77,7 +77,7 @@ describe "Amend Proposal", versioning: true do
 
     context "when amendment PROMOTION is enabled" do
       before do
-        component.update!(step_settings: { active_step_id => { amendment_promotion_enabled: true } })
+        component.update!(phase_settings: { active_phase_id => { amendment_promotion_enabled: true } })
       end
 
       context "and the author of a rejected emendation visits their emendation" do
@@ -98,7 +98,7 @@ describe "Amend Proposal", versioning: true do
 
     context "when amendments VISIBILITY is set to 'participants'" do
       before do
-        component.update!(step_settings: { active_step_id => { amendments_visibility: "participants" } })
+        component.update!(phase_settings: { active_phase_id => { amendments_visibility: "participants" } })
       end
 
       context "when the user is logged in" do
@@ -151,12 +151,12 @@ describe "Amend Proposal", versioning: true do
 
     context "when amendment CREATION is enabled" do
       before do
-        component.update!(step_settings: { active_step_id => { amendment_creation_enabled: true } })
+        component.update!(phase_settings: { active_phase_id => { amendment_creation_enabled: true } })
       end
 
       context "and visits an amendable proposal from a transparent space" do
         let!(:participatory_space) { create(:assembly, :transparent) }
-        let(:active_step_id) { "default_step" }
+        let(:active_phase_id) { "default_phase" }
 
         before do
           visit proposal_path
@@ -229,7 +229,6 @@ describe "Amend Proposal", versioning: true do
 
           context "when the form is filled correctly" do
             before do
-              login_as user, scope: :user
               visit proposal_path
               expect(page).to have_text(proposal_title)
               find("#dropdown-trigger-resource-#{proposal.id}").click
@@ -248,7 +247,6 @@ describe "Amend Proposal", versioning: true do
 
           context "when the form is filled incorrectly" do
             before do
-              login_as user, scope: :user
               visit proposal_path
               expect(page).to have_text(proposal_title)
               find("#dropdown-trigger-resource-#{proposal.id}").click
@@ -273,7 +271,7 @@ describe "Amend Proposal", versioning: true do
 
     context "when amendment CREATION is NOT enabled" do
       before do
-        component.update!(step_settings: { active_step_id => { amendment_creation_enabled: false } })
+        component.update!(phase_settings: { active_phase_id => { amendment_creation_enabled: false } })
       end
 
       context "and visits an amendable proposal" do
@@ -289,7 +287,7 @@ describe "Amend Proposal", versioning: true do
 
     context "when amendment REACTION is enabled" do
       before do
-        component.update!(step_settings: { active_step_id => { amendment_reaction_enabled: true } })
+        component.update!(phase_settings: { active_phase_id => { amendment_reaction_enabled: true } })
       end
 
       context "and the proposal author visits an emendation to their proposal" do
@@ -329,7 +327,7 @@ describe "Amend Proposal", versioning: true do
               expect(page).to have_css("[data-alert-box].success", text: "The amendment has been accepted successfully.")
             end
 
-            it "is changed the state of the emendation" do
+            it "is changed the status of the emendation" do
               expect(page).to have_css(".flash", text: "This amendment for the proposal #{emendation_title} has been accepted")
             end
           end
@@ -344,7 +342,7 @@ describe "Amend Proposal", versioning: true do
             expect(page).to have_css("[data-alert-box].success", text: "The amendment has been successfully rejected")
           end
 
-          it "is changed the state of the emendation" do
+          it "is changed the status of the emendation" do
             expect(page).to have_css(".flash[data-announcement]", text: "This amendment for the proposal #{proposal_title} was rejected")
           end
         end
@@ -353,7 +351,7 @@ describe "Amend Proposal", versioning: true do
 
     context "when amendment REACTION is NOT enabled" do
       before do
-        component.update!(step_settings: { active_step_id => { amendment_reaction_enabled: false } })
+        component.update!(phase_settings: { active_phase_id => { amendment_reaction_enabled: false } })
       end
 
       context "and the proposal author visits an emendation to their proposal" do
@@ -373,7 +371,7 @@ describe "Amend Proposal", versioning: true do
 
     context "when amendment PROMOTION is enabled" do
       before do
-        component.update!(step_settings: { active_step_id => { amendment_promotion_enabled: true } })
+        component.update!(phase_settings: { active_phase_id => { amendment_promotion_enabled: true } })
       end
 
       context "and the author of a rejected emendation visits their emendation" do
@@ -382,7 +380,6 @@ describe "Amend Proposal", versioning: true do
         before do
           amendment.update(state: "rejected")
           login_as user, scope: :user
-          visit emendation_path
           visit emendation_path
         end
 
@@ -418,7 +415,7 @@ describe "Amend Proposal", versioning: true do
 
     context "when amendment PROMOTION is NOT enabled" do
       before do
-        component.update!(step_settings: { active_step_id => { amendment_promotion_enabled: false } })
+        component.update!(phase_settings: { active_phase_id => { amendment_promotion_enabled: false } })
       end
 
       context "and the author of a rejected emendation visits their emendation" do
@@ -439,7 +436,7 @@ describe "Amend Proposal", versioning: true do
 
     context "when amendments VISIBILITY is set to 'participants'" do
       before do
-        component.update!(step_settings: { active_step_id => { amendments_visibility: "participants" } })
+        component.update!(phase_settings: { active_phase_id => { amendments_visibility: "participants" } })
       end
 
       context "when the user is logged in" do
@@ -482,7 +479,7 @@ describe "Amend Proposal", versioning: true do
 
     context "when amendments VISIBILITY is set to 'all'" do
       before do
-        component.update!(step_settings: { active_step_id => { amendments_visibility: "all" } })
+        component.update!(phase_settings: { active_phase_id => { amendments_visibility: "all" } })
       end
 
       context "when the user is logged in" do

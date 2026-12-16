@@ -49,6 +49,20 @@ module Decidim
       end
     end
 
+    context "when content has an invalid Decidim::User Global ID and plain text is rendered" do
+      let(:content) { "This text contains a invalid gid for removed user: #{user.to_global_id}" }
+
+      before { user.destroy }
+
+      it "removes the Global ID" do
+        expect(renderer.render(plain: true)).to eq("This text contains a invalid gid for removed user: ")
+      end
+
+      it "does not raise an exception" do
+        expect { renderer.render(plain: true) }.not_to raise_error
+      end
+    end
+
     context "when markdown is rendered" do
       let(:content) { "<p>#{user.to_global_id}</p><p>#{user.to_global_id}</p>" }
 

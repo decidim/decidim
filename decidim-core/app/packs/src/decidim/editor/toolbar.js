@@ -240,6 +240,14 @@ export default function createEditorToolbar(editor) {
 
   const selectionControls = toolbar.querySelectorAll(".editor-toolbar-control[data-editor-selection-type]");
   const headingSelect = toolbar.querySelector(".editor-toolbar-control[data-editor-type='heading']");
+
+  if (!editor.isEditable) {
+    toolbar.classList.add("editor-toolbar-disabled");
+    toolbar.querySelectorAll("button, select").forEach((control) => {
+      control.disabled = true;
+    });
+  }
+
   const selectionUpdated = () => {
     if (editor.isActive("heading")) {
       const { level } = editor.getAttributes("heading");

@@ -39,7 +39,7 @@ module Decidim
       def current_version
         return nil unless params.expect(:id).to_i.positive?
 
-        @current_version ||= versioned_resource.versions[params.expect(:id).to_i - 1]
+        @current_version ||= versioned_resource.versions.includes(:item)[params.expect(:id).to_i - 1]
       end
     end
   end

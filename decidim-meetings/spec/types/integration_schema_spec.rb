@@ -102,6 +102,7 @@ describe "Decidim::Api::QueryType" do
 )
     end
   end
+
   let(:component_type) { "Meetings" }
 
   let!(:current_component) { create(:meeting_component, participatory_space: participatory_process) }

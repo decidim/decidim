@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe Decidim::Comments::CommentCreatedEvent do
   include_context "when it is a comment event"
+
   let(:event_name) { "decidim.events.comments.comment_created" }
   let(:email_subject) { "There is a new comment from #{comment_author.name} in #{resource_title}" }
   let(:email_intro) { "#{resource_title} has been commented. You can read the comment in this page:" }

@@ -4,6 +4,7 @@ Decidim.register_component(:dummy) do |component|
   component.engine = Decidim::Dev::Engine
   component.admin_engine = Decidim::Dev::AdminEngine
   component.icon = "media/images/decidim_dev_dummy.svg"
+  component.component_form_class_name = "Decidim::Dev::Admin::DummyComponentForm"
 
   component.actions = %w(foo bar)
 
@@ -21,14 +22,15 @@ Decidim.register_component(:dummy) do |component|
     settings.attribute :enable_pads_creation, type: :boolean, default: false
     settings.attribute :amendments_enabled, type: :boolean, default: false
     settings.attribute :dummy_global_translatable_text, type: :text, translated: true, editor: true, required: true
+    settings.attribute :error_honeypot_number, type: :integer, default: 0
   end
 
-  component.settings(:step) do |settings|
+  component.settings(:phase) do |settings|
     settings.attribute :comments_blocked, type: :boolean, default: false
-    settings.attribute :dummy_step_attribute1, type: :boolean
-    settings.attribute :dummy_step_attribute2, type: :boolean, readonly: ->(_context) { false }
-    settings.attribute :dummy_step_translatable_text, type: :text, translated: true, editor: true, required: true
-    settings.attribute :readonly_step_attribute, type: :boolean, default: true, readonly: ->(_context) { true }
+    settings.attribute :dummy_phase_attribute1, type: :boolean
+    settings.attribute :dummy_phase_attribute2, type: :boolean, readonly: ->(_context) { false }
+    settings.attribute :dummy_phase_translatable_text, type: :text, translated: true, editor: true, required: true
+    settings.attribute :readonly_phase_attribute, type: :boolean, default: true, readonly: ->(_context) { true }
     settings.attribute :amendment_creation_enabled, type: :boolean, default: true
     settings.attribute :amendment_reaction_enabled, type: :boolean, default: true
     settings.attribute :amendment_promotion_enabled, type: :boolean, default: true
