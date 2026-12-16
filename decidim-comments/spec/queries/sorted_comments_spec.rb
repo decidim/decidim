@@ -21,8 +21,8 @@ module Decidim::Comments
     let!(:comment) { create(:comment, commentable:, author:) }
     let!(:order_by) { nil }
 
-    # Runs the block failing when a query is executed, which means the
-    # associations were not eager loaded by the query.
+    # Fails when a query runs during the block, i.e. an association was not eager
+    # loaded. Bullet's N+1 detection is off by default in specs, hence the manual check.
     def without_queries
       subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") do |_, _, _, _, data|
         raise RSpec::Expectations::ExpectationNotMetError, "N+1 detected - #{data[:sql]}" if data[:sql] =~ /SELECT\s+.*\s+FROM\s/
