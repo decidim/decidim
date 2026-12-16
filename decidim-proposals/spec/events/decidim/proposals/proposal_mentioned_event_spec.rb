@@ -36,6 +36,14 @@ describe Decidim::Proposals::ProposalMentionedEvent do
     it "is generated correctly" do
       expect(subject.email_subject).to eq("Your proposal \"#{decidim_sanitize_translated(mentioned_proposal.title)}\" has been mentioned")
     end
+
+    context "when the mentioned proposal title contains special characters" do
+      let(:mentioned_proposal) { create(:proposal, component: create(:proposal_component, organization:), title: "Parks & gardens") }
+
+      it "does not HTML-escape the title" do
+        expect(subject.email_subject).to eq('Your proposal "Parks & gardens" has been mentioned')
+      end
+    end
   end
 
   context "with content" do
