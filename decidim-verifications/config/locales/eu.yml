@@ -69,7 +69,35 @@ eu:
           created_before: '%{date} data baino lehen'
           destroy:
             confirm: Egiaztapen ezeztatzaileak ezin dira desegin. Ziur zaude jarraitu nahi duzula?
+            confirm_message:
+              impersonated:
+                all_html:
+                  one: '"%{workflow}" (r)en </strong> <strong>%{count} egiaztapen pertsonalizatu baliogabetzekotan zaude. Ekintza hori ezin da desegin. Ziur zaude jarraitu nahi duzula?'
+                  other: '"%{workflow}"(r)en </strong> %{count} egiaztapen pertsonalizatu baliogabetzekotan zaude. Ekintza hori ezin da desegin. Ziur zaude jarraitu nahi duzula?'
+                before_date_html:
+                  one: "\n%{date} aurretik sortutako \"%{workflow}\"(r)en </strong> <strong>%{count} egiaztapen pertsonalizatu baliogabetzekotan zaude. Ekintza hori ezin da desegin. Ziur zaude jarraitu nahi duzula?"
+                  other: '%{date} aurretik sortutako "%{workflow}"(r)en </strong> <strong>%{count} egiaztapen pertsonalizatu baliogabetzekotan zaude. Ekintza hori ezin da desegin. Ziur zaude jarraitu nahi duzula?'
+              total:
+                all_html:
+                  one: '"%{workflow}"(r)en </strong> <strong>%{count} egiaztapen pertsonalizatu baliogabetzekotan zaude. Ekintza hori ezin da desegin. Ziur zaude jarraitu nahi duzula?'
+                  other: '"%{workflow}"(r)en </strong> <strong>%{count} egiaztapen pertsonalizatu baliogabetzekotan zaude. Ekintza hori ezin da desegin. Ziur zaude jarraitu nahi duzula?'
+                before_date_html:
+                  one: '%{date} aurretik sortutako "%{workflow}"(r)en </strong> <strong>%{count} egiaztapen pertsonalizatu baliogabetzekotan zaude. Ekintza hori ezin da desegin. Ziur zaude jarraitu nahi duzula?'
+                  other: '%{date} aurretik sortutako "%{workflow}"(r)en </strong> <strong>%{count} egiaztapen pertsonalizatu baliogabetzekotan zaude. Ekintza hori ezin da desegin. Ziur zaude jarraitu nahi duzula?'
           destroy_nok: Arazo bat izan da baimenak ezeztatzean.
+          impersonated_only: Soilik inpertsonatuak
+          of_total: '%{total} etik'
+          revoke_button: Ezeztatu egiaztapenak
+          revoke_description: Dauden egiaztapen guztiak ezeztatzea erabaki dezakezu, edo ordeztuz emandakoak bakarrik. Hau baliagarria da prozesu berri bat hasten denean eta aurreko prozesu batetik eratorritako baimenak edo egiaztapenak ezabatu behar direnean.
+          revoke_title: Ezeztatu egiaztapenak
+          revoked:
+            impersonated:
+              one: Abian da %{count}-ren ezeztapena, "%{workflow}"-ren egiaztapen ordezkatua. Minutu batzuk beharko ditugu amaitzeko.
+              other: Abian da %{count}-ren ezeztapena, "%{workflow}"-ren egiaztapen ordezkatua. Minutu batzuk beharko ditugu amaitzeko.
+            total:
+              one: Abian da %{count}-ren ezeztapena, "%{workflow}"-ren egiaztapen ordezkatua. Minutu batzuk beharko ditugu amaitzeko.
+              other: Abian da %{count}-ren ezeztapena, "%{workflow}"-ren egiaztapen ordezkatua. Minutu batzuk beharko ditugu amaitzeko.
+          total_verified: Egiaztatuak, guztira
         authorization_workflows: Baimenak
     admin_log:
       organization:
