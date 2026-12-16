@@ -106,12 +106,10 @@ module Decidim
       # Do not attach the avatar, as it fails to fetch it.
     end
 
-    # When an admin whose password has expired authenticates through omniauth, we do not want to force
-    # them to change a password. Instead we reset their password
-    # to a random value and clear `password_updated_at`. Because an omniauth user
-    # always has an identity, a nil `password_updated_at` makes
-    # `needs_password_update?` return false, so the "change your password" flow
-    # does not kick in.
+    # Invalidates an admin's expired  password on omniauth sign-in instead of forcing the
+    # "change your password" flow. Replaces it with an unusable random secure hex and clears
+    # `password_updated_at` (so `needs_password_update?` returns false). Mirrors
+    # `save_password_change` to keep password history, and clears pending reset/invitation tokens.
     def reset_stale_admin_password!(user)
       return unless user.needs_password_update?
 
