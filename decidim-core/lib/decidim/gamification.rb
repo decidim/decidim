@@ -28,7 +28,7 @@ module Decidim
     # Returns nothing.
     def self.increment_score(user, badge_name, amount = 1)
       return unless amount.positive?
-      return unless user.is_a?(Decidim::UserBaseEntity)
+      return unless scoreable?(user)
 
       BadgeScorer.new(user, find_badge(badge_name)).increment(amount)
     end
@@ -42,7 +42,7 @@ module Decidim
     # Returns nothing.
     def self.decrement_score(user, badge_name, amount = 1)
       return unless amount.positive?
-      return unless user.is_a?(Decidim::UserBaseEntity)
+      return unless scoreable?(user)
 
       BadgeScorer.new(user, find_badge(badge_name)).decrement(amount)
     end
@@ -55,9 +55,26 @@ module Decidim
     #
     # Returns nothing.
     def self.set_score(user, badge_name, score)
-      return unless user.is_a?(Decidim::UserBaseEntity)
+      return unless scoreable?(user)
 
       BadgeScorer.new(user, find_badge(badge_name)).set(score)
+    end
+
+    # Public: Returns whether the model can earn a badge.
+    #
+    # user - The model which is being scored.
+    #
+    # Returns a boolean.
+    #
+    # Only a `Decidim::User` can earn a badge, which is what `Badge#valid_for` declares (the default is
+    # `[:user]`, and every registered badge uses it). Machine accounts (`Decidim::Api::ApiUser`) are a
+    # `Decidim::UserBaseEntity` but not a `Decidim::User`, so they must not earn participation badges:
+    # the commands which score the author run inside the transaction that created the record, so passing a
+    # machine account to `BadgeScorer` raised and the record was rolled back. The guard is therefore at
+    # these entry points, and `BadgeScorer` keeps raising for a model which is genuinely not valid for the
+    # badge.
+    def self.scoreable?(user)
+      user.is_a?(Decidim::User)
     end
 
     # Semi-private: The BadgeRegistry to register global badges to.
