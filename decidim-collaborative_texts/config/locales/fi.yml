@@ -160,6 +160,11 @@ fi:
         remove_html: <span class="type">Poista:</span> <span class="text">%{text}</span>
         replace_html: <span class="type">Korvaa:</span> <span class="text">%{text}</span>
         unsupported_content: Tässä muutosehdotuksessa on sisältöä, jota ei tueta.
+      suggestion_votes:
+        create:
+          error: Äänen rekisteröinti epäonnistui.
+        downvote: Vastusta
+        upvote: Kannata
       suggestions:
         create:
           invalid: Muutosehdotuksen luonti epäonnistui.
