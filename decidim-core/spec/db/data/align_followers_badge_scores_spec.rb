@@ -121,8 +121,15 @@ describe AlignFollowersBadgeScores do
         user.update_column(:followers_count, 99) # rubocop:disable Rails/SkipsModelValidations
       end
 
-      it "does not touch the user" do
-        expect { migrator.migrate(:up) }.not_to(change { user.reload.followers_count })
+      it "resets the stale followers counter to zero" do
+        expect { migrator.migrate(:up) }
+          .to change { user.reload.followers_count }
+          .from(99)
+          .to(0)
+      end
+
+      it "does not create a zero-value badge score" do
+        expect { migrator.migrate(:up) }.not_to change(Decidim::Gamification::BadgeScore, :count)
       end
     end
 

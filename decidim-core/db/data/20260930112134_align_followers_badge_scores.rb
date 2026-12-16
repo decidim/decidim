@@ -66,9 +66,12 @@ class AlignFollowersBadgeScores < ActiveRecord::Migration[7.2]
                              .group_by(&:first)
                              .transform_values { |rows| rows.map(&:last) }
 
-    # Only repair users that are affected: those with a followers badge score or
-    # with incoming follows. Do not scan the whole users table.
-    target_ids = (follower_counts.keys + badge_scores.keys).uniq
+    # Repair users with a followers badge score, incoming follows, or a stale
+    # nonzero followers counter. Do not scan the whole users table.
+    stale_counter_ids = User.where(type: USER_TYPE, deleted_at: nil)
+                            .where.not(followers_count: 0)
+                            .pluck(:id)
+    target_ids = (follower_counts.keys + badge_scores.keys + stale_counter_ids).uniq
     return if target_ids.empty?
 
     users = User.where(id: target_ids, type: USER_TYPE, deleted_at: nil)
@@ -113,6 +116,9 @@ class AlignFollowersBadgeScores < ActiveRecord::Migration[7.2]
     return false if user.managed
 
     if current_scores.blank?
+      # Do not create zero-value scores for stale-counter-only users.
+      return false if expected_score.zero?
+
       BadgeScore.create!(user_id: user.id, badge_name: BADGE_NAME, value: expected_score)
       true
     elsif current_scores.any? { |value| value != expected_score }
