@@ -19,10 +19,14 @@ module Decidim
       # Replaces found Global IDs matching an existing proposal with
       # a link to the resource.
       #
+      # @param editor [Boolean] render the mention in editor mode
+      # @param plain [Boolean] render the mention as plain text
+      # @param html_escape [Boolean] escape the resource title when rendering plain text
+      # @param _ [Hash] additional rendering options, ignored
       # @return [String] the content ready to display (contains HTML)
-      def render(editor: false, plain: false, **_)
+      def render(editor: false, plain: false, html_escape: true, **_)
         if plain
-          replace_plain_text(content)
+          replace_plain_text(content, html_escape:)
         else
           replace_pattern(content, GLOBAL_ID_REGEX, editor:)
         end
@@ -43,10 +47,13 @@ module Decidim
         end
       end
 
-      def replace_plain_text(text)
+      def replace_plain_text(text, html_escape: true)
         text.gsub(GLOBAL_ID_REGEX) do
           resource = GlobalID::Locator.locate(Regexp.last_match[0])
-          resource ? CGI.escapeHTML(presenter_for(resource).title.to_s) : ""
+          next "" unless resource
+
+          title = presenter_for(resource).title.to_s
+          html_escape ? CGI.escapeHTML(title) : title
         rescue ActiveRecord::RecordNotFound
           ""
         end

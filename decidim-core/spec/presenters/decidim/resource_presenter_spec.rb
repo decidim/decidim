@@ -43,5 +43,28 @@ module Decidim
         %(<span data-type="mention" data-id="#{mention}" data-label="#{label}">#{label}</span>)
       end
     end
+
+    describe "#plain_locales" do
+      let(:proposal) { create(:proposal, title: { en: "Fish & Chips proposal" }) }
+      let(:data) { "Look at #{proposal.to_global_id}" }
+
+      it "returns the plain mention title without HTML escaping" do
+        result = subject.plain_locales(data, false)
+
+        expect(result).to eq("Look at Fish & Chips proposal")
+        expect(result).not_to be_html_safe
+      end
+
+      context "when modifying all locales" do
+        let(:data) { { en: "Look at #{proposal.to_global_id}", es: "Look at #{proposal.to_global_id}" } }
+
+        it "returns the plain mention titles for all locales" do
+          expect(subject.plain_locales(data, true)).to eq(
+            en: "Look at Fish & Chips proposal",
+            es: "Look at Fish & Chips proposal"
+          )
+        end
+      end
+    end
   end
 end

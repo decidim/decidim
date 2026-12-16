@@ -243,6 +243,24 @@ shared_examples "a proposal form" do |options|
         end
       end
     end
+
+    context "when body contains a resource mention" do
+      let(:mentioned_proposal) { create(:proposal, title: { en: "Fish & Chips proposal" }) }
+      let(:proposal) do
+        create(:proposal, component:, body: { en: "Hello #{mentioned_proposal.to_global_id}" }, taxonomies: [taxonomy])
+      end
+
+      context "when rich text editor is disabled" do
+        before { organization.update!(rich_text_editor_in_public_views: false) }
+
+        unless options[:admin]
+          it "renders the mention with the plain title" do
+            expect(body_text).to include("Fish & Chips proposal")
+            expect(body_text).not_to include("Fish &amp; Chips proposal")
+          end
+        end
+      end
+    end
   end
 
   context "when the attachment is present" do

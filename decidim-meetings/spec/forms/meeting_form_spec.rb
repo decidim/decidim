@@ -174,6 +174,23 @@ module Decidim::Meetings
           end
         end
       end
+
+      context "when description contains a resource mention" do
+        let(:mentioned_proposal) { create(:proposal, title: { en: "Fish & Chips proposal" }) }
+        let(:meeting) do
+          create(:meeting, component: current_component,
+                           description: { en: "Hello #{mentioned_proposal.to_global_id}" })
+        end
+
+        context "when rich text editor is disabled" do
+          before { organization.update!(rich_text_editor_in_public_views: false) }
+
+          it "renders the mention with the plain title" do
+            expect(subject.description).to include("Fish & Chips proposal")
+            expect(subject.description).not_to include("Fish &amp; Chips proposal")
+          end
+        end
+      end
     end
 
     describe "when online meeting link is missing and type of meeting is online" do

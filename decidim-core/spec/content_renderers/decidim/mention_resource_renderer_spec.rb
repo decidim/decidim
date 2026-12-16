@@ -124,6 +124,26 @@ module Decidim
           expect(result).to include("&lt;img")
           expect(result).not_to include("<img")
         end
+
+        it "does not escape the title in plain text when HTML escaping is disabled" do
+          result = renderer.render(plain: true, html_escape: false)
+
+          expect(result).to include("<img")
+          expect(result).not_to include("&lt;img")
+        end
+      end
+
+      context "when the proposal title contains special characters" do
+        let(:title) { "Fish & Chips proposal" }
+        let(:proposal) { create(:proposal, title: { en: title }) }
+
+        it "escapes the title in plain text by default" do
+          expect(renderer.render(plain: true)).to include("Fish &amp; Chips proposal")
+        end
+
+        it "does not escape the title in plain text when HTML escaping is disabled" do
+          expect(renderer.render(plain: true, html_escape: false)).to include("Fish & Chips proposal")
+        end
       end
     end
   end
