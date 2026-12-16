@@ -13,9 +13,12 @@ module Decidim
         id = arguments[:id]
         key = arguments[:key]
 
+        # An empty key is a value the caller sent, so it is reported as empty before the missing-value
+        # check: `blank?` treats an empty string as missing, which would make this message unreachable
+        # through the API. `needs_key_or_id` then covers the case where nothing was given at all.
+        raise Decidim::Api::Errors::ValidationError, I18n.t("decidim.api.errors.specific.empty_key") if !key.nil? && key.empty?
         raise Decidim::Api::Errors::ValidationError, I18n.t("decidim.api.errors.specific.needs_key_or_id") if id.blank? && key.blank?
         raise Decidim::Api::Errors::ValidationError, I18n.t("decidim.api.errors.specific.needs_key_or_id_once") if id.present? && key.present?
-        raise Decidim::Api::Errors::ValidationError, I18n.t("decidim.api.errors.specific.empty_key") if !key.nil? && key.empty?
 
         super
       end

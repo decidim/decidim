@@ -11,6 +11,7 @@
 - **decidim-core**: Preload the file attachment and the blob when the API resolves a list of attachments, so a list with several rows costs one query per table instead of one query per row and is not refused as an N+1 by Bullet.
 - **decidim-api**: Check the blocked accounts in the API base controller, so a blocked participant or a blocked machine account is refused before the operation runs with the JSON error, instead of reaching the operation with a credential the website refuses.
 - **decidim-core**: Write the audit trail for a file uploaded through the API, referencing the blob rather than the client filename, so the only file operation which stored a record without an audit trail now has one.
+- **decidim-core**: Report an empty `key` in the attachment collection input as an empty key. The missing-value check treated an empty string as a missing key, so the message for an empty key was unreachable through the API.
 
 ...
 
