@@ -19,6 +19,21 @@ module Decidim
       end
 
       describe "attachments" do
+        def table_queries(queries, table)
+          queries.select { |sql| sql.include?("FROM \"#{table}\"") }
+        end
+
+        def count_queries
+          queries = []
+          subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") { |*, payload| queries << payload[:sql] }
+          begin
+            yield
+          ensure
+            ActiveSupport::Notifications.unsubscribe(subscriber)
+          end
+          queries
+        end
+
         let(:query) { "{ attachments { id } }" }
 
         context "when the attachment collection has attachments" do
@@ -29,11 +44,19 @@ module Decidim
           end
         end
 
-        context "when the attachment collection does not have attachments" do
-          let!(:attachment) { create(:attachment, :with_image) }
+        context "when the collection has several attachments" do
+          # `fileBlob` is only returned for an admin, so the caller is one here.
+          let(:current_user) { create(:user, :admin, :confirmed, organization: current_organization) }
+          let!(:attachments) { create_list(:attachment, 4, :with_image, attachment_collection: model) }
+          let(:query) { "{ attachments { id fileBlob { filename } } }" }
 
-          it "returns the attachment id field" do
-            expect(response["attachments"]).to be_empty
+          it "reads the rows, their file attachments and their blobs in one query each" do
+            queries = count_queries { response }
+
+            expect(table_queries(queries, "decidim_attachments").length).to eq(1)
+            expect(table_queries(queries, "active_storage_attachments").length).to eq(1)
+            expect(table_queries(queries, "active_storage_blobs").length).to eq(1)
+            expect(response["attachments"].length).to eq(4)
           end
         end
       end

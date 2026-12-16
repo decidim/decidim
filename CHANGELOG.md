@@ -8,6 +8,7 @@
 - **decidim-core**: Filter the `key` parameter in the request log, which the `:_key` entry does not match, and mask the value of a multipart file part, whose name is the part index and whose value carries the client-controlled filename.
 - **decidim-core**, **decidim-proposals**: Skip badge scoring for a model which cannot earn a badge (`Decidim::Gamification.scoreable?`), so a machine account such as the API user no longer raises inside the transaction of the command which created the record.
 - **decidim-core**: Give the private download token an expiry (24 hours by default, `DECIDIM_PRIVATE_DOWNLOAD_TOKEN_TTL` in seconds) so a capability which stays in a log line, an email, or a browser history does not remain valid for as long as the record exists.
+- **decidim-core**: Preload the file attachment and the blob when the API resolves a list of attachments, so a list with several rows costs one query per table instead of one query per row and is not refused as an N+1 by Bullet.
 
 ...
 

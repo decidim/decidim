@@ -13,6 +13,14 @@ module Decidim
       field :id, GraphQL::Types::ID, "The id of this attachment collection", null: false
       field :key, GraphQL::Types::String, "A technical key for the attachment collection to identify a specific correct collection", null: true
       field :weight, GraphQL::Types::Int, "The weight of this attachment collection", null: false
+
+      def attachments
+        # The attachment type reads the blob through the `file_blob` association (the file attachment joined
+        # to the blob), so a collection with several attachments cost one query per row. Preloading the
+        # through association at the resolver which returns the collection's records keeps the read at one
+        # query per table: the rows, their file attachments, and their blobs.
+        object.attachments.preload(:file_blob)
+      end
     end
   end
 end
