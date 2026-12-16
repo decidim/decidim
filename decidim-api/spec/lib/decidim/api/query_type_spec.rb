@@ -170,6 +170,10 @@ module Decidim
         context "when the avatar is requested" do
           let(:query) { %({ users { nickname name avatarUrl } }) }
 
+          before do
+            allow(ActiveStorage::Current).to receive(:url_options).and_return({})
+          end
+
           it "returns the avatar url for each user" do
             expect(response["users"].map { |user| user["avatarUrl"] }).to all(be_present)
           end
@@ -180,6 +184,16 @@ module Decidim
             create_list(:user, 3, :confirmed, organization: current_organization)
 
             many_queries = avatar_queries { execute_query(query, {}) }
+
+            expect(many_queries.size).to eq(few_queries.size)
+          end
+
+          it "eager loads the organization instead of querying it for each user" do
+            few_queries = organization_queries { execute_query(query, {}) }
+
+            create_list(:user, 3, :confirmed, organization: current_organization)
+
+            many_queries = organization_queries { execute_query(query, {}) }
 
             expect(many_queries.size).to eq(few_queries.size)
           end
