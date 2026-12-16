@@ -131,7 +131,8 @@ module Decidim
           password_updated_at: nil,
           previous_passwords:,
           reset_password_token: nil,
-          reset_password_sent_at: nil
+          reset_password_sent_at: nil,
+          invitation_token: nil
         )
       end
     end
