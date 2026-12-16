@@ -187,6 +187,66 @@ module Decidim
         end
       end
 
+      context "when attached to a meeting" do
+        let(:participatory_space) { create(:participatory_process, :published, :open) }
+        let(:meeting_component) { create(:meeting_component, :published, participatory_space:) }
+        let(:meeting) { create(:meeting, :published, component: meeting_component, private_meeting:, transparent:) }
+        let(:private_meeting) { true }
+        let(:transparent) { false }
+
+        subject { create(:attachment, :with_image, attached_to: meeting) }
+
+        it "returns private download URLs for a private non-transparent meeting in an open space" do
+          expect(subject.url).to include("/private_downloads/")
+          expect(subject.thumbnail_url).to include("/private_downloads/")
+          expect(subject.big_url).to include("/private_downloads/")
+          expect(subject.thumbnail_url).not_to include("/rails/active_storage/")
+          expect(subject.big_url).not_to include("/rails/active_storage/")
+        end
+
+        context "when the space is transparent" do
+          let(:participatory_space) { create(:participatory_process, :published, :transparent) }
+
+          it "returns private download URLs for a private non-transparent meeting" do
+            expect(subject.url).to include("/private_downloads/")
+            expect(subject.thumbnail_url).to include("/private_downloads/")
+            expect(subject.big_url).to include("/private_downloads/")
+          end
+        end
+
+        context "when the meeting is public" do
+          let(:private_meeting) { false }
+
+          it "returns ActiveStorage URLs" do
+            expect(subject.url).to include("/rails/active_storage/")
+            expect(subject.thumbnail_url).to include("/rails/active_storage/")
+            expect(subject.big_url).to include("/rails/active_storage/")
+          end
+        end
+
+        context "when the meeting is private but transparent" do
+          let(:transparent) { true }
+
+          it "returns ActiveStorage URLs" do
+            expect(subject.url).to include("/rails/active_storage/")
+            expect(subject.thumbnail_url).to include("/rails/active_storage/")
+            expect(subject.big_url).to include("/rails/active_storage/")
+          end
+        end
+
+        context "when the meeting is hidden" do
+          let(:meeting) { create(:meeting, :published, :hidden, component: meeting_component, private_meeting: false) }
+
+          before { meeting.reload }
+
+          it "returns private download URLs" do
+            expect(subject.url).to include("/private_downloads/")
+            expect(subject.thumbnail_url).to include("/private_downloads/")
+            expect(subject.big_url).to include("/private_downloads/")
+          end
+        end
+      end
+
       context "when the image is an invariable format" do
         before do
           allow(ActiveStorage).to receive(:variable_content_types).and_return(%w(image/bmp))

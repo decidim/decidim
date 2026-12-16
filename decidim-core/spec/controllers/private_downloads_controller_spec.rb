@@ -136,6 +136,29 @@ module Decidim
         end
       end
 
+      context "with a private meeting in an open space" do
+        let(:open_process) { create(:participatory_process, :open, :published, organization:) }
+        let(:meeting_component) { create(:meeting_component, :published, participatory_space: open_process) }
+        let(:meeting) { create(:meeting, :published, component: meeting_component, private_meeting: true, transparent: false) }
+        let(:attachment) { create(:attachment, :with_image, attached_to: meeting) }
+        let(:token) { Decidim::PrivateDownload.for(attachment, attachment_name: :file, variant: :thumbnail).token }
+
+        it "rejects non-registered users" do
+          get :show, params: { locale: I18n.default_locale, id: token }
+
+          expect(response).to have_http_status(:not_found)
+        end
+
+        it "serves the thumbnail to registered participants" do
+          create(:registration, meeting:, user:)
+
+          get :show, params: { locale: I18n.default_locale, id: token }
+
+          expect(response).to have_http_status(:ok)
+          expect(response.content_type).to eq("image/jpeg")
+        end
+      end
+
       context "with a private meeting in a restricted space" do
         let(:restricted_process) { create(:participatory_process, :restricted, :published, organization:) }
         let(:meeting_component) { create(:meeting_component, :published, participatory_space: restricted_process) }

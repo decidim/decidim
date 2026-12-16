@@ -154,8 +154,10 @@ module Decidim
 
     def private_download_required?
       return attached_to.restricted? if attached_to.respond_to?(:restricted?)
+      return false unless attached_to.respond_to?(:component)
 
-      attached_to.respond_to?(:component) && attached_to.component&.restricted_space?
+      attached_to.component&.restricted_space? ||
+        (attached_to.respond_to?(:resource_visible?) && !attached_to.resource_visible?)
     end
 
     private
