@@ -19,12 +19,9 @@ module Decidim
       BadgeStatus.new(user, find_badge(badge_name))
     end
 
-    # Semi-private: Checks whether a badge score can be stored for the given author.
+    # Public: Checks whether a badge score can be stored for the given author.
     #
-    # Authors that are anonymised for a viewer are represented by an unsaved dummy
-    # record, and authors that are resources (such as a meeting) are not users at
-    # all. Only real, persisted users can have scores, as a score is always related
-    # to a stored user.
+    # Only persisted users can have scores, as anonymised authors are unsaved and resources are not users.
     #
     # Returns a boolean.
     def self.scorable?(user)

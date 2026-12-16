@@ -61,10 +61,7 @@ module Decidim
       end
     end
 
-    # Only the resources the viewer can read are listed. The linked resources query
-    # already excludes hidden records and unpublished components, but it does not check
-    # the state of the resource itself: an unpublished or confidential record would
-    # disclose its title and link through a resource that is visible to the viewer.
+    # Checks whether the viewer can read a linked resource, as the query does not filter the state of the resource itself.
     def readable_by_viewer?(resource)
       return false if resource.respond_to?(:published?) && !resource.published?
 

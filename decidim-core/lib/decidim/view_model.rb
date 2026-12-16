@@ -65,11 +65,7 @@ module Decidim
       context&.dig(:view_context) || ::ActionController::Base.helpers
     end
 
-    # Cells created without a request context (e.g. `SomeCell.new(record)` from
-    # `tab_panel_items`) have no `context`, so the `parent_controller` alias from
-    # cells-rails raises `undefined method '[]' for nil`. Returning nil lets
-    # `translated_attribute` (which already handles it through `try`) fall back to
-    # the attribute's own keys.
+    # Cells built without a request context have no controller, so nil lets `translated_attribute` use the attribute's own keys.
     def controller
       context&.dig(:controller)
     end
