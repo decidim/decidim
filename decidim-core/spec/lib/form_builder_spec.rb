@@ -203,6 +203,56 @@ module Decidim
           end
           expect(selectors.uniq).to eq(["##{Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_MODAL_ID}"])
         end
+
+        context "with mixed default and custom modal IDs" do
+          let(:output) do
+            builder.editor(:slug, toolbar: :full, image_upload: { modal_id: "custom-upload-modal" }) +
+              builder.editor(:proposal_title, toolbar: :full)
+          end
+
+          it "renders a modal for each modal ID and points each editor to its modal" do
+            expect(parsed.css(".upload-modal").count).to eq(2)
+            expect(parsed.css("[data-dialog='custom-upload-modal']").count).to eq(1)
+            expect(parsed.css("[data-dialog='#{Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_MODAL_ID}']").count).to eq(1)
+
+            selectors = parsed.css(".editor-container").map do |container|
+              JSON.parse(container["data-options"])["uploadDialogSelector"]
+            end
+            expect(selectors).to eq(["#custom-upload-modal", "##{Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_MODAL_ID}"])
+          end
+        end
+
+        context "with a custom modal ID before the default modal ID" do
+          let(:output) do
+            builder.editor(:slug, toolbar: :full) +
+              builder.editor(:proposal_title, toolbar: :full, image_upload: { modal_id: "custom-upload-modal" })
+          end
+
+          it "renders both modals regardless of order" do
+            expect(parsed.css(".upload-modal").count).to eq(2)
+            expect(parsed.css("[data-dialog='custom-upload-modal']").count).to eq(1)
+            expect(parsed.css("[data-dialog='#{Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_MODAL_ID}']").count).to eq(1)
+
+            selectors = parsed.css(".editor-container").map do |container|
+              JSON.parse(container["data-options"])["uploadDialogSelector"]
+            end
+            expect(selectors).to eq(["##{Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_MODAL_ID}", "#custom-upload-modal"])
+          end
+        end
+
+        context "with a custom modal ID used by multiple editors" do
+          let(:output) do
+            builder.editor(:slug, toolbar: :full, image_upload: { modal_id: "custom-upload-modal" }) +
+              builder.editor(:proposal_title, toolbar: :full) +
+              builder.editor(:slug, toolbar: :full, image_upload: { modal_id: "custom-upload-modal" })
+          end
+
+          it "does not duplicate the custom modal" do
+            expect(parsed.css(".upload-modal").count).to eq(2)
+            expect(parsed.css("[data-dialog='custom-upload-modal']").count).to eq(1)
+            expect(parsed.css("[data-dialog='#{Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_MODAL_ID}']").count).to eq(1)
+          end
+        end
       end
 
       context "when the template supports snippets" do
@@ -225,6 +275,30 @@ module Decidim
           expect(helper.snippets.display(Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_SNIPPET)).to include(
             "data-dialog=\"#{Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_MODAL_ID}\""
           )
+        end
+
+        context "with mixed default and custom modal IDs" do
+          let(:output) do
+            builder.editor(:slug, toolbar: :full, image_upload: { modal_id: "custom-upload-modal" }) +
+              builder.editor(:proposal_title, toolbar: :full, image_upload: { modal_id: "custom-upload-modal" }) +
+              builder.editor(:slug, toolbar: :full)
+          end
+
+          it "registers one snippet per modal ID" do
+            expect(parsed.css(".upload-modal")).to be_empty
+            expect(helper.snippets.for(Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_SNIPPET).size).to eq(2)
+
+            snippet = helper.snippets.display(Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_SNIPPET)
+            expect(snippet.scan("data-dialog=\"custom-upload-modal\"").size).to eq(1)
+            expect(snippet.scan("data-dialog=\"#{Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_MODAL_ID}\"").size).to eq(1)
+
+            selectors = parsed.css(".editor-container").map do |container|
+              JSON.parse(container["data-options"])["uploadDialogSelector"]
+            end
+            expect(selectors).to eq(
+              ["#custom-upload-modal", "#custom-upload-modal", "##{Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_MODAL_ID}"]
+            )
+          end
         end
       end
 

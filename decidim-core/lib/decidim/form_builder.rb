@@ -928,10 +928,9 @@ module Decidim
 
     # Private: creates a shared upload modal for the editors on the page. The
     # modal is added as a page-level snippet when possible so it is not cloned
-    # with dynamic-field templates.
+    # with dynamic-field templates. Modals are rendered once per modal ID so
+    # editors with custom IDs still get their own dialog.
     def editor_upload(editor_image, options = {})
-      return "" if editor_upload_rendered?
-
       upload_options = {
         titled: true,
         modal_only: true,
@@ -942,6 +941,8 @@ module Decidim
         label: I18n.t("decidim.forms.upload.labels.add_image"),
         button_edit_label: I18n.t("decidim.forms.upload.labels.edit_image")
       }.merge(options || {})
+
+      return "" if editor_upload_rendered?(upload_options[:modal_id])
 
       if upload_options[:help].blank?
         # Upload help uses extension allowlist from the options so we need to call this AFTER setting the defaults.
@@ -957,7 +958,7 @@ module Decidim
         field = capture { form.upload(:file, upload_options) }
       end
 
-      @template.instance_variable_set(:@decidim_editor_image_upload_rendered, true)
+      record_editor_upload_rendered(upload_options[:modal_id])
       if @template.respond_to?(:snippets)
         @template.snippets.add(EDITOR_IMAGE_UPLOAD_SNIPPET, field)
         ""
@@ -966,8 +967,17 @@ module Decidim
       end
     end
 
-    def editor_upload_rendered?
-      @template.instance_variable_defined?(:@decidim_editor_image_upload_rendered)
+    def editor_upload_rendered?(modal_id)
+      rendered_modal_ids.include?(modal_id)
+    end
+
+    def record_editor_upload_rendered(modal_id)
+      rendered_modal_ids << modal_id
+    end
+
+    def rendered_modal_ids
+      @template.instance_variable_get(:@decidim_editor_image_upload_modal_ids) ||
+        @template.instance_variable_set(:@decidim_editor_image_upload_modal_ids, [])
     end
   end
 end
