@@ -31,6 +31,14 @@ module Decidim
         expect(user2.reload.followers).to include(user1)
         expect(user2.follows_count).to eq(1)
       end
+
+      it "does not increment the score again" do
+        described_class.new(form).call
+
+        expect { described_class.new(form).call }
+          .not_to(change { Decidim::Gamification.status_for(user2, :followers).score })
+        expect(Decidim::Gamification.status_for(user2, :followers).score).to eq(1)
+      end
     end
   end
 end

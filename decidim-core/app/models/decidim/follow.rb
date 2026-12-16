@@ -11,9 +11,11 @@ module Decidim
 
     after_create :increase_following_counters
     after_create :increase_followers_counter
+    after_create :increase_followers_badge_score
 
     after_destroy :decrease_following_counters
     after_destroy :decrease_followers_counter
+    after_destroy :decrease_followers_badge_score
 
     def self.user_collection(user)
       where(decidim_user_id: user.id)
@@ -51,6 +53,23 @@ module Decidim
       return unless user
 
       followable.decrement!(:followers_count)
+    end
+
+    # The followers badge score used to be updated from Decidim::CreateFollow and
+    # Decidim::DeleteFollow. Keeping it in the follow lifecycle ensures that every
+    # follow creation/destruction is accounted for, including the ones performed
+    # when an account is deleted (Decidim::DestroyAccount and
+    # Decidim::ProcessInactiveParticipantJob), which bypass those commands.
+    def increase_followers_badge_score
+      return unless followable.is_a?(Decidim::User)
+
+      Decidim::Gamification.increment_score(followable, :followers)
+    end
+
+    def decrease_followers_badge_score
+      return unless followable.is_a?(Decidim::User)
+
+      Decidim::Gamification.decrement_score(followable, :followers)
     end
     # rubocop:enable Rails/SkipsModelValidations
   end
