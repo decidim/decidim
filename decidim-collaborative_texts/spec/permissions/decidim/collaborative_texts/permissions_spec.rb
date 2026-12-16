@@ -110,6 +110,44 @@ describe Decidim::CollaborativeTexts::Permissions do
     end
   end
 
+  context "when action is vote" do
+    let(:action) do
+      { scope: :public, action: :vote, subject: :collaborative_text }
+    end
+
+    context "when user is logged in" do
+      context "when the document is accepting suggestions" do
+        let(:document) do
+          create(:collaborative_text_document, :published, :accepting_suggestions, component: collaborative_text_component)
+        end
+
+        it { is_expected.to be true }
+      end
+
+      context "when the document is not accepting suggestions" do
+        let(:document) do
+          create(:collaborative_text_document, :published, :not_accepting_suggestions, component: collaborative_text_component)
+        end
+
+        it_behaves_like "permission is not set"
+      end
+
+      context "when the document is not published" do
+        let(:document) do
+          create(:collaborative_text_document, :accepting_suggestions, component: collaborative_text_component)
+        end
+
+        it_behaves_like "permission is not set"
+      end
+    end
+
+    context "when user is not logged in" do
+      let(:user) { nil }
+
+      it_behaves_like "permission is not set"
+    end
+  end
+
   context "when action is rollout" do
     let(:action) do
       { scope: :public, action: :rollout, subject: :collaborative_text }
