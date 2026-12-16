@@ -36,6 +36,14 @@ which performs the request: the administrative ones when the request is made by 
 administrator and the participant ones otherwise, so the API does not accept a
 file which the same upload through the form would refuse.
 
+Files which are not public are served through a private download URL
+(`/private_downloads/<token>`) instead of a direct storage URL. The token names the record and the
+attachment: it is a capability, not an identity, so the authorization check still runs on every
+request. The token expires — the default is 24 hours, and `DECIDIM_PRIVATE_DOWNLOAD_TOKEN_TTL`
+(seconds) overrides it — and an expired token is refused the same way as an invalid one. The token is
+part of the request path, which `filter_parameters` cannot mask from the request log, so the expiry is
+what bounds a token that appears in a log, an email, or a browser history.
+
 == Blobs (Handling Files)
 
 * xref:develop:api/reference/uploads/blobs/upload.adoc[Upload files]

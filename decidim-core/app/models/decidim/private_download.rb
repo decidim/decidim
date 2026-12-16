@@ -6,6 +6,17 @@ module Decidim
 
     VERIFIER_PURPOSE = :private_download
 
+    # The token is a capability: it names a record, and the authorization check (`authorized_for?`) still
+    # runs on every request. Without an expiry, a token which appears in a log, an email, or a browser
+    # history keeps granting access to the private attachment for as long as the record exists, so the
+    # token expires. The default is 24 hours; `DECIDIM_PRIVATE_DOWNLOAD_TOKEN_TTL` overrides it, in seconds.
+    DEFAULT_TOKEN_TTL = 24.hours
+
+    def self.token_ttl
+      value = ENV.fetch("DECIDIM_PRIVATE_DOWNLOAD_TOKEN_TTL", DEFAULT_TOKEN_TTL).to_i
+      value.positive? ? value.seconds : DEFAULT_TOKEN_TTL
+    end
+
     def self.for(record, attachment_name:)
       new(record:, attachment_name:)
     end
@@ -18,6 +29,8 @@ module Decidim
 
       new(record:, attachment_name: payload[:attachment_name])
     rescue ActiveSupport::MessageVerifier::InvalidSignature, TypeError
+      # An expired token raises `InvalidSignature` ("expired") here, which is the same refusal as a
+      # malformed one: the capability has stopped being valid.
       raise InvalidTokenError
     end
 
@@ -36,7 +49,8 @@ module Decidim
           gid: record.to_global_id.to_s,
           attachment_name:
         },
-        purpose: VERIFIER_PURPOSE
+        purpose: VERIFIER_PURPOSE,
+        expires_in: self.class.token_ttl
       )
     end
 
