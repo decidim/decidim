@@ -4,6 +4,16 @@ module Decidim
   module Api
     # Base controller for `decidim-api`. All other controllers inherit from this.
     class ApplicationController < ::DecidimController
+      # The API has no forms, so there is no authenticity token to verify, and the requests come from
+      # integrations rather than from a browser form. The protection these requests have is the session cookie,
+      # which `decidim_core` configures as `SameSite=Lax` and `HttpOnly`, together with the CORS rule which
+      # serves the API with `origins "*"` and does not allow credentials (`decidim-api/lib/decidim/api/engine.rb`).
+      # That is safe while the cookie keeps `SameSite=Lax` or `Strict`. An installation which changes the
+      # session cookie to `SameSite=None`, for example to embed the instance in an iframe, sends the cookie on
+      # a cross-site `POST`, and `multipart/form-data` is a simple content type a cross-site form can submit
+      # without a preflight, so the protection is gone: such an installation has to verify the authenticity
+      # token for the API, or restrict the API to an explicit origin allow-list with `supports_credentials`
+      # instead of the wildcard origin.
       skip_before_action :verify_authenticity_token
       before_action :ensure_api_authenticated!
 
