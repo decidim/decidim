@@ -41,8 +41,16 @@ ja:
     admin:
       menu:
         authorization_revocation:
+          before_date: 以前の日付
+          before_date_hint: すべてを取り消すには空白のままにしてください
           before_date_info: 参加型プロセスがすでに開始されており、以前のプロセスでの許可を取り消したい場合に便利です。
+          created_before: '%{date} より前'
           destroy_nok: 認証の取り消し中に問題が発生しました。
+          impersonated_only: なりすましのみ
+          of_total: / %{total}
+          revoke_button: 確認の取り消し
+          revoke_title: 確認の取り消し
+          total_verified: 確認済み
         authorization_workflows: 認証
     admin_log:
       organization:
