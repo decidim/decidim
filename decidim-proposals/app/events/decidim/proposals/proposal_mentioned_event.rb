@@ -12,7 +12,7 @@ module Decidim
       end
 
       def email_subject
-        I18n.t("email_subject", **i18n_options, mentioned_proposal_title: mentioned_proposal_title(html_escape: false)).html_safe
+        I18n.t("email_subject", **i18n_options, mentioned_proposal_title: mentioned_proposal_title(html_escape: false))
       end
 
       def perform_translation?

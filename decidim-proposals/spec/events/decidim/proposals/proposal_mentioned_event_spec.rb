@@ -79,5 +79,10 @@ describe Decidim::Proposals::ProposalMentionedEvent do
       expect(subject.email_intro).to include("&lt;img")
       expect(subject.email_intro).not_to include("<img")
     end
+
+    it "keeps the email subject as plain text" do
+      expect(subject.email_subject).to include("<img")
+      expect(subject.email_subject).not_to be_html_safe
+    end
   end
 end
