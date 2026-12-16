@@ -90,6 +90,16 @@ module Decidim
           end
         end
 
+        context "when the attachment does not require a private download" do
+          let(:process) { create(:participatory_process, :published) }
+          let(:model) { create(:attachment, :with_image, attached_to: process) }
+
+          it "returns the ActiveStorage URL" do
+            expect(response["thumbnail"]).not_to include("/private_downloads/")
+            expect(response["thumbnail"]).to include("/rails/active_storage/")
+          end
+        end
+
         context "when not available" do
           let(:model) { create(:attachment, :with_pdf) }
 
