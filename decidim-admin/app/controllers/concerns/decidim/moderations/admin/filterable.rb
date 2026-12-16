@@ -13,27 +13,17 @@ module Decidim
 
           private
 
-          # Private: the base query used by `Ransack`. The `reportable` association is
-          #          eagerly loaded because the index view renders it for every moderation,
-          #          which otherwise causes N+1 queries. `reports` is not eagerly loaded here
-          #          because the view only reads it for the rows it renders; it is batch-loaded
-          #          for those rows in `preload_reportables`.
+          # Private: the base query used by `Ransack`. `reportable` is eager loaded because every
+          #          rendered row shows it; `reports` is only read for the rows the view renders, so
+          #          it is batch-loaded in `preload_reportables` instead.
           def base_query
             collection.includes(:reportable)
           end
 
-          # Private: batch-loads the associations the index view needs for the rows it renders.
-          #          Rows whose `reportable` cannot be resolved, such as a reported meeting moved
-          #          to the trash, are discarded by the view, so `reports` is only loaded for the
-          #          records with a present `reportable`; loading it for the discarded rows would
-          #          be an unused eager loading. `reportable` is polymorphic, so Rails cannot
-          #          eager load the associations behind it together with it, and the view uses
-          #          them for every row: `moderation` to know whether the reported content is
-          #          hidden and, for comments, `root_commentable` (and its own `moderation`) to
-          #          build the link to the reported content. Grouping the loaded reportables by
-          #          type keeps the loading to one query per type instead of one per moderation,
-          #          as `DashboardController#preload_resource_components` already does for the
-          #          polymorphic `resource`.
+          # Private: batch-loads the associations the index view reads for the rows it renders. Rows
+          #          without a `reportable`, such as a trashed meeting, are discarded, so loading their
+          #          reports would be an unused eager loading; grouping the polymorphic reportables by
+          #          type keeps it to one query per type instead of one per row.
           def preload_reportables(records)
             rendered_records = records.select(&:reportable)
             ActiveRecord::Associations::Preloader.new(records: rendered_records, associations: :reports).call
@@ -44,13 +34,9 @@ module Decidim
             end
           end
 
-          # Private: the associations to preload for a given reportable type. The view reads
-          #          `participatory_space` for the participatory space column, which is only
-          #          rendered in the global list, and `component` (with its own
-          #          `participatory_space`) for the link to the reported content. For comments the
-          #          view also needs the parent comment, but only in the list of hidden
-          #          moderations, where it checks whether the parent is hidden; loading it in the
-          #          other list would be an unused eager loading.
+          # Private: the associations to preload for a reportable type, limited to the columns the view
+          #          renders, as anything else is an unused eager loading: the participatory space is
+          #          only shown in the global list and the parent comment only in the hidden list.
           def reportable_associations(klass)
             associations = [:moderation]
             associations << :participatory_space if global_moderations? && klass.reflect_on_association(:participatory_space)
@@ -64,8 +50,7 @@ module Decidim
             associations
           end
 
-          # Private: whether the list is the global one, where the view shows the participatory
-          #          space of every reported content.
+          # Private: whether the view is the global list, the only one that shows the participatory space.
           def global_moderations?
             authorization_scope == :global_moderation
           end
