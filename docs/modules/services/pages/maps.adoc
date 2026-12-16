@@ -325,6 +325,10 @@ config.maps = {
 }
 ----
 
+The participant's browser calls the autocompletion URL directly.
+When that server is on another origin than Decidim, its responses must include an `Access-Control-Allow-Origin` header that allows the Decidim origin, or the browser discards the suggestions.
+GridPin sends `Access-Control-Allow-Origin: *` on every response; if your HTTPS proxy removes or replaces response headers, keep this one.
+
 Such a server does not provide map tiles, so you still need a tiles server or a tiles provider.
 
 === Configure Decidim
