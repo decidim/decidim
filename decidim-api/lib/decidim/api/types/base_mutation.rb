@@ -40,7 +40,10 @@ module Decidim
         end
 
         def validate_multiple_locales(attributes, field)
-          locales = (attributes.to_h.fetch(field, {}).presence || {}).keys.collect(&:to_s) - available_locales
+          target_field = (attributes.to_h.fetch(field, {}).presence || {})
+          raise Decidim::Api::Errors::ValidationError, I18n.t("decidim.api.errors.specific.invalid_translated_value", field:) unless target_field.is_a?(Hash)
+
+          locales = target_field.keys.collect(&:to_s) - available_locales
           raise I18n::InvalidLocale, "#{locales.join(", ")} are not valid locales" if locales.size.positive?
         end
 

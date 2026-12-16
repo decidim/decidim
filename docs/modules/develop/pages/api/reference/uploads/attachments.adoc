@@ -18,6 +18,15 @@ curl -X POST https://example.org/api/ \
   -F '0=@/path/to/file.jpg'
 ----
 
+The multipart payload is checked before the files are mapped to the variables:
+`operations` must be a JSON object and `map` an object of file part indexes to
+arrays of variable paths, and a path can only replace an upload placeholder, which
+is the `null` value the operation declares for an upload variable. A path which
+points to a field of another type is therefore refused, so a file is never assigned
+to a field the schema does not expect. A payload which does not satisfy these
+requirements is answered with a validation error (HTTP 400) before the operation
+runs.
+
 The file is validated before it is stored, and the attachment record is created
 from it. A file which does not pass the checks is rejected with a validation
 error and the blob is not stored.

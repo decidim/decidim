@@ -15,6 +15,11 @@ en:
         recursion_limit_exceeded_error: Too many recursions detected in query
         specific:
           empty_key: The key cannot be empty.
+          invalid_json: The multipart request's %{field} field is not a valid JSON document.
+          invalid_map: The multipart request's map field must be an object of file indexes to arrays of variable paths.
+          invalid_operations: The multipart request's operations field must be a JSON object or an array of operations.
+          invalid_translated_value: The value provided for the %{field} field is not a valid translated value.
+          invalid_upload_path: The multipart request's map path %{path} does not point to an upload placeholder.
           needs_key_or_id: Either id or key needs to be provided.
           needs_key_or_id_once: Only one of id or key can be provided at a time.
           outside_object_context: Outside of object context.

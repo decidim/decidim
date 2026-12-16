@@ -72,6 +72,28 @@ module Decidim
         end
       end
 
+      context "when a translated field receives a value which is not a hash" do
+        # The multipart mapping places a file part wherever the map path resolves to, so the
+        # locale check can receive an upload instead of a localized hash. It reports the value
+        # as invalid instead of calling `keys` on it.
+        let(:uploaded) { Rack::Test::UploadedFile.new(Decidim::Dev.asset("city.jpeg"), "image/jpeg", original_filename: "city.jpeg") }
+        let(:variables) do
+          {
+            input: {
+              attributes: {
+                title: api_upload(uploaded),
+                description: { "en" => "description" },
+                file: nil
+              }
+            }
+          }
+        end
+
+        it "reports the field as an invalid value" do
+          expect { response }.to raise_error(Decidim::Api::Errors::ValidationError, /is not a valid translated value/)
+        end
+      end
+
       context "with a non-admin user" do
         let(:user_type) { :user }
 

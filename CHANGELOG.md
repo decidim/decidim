@@ -2,7 +2,11 @@
 
 ## [Unreleased](https://github.com/decidim/decidim/tree/HEAD)
 
-Nothing.
+### Fixed
+
+- **decidim-api**: Validate the `operations` and `map` fields of a multipart request and refuse a mapped path which does not resolve to an upload variable, instead of raising an exception or assigning the file to a field of another type.
+
+...
 
 ...
 
