@@ -24,8 +24,19 @@ module Decidim
 
       def can_read_comments?
         return disallow! unless commentable.commentable?
+        return disallow! unless space_can_be_viewed?
 
         allow!
+      end
+
+      def space_can_be_viewed?
+        return true unless commentable.respond_to?(:participatory_space)
+
+        space = commentable.participatory_space
+        return true unless space.respond_to?(:restricted?) && space.restricted?
+        return false unless user
+
+        user.admin? || user_has_any_role?(user, space, broad_check: true) || space.users.include?(user)
       end
 
       def can_create_comment?

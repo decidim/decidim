@@ -54,6 +54,34 @@ describe Decidim::CollaborativeTexts::Permissions do
 
       it { is_expected.to be true }
     end
+
+    context "when the participatory space is restricted" do
+      let(:collaborative_text_component) { create(:collaborative_text_component, participatory_space:) }
+      let(:participatory_space) { create(:participatory_process, :restricted) }
+      let(:document) { create(:collaborative_text_document, component: collaborative_text_component) }
+
+      context "when user is not logged in" do
+        let(:user) { nil }
+
+        it_behaves_like "permission is not set"
+      end
+
+      context "when user is not a member of the space" do
+        it_behaves_like "permission is not set"
+      end
+
+      context "when user is a member of the space" do
+        before { create(:member, user:, participatory_space:) }
+
+        it { is_expected.to be true }
+      end
+
+      context "when user is an admin" do
+        let(:user) { create(:user, :admin, organization: participatory_space.organization) }
+
+        it { is_expected.to be true }
+      end
+    end
   end
 
   context "when action is suggest" do

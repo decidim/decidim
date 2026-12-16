@@ -33,6 +33,40 @@ module Decidim::Comments
       end
     end
 
+    context "when reading comments" do
+      let(:action_name) { :read }
+      let(:action_subject) { :comment }
+      let(:context) { { commentable: } }
+
+      it { is_expected.to be true }
+
+      context "with a restricted participatory space" do
+        let(:participatory_process) { create(:participatory_process, :restricted, organization:) }
+
+        it { is_expected.to be false }
+
+        context "with a user who is not a member of the space" do
+          let(:user) { create(:user, :confirmed, organization:) }
+
+          it { is_expected.to be false }
+        end
+
+        context "with a member of the space" do
+          let(:user) { create(:user, :confirmed, organization:) }
+
+          before { create(:member, user:, participatory_space: participatory_process) }
+
+          it { is_expected.to be true }
+        end
+
+        context "with an admin" do
+          let(:user) { create(:user, :admin, :confirmed, organization:) }
+
+          it { is_expected.to be true }
+        end
+      end
+    end
+
     context "when creating a comment" do
       let(:action_name) { :create }
       let(:action_subject) { :comment }
