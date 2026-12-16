@@ -309,7 +309,7 @@ GEM
       smart_properties
     bigdecimal (4.1.4)
     bindex (0.8.1)
-    bootsnap (1.26.2)
+    bootsnap (1.27.0)
       msgpack (~> 1.5)
     brakeman (8.1.1)
       racc
@@ -953,7 +953,7 @@ PLATFORMS
   x86_64-linux
 
 DEPENDENCIES
-  bootsnap (~> 1.26)
+  bootsnap (~> 1.27)
   brakeman (~> 8.1)
   byebug (~> 13.0)
   decidim!
