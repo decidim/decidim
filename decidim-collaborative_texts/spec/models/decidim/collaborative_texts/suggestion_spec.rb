@@ -20,7 +20,7 @@ module Decidim
         expect(described_class.log_resource_associations).to eq(
           [{ document: { component: { participatory_space: :organization } } }]
         )
-      end 
+      end
 
       describe "votes" do
         let(:suggestion) { create(:collaborative_text_suggestion) }
