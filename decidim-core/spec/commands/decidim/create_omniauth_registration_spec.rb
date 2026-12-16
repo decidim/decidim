@@ -373,7 +373,7 @@ module Decidim
 
             context "and the configured admin minimum length is longer than the generated value" do
               before do
-                allow(Decidim.config).to receive(:admin_password_min_length).and_return(100)
+                stub_const("Decidim::PasswordValidator::ADMIN_MINIMUM_LENGTH", 100)
               end
 
               it "still invalidates the password without failing validation" do

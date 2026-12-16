@@ -120,10 +120,18 @@ module Decidim
         # the password while we were waiting to acquire it.
         break unless user.needs_password_update?
 
+        previous_passwords = [
+          user.encrypted_password,
+          *user.previous_passwords
+        ].first(Decidim.config.admin_password_repetition_times)
+
         # rubocop:disable-next Rails/SkipsModelValidations
         user.update_columns(
           encrypted_password: user.send(:password_digest, SecureRandom.hex(32)),
-          password_updated_at: nil
+          password_updated_at: nil,
+          previous_passwords:,
+          reset_password_token: nil,
+          reset_password_sent_at: nil
         )
       end
     end
