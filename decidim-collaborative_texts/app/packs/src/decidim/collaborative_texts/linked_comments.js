@@ -15,8 +15,12 @@ export const openLinkedComment = () => {
     }
     clearTimeout(timeout);
     timeout = setTimeout(() => {
-      const target = window.document.getElementById(`comment_${commentId}`) || fallback;
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      const target = window.document.getElementById(`comment_${commentId}`);
+      if (!target && window.document.querySelector("[data-decidim-comments] .loading-comments:not(.hidden)")) {
+        scroll();
+        return;
+      }
+      (target || fallback).scrollIntoView({ behavior: "smooth", block: "center" });
       done = true;
       window.document.removeEventListener("comments:loaded", scroll);
     }, 100);
