@@ -106,7 +106,6 @@ lt:
         comment_details_title: Komentaro detalės
         loading: Komentarai įkeliami...
         single_comment_warning: <a href="%{url}">Peržiūrėti visus komentarus</a>
-        single_comment_warning_title: Matote vieną komentarą
         title:
           one: "%{count} komentaras"
           few: "%{count} komentarai"

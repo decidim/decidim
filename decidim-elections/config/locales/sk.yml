@@ -34,7 +34,7 @@ sk:
         settings:
           global:
             announcement: Oznámenie
-          step:
+          phase:
             announcement: Oznámenie
     elections:
       actions:

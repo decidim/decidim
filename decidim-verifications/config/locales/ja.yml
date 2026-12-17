@@ -41,17 +41,16 @@ ja:
     admin:
       menu:
         authorization_revocation:
+          before_date: 以前の日付
+          before_date_hint: すべてを取り消すには空白のままにしてください
           before_date_info: 参加型プロセスがすでに開始されており、以前のプロセスでの許可を取り消したい場合に便利です。
-          button: すべて取り消し
-          button_before: 指定日以前の認証を失効させる
-          destroy:
-            confirm: 指定日以前の認証の取り消しはやり直すことができません。続行してもよろしいですか？
-            confirm_all: すべての権限を取り消すと、元に戻すことができません。本当に続行しますか？
+          created_before: '%{date} より前'
           destroy_nok: 認証の取り消し中に問題が発生しました。
-          destroy_ok: 権限の取り消しが進行中です。完了までに数分かかることがあります。
-          info: '%{count} 人の確認済み参加者がいます。'
-          no_data: 検証済みの参加者はいません。
-          title: 認証の取り消し方法
+          impersonated_only: なりすましのみ
+          of_total: / %{total}
+          revoke_button: 確認の取り消し
+          revoke_title: 確認の取り消し
+          total_verified: 確認済み
         authorization_workflows: 認証
     admin_log:
       organization:
@@ -105,12 +104,10 @@ ja:
         explanation: 組織のセンサスを使用して検証します。
         name: 組織のセンサス
       direct: ダイレクト
-      help: ヘルプ
       id_documents:
         explanation: あなたの身元を確認するために、本人確認書類をアップロードしてください。
         name: 本人確認書類
       multistep: 複数ステップ
-      name: 名前
       postal_letter:
         explanation: コードが記載された手紙を郵送します。そのコードを入力していただくことで、あなたの住所を確認します。
         name: 郵便物によるコード

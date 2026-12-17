@@ -7,17 +7,18 @@ el:
         decidim_scope_id: Πεδίο εφαρμογής
         has_address: Έχει διεύθυνση
         scope_id: Πεδίο εφαρμογής
-        state: Κατάσταση
+        status: Κατάσταση
         title: Τίτλος
       proposal:
         address: Διεύθυνση
         answer: Απάντηση
         answered_at: Απαντήθηκε στις
         body: Σώμα
+        decidim_proposals_proposal_status_id: Κατάσταση
         decidim_scope_id: Πεδίο εφαρμογής
         has_address: Έχει διεύθυνση
         scope_id: Πεδίο εφαρμογής
-        state: Κατάσταση
+        status: Κατάσταση
         title: Τίτλος
       proposal_answer:
         answer: Απάντηση
@@ -76,20 +77,17 @@ el:
             values:
               'false': Προτάσεις
               'true': Τροποποιήσεις
-          state_eq:
+          proposal_status_id_eq:
+            label: Κατάσταση
+          status_eq:
+            label: Κατάσταση
             values:
-              accepted: Έγινε αποδοχή
-              evaluating: Υπό αξιολόγηση
-              not_answered: Δεν απαντήθηκε
               published: Δημοσιεύτηκε
-              rejected: Απορρίφθηκε
               validating: Τεχνική επικύρωση
-              withdrawn: Αποσύρθηκε
-          with_any_state:
+          with_any_status:
             label: Απαντήθηκε
             values:
-              state_not_published: Δεν απαντήθηκε
-              state_published: Απαντήθηκε
+              status_published: Απαντήθηκε
     components:
       proposals:
         actions:
@@ -101,7 +99,6 @@ el:
         settings:
           global:
             amendments_enabled: Οι τροποποιήσεις ενεργοποιήθηκαν
-            amendments_enabled_help: Εάν είναι ενεργό, διαμορφώστε τα χαρακτηριστικά Τροποποίησης για κάθε βήμα.
             amendments_wizard_help_text: Κείμενο βοήθειας για τον Οδηγό τροποποιήσεων
             announcement: Ανακοίνωση
             attachments_allowed: Να επιτρέπονται τα συνημμένα
@@ -130,7 +127,7 @@ el:
             proposal_wizard_step_1_help_text: Κείμενο βοήθειας βήματος «Δημιουργίας» του οδηγού πρότασης
             resources_permissions_enabled: Μπορούν να οριστούν δικαιώματα ενεργειών για κάθε πρόταση
             threshold_per_proposal: Όριο ανά πρόταση
-          step:
+          phase:
             amendment_creation_enabled: Η δημιουργία τροποποίησης ενεργοποιήθηκε
             amendment_creation_enabled_help: Ο συμμετέχων μπορεί να τροποποιήσει προτάσεις.
             amendment_promotion_enabled: Η προώθηση τροποποίησης ενεργοποιήθηκε
@@ -142,19 +139,10 @@ el:
               all: Οι τροποποιήσεις είναι ορατές σε όλους
               participants: Οι τροποποιήσεις είναι ορατές μόνο στους συγγραφείς τους
             amendments_visibility_help: Εάν έχει οριστεί η επιλογή «Οι τροποποιήσεις είναι ορατές μόνο στους συντάκτες τους», ο συμμετέχων πρέπει να συνδεθεί για να δει τις τροποποιήσεις που έγιναν.
-            announcement: Ανακοίνωση
             answers_with_costs: Ενεργοποιήστε το κόστος στις απαντήσεις της πρότασης
             comments_blocked: Τα σχόλια αποκλείστηκαν
             creation_enabled: Οι συμμετέχοντες μπορούν να δημιουργήσουν προτάσεις
             creation_enabled_readonly: Αυτή η ρύθμιση είναι απενεργοποιημένη όταν ενεργοποιείτε τη λειτουργία Συμμετοχικών Κειμένων. Για να ανεβάσετε προτάσεις ως συμμετοχικό κείμενο κάντε κλικ στο κουμπί Συμμετοχικά Κείμενα και ακολουθήστε τις οδηγίες.
-            default_sort_order: Προεπιλεγμένη ταξινόμηση προτάσεων
-            default_sort_order_options:
-              most_commented: Πιο σχολιασμένες
-              most_followed: Με τους περισσότερους ακολούθους
-              random: Τυχαία
-              recent: Πρόσφατη
-              with_more_authors: Με περισσότερους συντάκτες
-            proposal_answering_enabled: Η απάντηση στην πρόταση ενεργοποιήθηκε
             publish_answers_immediately: Άμεση δημοσίευση των απαντήσεων πρότασης
             publish_answers_immediately_help_html: 'Έχετε υπόψη ότι αν απαντήσετε σε οποιαδήποτε πρόταση χωρίς αυτό ενεργοποιημένο, θα πρέπει να τα δημοσιεύσετε χειροκίνητα επιλέγοντάς τα και χρησιμοποιώντας την ενέργεια για δημοσίευση. Για περισσότερες πληροφορίες σχετικά με το πώς λειτουργεί αυτό, ανατρέξτε στη σελίδα τεκμηρίωσης απαντήσεων <a href="https://docs.decidim.org/en/admin/components/proposals/answers#_publication" target="_blank"></a>.'
     events:
@@ -380,9 +368,6 @@ el:
           meetings: Συσκέψεις
           official: Επίσημη
           participants: Συμμετέχοντες
-        filter_state_values:
-          all: Όλα
-          not_answered: Δεν απαντήθηκε
         filter_type_values:
           all: Όλα
           amendments: Τροποποιήσεις
@@ -405,9 +390,11 @@ el:
             official_proposal: Επίσημη πρόταση
             published_answer: Δημοσιευμένη απάντηση
             published_at: Δημοσιεύτηκε στις
-            state: Κατάσταση
+            status: Κατάσταση
             title: Τίτλος
             votes: Ψήφοι
+        proposal_status:
+          title: Κατάσταση
       new:
         limit_reached: Δεν μπορείτε να δημιουργήσετε νέες προτάσεις δεδομένου ότι έχετε υπερβεί το όριο.
       participatory_text_proposal:
@@ -436,7 +423,7 @@ el:
           related_to: Σχετίζεται με
           scope: Πεδίο εφαρμογής
           search: Αναζήτηση
-          state: Κατάσταση
+          status: Κατάσταση
           type: Τύπος
         index:
           click_here: Δείτε όλες τις προτάσεις

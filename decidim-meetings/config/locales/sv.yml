@@ -178,8 +178,7 @@ sv:
             taxonomy_filters: Välj filter för komponenten
             taxonomy_filters_add: Lägg till filter
             terms_and_conditions_url_for_meeting_creators: URL till användarvillkor för de som skapar möten
-          step:
-            announcement: Meddelande
+          phase:
             comments_blocked: Stäng av kommentarer
             creation_enabled_for_participants: Låt deltagare skapa möten
     download_your_data:
@@ -376,7 +375,6 @@ sv:
           form:
             address_help: 'Adress: anger en plats för visning på karta'
             disclaimer: 'Varning: När du använder ett externt anmälningssystem är administratörerna för %{organization} inte ansvariga för hur användardata hanteras av den externa tjänsten.'
-            iframe_embed_type_html: 'Endast ett fåtal tjänster tillåter inbäddade möten eller live-event: %{domains}'
             location_help: 'Plats: meddelande till användarna som anger mötesplats'
             location_hints_help: 'Ytterligare vägbeskrivning. Till exempel till en lokal eller lösenord till ett digitalt möte.'
             online_meeting_url_help: 'Länk: låt deltagare ansluta sig direkt till mötet'
@@ -393,7 +391,7 @@ sv:
             assign: Tilldela
             link_a_space: Länka en process
             private_meeting_warning: Processer kan inte länkas om mötet är privat eller inte transparent.
-            restricted_space_warning: Processer kan inte länkas om mötet är del av en privat process.
+            restricted_space_warning: Länkade processer används inte om mötet är del av en privat process.
             select: Välj en process
             table:
               actions: Åtgärder
@@ -600,7 +598,6 @@ sv:
           address_help: 'Adress: ange en plats för visning på karta'
           available_slots_help: Låt det stå 0 om du har obegränsat antal platser
           disclaimer: 'Varning: När du använder ett externt anmälningssystem är administratörerna för %{organization} inte ansvariga för hur användardata hanteras av den externa tjänsten.'
-          iframe_embed_type_html: 'Endast ett fåtal tjänster tillåter inbäddade möten eller live-event: %{domains}'
           location_help: 'Plats: mötesplats för deltagare'
           location_hints_help: 'Ytterligare vägbeskrivning. Till exempel till en lokal eller lösenord till ett digitalt möte.'
           online_meeting_url_help: 'Länk: låt deltagare ansluta sig direkt till mötet'

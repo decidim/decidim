@@ -7,17 +7,18 @@
         decidim_scope_id: Tema
         has_address: Har adresse
         scope_id: Tema
-        state: Delstat
+        status: Status
         title: Tittel
       proposal:
         address: Adresse
         answer: Svar
         answered_at: Besvart på
         body: Tekst
+        decidim_proposals_proposal_status_id: Status
         decidim_scope_id: Tema
         has_address: Har adresse
         scope_id: Tema
-        state: Delstat
+        status: Status
         title: Tittel
       proposal_answer:
         answer: Svar
@@ -71,14 +72,13 @@
             values:
               'false': Forslag
               'true': Endringer
-          state_eq:
+          proposal_status_id_eq:
+            label: Status
+          status_eq:
+            label: Status
             values:
-              accepted: Aksepterte
-              evaluating: Vurderer
               published: Publisert
-              rejected: Avvist
               validating: Teknisk validering
-              withdrawn: Tilbakekalt
     components:
       proposals:
         actions:
@@ -90,7 +90,6 @@
         settings:
           global:
             amendments_enabled: Endringer aktivert
-            amendments_enabled_help: Hvis aktiv, konfigurer du endringsfunksjoner for hvert trinn.
             amendments_wizard_help_text: Endrings Veiviser hjelpetekst
             announcement: Kunngjøring
             attachments_allowed: Tillat vedlegg
@@ -119,7 +118,7 @@
             proposal_wizard_step_1_help_text: Forslags veiviseren "Opprett" trinn-hjelpeteksten
             resources_permissions_enabled: Handlings tillatelser kan settes for hvert forslag
             threshold_per_proposal: Terskel per forslag
-          step:
+          phase:
             amendment_creation_enabled: Oppretting av endringer aktivert
             amendment_creation_enabled_help: Deltakeren kan endre forslag.
             amendment_promotion_enabled: Forfremmelse av endringer aktivert
@@ -131,18 +130,9 @@
               all: Endringer er synlig for alle
               participants: Endringen er bare synlig for forfatteren
             amendments_visibility_help: Hvis alternativet "Endringer er bare synlige for forfatterne" er valgt, må deltaker være logget inn for å se endringene som er gjort.
-            announcement: Kunngjøring
             answers_with_costs: Aktiver kostnader på forslag til svar
             comments_blocked: Kommentarer blokkert
             creation_enabled: Deltakerne kan opprette forslag
-            default_sort_order: Standard sortering av forslag
-            default_sort_order_options:
-              most_commented: Mest kommentert
-              most_followed: Mest fulgt
-              random: Tilfeldig
-              recent: Nylig
-              with_more_authors: Med flere forfattere
-            proposal_answering_enabled: Forslags besvaring aktivert
             publish_answers_immediately: Publiser svar på forslag umiddelbart
     events:
       proposals:
@@ -330,9 +320,6 @@
           all: Alle
           meetings: Møter
           official: Offisiell
-        filter_state_values:
-          all: Alle
-          not_answered: Ikke besvart
         filter_type_values:
           all: Alle
           amendments: Endringer
@@ -351,9 +338,11 @@
             notes: Merknader
             official_proposal: Offisielt forslag
             published_at: Publisert på
-            state: Status
+            status: Status
             title: Tittel
             votes: Stemmer
+        proposal_status:
+          title: Status
       participatory_text_proposal:
         alternative_title: Det er ingen deltakende tekster for øyeblikket
         buttons:
@@ -377,7 +366,7 @@
           related_to: Relatert til
           scope: Tema
           search: Søk
-          state: Status
+          status: Status
           type: Type
         index:
           count:

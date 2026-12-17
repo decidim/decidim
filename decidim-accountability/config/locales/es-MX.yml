@@ -69,8 +69,8 @@ es-MX:
             new_items_proposals:
               one: Se importará 1 propuesta
               other: "Se importarán %{count} propuestas"
-            proposal_state: Estado de la propuesta
-            select_state: Seleccionar estado
+            proposal_status: Estado de la propuesta
+            select_status: Seleccionar estado
           form:
             create: Importar
             no_components: No hay componentes para importar en este espacio de participación.
@@ -311,7 +311,7 @@ es-MX:
             no_taxonomy_filters_found: No se han encontrado filtros de taxonomía.
             taxonomy_filters: Seleccionar filtros para el componente
             taxonomy_filters_add: Añadir un filtro
-          step:
+          phase:
             comments_blocked: Comentarios bloqueados
           visualization: Visualización
     download_your_data:

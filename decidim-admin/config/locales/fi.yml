@@ -299,6 +299,9 @@ fi:
         message: Ole varovainen, kun työskentelet liitetiedostojen kanssa yksityisessä tilassa. Kuka tahansa osallistuja voi jakaa tämän asiakirjan muille.
       authorization_workflows:
         index:
+          intro: |-
+            Tunnistautumistapojen avulla voit antaa erityisiä osallistumisoikeuksia osallistujille, jotka ovat tunnistautuneet ja vahvistaneet tilinsä. Kunkin käyttötapauksen mukaisesti erilaisia tunnistautumistapoja voidaan käyttää prosessin oikeellisuuden ja turvallisuuden takaamiseksi.
+            Ottaaksesi tunnistautumistapoja käyttöön, sinulla on oltava pääsy järjestelmäasetuksiin tai pyytää tätä Decidim-alustan ylläpitäjältä. Seuraavat tunnistautumistavat ovat saatavilla:
           title: Tunnistautumistavat
       autocomplete:
         no_results: Ei tuloksia
@@ -332,9 +335,9 @@ fi:
           title: Muokkaa komponenttia
           update: Päivitä
         form:
-          default_step_settings: Vaiheiden oletusasetukset
+          default_phase_settings: Vaiheiden oletusasetukset
           global_settings: Yleiset asetukset
-          step_settings: Vaiheiden asetukset
+          phase_settings: Vaiheiden asetukset
         hide:
           success: Komponentin piilottaminen valikosta onnistui.
         index:
@@ -1276,7 +1279,6 @@ fi:
           title: Uusi kohde luokittelussa %{taxonomy}
       titles:
         areas: Alueet
-        authorization_workflows: Vahvistustavat
         menu: Valikko
         panel: Hallintakäyttäjä
         scopes: Teemat

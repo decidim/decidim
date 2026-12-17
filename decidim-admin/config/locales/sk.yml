@@ -297,9 +297,6 @@ sk:
           success: Príloha bola upravená úspešne.
       attachments_privacy_warning:
         message: Pri práci s prílohami v súkromnom priestore buďte opatrní. Ktorýkoľvek účastník by mohol tento dokument zdieľať s ostatnými.
-      authorization_workflows:
-        index:
-          title: Metódy overenia
       autocomplete:
         no_results: Neboli nájdené žiadne výsledky
         search_prompt: Pre vyhľadávanie zadajte aspoň tri znaky.
@@ -332,9 +329,9 @@ sk:
           title: Upraviť súčasť
           update: Aktualizovať
         form:
-          default_step_settings: Predvolené nastavenia pre kroky
+          default_phase_settings: Predvolené nastavenia fázy
           global_settings: Globálne nastavenia
-          step_settings: Nastavenia krokov
+          phase_settings: Nastavenia fázy
         hide:
           success: Komponent bol úspešne skrytý z ponuky.
         index:
@@ -1290,7 +1287,6 @@ sk:
           title: Nová položka v %{taxonomy}
       titles:
         areas: Oblasti
-        authorization_workflows: Metódy overovania
         menu: Menu
         panel: Admin
         scopes: Rozsahy

@@ -7,17 +7,18 @@ zh-CN:
         decidim_scope_id: 范围
         has_address: 有地址
         scope_id: 范围
-        state: 状态
+        status: 状态
         title: 标题
       proposal:
         address: 地址
         answer: 答案
         answered_at: 回答于
         body: 正文内容
+        decidim_proposals_proposal_status_id: 状态
         decidim_scope_id: 范围
         has_address: 有地址
         scope_id: 范围
-        state: 状态
+        status: 状态
         title: 标题
       proposal_answer:
         answer: 答案
@@ -57,14 +58,13 @@ zh-CN:
             values:
               'false': 建议
               'true': 修 正 案
-          state_eq:
+          proposal_status_id_eq:
+            label: 状态
+          status_eq:
+            label: 状态
             values:
-              accepted: 已接受
-              evaluating: 评价
               published: 已发布
-              rejected: 已拒绝
               validating: 技术验证
-              withdrawn: 取出
     components:
       proposals:
         actions:
@@ -74,7 +74,6 @@ zh-CN:
         settings:
           global:
             amendments_enabled: 修改已启用
-            amendments_enabled_help: 如果激活，配置每一步的修正功能。
             amendments_wizard_help_text: 修正向导帮助文本
             announcement: 通 知
             attachments_allowed: 允许附件
@@ -92,7 +91,7 @@ zh-CN:
             proposal_wizard_step_1_help_text: 建议向导“创建”步骤帮助文本
             resources_permissions_enabled: 每个提案都可以设置动作权限
             threshold_per_proposal: 每个建议的阈值
-          step:
+          phase:
             amendment_creation_enabled: 修改创建已启用
             amendment_creation_enabled_help: 参加者可以修改提案。
             amendment_promotion_enabled: 已启用修正促销功能
@@ -104,10 +103,8 @@ zh-CN:
               all: 所有修改都可见
               participants: 修改仅对作者可见
             amendments_visibility_help: 如果选择“修改仅对作者可见”，参与者必须登录才能看到所做的修改。
-            announcement: 通 知
             answers_with_costs: 启用建议答案的成本
             comments_blocked: 评论已阻止
-            proposal_answering_enabled: 建议答案已启用
             publish_answers_immediately: 立即发布提案答案
     events:
       proposals:
@@ -284,9 +281,6 @@ zh-CN:
           all: 所有的
           meetings: 会议
           official: 官方的
-        filter_state_values:
-          all: 所有的
-          not_answered: 未回答
         filter_type_values:
           all: 所有的
           amendments: 修 正 案
@@ -306,9 +300,11 @@ zh-CN:
             official_proposal: 正式提案
             published_answer: 已发布的答案
             published_at: 发布于
-            state: 状态
+            status: 状态
             title: 标题
             votes: 所得票数
+        proposal_status:
+          title: 状态
       participatory_text_proposal:
         alternative_title: 目前没有参与性文本
         buttons:
@@ -332,7 +328,7 @@ zh-CN:
           related_to: 关联到
           scope: 范围
           search: 搜索
-          state: 状态
+          status: 状态
           type: 类型
         index:
           count:

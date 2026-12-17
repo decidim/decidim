@@ -34,14 +34,6 @@ zh-TW:
       menu:
         authorization_revocation:
           before_date_info: '"如果程序已經開始進行，且您希望撤銷先前程序的權限，此選項會很有用。'
-          button: 全部撤銷
-          button_before: 撤銷日期之前
-          destroy:
-            confirm: 撤銷在指定日期之前的授權無法撤消。您確定要繼續嗎？
-            confirm_all: 撤銷所有授權後無法還原，確定要繼續嗎？
-          info: 總共有 %{count} 名已驗證的參與者。
-          no_data: 沒有經過驗證的參與者.
-          title: 授權撤銷
         authorization_workflows: 授權
     admin_log:
       organization:
@@ -70,12 +62,10 @@ zh-TW:
         explanation: 使用組織人口普查的方式進行驗證.
         name: 組織的普查
       direct: 直接
-      help: 幫助
       id_documents:
         explanation: 上傳您的身分證明文件，以便我們可以檢查您的身分證明.
         name: 身分證件
       multistep: 多步驟
-      name: 姓名
       postal_letter:
         explanation: 我們將會寄送一封郵寄信件給您，信中包含一個代碼，請在平台上輸入此代碼以驗證您的地址.
         name: 郵件信函驗證碼

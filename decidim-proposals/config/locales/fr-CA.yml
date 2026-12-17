@@ -7,7 +7,7 @@ fr-CA:
         decidim_scope_id: Portée
         has_address: Renseigner une adresse
         scope_id: Périmètre d'application
-        state: État
+        status: État
         title: Titre
       evaluation_assignment:
         admin_log:
@@ -19,20 +19,20 @@ fr-CA:
         answer: Répondre
         answered_at: Répondu à
         body: Corps du texte
-        decidim_proposals_proposal_state_id: État
+        decidim_proposals_proposal_status_id: État
         decidim_scope_id: Portée
         has_address: Renseigner une adresse
         latitude: Latitude
         longitude: Longitude
         scope_id: Périmètre d'application
-        state: État
+        status: État
         title: Titre
       proposal_answer:
         answer: Répondre
         cost: Coût
         cost_report: Rapport de coût
         execution_period: Période d'exécution
-      proposal_state:
+      proposal_status:
         announcement_title: En-tête de réponse
         bg_color: Couleur d'arrière-plan
         colors:
@@ -121,28 +121,28 @@ fr-CA:
             values:
               'false': Propositions
               'true': Amendements
-          proposal_state_id_eq:
-            label: État 
-          state_eq:
-            label: État 
+          proposal_status_id_eq:
+            label: État
+          status_eq:
+            label: État
             values:
-              accepted: Acceptée
+              accepted: Retenue
               evaluating: En cours d'évaluation
               not_answered: Non répondue
               published: Publiée
-              rejected: Rejetée
+              rejected: Non retenue
               validating: Validation technique
               withdrawn: Retirée
           taxonomies_part_of_contains:
             label: Taxonomie
-          with_any_state:
+          with_any_status:
             label: Répondue
             values:
-              state_not_published: Non répondue
-              state_published: Répondue
+              status_not_published: Non répondue
+              status_published: Répondue
       tooltips:
         cannot_edit_proposal_info: Impossible de modifier cette proposition car elle a été créée par un participant ou elle a reçu un vote
-        deleted_proposal_states_info: Impossible de supprimer cet état de proposition car il y a des propositions qui lui sont assignées
+        deleted_proposal_statuses_info: Impossible de supprimer cet état de proposition car il y a des propositions auxquelles il est assigné
         deleted_proposals_info: Impossible de supprimer cette proposition
     application:
       geocoding:
@@ -161,7 +161,6 @@ fr-CA:
         settings:
           global:
             amendments_enabled: Modifications activées
-            amendments_enabled_help: Si actif, configurez les fonctionnalités d'amendement pour chaque étape.
             amendments_wizard_help_text: Texte d'aide de l'assistant
             announcement: Annonce
             attachments_allowed: Autoriser les pièces jointes
@@ -216,7 +215,7 @@ fr-CA:
             taxonomy_filters_add: Ajouter un filtre
             threshold_per_proposal: Seuil par proposition
             vote_limit: Limite de votes par utilisateur
-          step:
+          phase:
             amendment_creation_enabled: Création d'amendement activée
             amendment_creation_enabled_help: Le participant peut amender les propositions.
             amendment_promotion_enabled: Promotion d'amendement activée
@@ -234,7 +233,6 @@ fr-CA:
             creation_enabled: Les participants peuvent créer des propositions
             creation_enabled_readonly: Ce paramètre est désactivé lorsque vous activez la fonctionnalité Textes participatifs. Pour télécharger des propositions sous forme de texte participatif, cliquez sur le bouton Textes participatifs et suivez les instructions.
             default_sort_order: Tri des propositions par défaut
-            default_sort_order_help: Automatique signifie que si les votes sont activés, les propositions seront affichées par ordre aléatoire, et si les votes sont bloqués, elles seront triées par ordre décroissant des votes.
             default_sort_order_options:
               automatic: Automatique
               most_commented: Les plus commentées
@@ -242,11 +240,9 @@ fr-CA:
               most_liked: Les plus soutenues
               most_voted: Les plus votées
               random: Aléatoire
-              recent: Récentes
               with_more_authors: Avec le plus d'auteurs
             likes_blocked: Soutiens bloqués
             likes_enabled: Soutiens activés
-            proposal_answering_enabled: Autoriser la réponse officielle aux propositions
             publish_answers_immediately: Publier immédiatement les réponses à la proposition
             publish_answers_immediately_help_html: "Notez que si vous répondez à une proposition sans que cette case soit activée, vous devrez publier la réponse manuellement en sélectionnant la proposition et en utilisant l'action de publication.\nPour plus d'informations sur le fonctionnement de cette action, voir <a href=\"https://docs.decidim.org/en/admin/components/proposals/answers#_publication\" target=\"_blank\">la page de documentation sur les réponses aux propositions</a>."
             votes_blocked: Votes bloqués
@@ -339,23 +335,23 @@ fr-CA:
           email_subject: Nouvelle proposition "%{resource_title}" ajoutée à %{participatory_space_title}
           notification_title: La proposition <a href="%{resource_path}">%{resource_title}</a> a été ajoutée à %{participatory_space_title} par %{author}.
           notification_title_official: La proposition officielle <a href="%{resource_path}">%{resource_title}</a> a été ajoutée à %{participatory_space_title}.
-        proposal_state_changed:
+        proposal_status_changed:
           affected_user:
-            email_intro: 'La proposition "%{resource_title}" est passée à l''état "%{state}". Vous pouvez lire la réponse sur cette page :'
-            email_outro: Vous avez reçu cette notification parce que vous êtes un(e) auteur(e) de "%{resource_title}".
-            email_subject: Votre proposition a changé d'état (%{state})
-            notification_title: L'état de votre proposition <a href="%{resource_path}">%{resource_title}</a> est passé à %{state}.
+            email_intro: 'La proposition "%{resource_title}" est passée à l''état "%{status}". Vous pouvez lire la réponse sur cette page :'
+            email_outro: Vous avez reçu cette notification parce que vous êtes l'auteur de "%{resource_title}".
+            email_subject: Votre proposition a changé d'état (%{status})
+            notification_title: L'état de votre proposition <a href="%{resource_path}">%{resource_title}</a> est passé à %{status}.
           follower:
-            email_intro: 'La proposition "%{resource_title}" est passée à l''état "%{state}". Vous pouvez lire la réponse sur cette page :'
+            email_intro: 'La proposition "%{resource_title}" est passée à l''état "%{status}". Vous pouvez lire la réponse sur cette page :'
             email_outro: Vous recevez cette notification car vous suivez « %{resource_title} ». Vous pouvez annuler ce suivi en allant sur le lien précédent.
-            email_subject: Une proposition que vous suivez a changé d'état (%{state})
-            notification_title: L'état de la proposition <a href="%{resource_path}">%{resource_title}</a> est passé à "%{state}".
-        proposal_state_changed_for_authors:
+            email_subject: Une proposition que vous suivez a changé d'état (%{status})
+            notification_title: L'état de la proposition <a href="%{resource_path}">%{resource_title}</a> est passé à "%{status}".
+        proposal_status_changed_for_authors:
           affected_user:
-            email_intro: 'La proposition "%{resource_title}" est passée à l''état "%{state}". Vous pouvez lire la réponse sur cette page :'
-            email_outro: Vous avez reçu cette notification parce que vous êtes un(e) auteur(e) de "%{resource_title}".
-            email_subject: L'état de votre proposition est passé à %{state}
-            notification_title: L'état de votre proposition <a href="%{resource_path}">%{resource_title}</a> est passé à %{state}.
+            email_intro: 'La proposition "%{resource_title}" est passée à l''état "%{status}". Vous pouvez lire la réponse sur cette page :'
+            email_outro: Vous avez reçu cette notification parce que vous êtes l'auteur de "%{resource_title}".
+            email_subject: Votre proposition a changé d'état (%{status})
+            notification_title: L'état de votre proposition <a href="%{resource_path}">%{resource_title}</a> est passé à %{status}.
         rejected_coauthorship:
           notification_title: Vous avez refusé l'invitation de <a href="%{author_path}">%{author_name}</a> à devenir co-auteur de la proposition <a href="%{resource_path}">%{resource_title}</a>.
         voting_enabled:
@@ -415,7 +411,7 @@ fr-CA:
           execution_period: La période à laquelle la proposition s'est déroulée du début à la fin
           follows_count: Le nombre de personnes qui suivent cette proposition
           id: L'identifiant unique de la proposition
-          state_published_at: Un horodatage de l'état de la proposition lorsqu'elle est publiée
+          status_published_at: La date et l'heure de publication du statut de la proposition
           updated_at: La date de la dernière mise à jour de la proposition
     participatory_spaces:
       highlighted_proposals:
@@ -425,15 +421,15 @@ fr-CA:
         answer_proposal: Répondre à la proposition
         cancel_coauthor_invitation: Annuler l'invitation du co-auteur
         cancel_coauthor_invitation_confirm: Êtes-vous sûr(e) de vouloir annuler l'invitation du co-auteur?
-        delete_proposal_state_confirm: Etes-vous sûr(e) de vouloir supprimer cet état?
+        delete_proposal_status_confirm: Êtes-vous sûr(e) de vouloir supprimer cet état ?
         destroy: Supprimer l'état
         edit_proposal: Modifier la proposition
-        edit_proposal_state: Modifier l'état
+        edit_proposal_status: Modifier l'état
         import: Importer depuis une autre fonctionnalité
         mark_as_coauthor: Marquer comme co-auteur
         mark_as_coauthor_confirm: Êtes-vous sûr(e) de vouloir marquer ce participant comme co-auteur ? Le destinataire recevra une notification pour accepter ou refuser l'invitation.
         new: Nouvelle proposition
-        new_proposal_state: Nouvel état
+        new_proposal_status: Nouvel état
         participatory_texts: Textes participatifs
         show: Afficher la proposition
         title: Actions
@@ -461,6 +457,14 @@ fr-CA:
             body: Propositions importées avec succès depuis le composant %{origin_component_name} vers le composant %{target_component_name} . Vous pouvez consulter les résultats dans l'interface d'administration.
             subject: Les propositions ont été importées avec succès
         imports:
+          help:
+            answers: |
+              Le document d'importation doit contenir les noms de colonnes suivants en cas de fichiers CSV ou Excel ou noms de clés suivants dans le cas de fichiers JSON (les autres colonnes seront ignorées) :
+              <ul>
+              <li><b>id:</b> ID de la proposition à laquelle on répond</li>
+              <li><b>status:</b>L'état, qui doit être l'un des états suivants: "accepted", "evaluating", ou "rejected"</li>
+              <li><b>answer/en:</b> Réponse en langue anglaise. Cela dépendra de la configuration de langue de votre plateforme.</li>
+              </ul>
           label:
             answers: Importer des valeurs depuis un fichier
             proposals: Importer des propositions depuis un fichier
@@ -525,7 +529,7 @@ fr-CA:
             error: Il y a eu un problème lors de la création de la réponse à cette note de proposition.
             success: La réponse à la note de proposition a été créée avec succès.
           title: Notes privées
-        proposal_states:
+        proposal_statuses:
           create:
             error: Erreur lors de la création de l'état
             success: Etat créé avec succès
@@ -608,7 +612,7 @@ fr-CA:
             create: Importer des propositions
             no_components: Il n'y a pas d'autre fonctionnalité de proposition dans cet espace participatif dans laquelle importer les propositions.
             select_component: Veuillez sélectionner une fonctionnalité
-            select_states: Importer uniquement des propositions avec ces états. Si aucun n'est sélectionné, toutes les propositions seront importées.
+            select_statuses: Importer uniquement des propositions avec ces états. Si aucun n'est sélectionné, toutes les propositions seront importées.
             title: Importer des propositions depuis une autre fonctionnalité
         proposals_merges:
           create:
@@ -646,9 +650,9 @@ fr-CA:
           meetings: Des réunions
           official: Propositions officielles
           participants: Participants
-        filter_state_values:
-          all: Tout
-          not_answered: En attente de réponse
+        filter_status_values:
+          all: Tous
+          not_answered: Non répondue
         filter_type_values:
           all: Tout
           amendments: Amendements
@@ -700,11 +704,11 @@ fr-CA:
             official_proposal: Proposition officielle
             published_answer: Réponse publiée
             published_at: Publiée à
-            state: État
+            status: État
             taxonomies: Taxonomies
             title: Titre
             votes: Votes
-        proposal_state:
+        proposal_status:
           css_class: Classe CSS
           title: État
       new:
@@ -743,7 +747,7 @@ fr-CA:
           related_to: Liées à
           scope: Portée
           search: Rechercher
-          state: État
+          status: État
           taxonomy_filters: Filtres
           type: Type
           voted: Ne montrer que les propositions pour lesquelles j'ai voté

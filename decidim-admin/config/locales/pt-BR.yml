@@ -291,9 +291,6 @@ pt-BR:
           success: Anexo atualizado com sucesso.
       attachments_privacy_warning:
         message: Tenha cuidado ao trabalhar com anexos em um espaço privado. Qualquer participante pode compartilhar este documento com outros.
-      authorization_workflows:
-        index:
-          title: Métodos de verificação
       autocomplete:
         no_results: Nenhum resultado encontrado
         search_prompt: Digite, no mínimo, três caracteres para pesquisar.
@@ -326,9 +323,7 @@ pt-BR:
           title: Editar componente
           update: Atualizar
         form:
-          default_step_settings: Configurações de etapa padrão
           global_settings: Configurações globais
-          step_settings: Configurações de etapa
         hide:
           success: O componente foi escondido do menu com sucesso.
         index:
@@ -1241,7 +1236,6 @@ pt-BR:
           title: Novo item em %{taxonomy}
       titles:
         areas: Áreas
-        authorization_workflows: Métodos de verificação
         menu: Menu
         panel: Administrador
         scopes: Âmbitos

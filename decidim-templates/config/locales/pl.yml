@@ -71,8 +71,6 @@ pl:
           index:
             component_constraint: Dodaj ograniczenie
             confirm_delete: Czy na pewno chcesz usunąć ten szablon?
-            missing_state: Brakujący stan
-            proposal_state_id: Stan wewnętrzny
             title: Odpowiedzi na propozycję
           new:
             title: Nowy szablon odpowiedzi na propozycję

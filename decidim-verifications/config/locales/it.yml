@@ -28,10 +28,6 @@ it:
       menu:
         authorization_revocation:
           before_date_info: Utile se il processo è già iniziato e si desidera revocare i permessi del processo precedente.
-          button: Revoca tutto
-          button_before: Revoca prima della data
-          info: Ci sono un totale di %{count} partecipanti verificati.
-          title: Revoca delle autorizzazioni
         authorization_workflows: Autorizzazioni
     admin_log:
       organization:
@@ -55,11 +51,9 @@ it:
       csv_census:
         name: Verifica delle autorizzazioni
       direct: Diretto
-      help: Aiuto
       id_documents:
         name: Documenti di identità
       multistep: Multi-Step
-      name: Nome
       postal_letter:
         name: Codice via lettera postale
     verifications:

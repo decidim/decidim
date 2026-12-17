@@ -226,9 +226,7 @@ ko:
           title: 구성 요소 편집
           update: 업데이트
         form:
-          default_step_settings: 기본 단계 설정
           global_settings: 전역 설정
-          step_settings: 단계 설정
         index:
           add: 구성 요소 추가
           headers:
@@ -560,7 +558,6 @@ ko:
           success: 페이지가 성공적으로 업데이트되었습니다.
       titles:
         areas: 영역
-        authorization_workflows: 인증 방식
         menu: 메뉴
         panel: 관리자
         scopes: 범위

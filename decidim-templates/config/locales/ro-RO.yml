@@ -71,8 +71,6 @@ ro:
           index:
             component_constraint: Adaugați o constrângere
             confirm_delete: Sunteți sigur că doriți să ștergeți acest șablon?
-            missing_state: Stare lipsă
-            proposal_state_id: Stare internă
             title: Răspunsuri pentru propuneri
           new:
             title: Modificați șablon de răspuns pentru propuneri

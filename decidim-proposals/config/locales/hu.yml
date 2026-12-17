@@ -6,17 +6,18 @@ hu:
         body: Szöveg
         decidim_scope_id: Hatáskör
         has_address: Van lakcíme
-        state: Állapot
+        status: Állapot
         title: Cím
       proposal:
         address: Cím
         answer: Válasz
         answered_at: 'Megválaszolva:'
         body: Szöveg
+        decidim_proposals_proposal_status_id: Állapot
         decidim_scope_id: Hatáskör
         has_address: Van lakcíme
         scope_id: Hatáskör
-        state: Állapot
+        status: Állapot
         title: Cím
       proposal_answer:
         answer: Válasz
@@ -63,20 +64,17 @@ hu:
             values:
               'false': Javaslatok
               'true': Módosítások
-          state_eq:
+          proposal_status_id_eq:
+            label: Állapot
+          status_eq:
+            label: Állapot
             values:
-              accepted: Elfogadva
-              evaluating: Értékelés
-              not_answered: Megválaszolatlan
               published: Közzétéve
-              rejected: Elutasítva
               validating: Műszaki érvényesítés
-              withdrawn: Visszavonva
-          with_any_state:
+          with_any_status:
             label: Megválaszolt
             values:
-              state_not_published: Megválaszolatlan
-              state_published: Megválaszolt
+              status_published: Megválaszolt
     components:
       proposals:
         actions:
@@ -87,7 +85,6 @@ hu:
         settings:
           global:
             amendments_enabled: A módosítások engedélyezve vannak
-            amendments_enabled_help: Ha aktív, minden lépéshez konfigurálja a Módosítás funkciókat.
             amendments_wizard_help_text: Módosítások Varázsló súgószöveg
             announcement: Közlemény
             attachments_allowed: Mellékletek engedélyezése
@@ -111,7 +108,7 @@ hu:
             proposal_wizard_step_1_help_text: Javaslat varázsló "Létrehozás" gomb súgójának szövege
             resources_permissions_enabled: Egyes javaslatokhoz műveleti engedélyeket állíthatsz be
             threshold_per_proposal: Küszöbérték javaslatonként
-          step:
+          phase:
             amendment_creation_enabled: A módosítás létrehozása engedélyezett
             amendment_creation_enabled_help: A résztvevő módosíthatja a javaslatokat.
             amendment_promotion_enabled: A módosítás promotálása engedélyezett
@@ -123,13 +120,10 @@ hu:
               all: A módosítások mindenki számára láthatóak
               participants: A módosítások csak a szerzőik számára láthatóak
             amendments_visibility_help: Ha a „Módosítások csak a szerzőik számára láthatóak” opciót választják, akkor a résztvevőnek be kell jelentkeznie a módosítások megtekintéséhez.
-            announcement: Közlemény
             answers_with_costs: Költségek engedélyezése javaslati válaszoknál
             comments_blocked: Megjegyzések letiltva
             creation_enabled: A résztvevők létrehozhatnak javaslatokat
             creation_enabled_readonly: Ez a beállítás le van tiltva, ha aktiválja a Részvételi Szövegek funkciót. A javaslatok részvételi szövegekként való feltöltéséhez kattintson a Részvételi Szövegek gombra és kövesse az utasításokat.
-            default_sort_order: Alapértelmezett javaslat rendezés
-            proposal_answering_enabled: Javaslat válasz engedélyezve
             publish_answers_immediately: Javaslati válaszok azonnali közzététele
             publish_answers_immediately_help_html: 'Ne feledje, hogy ennek engedélyezése nélkül bármely javaslatot, kiválasztva őket, a művelet használatával manuálisan kell közzétennie. További információért arról, hogyan működik ez, lásd <a href="https://docs.decidim.org/en/admin/components/proposals/answers#_publication" target="_blank">proposals'' answers documentation page</a>.'
             votes_blocked: Szavazások letiltva
@@ -276,11 +270,9 @@ hu:
             note: Jegyzet
             submit: Küldés
           title: Privát jegyzetek
-        proposal_states:
+        proposal_statuses:
           create:
             success: Állapot frissítése sikeresen
-          new:
-            create: Létrehoz
         proposals:
           answer:
             success: Javaslat megválaszolása sikeres.
@@ -348,9 +340,6 @@ hu:
           meetings: Találkozók
           official: Hivatalos
           participants: Résztvevők
-        filter_state_values:
-          all: Minden
-          not_answered: Nem megválaszolt
         filter_type_values:
           all: Minden
           amendments: Módosítások
@@ -373,9 +362,11 @@ hu:
             official_proposal: Hivatalos javaslat
             published_answer: Közzétett válasz
             published_at: 'Közzétéve:'
-            state: Állapot
+            status: Állapot
             title: Cím
             votes: Szavazatok
+        proposal_status:
+          title: Állapot
       participatory_text_proposal:
         alternative_title: Jelenleg nincsenek részvételi szövegek
         buttons:
@@ -399,7 +390,7 @@ hu:
           related_to: Kapcsolódó
           scope: Hatáskör
           search: Keresés
-          state: Állapot
+          status: Állapot
           type: Típus
           voted: Szavazott
         index:

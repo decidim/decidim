@@ -35,12 +35,12 @@ ja:
               bar: バー
               baz: Baz
               foo: Foo
-          step:
+          phase:
             likes_blocked: '「いいね」がブロックされました'
             likes_enabled: いいねを有効にする
-            readonly_step_attribute: 読み取り専用ステップ属性
+            readonly_phase_attribute: 読み取り専用フェーズ属性
             test_options:
-              bar: バー
+              bar: Bar
               baz: Baz
               foo: Foo
     dummy:

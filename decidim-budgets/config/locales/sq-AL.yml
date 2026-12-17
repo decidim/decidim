@@ -5,7 +5,6 @@ sq:
         description: Përshkrimi
         title: Titulli
         total_budget: Buxheti total
-        weight: Rendit pozicionet
       project:
         budget_amount: Shuma buxhetore
         description: Përshkrimi

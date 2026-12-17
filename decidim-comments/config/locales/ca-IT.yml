@@ -120,7 +120,7 @@ ca-IT:
         loading: Carregant els comentaris ...
         no_comments_yet: Encara no hi ha comentaris
         single_comment_warning: <a href="%{url}">Mostra tots els comentaris</a>
-        single_comment_warning_title: Estàs veient un sol comentari
+        single_comment_warning_title: Estàs veient un únic fil de comentaris
         title:
           one: "%{count} comentari"
           other: "%{count} comentaris"

@@ -28,10 +28,6 @@
       menu:
         authorization_revocation:
           before_date_info: Nyttig hvis prosessen allerede har begynt og du vil tilbakekalle tillatelsene for den forrige prosessen.
-          button: Opphev alle
-          button_before: Tilbakekall før dato
-          info: Det er totalt %{count} bekreftede deltakere.
-          title: Tilbakekall av autorisasjoner
         authorization_workflows: Autorisasjoner
     admin_log:
       organization:
@@ -55,11 +51,9 @@
       csv_census:
         name: Organisasjonens folketelling
       direct: Direkte
-      help: Hjelp
       id_documents:
         name: Identitets dokumenter
       multistep: Multi-skritt
-      name: Navn
       postal_letter:
         name: Kode med post brev
     verifications:

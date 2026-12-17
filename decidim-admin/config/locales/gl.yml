@@ -297,9 +297,6 @@ gl:
           success: Adxunto actualizado correctamente.
       attachments_privacy_warning:
         message: Ten coidado ao traballar con ficheiros anexos nun espazo privado. Calquera participante podería compartir este documento con outra xente.
-      authorization_workflows:
-        index:
-          title: Métodos de verificación
       autocomplete:
         no_results: Non se atoparon resultados
         search_prompt: Escribe polo menos tres caracteres para buscar.
@@ -332,9 +329,7 @@ gl:
           title: Editar compoñente
           update: Actualización
         form:
-          default_step_settings: Configuración de paso predeterminada
           global_settings: Configuración global
-          step_settings: Configuración do paso
         hide:
           success: O compoñente ocultouse correctamente do menú.
         index:
@@ -1273,7 +1268,6 @@ gl:
           title: Novo elemento en %{taxonomy}
       titles:
         areas: Campos
-        authorization_workflows: Métodos de verificación
         menu: Menú
         panel: Administrador
         scopes: Ámbitos

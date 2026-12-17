@@ -178,9 +178,7 @@ ru:
           title: Редактировать составляющую
           update: Обновить
         form:
-          default_step_settings: Настройки шага по умолчанию
           global_settings: Всеобщие настройки
-          step_settings: Настройки шага
         index:
           add: Добавить составляющую
           headers:
@@ -453,7 +451,6 @@ ru:
           error: При попытке обновить эту страницу произошла ошибка.
       titles:
         areas: Участки
-        authorization_workflows: Методы подтверждения личности
         scopes: Охваты
       users:
         create:

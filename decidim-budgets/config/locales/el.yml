@@ -5,7 +5,6 @@ el:
         description: Περιγραφή
         title: Τίτλος
         total_budget: Συνολικός προϋπολογισμός
-        weight: Θέση κατάταξης
       project:
         budget_amount: Ποσό προϋπολογισμού
         description: Περιγραφή
@@ -71,7 +70,6 @@ el:
           index:
             actions: Ενέργειες
             cancel: Ακύρωση
-            change_selected: Αλλαγή επιλεγμένης κατάστασης
             deselect_implementation: Αποεπιλογή για υλοποίηση
             finished_orders: Ολοκληρωμένες ψηφοφορίες
             pending_orders: Ψηφοφορίες σε εκκρεμότητα
@@ -86,7 +84,6 @@ el:
             success: Το έργο ενημερώθηκε με επιτυχία.
           update_selected:
             select_a_project: Παρακαλώ επιλέξτε ένα έργο.
-            select_a_selection: Παρακαλώ επιλέξτε μια κατάσταση υλοποίησης.
         proposals_imports:
           create:
             invalid: Υπήρξε ένα πρόβλημα κατά την εισαγωγή των προτάσεων στα έργα.
@@ -248,15 +245,11 @@ el:
             workflow_choices:
               all: 'Ψήφος σε όλους: επιτρέπει στους συμμετέχοντες να ψηφίσουν σε όλους τους προϋπολογισμούς.'
               one: 'Ψηφίστε σε έναν: επιτρέπει στους συμμετέχοντες να ψηφίσουν σε οποιονδήποτε προϋπολογισμό, αλλά μόνο σε έναν.'
-          step:
-            announcement: Ανακοίνωση
+          phase:
             comments_blocked: Τα σχόλια αποκλείστηκαν
             highlighted_heading: Επισημασμένη επικεφαλίδα
-            landing_page_content: Σελίδα προορισμού προϋπολογισμών
             list_heading: Επικεφαλίδα καταλόγου
-            more_information_modal: Παράθυρο για περισσότερες πληροφορίες
             show_votes: Εμφάνιση ψήφων
-            title: Τίτλος
             votes: Ψηφοφορία
             votes_choices:
               disabled: Απενεργοποιημένη ψηφοφορία

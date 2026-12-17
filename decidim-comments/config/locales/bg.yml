@@ -106,7 +106,6 @@ bg:
         comment_details_title: Детайли за коментара
         loading: Коментарите се зареждат...
         single_comment_warning: <a href="%{url}">Вижте всички коментари</a>
-        single_comment_warning_title: Виждате единичен коментар
         title:
           one: "%{count} коментар"
           other: "%{count} коментари"

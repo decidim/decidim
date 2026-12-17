@@ -5,7 +5,6 @@ fi-pl:
         description: Kuvaus
         title: Otsikko
         total_budget: Kokonaisbudjetti
-        weight: Järjestysnumero
       pabulib_rules:
         equalshares:
           help: Tasa-arvoisten osuuksien menetelmä (MES) ilman loppuunsaattamista. MES-menetelmässä jokainen äänestäjä aloittaa tasa-arvoisella virtuaalisella osuudella budjetista ja hanke valitaan, mikäli sen kannattajilla on yhdessä varaa kyseiseen hankkeeseen.
@@ -209,7 +208,6 @@ fi-pl:
             actions: Toiminnot
             cancel: Peruuta
             change_budget: Muuta budjettia
-            change_selected: Muuta tilaa
             change_taxonomies: Muuta luokitteluja
             deselect_implementation: Ei valittu toteutukseen
             finished_orders: Valmiit äänet
@@ -239,7 +237,6 @@ fi-pl:
               selected: 'Seuraavat projektit on jo valittu toteutukseen: %{errored}.'
               unselected: 'Seuraavia projekteja ei oltu valittu toteutukseen: %{errored}.'
             select_a_project: Valitse hanke.
-            select_a_selection: Valitse toteutuksen tila.
             success:
               selected: 'Seuraavien projektien valinta toteutukseen onnistui: %{successful}.'
               unselected: 'Seuraavien projektien poistaminen toteutuksesta onnistui: %{successful}.'
@@ -257,8 +254,6 @@ fi-pl:
             default_budget: Oletusbudjetti
             no_components: Tässä osallisuustilassa ei ole ole muita ehdotuskomponentteja, joista voitaisiin tuoda ehdotuksia suunnitelmiin.
             origin_component_id: Lähdekomponentti
-            proposal_states: Ehdotusten tilat
-            proposal_states_help: Valitse yksi tai useampi ehdotusten tila, joiden perusteella ehdotuksia tuodaan projekteiksi. Mikäli et valitse yhtään tilaa, kaikki julkaistut ehdotukset tuodaan, jos niitä ei ole aikaisemmin tuotu tämän komponentin budjetteihin.
             select_component: Valitse komponentti
             title: Tuo ehdotuksia projekteiksi
         reminders:
@@ -491,7 +486,7 @@ fi-pl:
             workflow_choices:
               all: 'Äänestä kaikissa: sallii osallistujien äänestää kaikissa budjeteissa.'
               one: 'Äänestä yhdessä: sallii osallistujien äänestää missä tahansa budjetissa, mutta vain yhdessä.'
-          step:
+          phase:
             announcement: Ilmoitus
             comments_blocked: Kommentit on estetty
             highlighted_heading: Korostuksen otsikko

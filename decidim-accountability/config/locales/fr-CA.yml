@@ -69,8 +69,8 @@ fr-CA:
             new_items_proposals:
               one: 1 proposition sera importée
               other: "%{count} propositions seront importées"
-            proposal_state: Statut de la proposition
-            select_state: Sélectionnez le statut
+            proposal_status: Statut de la proposition
+            select_status: Sélectionnez le statut
           form:
             create: Importer
             no_components: Il n'y a aucun composant dans cet espace participatif à importer.
@@ -311,7 +311,7 @@ fr-CA:
             no_taxonomy_filters_found: Aucun filtre de taxonomie trouvé.
             taxonomy_filters: Sélectionner les filtres pour la fonctionnalité
             taxonomy_filters_add: Ajouter un filtre
-          step:
+          phase:
             comments_blocked: Bloquer la création de nouveaux commentaires
           visualization: Visualisation
     download_your_data:

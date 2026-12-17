@@ -41,17 +41,60 @@ ca:
     admin:
       menu:
         authorization_revocation:
+          before_date: Abans de la data
+          before_date_hint: Deixa-ho buit per revocar tot
           before_date_info: Útil si el procés ja ha començat i vols revocar els permisos del procés anterior.
-          button: Revocar tot
-          button_before: Revocar abans de la data
+          callout:
+            impersonated:
+              before_date:
+                one: "Es revocarà %{count} verificació de participant impersonada creada abans de %{date}. Se us demanarà confirmació."
+                other: "Es revocaran %{count} verificaciones de participants impersonades creades abans de %{date}. Se us demanarà confirmació."
+              nothing_before_date:
+                one: No s'han creat cap verificació de participant impersonada abans del %{date}, així que no hi ha res per revocar. Tria una data posterior o deixa-la en blanc per incloure %{count} verificacions de participant impersonada.
+                other: No s'han creat cap verificació de participant impersonada abans del %{date}, així que no hi ha res per revocar. Tria una data posterior o deixa-la en blanc per incloure totes les %{count} verificacions de participants impersonades.
+            no_verifications: Encara no hi ha cap verificació per revocar per a aquest mètode.
+            total:
+              all:
+                one: 'No s''ha fixat cap data: la verificació d''%{count} partipant serà revocada, independentment de la data de creació. Se us demanarà que ho confirmeu.'
+                other: 'No s''ha fixat cap data: les verificacions de %{count} participants impersonades es revocaran, independentment de la data de creació. Se us demanarà que ho confirmeu.'
+              before_date:
+                one: "Es revocarà %{count} verificació creada abans de %{date}. Se us demanarà confirmació."
+                other: "Es revocaran %{count} verificacions creades abans de %{date}. Se us demanarà confirmació."
+              nothing_before_date:
+                one: No s'ha creat cap verificació abans del %{date}, així que no hi ha res per revocar. Tria una data posterior o deixa-la en blanc per incloure %{count} verificació.
+                other: No s'han creat cap verificació abans del %{date}, així que no hi ha res per revocar. Tria una data posterior o deixa-la en blanc per incloure totes les %{count} verificacions.
+          created_before: abans del %{date}
           destroy:
-            confirm: La revocació d'autoritzacions anteriors a aquesta data no es pot desfer. Segur que vols continuar?
-            confirm_all: La revocació de totes les autoritzacions no es pot desfer. Segur que vols continuar?
+            confirm: La revocació de totes les autoritzacions no es pot desfer. Segur que vols continuar?
+            confirm_message:
+              impersonated:
+                all_html:
+                  one: Estàs a punt de revocar <strong>%{count} verificació de participant impersonada</strong> per a "%{workflow}". Aquesta acció no es pot desfer. Segur que vols continuar?
+                  other: Estàs a punt de revocar <strong>%{count} verificació de participants impersonades</strong> per a "%{workflow}". Aquesta acció no es pot desfer. Segur que vols continuar?
+                before_date_html:
+                  one: Estàs a punt de revocar <strong>%{count} verificació de participant impersonada</strong> per a "%{workflow}" creada abans del %{date}. Aquesta acció no es pot desfer. Segur que vols continuar?
+                  other: Estàs a punt de revocar <strong>%{count} verificacions de participants impersonades</strong> per a "%{workflow}" abans de %{date}. Aquesta acció no es pot desfer. Segur que vols continuar?
+              total:
+                all_html:
+                  one: Estàs a punt de revocar <strong>%{count} verificació</strong> per a "%{workflow}". Aquesta acció no es pot desfer. Segur que vols continuar?
+                  other: Estàs a punt de revocar <strong>%{count} verificacions</strong> per a "%{workflow}". Aquesta acció no es pot desfer. Segur que vols continuar?
+                before_date_html:
+                  one: Estàs a punt de revocar <strong>%{count} verificació</strong> per a "%{workflow}" creada abans del %{date}. Aquesta acció no es pot desfer. Segur que vols continuar?
+                  other: Estàs a punt de revocar <strong>%{count} verificacions</strong> per a "%{workflow}" abans de %{date}. Aquesta acció no es pot desfer. Segur que vols continuar?
           destroy_nok: S'ha produït un error en revocar les autoritzacions.
-          destroy_ok: S'estan revocant les autoritzacions. Aquest procés pot trigar uns minuts a completar-se.
-          info: Hi ha un total de %{count} participants verificades.
-          no_data: No hi ha participants verificades.
-          title: Revocació d'autoritzacions
+          impersonated_only: Només impersonades
+          of_total: de %{total}
+          revoke_button: Revocar verificacions
+          revoke_description: Pots triar revocar totes les verificacions existents o només les concedides a través de la impersonació. Això és útil quan un nou procés ja ha començat i necessita eliminar els permisos o les verificacions transferides d'un procés anterior.
+          revoke_title: Revocar verificacions
+          revoked:
+            impersonated:
+              one: La revocació de la verificació de %{count} participant impersonada en "%{workflow}" està en curs. Això pot trigar uns minuts a completar-se.
+              other: La revocació de la verificacions dels %{count} participants impersonades en "%{workflow}" està en curs. Això pot trigar uns minuts a completar-se.
+            total:
+              one: La revocació de la verificació de %{count} participant en "%{workflow}" està en curs. Això pot trigar uns minuts a completar-se.
+              other: La revocació de la verificacions dels %{count} participants en "%{workflow}" està en curs. Això pot trigar uns minuts a completar-se.
+          total_verified: Total verificades
         authorization_workflows: Autoritzacions
     admin_log:
       organization:
@@ -105,12 +148,10 @@ ca:
         explanation: Verifica't mitjançant el cens de l'organització.
         name: Cens de l'organització
       direct: Directe
-      help: Ajuda
       id_documents:
         explanation: Puja els teus documents d'identitat perquè puguem comprovar-la.
         name: Documents d'identitat
       multistep: Amb múltiples passos
-      name: Nom
       postal_letter:
         explanation: T'enviarem una carta postal amb un codi que hauràs d'introduir perquè puguem verificar la teva adreça.
         name: Codi per carta postal

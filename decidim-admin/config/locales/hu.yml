@@ -271,9 +271,7 @@ hu:
           title: Elem szerkesztése
           update: Frissítés
         form:
-          default_step_settings: Alapértelmezett lépés-beállítások
           global_settings: Globális beállítások
-          step_settings: Lépésbeállítások
         index:
           add: Elem hozzáadása
           headers:
@@ -817,7 +815,6 @@ hu:
           success: Az oldal módosítása sikeres.
       titles:
         areas: Területek
-        authorization_workflows: Ellenőrzési módszerek
         menu: Menü
         panel: Admin
         scopes: Hatáskörök

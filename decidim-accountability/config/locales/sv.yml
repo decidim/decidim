@@ -69,8 +69,8 @@ sv:
             new_items_proposals:
               one: 1 förslag kommer att importeras
               other: "%{count} förslag kommer att importeras"
-            proposal_state: Förslagets status
-            select_state: Välj status
+            proposal_status: Förslagets status
+            select_status: Välj status
           form:
             create: Importera
             no_components: Det finns inga komponenter i deltagarutrymmet att importera.
@@ -311,7 +311,7 @@ sv:
             no_taxonomy_filters_found: Inga filter för kategorier hittades.
             taxonomy_filters: Välj filter för komponenten
             taxonomy_filters_add: Lägg till filter
-          step:
+          phase:
             comments_blocked: Stäng av kommentarer
           visualization: Visualisering
     download_your_data:

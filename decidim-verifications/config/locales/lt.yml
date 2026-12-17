@@ -38,14 +38,6 @@ lt:
       menu:
         authorization_revocation:
           before_date_info: Naudinga, jei procesas jau prasidėjo ir norite atšaukti ankstesnio proceso leidimus.
-          button: Atšaukti viską
-          button_before: Atšaukti iki datos
-          destroy:
-            confirm: Atšaukus leidimus iki datos, veiksmo nebus galima anuliuoti. Ar tikrai norite tęsti?
-            confirm_all: Atšaukus visus leidimus, veiksmo nebus galima anuliuoti. Ar tikrai norite tęsti?
-          info: Bendras patvirtintų dalyvių skaičius – %{count}.
-          no_data: Patvirtintų dalyvių nėra.
-          title: Įgaliojimų atėmimas
         authorization_workflows: Autorizacijos
     admin_log:
       organization:
@@ -74,12 +66,10 @@ lt:
         explanation: Patikrinimas naudojant organizacijos surašymo duomenis.
         name: Organizacijos surašymo duomenys
       direct: Tiesiogiai
-      help: Pagalba
       id_documents:
         explanation: Įkelkite savo asmens dokumentus, kad galėtume patikrinti jūsų tapatybę.
         name: Tapatybės dokumentai
       multistep: Kelių žingsnių procesas
-      name: Vardas
       postal_letter:
         explanation: Atsiųsime jums laišką paštu su kodu, kurį turėsite įvesti, kad galėtume patvirtinti jūsų adresą.
         name: Kodas pašto laišku

@@ -297,9 +297,6 @@ de:
           success: Anhang wurde erfolgreich aktualisiert.
       attachments_privacy_warning:
         message: Seien Sie vorsichtig, wenn Sie mit Anhängen in einem privaten Raum arbeiten. Jeder Teilnehmer kann dieses Dokument mit anderen teilen.
-      authorization_workflows:
-        index:
-          title: Verifizierungsmethoden
       autocomplete:
         no_results: keine Ergebnisse gefunden
         search_prompt: Geben Sie mindestens drei Zeichen ein, um zu suchen.
@@ -332,9 +329,7 @@ de:
           title: Komponente bearbeiten
           update: Aktualisieren
         form:
-          default_step_settings: Standardschritteinstellungen
           global_settings: Globale Einstellungen
-          step_settings: Schritteinstellungen
         hide:
           success: Die Komponente wurde erfolgreich aus dem Menü ausgeblendet.
         index:
@@ -1275,7 +1270,6 @@ de:
           title: Neues Element in %{taxonomy}
       titles:
         areas: Bereiche
-        authorization_workflows: Verifizierungsmethoden
         menu: Menü
         panel: Admin
         scopes: Bereiche

@@ -298,9 +298,6 @@ tr:
           success: Ek başarıyla güncellendi.
       attachments_privacy_warning:
         message: Özel alanlarda eklentilerle çalışırken dikkatli olun. Herhangi bir katılımcı bu belgeyi başkalarıyla paylaşabilir.
-      authorization_workflows:
-        index:
-          title: Doğrulama yöntemleri
       autocomplete:
         no_results: Sonuç bulunamadı
         search_prompt: Arama yapmak için en az üç karakter girin.
@@ -333,9 +330,7 @@ tr:
           title: Bileşeni düzenle
           update: Güncelleştirme
         form:
-          default_step_settings: Varsayılan adım ayarları
           global_settings: Genel Ayarlar
-          step_settings: Adım ayarları
         hide:
           success: Bileşen menüden başarıyla gizlendi.
         index:
@@ -1117,7 +1112,6 @@ tr:
           title: Yeni Öğre
       titles:
         areas: alanlar
-        authorization_workflows: Doğrulama yöntemleri
         panel: Yönetici
         scopes: kapsamları
       tooltips:

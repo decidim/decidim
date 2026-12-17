@@ -41,11 +41,9 @@ id:
       csv_census:
         name: Sensus organisasi
       direct: Langsung
-      help: Membantu
       id_documents:
         name: Dokumen identitas
       multistep: Multi-Langkah
-      name: Nama
       postal_letter:
         name: Kode melalui surat pos
     verifications:

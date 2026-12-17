@@ -7,7 +7,7 @@ eu:
         decidim_scope_id: Eremua
         has_address: Helbidea du
         scope_id: Eremua
-        state: Egoera
+        status: Egoera
         title: Izenburua
       evaluation_assignment:
         admin_log:
@@ -19,20 +19,20 @@ eu:
         answer: Erantzuna
         answered_at: '-k erantzuna'
         body: Testua
-        decidim_proposals_proposal_state_id: Egoera
+        decidim_proposals_proposal_status_id: Egoera
         decidim_scope_id: Eremua
         has_address: Helbidea du
         latitude: Latitudea
         longitude: Longitudea
         scope_id: Eremua
-        state: Egoera
+        status: Egoera
         title: Izenburua
       proposal_answer:
         answer: Erantzuna
         cost: Kostua
         cost_report: Kostuaren txostena
         execution_period: Gauzatzeko epea
-      proposal_state:
+      proposal_status:
         announcement_title: Erantzunaren goiburua
         bg_color: Atzealdeko kolorea
         colors:
@@ -124,9 +124,9 @@ eu:
             values:
               'false': Proposamenak
               'true': Zuzenketak
-          proposal_state_id_eq:
+          proposal_status_id_eq:
             label: Egoera
-          state_eq:
+          status_eq:
             label: Egoera
             values:
               accepted: Onartua
@@ -138,14 +138,13 @@ eu:
               withdrawn: Atzera egina
           taxonomies_part_of_contains:
             label: Taxonomia
-          with_any_state:
+          with_any_status:
             label: Erantzunda
             values:
-              state_not_published: Erantzun gabe
-              state_published: Erantzun da
+              status_not_published: Erantzun gabe
+              status_published: Erantzunda
       tooltips:
         cannot_edit_proposal_info: Ezin da proposamen hau editatu, parte-hartzaile batek sortu duelako edo babesik jaso duelako
-        deleted_proposal_states_info: Ezin da ezabatu proposamen-egoera hau, proposamen batzuk esleitu baitzaizkio
         deleted_proposals_info: Ezin da ezabatu proposamen hau
     application:
       geocoding:
@@ -164,7 +163,7 @@ eu:
         settings:
           global:
             amendments_enabled: Zuzenketak baimenduta
-            amendments_enabled_help: Aktibo badago, zuzenketen aukerak fase bakoitzerako ezartzen ditu.
+            amendments_enabled_help: Aktibo badago, ezarri zuzenketen aukerak fase bakoitzerako.
             amendments_wizard_help_text: Zuzenketak egiteko laguntza-testua
             announcement: Jakinarazpena
             attachments_allowed: Onartu eranskinak
@@ -219,7 +218,7 @@ eu:
             taxonomy_filters_add: Erantsi iragazkia
             threshold_per_proposal: Proposamen bakoitzeko atalasea
             vote_limit: Babesen muga partaide bakoitzeko
-          step:
+          phase:
             amendment_creation_enabled: Zuzenketa sortzea aktibatua
             amendment_creation_enabled_help: Parte-hartzaileak proposamenak alda ditzake.
             amendment_promotion_enabled: Zuzenketa sustatzea aktibatua
@@ -240,12 +239,12 @@ eu:
             default_sort_order_help: Automatikoa izateak esan nahi du babesak gaituta badaude proposamenak ausaz ordenatuta erakutsiko direla, eta babesak blokeatuta badaude, babes gehien jaso dutenen arabera ordenatuko direla.
             default_sort_order_options:
               automatic: Automatikoa
-              most_commented: Iruzkin gehien dituztenak
+              most_commented: Iruzkin gehien dutenak
               most_followed: Jarraitzaile gehien dituztenak
               most_liked: Atsegin gehien
-              most_voted: Babes gehien dituztenak
+              most_voted: Bozkatuenak
               random: Ausazko ordena
-              recent: Berrienetatik zaharrenetara
+              recent: Berrienak
               with_more_authors: Egile gehiago dituztenak
             likes_blocked: Atsegin dut blokeatuta
             likes_enabled: Atsegin dut gaituta
@@ -357,23 +356,9 @@ eu:
           email_subject: '%{participatory_space_title} espazioan "%{resource_title}" proposamen berria egin da'
           notification_title: <a href="%{resource_path}">%{resource_title}</a> proposamena %{participatory_space_title}-era gehitu du %{author} egileak.
           notification_title_official: <a href="%{resource_path}">%{resource_title}</a> proposamen ofiziala %{participatory_space_title} partaidetza-espaziora gehitu da.
-        proposal_state_changed:
-          affected_user:
-            email_intro: '"%{resource_title}" proposamenaren egoera aldatu da eta orain "%{state}" egoeran dago. Orri honetan duzu erantzuna:'
-            email_outro: Jakinarazpen hau jaso duzu "%{resource_title}" proposamenaren egilea zarelako.
-            email_subject: Zure proposamenaren egoera aldatu da (%{state})
-            notification_title: <a href="%{resource_path}">%{resource_title}</a> zure proposamenaren egoera aldatu da eta orain "%{state}" egoeran dago.
+        proposal_status_changed:
           follower:
-            email_intro: '"%{resource_title}" proposamenaren egoera aldatu da eta orain "%{state}" egoeran dago. Orrialde honetan duzu erantzuna:'
             email_outro: Jakinarazpen hau jaso duzu "%{resource_title}" jarraitzen ari zarelako. Aurreko estekan jarraitzeari utzi ahal diozu.
-            email_subject: Jarraitzen ari zaren proposamen batek (%{state}) egoera aldatu du
-            notification_title: Zure proposamenak <a href="%{resource_path}">%{resource_title}</a> egoera aldatu du eta "%{state}" egoera jarri du.
-        proposal_state_changed_for_authors:
-          affected_user:
-            email_intro: '"%{resource_title}" proposamenaren egoera aldatu da eta orain "%{state}" egoeran dago. Orri honetan duzu erantzuna:'
-            email_outro: Jakinarazpen hau jaso duzu "%{resource_title}" baliabidearen egilea zarelako.
-            email_subject: Zure proposamena (%{state}) egoerara aldatu da
-            notification_title: <a href="%{resource_path}">%{resource_title}</a> zure proposamenaren egoera aldatu da eta orain "%{state}" egoeran dago.
         proposal_update_taxonomies:
           email_intro: 'Administratzaile batek zure "%{resource_title}" proposamenaren taxonomiak eguneratu ditu, ikusi orri honetan:'
           email_outro: Jakinarazpen hau jaso duzu proposamenaren egilea zarelako.
@@ -461,8 +446,7 @@ eu:
           published_at: Zein datatan argitaratu den proposamen hau
           reference: Baliabidearen identifikatzaile bakarra plataforma honetan
           related_proposals: Proposamen honekin lotutako proposamenak
-          state: Proposamen honen egoera (adibidez, "Onartua")
-          state_published_at: Proposamenaren egoeraren denbora-zigilua, argitaratu zenekoa
+          status: Proposamen honen egoera (adibidez, "Onartua")
           taxonomies: Proposamen honi dagozkion taxonomiak
           title: Proposamenaren izenburua
           updated_at: Proposamenaren azken eguneraketaren data
@@ -478,15 +462,13 @@ eu:
         answer_proposal: Erantzun proposamenari
         cancel_coauthor_invitation: Ezeztatu egilekide-gonbidapena
         cancel_coauthor_invitation_confirm: Ziur zaude egilekide-gonbidapena ezeztatu nahi duzula?
-        delete_proposal_state_confirm: Ziur zaude egoera hau ezabatu nahi duzula?
-        destroy: Ezabatu egoera
         edit_proposal: Proposamena editatu
-        edit_proposal_state: Egoera editatu
+        edit_proposal_status: Egoera editatu
         import: Inportatu proposamenak beste osagai batetik
         mark_as_coauthor: Markatu egilekide gisa
         mark_as_coauthor_confirm: Ziur zaude parte-hartzaile hau egilekide gisa markatu nahi duzula? Parte-hartzaileak jakinarazpena jasoko du gonbidapena onartzeko edo baztertzeko.
         new: Beste proposamen bat
-        new_proposal_state: Beste egoera bat
+        new_proposal_status: Beste egoera bat
         participatory_texts: Testu parte-hartzaileak
         show: Ikusi proposamena
         title: Ekintzak
@@ -518,13 +500,6 @@ eu:
             subject: Proposamenak zuzen inportatu dira
         imports:
           help:
-            answers: |
-              Inportazio-dokumentuak zutabe-izen hauek izan behar ditu CSV edo Excel fitxategien kasuan, edo gako-izenak JSON fitxategien kasuan (beste zutabe batzuk ez dira kontuan hartuko):
-              <ul>
-              <li>ERANTZUN BEHARREKO PROPOSAMENAREN IDENTIFIKAZIOA<b></b> </li>
-              <li>Bat "onartua", "ebaluatzailea" edo "baztertua"<b>.</b> </li>
-              <li>Erantzuna ingelesez, plataformaren hizkuntza-konfigurazioaren araberakoa izango da.<b></b> </li>
-              </ul>
             proposals: |
               Fitxategiak zutabeko izen hauek izan behar ditu CSV edo Excel fitxategien kasuan, edo gako-izenak JSON fitxategien kasuan:
               <ul>
@@ -596,9 +571,8 @@ eu:
             error: Arazo bat egon da proposamen-ohar hau erantzutean.
             success: Proposamen-oharra zuzen sortua.
           title: Ohar pribatuak
-        proposal_states:
+        proposal_statuses:
           create:
-            error: Errorea egoera sortzean
             success: Egoera zuzen sortua
           destroy:
             success: Egoera behar bezala ezabatua
@@ -694,7 +668,7 @@ eu:
             create: Inportatu proposamenak
             no_components: Espazio honetan ez dago beste proposamenik proposamenak inportatzeko.
             select_component: Mesedez, hautatu osagaia
-            select_states: Inportatu proposamenak egoera horiekin soilik. Egoerarik hautatzen ez bada, proposamen guztiak inportatuko dira.
+            select_statuses: Inportatu proposamenak egoera horiekin soilik. Egoerarik hautatzen ez bada, proposamen guztiak inportatuko dira.
             title: Inportatu proposamenak beste osagai batetik
         proposals_merges:
           create:
@@ -734,7 +708,7 @@ eu:
           meetings: Topaketak
           official: Ofiziala
           participants: Parte-hartzaileak
-        filter_state_values:
+        filter_status_values:
           all: Guztiak
           not_answered: Erantzun gabe
         filter_type_values:
@@ -793,11 +767,11 @@ eu:
             official_proposal: Proposamen ofiziala
             published_answer: Erantzuna argitaratuta
             published_at: Argitaratze-data
-            state: Egoera
+            status: Egoera
             taxonomies: Taxonomiak
             title: Izenburua
             votes: Babesak
-        proposal_state:
+        proposal_status:
           css_class: CSS klasea
           title: Egoera
       new:
@@ -836,7 +810,7 @@ eu:
           related_to: Honekin lotuta
           scope: Eremua
           search: Bilatu
-          state: Egoera
+          status: Egoera
           taxonomy_filters: Iragazkiak
           type: Mota
           voted: Babestua

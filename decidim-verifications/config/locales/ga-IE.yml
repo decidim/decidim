@@ -11,8 +11,6 @@ ga:
   decidim:
     authorization_handlers:
       direct: Díreach
-      help: Cabhair
-      name: Ainm
     verifications:
       authorizations:
         new:

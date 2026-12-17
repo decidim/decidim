@@ -7,7 +7,7 @@ sk:
         decidim_scope_id: Rozsah
         has_address: Má adresu
         scope_id: Rozsah
-        state: Štát
+        status: Štát
         title: Titul
       evaluation_assignment:
         admin_log:
@@ -19,20 +19,20 @@ sk:
         answer: Odpovedať
         answered_at: odpovedané na
         body: Telo
-        decidim_proposals_proposal_state_id: Stav
+        decidim_proposals_proposal_status_id: Štát
         decidim_scope_id: Rozsah
         has_address: Má adresu
         latitude: Zemepisná šírka
         longitude: Zemepisná dĺžka
         scope_id: Rozsah
-        state: Štát
+        status: Štát
         title: Titul
       proposal_answer:
         answer: Odpovedať
         cost: Náklady
         cost_report: Výkazy nákladov
         execution_period: Časový rámec realizácie
-      proposal_state:
+      proposal_status:
         announcement_title: Nadpis odpovede
         bg_color: Farba pozadia
         colors:
@@ -132,28 +132,28 @@ sk:
             values:
               'false': Návrhy
               'true': Pozmeňujúce návrhy
-          proposal_state_id_eq:
-            label: Stav
-          state_eq:
-            label: Stav
+          proposal_status_id_eq:
+            label: Štát
+          status_eq:
+            label: Štát
             values:
               accepted: Prijaté
-              evaluating: Hodnotí sa
+              evaluating: Hodnotené
               not_answered: Nezodpovedané
               published: Zverejnené
-              rejected: Zamietnuté
+              rejected: Odmietnuté
               validating: Technické overenie
               withdrawn: Stiahnuté
           taxonomies_part_of_contains:
             label: Taxonómia
-          with_any_state:
+          with_any_status:
             label: Zodpovedané
             values:
-              state_not_published: Nezodpovedané
-              state_published: Zodpovedané
+              status_not_published: Nezodpovedané
+              status_published: Zodpovedané
       tooltips:
         cannot_edit_proposal_info: Tento návrh nie je možné upraviť, pretože ho vytvoril účastník alebo už získal nejaký hlas
-        deleted_proposal_states_info: Tento stav návrhu nie je možné odstrániť, pretože sú k nemu priradené návrhy
+        deleted_proposal_statuses_info: Tento stav návrhu nemožno odstrániť, pretože sú k nemu priradené návrhy
         deleted_proposals_info: Tento návrh nie je možné odstrániť
     application:
       geocoding:
@@ -172,7 +172,7 @@ sk:
         settings:
           global:
             amendments_enabled: Pozmeňujúce návrhy povolené
-            amendments_enabled_help: Ak je aktívne, nastavte funkcie Pozmeňujúcich návrhov pre každý krok.
+            amendments_enabled_help: Ak je zapnuté, nastavte funkcie pozmeňujúcich návrhov pre každú fázu.
             amendments_wizard_help_text: Sprievodca Pozmeňujúcimi návrhmi
             announcement: Oznámenie
             attachments_allowed: Povoliť prílohy
@@ -227,7 +227,7 @@ sk:
             taxonomy_filters_add: Pridať filter
             threshold_per_proposal: Maximálny limit na návrh
             vote_limit: Limit hlasov na účastníka
-          step:
+          phase:
             amendment_creation_enabled: Umožniť tvorbu Pozmeňovacích návrhov
             amendment_creation_enabled_help: Účastníci môžu pozmeňovať návrhy.
             amendment_promotion_enabled: Povýšenie Pozmeňovacích návrhov povolené
@@ -247,12 +247,12 @@ sk:
             default_sort_order: Predvolené zoradenie návrhov
             default_sort_order_help: Automaticky znamená, že ak sú hlasy povolené, návrhy sa zobrazia náhodne zoradené, a ak sú hlasy zablokované, zoradia sa podľa najvyššieho počtu hlasov.
             default_sort_order_options:
-              automatic: Automatické
+              automatic: Automaticky
               most_commented: Najviac komentované
               most_followed: Najviac sledované
-              most_liked: Najviac obľúbené
-              most_voted: Najviac hlasované
-              random: Náhodné
+              most_liked: Najviac lajkované
+              most_voted: S najväčším počtom hlasov
+              random: Náhodne
               recent: Najnovšie
               with_more_authors: S viacerými autormi
             likes_blocked: Páči sa mi to zablokované
@@ -365,23 +365,23 @@ sk:
           email_subject: Nový návrh "%{resource_title}" bol pridaný k%{participatory_space_title}
           notification_title: Návrh <a href="%{resource_path}">%{resource_title}</a> bol pridaný do %{participatory_space_title} používateľom %{author}.
           notification_title_official: Oficiálny návrh <a href="%{resource_path}">%{resource_title}</a> bol pridaný do %{participatory_space_title}.
-        proposal_state_changed:
+        proposal_status_changed:
           affected_user:
-            email_intro: 'Návrh „%{resource_title}“ zmenil svoj stav na „%{state}“. Odpoveď si môžete prečítať na tejto stránke:'
-            email_outro: Toto upozornenie ste dostali, pretože ste autorom „%{resource_title}“.
-            email_subject: Váš návrh zmenil svoj stav (%{state})
-            notification_title: Váš návrh <a href="%{resource_path}">%{resource_title}</a> zmenil svoj stav na „%{state}“.
+            email_intro: 'Návrh „%{resource_title}“ zmenil svoj stav na „%{status}“. Odpoveď si môžete prečítať na tejto stránke:'
+            email_outro: Toto oznámenie ste dostali, pretože ste autorom „%{resource_title}“.
+            email_subject: Váš návrh zmenil svoj stav (%{status})
+            notification_title: Váš návrh <a href="%{resource_path}">%{resource_title}</a> zmenil svoj stav na „%{status}“.
           follower:
-            email_intro: 'Návrh „%{resource_title}“ zmenil svoj stav na „%{state}“. Odpoveď si môžete prečítať na tejto stránke:'
+            email_intro: 'Návrh „%{resource_title}“ zmenil svoj stav na „%{status}“. Odpoveď si môžete prečítať na tejto stránke:'
             email_outro: Toto upozornenie ste dostali, pretože sledujete „%{resource_title}“. Sledovanie môžete zrušiť pomocou predchádzajúceho odkazu.
-            email_subject: Návrh, ktorý sledujete, zmenil svoj stav (%{state})
-            notification_title: Návrh <a href="%{resource_path}">%{resource_title}</a> zmenil svoj stav na „%{state}“.
-        proposal_state_changed_for_authors:
+            email_subject: Návrh, ktorý sledujete, zmenil svoj stav (%{status})
+            notification_title: Návrh <a href="%{resource_path}">%{resource_title}</a> zmenil svoj stav na „%{status}“.
+        proposal_status_changed_for_authors:
           affected_user:
-            email_intro: 'Návrh „%{resource_title}“ zmenil svoj stav na „%{state}“. Odpoveď si môžete prečítať na tejto stránke:'
-            email_outro: Toto upozornenie ste dostali, pretože ste autorom „%{resource_title}“.
-            email_subject: Váš návrh zmenil svoj stav (%{state})
-            notification_title: Váš návrh <a href="%{resource_path}">%{resource_title}</a> zmenil svoj stav na „%{state}“.
+            email_intro: 'Návrh „%{resource_title}“ zmenil svoj stav na „%{status}“. Odpoveď si môžete prečítať na tejto stránke:'
+            email_outro: Toto oznámenie ste dostali, pretože ste autorom „%{resource_title}“.
+            email_subject: Váš návrh zmenil svoj stav (%{status})
+            notification_title: Váš návrh <a href="%{resource_path}">%{resource_title}</a> zmenil svoj stav na „%{status}“.
         proposal_update_taxonomies:
           email_intro: 'Administrátor aktualizoval taxonómie vášho návrhu „%{resource_title}“, pozrite si to na tejto stránke:'
           email_outro: Toto upozornenie ste dostali, pretože ste autorom návrhu.
@@ -469,8 +469,8 @@ sk:
           published_at: Dátum zverejnenia tohto návrhu
           reference: Jedinečný identifikátor zdroja na tejto platforme
           related_proposals: Návrhy súvisiace s týmto návrhom
-          state: Stav tohto návrhu (napr. „Prijatý“)
-          state_published_at: Časová pečiatka stavu návrhu pri zverejnení
+          status: Stav tohto návrhu (napr. „Prijatý“)
+          status_published_at: Časová pečiatka stavu návrhu pri zverejnení
           taxonomies: Taxonómie, do ktorých tento návrh patrí
           title: Názov návrhu
           updated_at: Dátum poslednej aktualizácie návrhu
@@ -486,15 +486,15 @@ sk:
         answer_proposal: Odpoveď na návrh
         cancel_coauthor_invitation: Zrušiť pozvánku pre spoluautora
         cancel_coauthor_invitation_confirm: Naozaj chcete zrušiť pozvánku pre spoluautora?
-        delete_proposal_state_confirm: Naozaj chcete odstrániť tento stav?
+        delete_proposal_status_confirm: Naozaj chcete odstrániť tento stav?
         destroy: Odstrániť stav
         edit_proposal: Upraviť návrh
-        edit_proposal_state: Upraviť stav
+        edit_proposal_status: Upraviť stav
         import: Import z inej súčasti
         mark_as_coauthor: Označiť ako spoluautora
         mark_as_coauthor_confirm: Naozaj chcete označiť tohto používateľa ako spoluautora? Príjemca dostane upozornenie na prijatie alebo odmietnutie pozvánky.
         new: Nový návrh
-        new_proposal_state: Nový stav
+        new_proposal_status: Nový stav
         participatory_texts: Participujúce texty
         show: Ukázať návrh
         title: Akcia
@@ -529,11 +529,11 @@ sk:
         imports:
           help:
             answers: |
-              Dokument na import by mal obsahovať nasledujúce názvy stĺpcov v prípade súborov CSV alebo Excel, alebo názvy kľúčov v prípade súborov JSON (ostatné stĺpce budú ignorované):
+              Dokument na import by mal obsahovať nasledujúce názvy stĺpcov v prípade súborov CSV alebo Excel, alebo názvy kľúčov v prípade súborov JSON (ostatné stĺpce sa ignorujú):
               <ul>
-              <li><b>id:</b> ID návrhu na odpoveď</li>
-              <li><b>state:</b> Jeden zo stavov „accepted“, „evaluating“ alebo „rejected“</li>
-              <li><b>answer/en:</b> Odpoveď v anglickom jazyku. Bude to závisieť od konfigurácie jazyka vašej platformy.</li>
+              <li><b>id:</b> ID návrhu, na ktorý sa odpovedá</li>
+              <li><b>status:</b> jedna z hodnôt "accepted", "evaluating" alebo "rejected". Prijíma sa aj starší názov stĺpca "state".</li>
+              <li><b>answer/en:</b> odpoveď v angličtine. Závisí od jazykového nastavenia platformy.</li>
               </ul>
             proposals: |
               Súbor musí mať nasledujúce názvy stĺpcov v prípade súborov CSV alebo Excel, alebo názvy kľúčov v prípade súborov JSON:
@@ -610,7 +610,7 @@ sk:
             error: Vyskytol sa problém pri vytváraní tejto odpovede na poznámku k návrhu.
             success: Odpoveď na poznámku k návrhu bola úspešne vytvorená.
           title: Súkromné ​​poznámky
-        proposal_states:
+        proposal_statuses:
           create:
             error: Chyba pri vytváraní stavu
             success: Stav bol úspešne vytvorený
@@ -710,7 +710,7 @@ sk:
             create: Návrhy na dovoz
             no_components: V tomto účastníckom priestore neexistujú žiadne iné komponenty návrhu, ktoré by mohli importovať návrhy.
             select_component: Vyberte súčasť
-            select_states: Importovať iba návrhy s týmito stavmi. Ak nie sú vybraté žiadne, importujú sa všetky návrhy.
+            select_statuses: Importovať iba návrhy s týmito stavmi. Ak nie sú vybraté žiadne, importujú sa všetky návrhy.
             title: Importovať návrhy z iného komponentu
         proposals_merges:
           create:
@@ -750,8 +750,8 @@ sk:
           meetings: Stretnutie
           official: Oficiálne
           participants: Účastníci
-        filter_state_values:
-          all: Všetko
+        filter_status_values:
+          all: Všetky
           not_answered: Nezodpovedané
         filter_type_values:
           all: Všetko
@@ -809,13 +809,13 @@ sk:
             official_proposal: Oficiálne návrh
             published_answer: Zverejnená odpoveď
             published_at: Publikované v
-            state: Štát
+            status: Štát
             taxonomies: Taxonómie
             title: Titul
             votes: Hlasy
-        proposal_state:
+        proposal_status:
           css_class: CSS trieda
-          title: Stav
+          title: Štát
       new:
         limit_reached: Nemôžete vytvárať nové návrhy, pretože ste prekročili limit.
       participatory_text_proposal:
@@ -852,7 +852,7 @@ sk:
           related_to: súvisiace s
           scope: Rozsah
           search: Vyhľadávanie
-          state: Štát
+          status: Štát
           taxonomy_filters: Filtre
           type: Typ
           voted: Hlasované

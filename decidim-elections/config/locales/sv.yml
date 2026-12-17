@@ -32,8 +32,6 @@ sv:
         settings:
           global:
             announcement: Meddelande
-          step:
-            announcement: Meddelande
     elections:
       actions:
         confirm_delete_election: Är du säker på att du vill ta bort omröstningen?
@@ -248,7 +246,7 @@ sv:
           state: Status
           state_values:
             finished: Avslutad
-            ongoing: Aktiva
+            ongoing: Pågående
             scheduled: Kommande
         orders:
           end_at: Slutdatum
@@ -297,7 +295,7 @@ sv:
         active: Pågående
         finished: Avslutad
         not_started: Inte påbörjad
-        ongoing: Aktiva
+        ongoing: Pågående
         published_results: Publicerade resultat
         scheduled: Planerad
         unpublished: Opublicerade

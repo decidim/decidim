@@ -297,9 +297,6 @@ sv:
           success: Bilagan har uppdaterats.
       attachments_privacy_warning:
         message: Var försiktig när du arbetar med bilagor i ett privat utrymme. En deltagare skulle kunna dela dokumentet utanför plattformen.
-      authorization_workflows:
-        index:
-          title: Verifieringsmetoder
       autocomplete:
         no_results: Hittade inga resultat
         search_prompt: Sök genom att skriva minst tre tecken.
@@ -332,9 +329,7 @@ sv:
           title: Redigera komponent
           update: Uppdatera
         form:
-          default_step_settings: Förvalda inställningar för steg
           global_settings: Globala inställningar
-          step_settings: Inställningar för steg
         hide:
           success: Komponenten har dolts från menyn.
         index:
@@ -1276,7 +1271,6 @@ sv:
           title: Ny underkategori i %{taxonomy}
       titles:
         areas: Områden
-        authorization_workflows: Verifieringsmetoder
         menu: Meny
         panel: Administratör
         scopes: Indelningar

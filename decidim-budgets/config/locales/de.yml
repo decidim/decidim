@@ -5,7 +5,6 @@ de:
         description: Beschreibung
         title: Titel
         total_budget: Gesamtbudget
-        weight: Reihenfolge
       pabulib_rules:
         equalshares:
           help: Methode der "Equal Shares" (MES) ohne "Completion". Bei MES beginnt jede abstimmende Person mit einem virtuellen Budgetanteil gleicher Höhe, und ein Projekt wird ausgewählt, sobald es von seinen Unterstützenden gemeinsam finanziert werden kann.
@@ -209,7 +208,6 @@ de:
             actions: Aktionen
             cancel: Abbrechen
             change_budget: Budget ändern
-            change_selected: Ausgewählten Status ändern
             change_taxonomies: Klassifizierungen ändern
             deselect_implementation: Von umzusetzenden Projekten abwählen
             finished_orders: Abgeschlossene Stimmen
@@ -239,7 +237,6 @@ de:
               selected: 'Diese Projekte wurden bereits für die Umsetzung ausgewählt: %{errored}.'
               unselected: 'Diese Projekte wurden bereits von den umzusetzenden Projekten abgewählt: %{errored}.'
             select_a_project: Bitte wählen Sie ein Projekt.
-            select_a_selection: Bitte wählen Sie einen Umsetzungsstatus.
             success:
               selected: 'Diese Projekte wurden erfolgreich für die Umsetzung ausgewählt: %{successful}.'
               unselected: 'Diese Projekte wurden erfolgreich von den umzusetzenden Projekten abgewählt: %{successful}.'
@@ -257,8 +254,6 @@ de:
             default_budget: Standardbudget
             no_components: Es gibt keine weiteren Vorschlagskomponenten in diesem partizipativen Raum, um die Vorschläge in Projekte zu importieren.
             origin_component_id: Ursprungskomponente
-            proposal_states: Vorschlagsstatus
-            proposal_states_help: Wählen Sie einen oder mehrere Vorschlagsstatus aus, die in Projekte importiert werden sollen. Wenn Sie keinen auswählen, werden alle veröffentlichten Vorschläge importiert, die noch nicht in andere Budgets dieser Komponente importiert wurden.
             select_component: Bitte wählen Sie eine Komponente aus
             title: Vorschläge bei Projekten importieren
         reminders:
@@ -491,15 +486,11 @@ de:
             workflow_choices:
               all: 'Gesamthaft abstimmen: erlaubt es den Teilnehmern, in allen Budget‘s abzustimmen.'
               one: 'Selektiv abstimmen: erlaubt es den Teilnehmern, in einem (1) der Budget’s abzustimmen.'
-          step:
-            announcement: Ankündigung
+          phase:
             comments_blocked: Kommentare blockiert
             highlighted_heading: Hervorgehobene Überschrift
-            landing_page_content: Budgets Landingpage
             list_heading: Listenüberschrift
-            more_information_modal: Weitere Informationen modal
             show_votes: Stimmen anzeigen
-            title: Überschrift
             votes: Stimmen
             votes_choices:
               disabled: Abstimmung deaktiviert

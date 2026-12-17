@@ -7,7 +7,7 @@ ar:
         decidim_scope_id: نطاق
         has_address: لديه عنوان
         scope_id: نطاق
-        state: حالة
+        status: الحالة
         title: عنوان
       import_participatory_text:
         document: مستند
@@ -16,12 +16,13 @@ ar:
         answer: إجابة
         answered_at: أجاب في
         body: الجسم
+        decidim_proposals_proposal_status_id: الحالة
         decidim_scope_id: النطاق
         has_address: لديه عنوان
         latitude: خط العرض
         longitude: خط الطول
         scope_id: نطاق
-        state: حالة
+        status: الحالة
         title: عنوان
       proposal_answer:
         answer: إجابة
@@ -93,14 +94,13 @@ ar:
             values:
               'false': اقتراحات
               'true': تعديلات
-          state_eq:
+          proposal_status_id_eq:
+            label: الحالة
+          status_eq:
+            label: الحالة
             values:
-              accepted: تم قبوله
-              evaluating: قيد التقييم
               published: تم نشره
-              rejected: تم رفضه
               validating: تحقق تقني
-              withdrawn: تم السحب
     components:
       proposals:
         actions:
@@ -113,7 +113,6 @@ ar:
         settings:
           global:
             amendments_enabled: تم تمكين التعديلات
-            amendments_enabled_help: في حال كانت نشطة، يمكن إعداد ميزات التعديل لكل خطوة.
             amendments_wizard_help_text: نص مساعدة معالج التعديلات
             announcement: إعلان
             attachments_allowed: السماح للمرفقات
@@ -142,7 +141,7 @@ ar:
             proposal_wizard_step_1_help_text: اقتراح الاقتراح "إنشاء" نص مساعدة الخطوة
             resources_permissions_enabled: يمكن تعيين أذونات الإجراءات لكل اقتراح
             threshold_per_proposal: عتبة لكل اقتراح
-          step:
+          phase:
             amendment_creation_enabled: إنشاء التعديلات مُفعّلة
             amendment_creation_enabled_help: يمكن للمشارِك إدخال تعديلات على المقتَرَحات.
             amendment_promotion_enabled: ترقية التعديلات مُفعّلة
@@ -154,19 +153,10 @@ ar:
               all: التعديلات مرئية وظاهرة للجميع
               participants: التعديلات مرئية وظاهرة لمؤلّفيها فقط
             amendments_visibility_help: وإذا وقع الاختيار على خيار "التعديلات لا تظهر إلا للمؤلفين فقط"، يجب أن يسجَّل المشارك للاطلاع على التعديلات المدخلة.
-            announcement: إعلان
             answers_with_costs: تمكين التكاليف على إجابات الاقتراح
             comments_blocked: تم حظر التعليقات
             creation_enabled: يمكن للمشارِكين إنشاء اقتراحات
             creation_enabled_readonly: يتم تعطيل هذا الإعداد عند تفعيل وظيفة النصوص التشاركية. لتحميل الاقتراحات كنص تشاركي، يرجى النقر على زر النصوص التشاركية واتباع التعليمات.
-            default_sort_order: التصنيف الافتراضي للاقتراح
-            default_sort_order_options:
-              most_commented: صاحبة الأكثر تعليقات
-              most_followed: صاحبة أكثر متابعات
-              random: عشوائي
-              recent: الأخيرة
-              with_more_authors: مع المزيد من المؤلفين
-            proposal_answering_enabled: تم تمكين الرد على الاقتراح
             publish_answers_immediately: نشر إجابات الاقتراح على الفور
     events:
       proposals:
@@ -381,9 +371,6 @@ ar:
           meetings: اجتماعات
           official: الرسمية
           participants: المشاركون
-        filter_state_values:
-          all: الكل
-          not_answered: بلا جواب
         filter_type_values:
           all: الكل
           amendments: تعديلات
@@ -406,9 +393,11 @@ ar:
             official_proposal: الاقتراح الرسمي
             published_answer: الإجابة المنشورة
             published_at: نشرت في
-            state: الحالة
+            status: الحالة
             title: عنوان
             votes: الأصوات
+        proposal_status:
+          title: الحالة
       participatory_text_proposal:
         alternative_title: لا توجد نصوص تشاركية في الوقت الحالي
         buttons:
@@ -437,7 +426,7 @@ ar:
           related_to: متعلق ب
           scope: نطاق
           search: بحث
-          state: الحالة
+          status: الحالة
           type: نوع
         index:
           click_here: عرض جميع الاقتراحات

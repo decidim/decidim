@@ -41,17 +41,63 @@ es:
     admin:
       menu:
         authorization_revocation:
+          before_date: Antes de la fecha
+          before_date_hint: Dejarlo vacío para revocar todo
           before_date_info: Útil si el proceso ya ha comenzado y quieres revocar los permisos del proceso anterior.
-          button: Revocar todo
-          button_before: Revocar antes de la fecha
+          callout:
+            impersonated:
+              all:
+                one: 'No hay fecha establecida: la verificación de %{count} participante impersonada será revocada, sea cual sea su fecha de creación. Se te pedirá confirmación.'
+                other: 'No hay fecha establecida: todas las verificaciones de %{count} participantes impersonadas serán revocadas, sea cual sea su fecha de creación. Se te pedirá confirmación.'
+              before_date:
+                one: "Se revocará %{count} verificación de participante impersonada creada antes de %{date}. Se te pedirá confirmación."
+                other: "Se revocarán %{count} verificaciones de participantes impersonadas creadas antes de %{date}. Se te pedirá confirmación."
+              nothing_before_date:
+                one: No hay verificaciones de participantes impersonadas creadas antes de %{date}, por lo que no hay nada que revocar. Elige una fecha posterior o déjalo vacío para incluir %{count} verificación de participante impersonada.
+                other: No hay verificaciones de participantes impersonadas creadas antes de %{date}, por lo que no hay nada que revocar. Elige una fecha posterior o déjalo vacío para incluir todas las %{count} verificaciones de participantes impersonadas.
+            no_verifications: Todavía no hay verificaciones que revocar para este método.
+            total:
+              all:
+                one: 'No hay fecha establecida: la verificación de %{count} participante será revocada, sea cual sea su fecha de creación. Se te pedirá confirmación.'
+                other: 'No hay fecha establecida: todas las verificaciones de %{count} participantes impersonadas serán revocadas, sea cual sea su fecha de creación. Se te pedirá confirmación.'
+              before_date:
+                one: "Se revocará %{count} verificación creada antes de %{date}. Se te pedirá confirmación."
+                other: "Se revocarán %{count} verificaciones creadas antes de %{date}. Se te pedirá confirmación."
+              nothing_before_date:
+                one: No hay verificaciones creadas antes de %{date}, por lo que no hay nada que revocar. Elige una fecha posterior o déjalo vacío para incluir %{count} verificación.
+                other: No hay verificaciones creadas antes de %{date}, por lo que no hay nada que revocar. Elige una fecha posterior o déjalo vacío para incluir todas las %{count} verificaciones.
+          created_before: antes de %{date}
           destroy:
-            confirm: La revocación de las autorizaciones anteriores a esta fecha no se puede deshacer. ¿Seguro que quieres continuar?
-            confirm_all: La revocación de todas las autorizaciones no se puede deshacer. ¿Seguro que quieres continuar?
+            confirm: La revocación de todas las autorizaciones no se puede deshacer. ¿Seguro que quieres continuar?
+            confirm_message:
+              impersonated:
+                all_html:
+                  one: Estás a punto de revocar <strong>%{count} verificación de participante impersonada</strong> de "%{workflow}". Esta acción no se puede deshacer. ¿Seguro de que quieres continuar?
+                  other: Estás a punto de revocar <strong>%{count} verificaciones de participantes impersonadas</strong> de "%{workflow}". Esta acción no se puede deshacer. ¿Seguro de que quieres continuar?
+                before_date_html:
+                  one: Estás a punto de revocar <strong>%{count} verificación de participante impersonada</strong> de "%{workflow}" creada antes de%{date}. Esta acción no se puede deshacer. ¿Seguro de que quieres continuar?
+                  other: Estás a punto de revocar <strong>%{count} verificaciones de participantes impersonadas</strong> de "%{workflow}" antes de %{date}. Esta acción no se puede deshacer. ¿Seguro de que quieres continuar?
+              total:
+                all_html:
+                  one: Estás a punto de revocar <strong>%{count} verificación</strong> de "%{workflow}". Esta acción no se puede deshacer. ¿Seguro de que quieres continuar?
+                  other: Estás a punto de revocar <strong>%{count} verificaciones</strong> de "%{workflow}". Esta acción no se puede deshacer. ¿Seguro de que quieres continuar?
+                before_date_html:
+                  one: Estás a punto de revocar <strong>%{count} verificación</strong> de "%{workflow}" antes de %{date}. Esta acción no se puede deshacer. ¿Seguro de que quieres continuar?
+                  other: Estás a punto de revocar <strong>%{count} verificaciones</strong> de "%{workflow}" antes de %{date}. Esta acción no se puede deshacer. ¿Seguro de que quieres continuar?
           destroy_nok: Se ha producido un error al revocar las autorizaciones.
-          destroy_ok: La revocación de las autorizaciones está en curso. Esto puede tardar unos minutos en completarse.
-          info: Hay un total de %{count} participantes verificadas.
-          no_data: No hay participantes verificadas.
-          title: Revocación de autorizaciones
+          impersonated_only: Solo impersonadas
+          of_total: de %{total}
+          revoke_button: Revocar verificaciones
+          revoke_description: Puedes elegir revocar todas las verificaciones existentes o solo las concedidas a través de la suplantación. Esto es útil cuando un nuevo proceso ya ha comenzado y necesita eliminar los permisos o verificaciones transferidas de un proceso anterior.
+          revoke_title: Revocar verificaciones
+          revoked:
+            impersonated:
+              one: La revocación de verificación de %{count} participante impersonada de "%{workflow}" está en progreso. Esto puede tardar unos minutos en completarse.
+              other: La revocación de verificaciones de %{count} participantes impersonadas de "%{workflow}" está en progreso. Esto puede tardar unos minutos en completarse.
+            total:
+              one: La revocación de verificación de %{count} participante de "%{workflow}" está en progreso. Esto puede tardar unos minutos en completarse.
+              other: La revocación de verificaciones de %{count} participantes de "%{workflow}" está en progreso. Esto puede tardar unos minutos en completarse.
+          total_verified: Total verificadas
         authorization_workflows: Autorizaciones
     admin_log:
       organization:
@@ -105,12 +151,10 @@ es:
         explanation: Verifícate utilizando el censo de la organización.
         name: Censo de la organización
       direct: Directo
-      help: Ayuda
       id_documents:
         explanation: Sube tus documentos de identidad para que podamos verificarla.
         name: Documentos de identidad
       multistep: Con varios pasos
-      name: Nombre
       postal_letter:
         explanation: Te enviaremos una carta postal con un código que deberás introducir para que podamos verificar tu dirección.
         name: Código por carta postal

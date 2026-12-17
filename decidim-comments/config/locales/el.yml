@@ -95,7 +95,6 @@ el:
         comment_details_title: Λεπτομέρειες σχολίων
         loading: Φόρτωση σχολίων...
         single_comment_warning: <a href="%{url}">Δείτε όλα τα σχόλια</a>
-        single_comment_warning_title: Βλέπετε ένα μόνο σχόλιο
         title:
           one: "%{count} σχόλιο"
           other: "%{count} σχόλια"
