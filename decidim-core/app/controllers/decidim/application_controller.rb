@@ -29,6 +29,7 @@ module Decidim
     include ActiveStorage::SetCurrent
     include OnboardingActionMethods
     include EphemeralSessionChecker
+    include StoreCurrentViewer
     include Decidim::UrlHelper
 
     helper Decidim::MetaTagsHelper

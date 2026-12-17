@@ -98,6 +98,64 @@ module Decidim::Meetings
       end
     end
 
+    describe "#visible_for?" do
+      subject { meeting.visible_for?(user) }
+
+      let(:meeting) { create(:meeting, :published, private_meeting:, transparent:) }
+      let(:user) { create(:user, organization: meeting.component.organization) }
+
+      context "when the meeting is public" do
+        let(:private_meeting) { false }
+        let(:transparent) { false }
+
+        it { is_expected.to be(true) }
+
+        context "when there is no user" do
+          let(:user) { nil }
+
+          it { is_expected.to be(true) }
+        end
+      end
+
+      context "when the meeting is private and transparent" do
+        let(:private_meeting) { true }
+        let(:transparent) { true }
+
+        it { is_expected.to be(true) }
+
+        context "when there is no user" do
+          let(:user) { nil }
+
+          it { is_expected.to be(true) }
+        end
+      end
+
+      context "when the meeting is private and not transparent" do
+        let(:private_meeting) { true }
+        let(:transparent) { false }
+
+        it { is_expected.to be(false) }
+
+        context "when there is no user" do
+          let(:user) { nil }
+
+          it { is_expected.to be(false) }
+        end
+
+        context "when the user is registered in the meeting" do
+          before { create(:registration, meeting:, user:) }
+
+          it { is_expected.to be(true) }
+        end
+
+        context "when the user is an administrator of the participatory space" do
+          before { create(:participatory_process_user_role, user:, participatory_process: meeting.participatory_space, role: :admin) }
+
+          it { is_expected.to be(true) }
+        end
+      end
+    end
+
     describe "#can_be_joined_by?" do
       subject { meeting.can_be_joined_by?(user) }
 
@@ -264,6 +322,124 @@ module Decidim::Meetings
         before { subject.reload }
 
         it { is_expected.not_to be_resource_visible }
+      end
+    end
+
+    describe "#private_download_required?" do
+      subject { meeting.private_download_required? }
+
+      let(:organization) { create(:organization) }
+      let(:component) { create(:meeting_component, :published, organization:) }
+      let(:meeting) { create(:meeting, :published, component:, private_meeting:, transparent:) }
+
+      context "when the meeting is private and not transparent" do
+        let(:private_meeting) { true }
+        let(:transparent) { false }
+
+        it { is_expected.to be(true) }
+      end
+
+      context "when the meeting is private but transparent" do
+        let(:private_meeting) { true }
+        let(:transparent) { true }
+
+        it { is_expected.to be(false) }
+      end
+
+      context "when the meeting is public" do
+        let(:private_meeting) { false }
+        let(:transparent) { true }
+
+        it { is_expected.to be(false) }
+      end
+    end
+
+    describe "#private_download_authorized?" do
+      subject { meeting.private_download_authorized?(user, attachment_name) }
+
+      let(:organization) { create(:organization) }
+      let(:component) { create(:meeting_component, :published, organization:) }
+      let(:meeting) { create(:meeting, :published, component:, private_meeting: true, transparent: false) }
+      let(:attachment_name) { "file" }
+      let(:user) { create(:user, :confirmed, organization:) }
+
+      context "when the user is registered in the meeting" do
+        before { create(:registration, meeting:, user:) }
+
+        it { is_expected.to be(true) }
+      end
+
+      context "when the user is a space administrator" do
+        before { create(:participatory_process_user_role, user:, participatory_process: meeting.participatory_space, role: :admin) }
+
+        it { is_expected.to be(true) }
+      end
+
+      context "when the user is an organization administrator" do
+        let(:user) { create(:user, :admin, :confirmed, organization:) }
+
+        it { is_expected.to be(true) }
+      end
+
+      context "when the user is an administrator of another organization" do
+        let(:other_organization) { create(:organization) }
+        let(:user) { create(:user, :admin, :confirmed, organization: other_organization) }
+
+        it { is_expected.to be(false) }
+      end
+
+      context "when the user is not registered in the meeting" do
+        it { is_expected.to be(false) }
+      end
+
+      context "when there is no user" do
+        let(:user) { nil }
+
+        it { is_expected.to be(false) }
+      end
+
+      context "when the requested attachment name is not the file" do
+        let(:attachment_name) { "photo" }
+
+        before { create(:registration, meeting:, user:) }
+
+        it { is_expected.to be(false) }
+      end
+
+      context "when the meeting is public in a restricted space" do
+        let(:participatory_space) { create(:participatory_process, :restricted, organization:) }
+        let(:component) { create(:meeting_component, :published, organization:, participatory_space:) }
+        let(:meeting) { create(:meeting, :published, component:, private_meeting: false) }
+
+        context "when the user is a member of the space" do
+          before { create(:member, user:, participatory_space:) }
+
+          it { is_expected.to be(true) }
+        end
+
+        context "when the user is a space administrator" do
+          before { create(:participatory_process_user_role, user:, participatory_process: participatory_space, role: :admin) }
+
+          it { is_expected.to be(true) }
+        end
+
+        context "when the user is not a member of the space" do
+          it { is_expected.to be(false) }
+        end
+
+        context "when the user is an organization administrator" do
+          let(:user) { create(:user, :admin, :confirmed, organization:) }
+
+          it { is_expected.to be(true) }
+        end
+      end
+
+      context "when the meeting is public in an open space" do
+        let(:participatory_space) { create(:participatory_process, :open, organization:) }
+        let(:component) { create(:meeting_component, :published, organization:, participatory_space:) }
+        let(:meeting) { create(:meeting, :published, component:, private_meeting: false) }
+
+        it { is_expected.to be(true) }
       end
     end
 
