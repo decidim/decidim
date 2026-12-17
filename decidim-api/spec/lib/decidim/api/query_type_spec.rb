@@ -99,11 +99,14 @@ module Decidim
 
         let(:query) { %({ users { id }}) }
 
-        # The avatar url reads the organization host only when there is no asset host configured and the
-        # current host has not been resolved yet, which is the state the organization is eager loaded for.
-        # Keep it for the whole block so every user reads the eager loaded organization instead of only
-        # the first one, otherwise Bullet reports the eager loading as unused.
+        # The avatar url reads the organization host only when there is no asset host or default URL host
+        # configured and the current host has not been resolved yet, which is the state the organization
+        # is eager loaded for. Keep it for the whole block so every user reads the eager loaded organization
+        # instead of only the first one, otherwise Bullet reports the eager loading as unused.
+        include_context "without ENV hostname"
+
         before do
+          allow(Rails.env).to receive(:local?).and_return(false)
           allow(Rails.configuration.action_controller).to receive(:asset_host).and_return(nil)
           allow(ActiveStorage::Current).to receive(:url_options).and_return({})
         end

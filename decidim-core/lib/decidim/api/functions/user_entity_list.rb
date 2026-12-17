@@ -39,7 +39,7 @@ module Decidim
 
         associations = []
         associations << :organization if organization_needed?(lookahead)
-        associations << { avatar_attachment: { blob: { attachments: :record } } } if lookahead.selects?(:avatar_url)
+        associations << { avatar_attachment: { blob: { attachments: { record: :organization } } } } if lookahead.selects?(:avatar_url)
         associations
       end
 
