@@ -39,6 +39,10 @@ module Decidim
         @api_user ||= organization_user(current_api_user || current_user)
       end
 
+      def current_viewer
+        api_user
+      end
+
       # Determines the scopes for the user for API requests.
       #
       # @return [Doorkeeper::OAuth::Scopes]

@@ -15,10 +15,17 @@ module Decidim
     private
 
     def with_current_viewer
-      RequestStore.store[:current_user] = respond_to?(:current_user) ? current_user : nil
+      RequestStore.store[:current_user] = current_viewer
       yield
     ensure
       RequestStore.store[:current_user] = nil
+    end
+
+    # The user the content is rendered for. Controllers can override this to
+    # supply a viewer resolved from another authentication scope, such as the
+    # API user authenticated through a token.
+    def current_viewer
+      current_user if respond_to?(:current_user)
     end
   end
 end
