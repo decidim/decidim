@@ -24,7 +24,8 @@ module Decidim::Conferences
     context "when the conference has no dates" do
       let(:model) { create(:conference, start_date: nil, end_date: nil) }
 
-      it "does not render the metadata" do
+      it "renders the card butdoes not render the metadata" do
+        expect(subject).to have_text(translated_attribute(model.title))
         expect(subject).to have_no_css(".card__grid-metadata div")
       end
     end
