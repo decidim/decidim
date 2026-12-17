@@ -1,6 +1,7 @@
 import Document from "src/decidim/collaborative_texts/document";
 import Toc from "src/decidim/collaborative_texts/toc";
 import { openLinkedComment } from "src/decidim/collaborative_texts/linked_comments";
+import { renderSuggestionDiffs } from "src/decidim/collaborative_texts/snippet";
 
 // Keep the comments mobile modal scoped to the section that was clicked, without
 // changing the shared comments module (several comment sections can coexist here).
@@ -40,6 +41,7 @@ window.CollaborativeTextsDocuments = window.CollaborativeTextsDocuments || {};
 window.CollaborativeTextsToc = window.CollaborativeTextsToc || {};
 document.addEventListener("turbo:load", () => {
   openLinkedComment();
+  renderSuggestionDiffs();
 
   const documents = window.document.querySelectorAll("[data-collaborative-texts-document]");
   const tableOfContents = window.document.querySelectorAll("[data-collaborative-texts-toc]");

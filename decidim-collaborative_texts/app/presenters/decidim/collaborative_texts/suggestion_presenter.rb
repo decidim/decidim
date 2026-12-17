@@ -57,6 +57,10 @@ module Decidim
         }
       end
 
+      def diff_changeset
+        sanitized_changeset.slice("original", "replace")
+      end
+
       def vote_data(user = nil, vote_counts: nil, user_vote_weight: nil)
         vote_counts ||= suggestion.votes.group(:weight).count
         user_vote_weight = vote_weight(user) if user_vote_weight.nil?
