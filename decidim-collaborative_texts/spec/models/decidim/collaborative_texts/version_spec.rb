@@ -69,6 +69,42 @@ module Decidim
         end
       end
 
+      describe "#rendered_first_level_nodes" do
+        let(:body) { "<p>First</p><img src=\"x\"><p>Second   paragraph</p>" }
+        let(:collaborative_text_version) { build(:collaborative_text_version, body:) }
+
+        it "returns the identifiers and normalized text of the scrubbed first-level elements" do
+          expect(collaborative_text_version.rendered_first_level_nodes).to eq(
+            [
+              { id: 1, text: "First" },
+              { id: 2, text: "Second paragraph" }
+            ]
+          )
+        end
+
+        context "when the body has saved node ids" do
+          let(:body) { "<p id=\"ct-node-5\">One</p><p id=\"ct-node-9\">Two</p>" }
+
+          it "keeps the saved identifiers" do
+            expect(collaborative_text_version.rendered_first_level_nodes).to eq(
+              [
+                { id: 5, text: "One" },
+                { id: 9, text: "Two" }
+              ]
+            )
+          end
+        end
+
+        it "memoizes the rendered body" do
+          rendered_body = instance_double(RenderedBody, first_level_nodes: [{ id: 1, text: "First" }])
+          allow(RenderedBody).to receive(:new).and_return(rendered_body)
+
+          2.times { collaborative_text_version.rendered_first_level_nodes }
+
+          expect(RenderedBody).to have_received(:new).once
+        end
+      end
+
       context "when it has suggestions" do
         let(:collaborative_text_version) { create(:collaborative_text_version) }
         let!(:suggestions) { create_list(:collaborative_text_suggestion, 3, document_version: collaborative_text_version) }

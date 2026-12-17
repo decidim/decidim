@@ -87,7 +87,8 @@ module Decidim
           inner = match[3]
 
           expect(inner).to eq(%(<span>#{decidim_escape_translated(attachment.title)}</span> <small>jpeg 105 KB</small>))
-          expect(href).to be_blob_url(attachment.file.blob)
+          expect(href).to include("/private_downloads/")
+          expect(href).not_to include("/rails/active_storage/")
         end
 
         context "when the attachment does not have a title" do
@@ -100,7 +101,8 @@ module Decidim
             match = subject.body.match(regexp)
             href = match[1]
 
-            expect(href).to be_blob_url(attachment.file.blob)
+            expect(href).to include("/private_downloads/")
+            expect(href).not_to include("/rails/active_storage/")
           end
         end
       end

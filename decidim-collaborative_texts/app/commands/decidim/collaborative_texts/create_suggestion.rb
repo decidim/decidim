@@ -5,7 +5,7 @@ module Decidim
     # This command is executed when the user creates a Document from the admin
     # panel.
     class CreateSuggestion < Decidim::Commands::CreateResource
-      fetch_form_attributes :author, :document_version, :changeset
+      fetch_form_attributes :author, :document_version, :changeset, :render_format
 
       private
 

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "decidim/core"
+
 module Decidim
   module CollaborativeTexts
     class Engine < ::Rails::Engine
@@ -7,7 +9,9 @@ module Decidim
 
       routes do
         resources :documents do
-          resources :suggestions
+          resources :suggestions do
+            resources :votes, only: [:create], controller: "suggestion_votes"
+          end
         end
         scope "/documents" do
           root to: "documents#index"

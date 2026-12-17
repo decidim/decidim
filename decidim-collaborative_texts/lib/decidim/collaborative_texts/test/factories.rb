@@ -83,10 +83,16 @@ FactoryBot.define do
     changeset do
       {
         firstNode: "1",
-        lastNode: "2",
-        original: [Faker::HTML.paragraph(sentence_count: rand(1..3))],
+        lastNode: "1",
+        original: [document_version.body],
         replace: [Faker::HTML.paragraph(sentence_count: rand(1..3))]
       }
     end
+  end
+
+  factory :collaborative_text_suggestion_vote, class: "Decidim::CollaborativeTexts::SuggestionVote" do
+    suggestion { association :collaborative_text_suggestion }
+    author { create(:user, :confirmed, organization: suggestion.organization) }
+    weight { 1 }
   end
 end

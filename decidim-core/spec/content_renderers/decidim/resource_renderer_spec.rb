@@ -21,7 +21,7 @@ module Decidim
         let(:content) { "User mentioned: #{user.to_global_id}" }
 
         it "renders the resource mention" do
-          rendered = renderer.render
+          rendered = renderer.render(organization: user.organization)
           expect(rendered).to include(user.nickname)
         end
       end
@@ -32,7 +32,7 @@ module Decidim
         end
 
         it "does not replace resource GID inside code tags" do
-          rendered = Loofah.fragment(renderer.render)
+          rendered = Loofah.fragment(renderer.render(organization: user.organization))
           code = rendered.at_css("code")
 
           expect(code.text).to eq(user.to_global_id.to_s)
@@ -45,7 +45,7 @@ module Decidim
         end
 
         it "does not replace resource GID inside pre tags" do
-          rendered = Loofah.fragment(renderer.render)
+          rendered = Loofah.fragment(renderer.render(organization: user.organization))
           pre = rendered.at_css("pre")
 
           expect(pre.text).to eq(user.to_global_id.to_s)
@@ -58,7 +58,7 @@ module Decidim
         end
 
         it "converts resource GID in href to profile path" do
-          rendered = Loofah.fragment(renderer.render)
+          rendered = Loofah.fragment(renderer.render(organization: user.organization))
           link = rendered.at_css("a")
 
           expect(link["href"]).to eq(profile_path)
@@ -69,8 +69,42 @@ module Decidim
         let(:content) { "Invalid user: gid://app/Decidim::User/999999" }
 
         it "replaces with tilde notation" do
-          rendered = renderer.render
+          rendered = renderer.render(organization: user.organization)
           expect(rendered).to include("~999999")
+        end
+      end
+
+      context "when no organization is given" do
+        let(:content) { "User mentioned: #{user.to_global_id}" }
+
+        it "does not render the resource mention" do
+          expect(renderer.render).to eq("User mentioned: ")
+        end
+
+        it "does not render the profile path when the GID is inside an attribute" do
+          renderer = renderer_class.new(%(<a href="#{user.to_global_id}">User link</a>))
+          fragment = Loofah.fragment(renderer.render)
+
+          expect(fragment.at_css("a")["href"]).to be_empty
+        end
+      end
+
+      context "when the resource belongs to another organization" do
+        subject { renderer.render(organization: create(:organization)) }
+
+        let(:content) { "User mentioned: #{user.to_global_id}" }
+
+        it "does not render the resource mention" do
+          expect(subject).not_to include(user.nickname)
+        end
+      end
+
+      context "when the resource is hidden" do
+        let(:user) { create(:user, :confirmed, :blocked) }
+        let(:content) { "User mentioned: #{user.to_global_id}" }
+
+        it "does not render the resource mention" do
+          expect(renderer.render(organization: user.organization)).not_to include(user.nickname)
         end
       end
     end

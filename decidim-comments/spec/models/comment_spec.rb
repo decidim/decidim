@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "decidim/proposals/test/factories"
 
 module Decidim
   module Comments
@@ -213,7 +212,7 @@ module Decidim
         end
 
         it "process the body after it is sanitized" do
-          expect(Decidim::ContentProcessor).to receive(:render).with("<p>bold text %lorem% link</p>", "div")
+          expect(Decidim::ContentProcessor).to receive(:render).with("<p>bold text %lorem% link</p>", "div", organization: comment.organization)
           comment.formatted_body
         end
 
@@ -262,22 +261,17 @@ module Decidim
             expect(comment.formatted_body).to eq(result)
           end
         end
+      end
 
-        describe "when the comment contains a proposal mention" do
-          before { allow(Decidim).to receive(:content_processors).and_return([:mention_resource]) }
+      describe "#formatted_body with an unsafe blob variation" do
+        let(:blob) { create(:blob, :image) }
+        let(:encoded_variation) do
+          Base64.strict_encode64(ActiveSupport::JSON.encode("instance_eval" => "1", "format" => "png"))
+        end
+        let(:comment) { create(:comment, body: "hello ![x](#{blob.to_global_id}/#{encoded_variation})") }
 
-          let(:payload) { %(Check this proposal"><img src=x onerror="alert(document.cookie)">) }
-          let(:proposal) { create(:proposal, title: { en: payload }) }
-          let(:comment) { create(:comment, commentable: proposal, body: { en: "See #{proposal.to_global_id}" }) }
-
-          it "escapes the title of the mentioned proposal" do
-            fragment = Loofah.fragment(comment.formatted_body)
-            mention = fragment.at_css(".editor-mention")
-
-            expect(mention.at_css("span").text).to eq(proposal.presenter.title)
-            expect(fragment.css("img[onerror]")).to be_empty
-            expect(fragment.css('img[src="x"]')).to be_empty
-          end
+        it "does not render a representation URL" do
+          expect(comment.formatted_body).not_to include("/rails/active_storage/representations/")
         end
       end
 

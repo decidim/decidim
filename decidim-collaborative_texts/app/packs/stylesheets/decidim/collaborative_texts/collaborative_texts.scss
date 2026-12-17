@@ -60,6 +60,14 @@
   &-highlight {
     @apply relative outline-dashed outline-1 outline-offset-2 outline-gray;
 
+    del {
+      @apply text-alert line-through;
+    }
+
+    ins {
+      @apply bg-success/20 text-success no-underline;
+    }
+
     &:not(.applied) .collaborative-texts-hidden {
       @apply block;
     }
@@ -199,8 +207,42 @@
       }
     }
 
+    &-item-votes {
+      @apply flex items-center justify-end gap-2 mt-2 pr-2;
+
+      .button {
+        @apply flex items-center gap-1 border-0 p-0 text-secondary;
+      }
+
+      &-count {
+        @apply text-gray-2;
+      }
+
+      svg {
+        @apply w-4 h-4 fill-secondary;
+      }
+
+      svg:nth-child(2) {
+        @apply hidden;
+      }
+
+      .is-vote-selected {
+        svg:first-child {
+          @apply hidden;
+        }
+
+        svg:nth-child(2) {
+          @apply inline-block;
+        }
+      }
+    }
+
     &-item-header {
       @apply flex items-center justify-between;
+    }
+
+    &-item-error {
+      @apply text-alert text-sm;
     }
 
     [data-controller="accordion"] {

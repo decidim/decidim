@@ -57,6 +57,50 @@ module Decidim
 
           it { is_expected.not_to be_valid }
         end
+
+        describe "when an accepted suggestion is applicable" do
+          let(:accepted) { [suggestions.first.id] }
+
+          it { is_expected.to be_valid }
+        end
+
+        describe "when an accepted suggestion is not applicable" do
+          let(:accepted) { [non_applicable_suggestion.id] }
+          let(:non_applicable_suggestion) do
+            create(
+              :collaborative_text_suggestion,
+              document_version:,
+              changeset: {
+                "original" => ["Original"],
+                "replace" => ["x" * (Suggestion::MAX_CHANGESET_BYTES + 1)]
+              }
+            )
+          end
+
+          it "is not valid and includes the error" do
+            expect(form).not_to be_valid
+            expect(form.errors[:base]).to include(I18n.t("decidim.collaborative_texts.document.rollout.non_applicable"))
+          end
+        end
+
+        describe "when a pending suggestion is not applicable" do
+          let(:pending) { [non_applicable_suggestion.id] }
+          let(:non_applicable_suggestion) do
+            create(
+              :collaborative_text_suggestion,
+              document_version:,
+              changeset: {
+                "original" => ["Original"],
+                "replace" => ["x" * (Suggestion::MAX_CHANGESET_BYTES + 1)]
+              }
+            )
+          end
+
+          it "is valid and can still be transferred to the new version" do
+            expect(form).to be_valid
+            expect(form.pending_suggestions).to include(non_applicable_suggestion)
+          end
+        end
       end
     end
   end
