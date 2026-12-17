@@ -82,6 +82,185 @@ module Decidim
           expect(subject).not_to be_valid
         end
       end
+
+      describe "#text_value" do
+        let(:response) { create(:response, questionnaire:, question: create(:questionnaire_question, questionnaire:, question_type:), body: "legacy", value:) }
+
+        context "with a text question" do
+          let(:question_type) { "long_response" }
+          let(:value) { "hello" }
+
+          it { expect(response.text_value).to eq("hello") }
+        end
+
+        context "with a value that is not a text" do
+          let(:question_type) { "long_response" }
+          let(:value) { [{ "option" => 1 }] }
+
+          it { expect(response.text_value).to be_nil }
+        end
+
+        context "with a choice question" do
+          let(:question_type) { "single_option" }
+          let(:value) { { "option" => 1 } }
+
+          it { expect(response.text_value).to be_nil }
+        end
+      end
+
+      describe "#selections" do
+        let(:response) { create(:response, questionnaire:, question: create(:questionnaire_question, questionnaire:, question_type:), body: nil, value:) }
+
+        context "with a single option" do
+          let(:question_type) { "single_option" }
+          let(:value) { { "option" => 1, "text" => "mine" } }
+
+          it { expect(response.selections).to eq([{ "option" => 1, "text" => "mine" }]) }
+        end
+
+        context "with a sorting" do
+          let(:question_type) { "sorting" }
+          let(:value) { [{ "option" => 3 }, { "option" => 1 }, { "option" => 2 }] }
+
+          it { expect(response.selections).to eq([{ "option" => 3 }, { "option" => 1 }, { "option" => 2 }]) }
+        end
+
+        context "with a matrix single" do
+          let(:question_type) { "matrix_single" }
+          let(:value) { { "101" => { "option" => 1 } } }
+
+          it { expect(response.selections).to eq([{ "option" => 1, "row" => 101 }]) }
+        end
+
+        context "with a matrix multiple" do
+          let(:question_type) { "matrix_multiple" }
+          let(:value) { { "101" => [{ "option" => 1 }], "102" => [{ "option" => 2 }, { "option" => 3, "text" => "mine" }] } }
+
+          it "flattens the rows keeping the row id" do
+            expect(response.selections).to eq([{ "option" => 1, "row" => 101 }, { "option" => 2, "row" => 102 }, { "option" => 3, "text" => "mine", "row" => 102 }])
+          end
+        end
+
+        context "without a value" do
+          let(:question_type) { "multiple_option" }
+          let(:value) { nil }
+
+          it { expect(response.selections).to eq([]) }
+        end
+
+        context "with a text question" do
+          let(:question_type) { "short_response" }
+          let(:value) { "hello" }
+
+          it { expect(response.selections).to eq([]) }
+        end
+
+        context "with a value stored for another question type" do
+          let(:question_type) { "matrix_multiple" }
+          let(:value) { [{ "option" => 1 }] }
+
+          it { expect(response.selections).to eq([]) }
+        end
+      end
+
+      describe "#private_download_required?" do
+        it "returns true" do
+          expect(response.private_download_required?).to be(true)
+        end
+      end
+
+      describe "#private_download_authorized?" do
+        let(:other_user) { create(:user, organization:) }
+        let(:admin) { create(:user, :admin, organization:) }
+        let(:other_organization) { create(:organization) }
+        let(:other_organization_admin) { create(:user, :admin, organization: other_organization) }
+
+        it "returns false when the requested attachment is not the file" do
+          expect(response.private_download_authorized?(user, "attachments")).to be(false)
+        end
+
+        it "returns false without a user" do
+          expect(response.private_download_authorized?(nil, "file")).to be(false)
+        end
+
+        it "returns true for the response owner" do
+          expect(response.private_download_authorized?(user, "file")).to be(true)
+        end
+
+        it "returns false for another user" do
+          expect(response.private_download_authorized?(other_user, "file")).to be(false)
+        end
+
+        it "returns true for an organization admin" do
+          expect(response.private_download_authorized?(admin, "file")).to be(true)
+        end
+
+        it "returns false for an admin from another organization" do
+          expect(response.private_download_authorized?(other_organization_admin, "file")).to be(false)
+        end
+
+        context "when the questionnaire belongs to a participatory space" do
+          let(:component) { create(:component, manifest_name: "surveys", participatory_space: participatory_process) }
+          let(:survey) { create(:survey, component:) }
+          let(:questionnaire) { create(:questionnaire, questionnaire_for: survey) }
+          let(:space_admin) { create(:process_admin, participatory_process:) }
+          let(:collaborator) { create(:process_collaborator, participatory_process:) }
+          let(:evaluator) { create(:process_evaluator, participatory_process:) }
+          let(:moderator) { create(:process_moderator, participatory_process:) }
+
+          it "returns true for an admin of the participatory space" do
+            expect(response.private_download_authorized?(space_admin, "file")).to be(true)
+          end
+
+          it "returns true for a collaborator of the participatory space" do
+            expect(response.private_download_authorized?(collaborator, "file")).to be(true)
+          end
+
+          it "returns true for an evaluator of the participatory space" do
+            expect(response.private_download_authorized?(evaluator, "file")).to be(true)
+          end
+
+          it "returns false for a moderator of the participatory space" do
+            expect(response.private_download_authorized?(moderator, "file")).to be(false)
+          end
+
+          it "returns false for a regular participant" do
+            expect(response.private_download_authorized?(other_user, "file")).to be(false)
+          end
+        end
+      end
+
+      describe "attachments" do
+        let(:response) { create(:response, :with_attachments, questionnaire:, question:, user:) }
+        let(:attachment) { response.attachments.first }
+
+        it "requires private downloads" do
+          expect(attachment.private_download_required?).to be(true)
+        end
+
+        it "returns a private download URL" do
+          expect(attachment.url).to include("/private_downloads/")
+          expect(attachment.url).not_to include("/rails/active_storage/")
+        end
+
+        it "authorizes the owner through the attachment" do
+          expect(attachment.private_download_authorized?(user, "file")).to be(true)
+        end
+
+        it "does not authorize other users through the attachment" do
+          expect(attachment.private_download_authorized?(create(:user, organization:), "file")).to be(false)
+        end
+
+        describe "rendering through the blob renderer" do
+          let(:content) { %(<p>#{attachment.file.blob.to_global_id}</p>) }
+          let(:rendered) { Decidim::ContentRenderers::BlobRenderer.new(content).render(organization:) }
+
+          it "renders the private download path instead of an Active Storage URL" do
+            expect(rendered).to include("/private_downloads/")
+            expect(rendered).not_to include("/rails/active_storage/")
+          end
+        end
+      end
     end
   end
 end

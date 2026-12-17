@@ -85,7 +85,13 @@ module Decidim
             [key, choices.map { |choice| choice&.body }]
           end
 
-          serialized_files_blobs = files_response.attachments.map(&:file).map(&:blob)
+          serialized_files = serialized["#{files_question.position + 1}. #{translated(files_question.body, locale: I18n.locale)}"]
+          expected_files = files_response.attachments.map do |attachment|
+            Decidim::Core::Engine.routes.url_helpers.private_download_url(
+              Decidim::PrivateDownload.for(attachment, attachment_name: :file).token,
+              host: files_response.organization.host
+            )
+          end
 
           expect(serialized).to include(
             "#{multichoice_question.position + 1}. #{translated(multichoice_question.body, locale: I18n.locale)}" => [multichoice_response_choices.first.body, multichoice_response_choices.last.body]
@@ -99,9 +105,10 @@ module Decidim
             "#{matrixmultiple_question.position + 1}. #{translated(matrixmultiple_question.body, locale: I18n.locale)}" => serialized_matrix_response
           )
 
-          expect(serialized["#{files_question.position + 1}. #{translated(files_question.body, locale: I18n.locale)}"]).to include_blob_urls(
-            *serialized_files_blobs
-          )
+          expect(serialized_files.size).to eq(files_response.attachments.size)
+          expect(serialized_files).to match_array(expected_files)
+          expect(serialized_files).to all(include("/private_downloads/"))
+          expect(serialized_files).not_to include(a_string_including("/rails/active_storage/"))
         end
 
         context "and includes the attributes" do

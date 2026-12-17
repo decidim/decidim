@@ -31,7 +31,10 @@ module Decidim
         return clean_string unless clean_string.is_a?(String)
 
         renderer = Decidim::ContentProcessor.renderer_klass(:blob).constantize.new(clean_string)
-        renderer.render
+        # `BlobParser` (used by `#serialize`) only understands Active Storage
+        # URLs, so private or hidden references are kept as Global IDs instead of
+        # being replaced with URLs that would be persisted or removed.
+        renderer.render(editor: true)
       end
     end
   end

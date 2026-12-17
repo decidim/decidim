@@ -1,3 +1,4 @@
+/* eslint max-lines: ["error", 350] */
 /* global global, jest */
 /**
  * @jest-environment jsdom
@@ -26,7 +27,7 @@ describe("MentionController", () => {
 
     document.body.innerHTML = `
       <div class="mention-container">
-        <input data-no_results="No users found" data-search_prompt="Type to search participants" data-controller="mention" />
+        <input data-no-results="No se encontraron usuarios" data-search-prompt="Busca participantes" data-controller="mention" />
       </div>
     `;
 
@@ -122,7 +123,7 @@ describe("MentionController", () => {
     const promptItem = suggestions.querySelector(".editor-suggestions-item");
 
     expect(promptItem).toBeInstanceOf(HTMLButtonElement);
-    expect(promptItem.textContent).toBe("Type to search participants");
+    expect(promptItem.textContent).toBe("Busca participantes");
     expect(promptItem.disabled).toBe(true);
     expect(suggestions.classList.contains("hidden")).toBe(false);
   });
@@ -184,7 +185,7 @@ describe("MentionController", () => {
     expect(suggestions.style.left).toMatch(/\d+px/);
   });
 
-  it("shows no results message when API returns empty list", async () => {
+  it("shows translated no results message when API returns empty list", async () => {
     await connectController();
 
     fetch.mockResolvedValueOnce({
@@ -199,7 +200,7 @@ describe("MentionController", () => {
 
     const noResultsItem = document.querySelector(".editor-suggestions-item");
     expect(noResultsItem).toBeInstanceOf(HTMLButtonElement);
-    expect(noResultsItem.textContent).toBe("No users found");
+    expect(noResultsItem.textContent).toBe("No se encontraron usuarios");
     expect(noResultsItem.disabled).toBe(true);
   });
 
@@ -215,6 +216,101 @@ describe("MentionController", () => {
 
     const suggestions = document.querySelector(".editor-suggestions");
     expect(suggestions.classList.contains("hidden")).toBe(true);
+  });
+
+  it("cancels the pending debounced search when dismissed", async () => {
+    await connectController();
+
+    mockElement.value = "Hello @do";
+    mockElement.setSelectionRange(mockElement.value.length, mockElement.value.length);
+    mockElement.dispatchEvent(new Event("input", { bubbles: true }));
+
+    // Dismiss before the debounce delay elapses
+    mockElement.value = "Hello @do ";
+    mockElement.setSelectionRange(mockElement.value.length, mockElement.value.length);
+    mockElement.dispatchEvent(new Event("input", { bubbles: true }));
+
+    await waitForDebounce();
+
+    const suggestions = document.querySelector(".editor-suggestions");
+    expect(fetch).not.toHaveBeenCalled();
+    expect(suggestions.classList.contains("hidden")).toBe(true);
+  });
+
+  it("cancels the pending debounced search when the query drops below two characters", async () => {
+    await connectController();
+    mockElement.value = "Hello @do";
+    mockElement.setSelectionRange(mockElement.value.length, mockElement.value.length);
+    mockElement.dispatchEvent(new Event("input", { bubbles: true }));
+    // Backspace before the debounce delay elapses
+    mockElement.value = "Hello @d";
+    mockElement.setSelectionRange(mockElement.value.length, mockElement.value.length);
+    mockElement.dispatchEvent(new Event("input", { bubbles: true }));
+    await waitForDebounce();
+
+    const suggestions = document.querySelector(".editor-suggestions");
+    expect(fetch).not.toHaveBeenCalled();
+    expect(suggestions.querySelector(".editor-suggestions-item").textContent).toBe("Busca participantes");
+    expect(suggestions.classList.contains("hidden")).toBe(false);
+  });
+
+  it("does not reopen suggestions when a response arrives after dismissal", async () => {
+    await connectController();
+
+    let resolveRequest = null;
+    fetch.mockReturnValueOnce(new Promise((resolve) => {
+      resolveRequest = resolve;
+    }));
+
+    mockElement.value = "Hello @do";
+    mockElement.setSelectionRange(mockElement.value.length, mockElement.value.length);
+    mockElement.dispatchEvent(new Event("input", { bubbles: true }));
+    await waitForDebounce();
+
+    // Dismiss while the request is still in flight
+    mockElement.value = "Hello @do ";
+    mockElement.setSelectionRange(mockElement.value.length, mockElement.value.length);
+    mockElement.dispatchEvent(new Event("input", { bubbles: true }));
+
+    resolveRequest({
+      ok: true,
+      json: () => Promise.resolve({
+        data: {
+          users: [
+            { nickname: "@doe_john", name: "John Doe", avatarUrl: "", __typename: "User" }
+          ]
+        }
+      })
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const suggestions = document.querySelector(".editor-suggestions");
+    expect(suggestions.classList.contains("hidden")).toBe(true);
+    expect(suggestions.querySelectorAll(".editor-suggestions-item").length).toBe(0);
+    expect(controller.isActive).toBe(false);
+  });
+
+  it("keeps a single debounced search after reconnecting the controller", async () => {
+    await connectController();
+
+    controller.disconnect();
+    controller.connect();
+
+    mockElement.value = "Hello @do";
+    mockElement.setSelectionRange(mockElement.value.length, mockElement.value.length);
+    mockElement.dispatchEvent(new Event("input", { bubbles: true }));
+    await waitForDebounce();
+
+    // The search starts after the debounce delay, not after a nested delay
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    controller.hideSuggestions();
+    await waitForDebounce();
+
+    const suggestions = document.querySelector(".editor-suggestions");
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(suggestions.classList.contains("hidden")).toBe(true);
+    expect(controller.isActive).toBe(false);
   });
 
   it("cleans up on disconnect", async () => {
