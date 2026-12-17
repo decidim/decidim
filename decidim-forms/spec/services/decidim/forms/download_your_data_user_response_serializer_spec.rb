@@ -47,7 +47,17 @@ module Decidim
           let(:response) { create(:response, :with_attachments, questionnaire:, question:, user:) }
 
           it "includes the attachment urls" do
-            expect(serialized[:response]).to include_blob_urls(*response.attachments.map(&:file).map(&:blob))
+            expected_urls = response.attachments.map do |attachment|
+              Decidim::Core::Engine.routes.url_helpers.private_download_url(
+                Decidim::PrivateDownload.for(attachment, attachment_name: :file).token,
+                host: response.organization.host
+              )
+            end
+
+            expect(serialized[:response].size).to eq(response.attachments.size)
+            expect(serialized[:response]).to match_array(expected_urls)
+            expect(serialized[:response]).to all(include("/private_downloads/"))
+            expect(serialized[:response]).not_to include(a_string_including("/rails/active_storage/"))
           end
         end
 

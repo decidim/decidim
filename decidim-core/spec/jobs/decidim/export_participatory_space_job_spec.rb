@@ -16,6 +16,20 @@ describe Decidim::ExportParticipatorySpaceJob do
     allow(Decidim::ExportMailer).to receive(:export).and_return(mailer_double)
   end
 
+  it "does not change ActiveStorage::Current.url_options" do
+    expect { described_class.perform_now(admin, participatory_process, "participatory_processes", "CSV") }.not_to change(ActiveStorage::Current, :url_options)
+  end
+
+  it "changes the ActiveStorage::Current.url_options host during the job" do
+    allow(Decidim::ExportMailer).to receive(:export) do |*|
+      expect(ActiveStorage::Current.url_options).to eq(host: organization.host, port: Capybara.server_port)
+
+      double(deliver_later: true)
+    end
+
+    described_class.perform_now(admin, participatory_process, "participatory_processes", "CSV")
+  end
+
   describe "exporting restricted processes" do
     let(:restricted_process) { create(:participatory_process, :restricted, organization:) }
 

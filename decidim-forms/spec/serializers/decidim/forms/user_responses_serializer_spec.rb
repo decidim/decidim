@@ -76,8 +76,18 @@ module Decidim
             key_for(title_question) => ""
           )
 
-          serialized_files_blobs = files_response.attachments.map(&:file).map(&:blob)
-          expect(serialized[key_for(files_question)]).to include_blob_urls(*serialized_files_blobs)
+          serialized_files = serialized[key_for(files_question)]
+          expected_files = files_response.attachments.map do |attachment|
+            Decidim::Core::Engine.routes.url_helpers.private_download_url(
+              Decidim::PrivateDownload.for(attachment, attachment_name: :file).token,
+              host: files_response.organization.host
+            )
+          end
+
+          expect(serialized_files.size).to eq(files_response.attachments.size)
+          expect(serialized_files).to match_array(expected_files)
+          expect(serialized_files).to all(include("/private_downloads/"))
+          expect(serialized_files).not_to include(a_string_including("/rails/active_storage/"))
         end
 
         it "orders the questions by position" do

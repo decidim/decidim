@@ -36,6 +36,20 @@ module Decidim
         expect(Decidim::PrivateExport.last.export_type).to eq("initiatives")
       end
 
+      it "does not change ActiveStorage::Current.url_options" do
+        expect { subject }.not_to change(ActiveStorage::Current, :url_options)
+      end
+
+      it "changes the ActiveStorage::Current.url_options host during the job" do
+        allow(ExportMailer).to receive(:export) do |*|
+          expect(ActiveStorage::Current.url_options).to eq(host: organization.host, port: Capybara.server_port)
+
+          double(deliver_later: true)
+        end
+
+        subject
+      end
+
       context "when a collection of ids is passed as a parameter using an odd ordering" do
         let(:collection_ids) { [initiatives.last.id, initiatives.first.id] }
 

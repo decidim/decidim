@@ -58,7 +58,7 @@ module Decidim
 
       def normalize_body(response)
         response.text_value.presence ||
-          response.attachments.map(&:url).presence ||
+          response.attachments.map { |attachment| attachment.url(host: organization&.host) }.presence ||
           normalize_selections(response).presence ||
           empty_body_for(response.question)
       end

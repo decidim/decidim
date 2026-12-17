@@ -29,9 +29,9 @@ module Decidim
       def render_debate_description(debate)
         sanitized = render_sanitized_content(debate, :description)
         if safe_content?
-          Decidim::ContentProcessor.render_without_format(sanitized).html_safe
+          Decidim::ContentProcessor.render_without_format(sanitized, organization: debate.organization).html_safe
         else
-          Decidim::ContentProcessor.render(sanitized, "div")
+          Decidim::ContentProcessor.render(sanitized, "div", organization: debate.organization)
         end
       end
 
@@ -43,7 +43,8 @@ module Decidim
           mentionable: true,
           data: {
             controller: "mention",
-            search_prompt: t("decidim.shared.mentions.search_prompt")
+            search_prompt: t("decidim.shared.mentions.search_prompt"),
+            no_results: t("decidim.shared.mentions.no_results")
           }
         )
       end
