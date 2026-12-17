@@ -19,6 +19,7 @@ module Decidim
       include DisableRedirectionToExternalHost
       include Decidim::Admin::Concerns::HasBreadcrumbItems
       include ActiveStorage::SetCurrent
+      include StoreCurrentViewer
       include Decidim::UrlHelper
 
       helper Decidim::Admin::ApplicationHelper
