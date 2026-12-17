@@ -16,8 +16,8 @@ module Decidim::Conferences
       end
 
       it "renders the metadata" do
-        expect(subject).to have_text("#{I18n.l(model.start_date.to_date, format: :decidim_with_month_name_short)}")
-        expect(subject).to have_text("#{I18n.l(model.end_date.to_date, format: :decidim_with_month_name_short)}")
+        expect(subject).to have_text(I18n.l(model.start_date.to_date, format: :decidim_with_month_name_short).to_s)
+        expect(subject).to have_text(I18n.l(model.end_date.to_date, format: :decidim_with_month_name_short).to_s)
       end
     end
 
