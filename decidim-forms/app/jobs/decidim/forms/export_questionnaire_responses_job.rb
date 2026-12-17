@@ -4,6 +4,7 @@ module Decidim
   module Forms
     class ExportQuestionnaireResponsesJob < ApplicationJob
       include Decidim::PrivateDownloadHelper
+      include Decidim::JobWithAssets
 
       queue_as :exports
 

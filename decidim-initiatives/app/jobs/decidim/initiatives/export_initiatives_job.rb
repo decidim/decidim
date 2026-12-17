@@ -4,6 +4,7 @@ module Decidim
   module Initiatives
     class ExportInitiativesJob < ApplicationJob
       include Decidim::PrivateDownloadHelper
+      include Decidim::JobWithAssets
 
       queue_as :exports
 
