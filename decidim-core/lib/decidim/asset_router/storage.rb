@@ -255,9 +255,10 @@ module Decidim
             ensured_host = !disk_service? || ensure_current_host(**options)
             return blob_url(**options, only_path: true) unless ensured_host
 
-            # The `host` parameter can break some storage service calls during
-            # the request validation phase, e.g. S3 service.
-            blob.url(**options.except(:host))
+            # The `host` and `protocol` parameters can break some storage
+            # service calls during the request validation phase, e.g. S3
+            # service.
+            blob.url(**options.except(:host, :protocol))
           end
         end
       end
