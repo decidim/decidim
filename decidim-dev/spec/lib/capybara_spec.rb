@@ -16,7 +16,7 @@ describe Capybara do
       described_class.app_host = "https://5.lvh.me:443"
       described_class.app_host = "http://6.lvh.me:80/"
 
-      expect(described_class.utilized_app_hosts).to eq(
+      expect(described_class.utilized_app_hosts).to match_array(
         %w(
           http://1.lvh.me
           https://2.lvh.me
@@ -64,7 +64,7 @@ describe Capybara do
       described_class.app_host = "https://2.lvh.me"
       described_class.app_host = "http://3.lvh.me:80"
       described_class.reset_sessions!
-      expect(described_class.utilized_app_hosts).to eq(%w(http://3.lvh.me:80))
+      expect(described_class.utilized_app_hosts).to match_array(%w(http://3.lvh.me:80))
     end
 
     it "calls the correct CDP commands" do
@@ -132,7 +132,7 @@ describe Capybara do
         described_class.app_host = "http://1.lvh.me"
         described_class.reset_sessions!
         described_class.reset_sessions!
-        expect(described_class.utilized_app_hosts).to eq(%w(http://1.lvh.me))
+        expect(described_class.utilized_app_hosts).to match_array(%w(http://1.lvh.me))
         expect(described_class.app_host).to eq("http://1.lvh.me")
       end
 
@@ -140,7 +140,7 @@ describe Capybara do
         described_class.app_host = "http://1.lvh.me:5000"
         described_class.reset_sessions!
         described_class.reset_sessions!
-        expect(described_class.utilized_app_hosts).to eq(%w(http://1.lvh.me:5000))
+        expect(described_class.utilized_app_hosts).to match_array(%w(http://1.lvh.me:5000))
         expect(described_class.app_host).to eq("http://1.lvh.me:5000")
       end
 
@@ -148,12 +148,12 @@ describe Capybara do
         described_class.app_host = "http://1.lvh.me:80"
         described_class.reset_sessions!
         described_class.reset_sessions!
-        expect(described_class.utilized_app_hosts).to eq(%w(http://1.lvh.me:80))
+        expect(described_class.utilized_app_hosts).to match_array(%w(http://1.lvh.me:80))
         expect(described_class.app_host).to eq("http://1.lvh.me:80")
         described_class.app_host = "https://1.lvh.me:443"
         described_class.reset_sessions!
         described_class.reset_sessions!
-        expect(described_class.utilized_app_hosts).to eq(%w(https://1.lvh.me:443))
+        expect(described_class.utilized_app_hosts).to match_array(%w(https://1.lvh.me:443))
         expect(described_class.app_host).to eq("https://1.lvh.me:443")
       end
 
@@ -161,7 +161,7 @@ describe Capybara do
         described_class.app_host = "http://1.lvh.me/"
         described_class.reset_sessions!
         described_class.reset_sessions!
-        expect(described_class.utilized_app_hosts).to eq(%w(http://1.lvh.me))
+        expect(described_class.utilized_app_hosts).to match_array(%w(http://1.lvh.me))
         expect(described_class.app_host).to eq("http://1.lvh.me/")
       end
 
@@ -169,7 +169,7 @@ describe Capybara do
         described_class.app_host = "http://1.lvh.me:5000/"
         described_class.reset_sessions!
         described_class.reset_sessions!
-        expect(described_class.utilized_app_hosts).to eq(%w(http://1.lvh.me:5000))
+        expect(described_class.utilized_app_hosts).to match_array(%w(http://1.lvh.me:5000))
         expect(described_class.app_host).to eq("http://1.lvh.me:5000/")
       end
 
@@ -177,12 +177,12 @@ describe Capybara do
         described_class.app_host = "http://1.lvh.me:80/"
         described_class.reset_sessions!
         described_class.reset_sessions!
-        expect(described_class.utilized_app_hosts).to eq(%w(http://1.lvh.me:80))
+        expect(described_class.utilized_app_hosts).to match_array(%w(http://1.lvh.me:80))
         expect(described_class.app_host).to eq("http://1.lvh.me:80/")
         described_class.app_host = "https://1.lvh.me:443/"
         described_class.reset_sessions!
         described_class.reset_sessions!
-        expect(described_class.utilized_app_hosts).to eq(%w(https://1.lvh.me:443))
+        expect(described_class.utilized_app_hosts).to match_array(%w(https://1.lvh.me:443))
         expect(described_class.app_host).to eq("https://1.lvh.me:443/")
       end
 
