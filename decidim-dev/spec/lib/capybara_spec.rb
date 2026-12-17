@@ -73,7 +73,7 @@ describe Capybara do
 
       described_class.using_driver(:headless_chrome) do
         described_class.using_session(:capybara_extensions) do |session|
-          session.visit("/")
+          visit_root(session)
 
           driver = session.driver
           driver.browser
@@ -192,7 +192,7 @@ describe Capybara do
 
         described_class.using_driver(:headless_chrome) do
           described_class.using_session(:capybara_extensions) do |session|
-            session.visit("/")
+            visit_root(session)
 
             driver = session.driver
             driver.browser
@@ -224,7 +224,7 @@ describe Capybara do
 
               calls = []
               described_class.app_host = "#{protocol}://0.lvh.me"
-              session.visit("/")
+              visit_root(session)
 
               described_class.reset_sessions!
 
@@ -245,6 +245,19 @@ describe Capybara do
           end
         end
       end
+    end
+
+    def visit_root(session)
+      session.visit("/")
+      num = rand
+      session.execute_script(
+        <<~JS
+          var p = document.createElement("p");
+          p.innerText = "Hello #{num}";
+          document.querySelector("body").appendChild(p);
+        JS
+      )
+      expect(session.find("p")["innerText"]).to eq("Hello #{num}")
     end
   end
 end
