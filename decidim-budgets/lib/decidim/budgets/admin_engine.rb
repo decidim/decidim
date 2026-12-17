@@ -48,7 +48,7 @@ module Decidim
         end
 
         resource :proposals_import, only: [:new, :create] do
-          get :component_states
+          get :component_statuses
         end
 
         root to: "budgets#index"

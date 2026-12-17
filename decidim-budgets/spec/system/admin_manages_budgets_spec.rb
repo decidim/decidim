@@ -8,11 +8,6 @@ describe "Admin manages budgets" do
   let(:attributes) { attributes_for(:budget) }
 
   include_context "when managing a component as an admin"
-  before do
-    switch_to_host(organization.host)
-    login_as user, scope: :user
-    visit_component_admin
-  end
 
   it_behaves_like "manage taxonomy filters in settings"
   it_behaves_like "access component permissions form"
@@ -21,6 +16,7 @@ describe "Admin manages budgets" do
     before { click_on "New budget" }
 
     it_behaves_like "having a rich text editor", "new_budget", "content"
+    it_behaves_like "an admin form with unsaved changes", ".new_budget", "budget_title_en", "Components"
   end
 
   it "creates a new budget", versioning: true do
@@ -30,7 +26,6 @@ describe "Admin manages budgets" do
       fill_in_i18n(:budget_title, "#budget-title-tabs", **attributes[:title].except("machine_translations"))
       fill_in_i18n_editor(:budget_description, "#budget-description-tabs", **attributes[:description].except("machine_translations"))
 
-      fill_in :budget_weight, with: 1
       fill_in :budget_total_budget, with: 100_000_00
     end
 

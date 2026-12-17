@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Admin manages assembly landing page" do
   include_context "when admin administrating an assembly"
+
   let!(:resource) { assembly }
   let(:scope_name) { :assembly_homepage }
   let(:edit_landing_page_path) { decidim_admin_assemblies.edit_assembly_landing_page_path(resource) }

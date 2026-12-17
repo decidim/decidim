@@ -87,6 +87,7 @@ describe "Decidim::Api::QueryType" do
     )
     end
   end
+
   let(:component_type) { "Accountability" }
   let(:accountability_single_result) do
     {

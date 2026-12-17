@@ -149,8 +149,10 @@ shared_examples "comments" do
     it "shows a load more button and loads the next page" do
       visit resource_path
 
-      visible_comments = all_comments.sort_by(&:created_at).first(per_page)
-      hidden_comment = (all_comments.sort_by(&:created_at) - visible_comments).first
+      # Comments are sorted by "recent" by default, so the first page holds the
+      # newest ones and the oldest comment is the one left out.
+      visible_comments = all_comments.sort_by(&:created_at).reverse.first(per_page)
+      hidden_comment = (all_comments.sort_by(&:created_at).reverse - visible_comments).first
 
       visible_comments.each do |comment|
         expect(page).to have_css("#comment_#{comment.id}")
@@ -229,9 +231,6 @@ shared_examples "comments" do
 
     context "when user visit a computer browser" do
       before do
-        switch_to_host(organization.host)
-        visit decidim.root_path
-        login_as user, scope: :user
         visit resource_path
       end
 
@@ -248,6 +247,46 @@ shared_examples "comments" do
         click_on "Publish comment"
         expect(page).to have_text("Test comment with a computer.")
       end
+
+      it "does not open the comment form in fullscreen mode" do
+        find("a.add-comment-mobile").click
+
+        expect(page).to have_no_css(".fullscreen")
+      end
+    end
+
+    context "when the window is resized" do
+      after do
+        page.driver.browser.manage.window.resize_to(1920, 1080)
+      end
+
+      it "closes the add comment card when resized to a mobile size" do
+        page.driver.browser.manage.window.resize_to(375, 667)
+
+        expect(page).to have_css("#add-comment-anchor.hidden", visible: :all)
+        expect(page).to have_no_css("#add-comment-anchor.fullscreen", visible: :all)
+      end
+
+      it "opens the comment form in fullscreen mode after resizing to mobile" do
+        page.driver.browser.manage.window.resize_to(375, 667)
+
+        click_on "Add comment"
+
+        expect(page).to have_css("#add-comment-anchor.fullscreen")
+        expect(page).to have_css(".add-comment form")
+      end
+
+      it "leaves fullscreen mode when resized back to desktop" do
+        page.driver.browser.manage.window.resize_to(375, 667)
+        click_on "Add comment"
+        expect(page).to have_css("#add-comment-anchor.fullscreen")
+
+        page.driver.browser.manage.window.resize_to(1920, 1080)
+
+        expect(page).to have_no_css("#add-comment-anchor.fullscreen", visible: :all)
+        expect(page).to have_no_css("#add-comment-anchor.hidden", visible: :all)
+        expect(page).to have_css(".add-comment form")
+      end
     end
 
     context "when user visit a mobile browser" do
@@ -256,7 +295,6 @@ shared_examples "comments" do
         switch_to_host(organization.host)
         visit decidim.root_path
         click_on "Accept all"
-        login_as user, scope: :user
         visit resource_path
         if page.has_content?("Log in")
           login_as user, scope: :user
@@ -730,6 +768,28 @@ shared_examples "comments" do
         end
       end
 
+      it "keeps expanded threads expanded when posting a top-level comment" do
+        content = "A brand new top-level comment"
+        visit resource_path
+
+        within "#comment_#{thread.id}" do
+          click_on "1 reply"
+          expect(page).to have_text(new_reply_body)
+        end
+
+        within "form#new_comment_for_#{commentable.commentable_type.demodulize}_#{commentable.id}" do
+          field = find("#add-comment-#{commentable.commentable_type.demodulize}-#{commentable.id}")
+          field.set " "
+          field.native.send_keys content
+          click_on "Publish comment"
+        end
+
+        expect(page).to have_css(".comment-threads .comment-thread:first-child", text: content)
+        within "#comment_#{thread.id}" do
+          expect(page).to have_text(new_reply_body)
+        end
+      end
+
       context "when there are more replies" do
         let!(:new_replies) { create_list(:comment, 2, commentable: thread, root_commentable: commentable, body: new_reply_body) }
 
@@ -891,6 +951,27 @@ shared_examples "comments" do
         expect(page).to have_reply_to(comment, content)
         expect(page).to have_css("span.comments-count", text: "#{commentable.comments.count} comments")
         expect(page).to have_reply_to(comment, "This is a reply")
+      end
+
+      it "collapses the reply form once the reply is published" do
+        visit resource_path
+
+        within "#comments #comment_#{comment.id}" do
+          click_on "Reply"
+        end
+
+        expect(page).to have_css("#panel-comment#{comment.id}-reply", visible: :visible)
+
+        within "form#new_comment_for_#{comment.commentable_type.demodulize}_#{comment.id}" do
+          field = find("#add-comment-#{comment.commentable_type.demodulize}-#{comment.id}")
+          field.set " "
+          field.native.send_keys content
+          click_on "Publish reply"
+        end
+
+        expect(page).to have_reply_to(comment, content)
+        expect(page).to have_no_css("#panel-comment#{comment.id}-reply", visible: :visible)
+        expect(page).to have_css("#panel-comment#{comment.id}-reply-trigger[aria-expanded='false']", visible: :all)
       end
     end
 
@@ -1108,10 +1189,10 @@ end
 shared_examples "comments blocked" do
   context "when not authenticated" do
     context "when comments are blocked" do
-      let(:active_step_id) { component.participatory_space.active_step.id }
+      let(:active_phase_id) { component.participatory_space.active_phase.id }
 
       before do
-        component.update!(step_settings: { active_step_id => { comments_blocked: true } })
+        component.update!(phase_settings: { active_phase_id => { comments_blocked: true } })
       end
 
       it "shows a message indicating that comments are disabled" do
@@ -1152,10 +1233,10 @@ shared_examples "comments blocked" do
     end
 
     context "when comments are blocked" do
-      let(:active_step_id) { component.participatory_space.active_step.id }
+      let(:active_phase_id) { component.participatory_space.active_phase.id }
 
       before do
-        component.update!(step_settings: { active_step_id => { comments_blocked: true } })
+        component.update!(phase_settings: { active_phase_id => { comments_blocked: true } })
       end
 
       it "shows a message indicating that comments are disabled" do

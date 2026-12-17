@@ -153,13 +153,17 @@ export default Link.extend({
       ...(this.parent?.() || {}),
       new Plugin({
         props: {
-          handleDoubleClick() {
-            if (!editor.isActive("link")) {
-              return false;
-            }
+          // ProseMirror's `handleDoubleClick*` props skip plain text clicks, so use the DOM
+          // `dblclick` event instead, and check `isEditable` since it also fires when read-only.
+          handleDOMEvents: {
+            dblclick: () => {
+              if (!editor.isEditable || !editor.isActive("link")) {
+                return false;
+              }
 
-            editor.chain().focus().linkDialog().run();
-            return true;
+              editor.chain().focus().linkDialog().run();
+              return true;
+            }
           }
         }
       })
