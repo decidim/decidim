@@ -28,5 +28,19 @@ module Decidim
       expect(Decidim::PrivateExport.last.export_type).to eq("download_your_data")
       expect(user.reload.private_exports.last.file.attached?).to be(true)
     end
+
+    it "does not change ActiveStorage::Current.url_options" do
+      expect { described_class.perform_now(user, "CSV") }.not_to change(ActiveStorage::Current, :url_options)
+    end
+
+    it "changes the ActiveStorage::Current.url_options host during the job" do
+      allow(ExportMailer).to receive(:download_your_data_export) do |*|
+        expect(ActiveStorage::Current.url_options).to eq(host: organization.host, port: Capybara.server_port)
+
+        double(deliver_later: true)
+      end
+
+      described_class.perform_now(user, "CSV")
+    end
   end
 end
