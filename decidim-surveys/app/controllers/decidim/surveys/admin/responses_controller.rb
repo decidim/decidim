@@ -29,7 +29,7 @@ module Decidim
         def destroy_all
           enforce_permission_to :destroy_all, :questionnaire_responses
 
-          DeleteSurveyResponses.call(survey, current_user) do
+          DeleteSurveySubmissions.call(survey, current_user) do
             on(:ok) do
               flash[:notice] = I18n.t("responses.destroy_all.success", scope: "decidim.surveys.admin")
             end
@@ -41,6 +41,8 @@ module Decidim
 
           redirect_to Decidim::EngineRouter.admin_proxy(questionnaire_for.component).survey_responses_path(questionnaire_for)
         end
+
+        protected
 
         def questionnaire_for
           @questionnaire_for ||= Decidim::Surveys::Survey.where(component: current_component).find_by(id: params[:survey_id])
@@ -70,7 +72,7 @@ module Decidim
         end
 
         def questionnaire
-          @questionnaire ||= Decidim::Forms::Questionnaire.find_by(questionnaire_for:)
+          @questionnaire ||= Decidim::Forms::Questionnaire.find_by(questionnaire_for:) # rubocop:disable Decidim/OrganizationScopedFinder -- questionnaire_for returns a survey scoped to current_component
         end
 
         def participants_query
