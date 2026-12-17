@@ -138,7 +138,10 @@ describe Decidim::Debates::DebateForm do
     end
 
     context "when description contains a resource mention" do
-      let(:mentioned_proposal) { create(:proposal, title: { en: "Fish & Chips proposal" }) }
+      let(:mentioned_proposal) do
+        create(:proposal, component: create(:proposal_component, participatory_space: participatory_process),
+                          title: { en: "Fish & Chips proposal" })
+      end
       let(:debate) do
         create(:debate, component: current_component,
                         description: { en: "Hello #{mentioned_proposal.to_global_id}" })

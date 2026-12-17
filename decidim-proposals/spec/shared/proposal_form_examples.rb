@@ -245,7 +245,7 @@ shared_examples "a proposal form" do |options|
     end
 
     context "when body contains a resource mention" do
-      let(:mentioned_proposal) { create(:proposal, title: { en: "Fish & Chips proposal" }) }
+      let(:mentioned_proposal) { create(:proposal, component:, title: { en: "Fish & Chips proposal" }) }
       let(:proposal) do
         create(:proposal, component:, body: { en: "Hello #{mentioned_proposal.to_global_id}" }, taxonomies: [taxonomy])
       end
