@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require "bullet"
 
 module Decidim
   module Proposals
@@ -369,6 +370,67 @@ module Decidim
                 end
               end
             end
+          end
+        end
+
+        context "when the proposal has several image attachments" do
+          # Only the reads of the attached files of the proposal's attachments.
+          def attachment_file_queries(&)
+            queries = []
+            callback = lambda do |_name, _start, _finish, _id, payload|
+              sql = payload[:sql]
+              next unless sql&.match?(/FROM "active_storage_attachments"/)
+
+              binds = payload[:binds]&.map(&:value)
+              queries << sql if binds&.include?("Decidim::Attachment")
+            end
+
+            ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &)
+            queries
+          end
+
+          # What Bullet's middleware does around a request: detect the N+1 and, with
+          # `Bullet.raise = true`, raise `Bullet::Notification::UnoptimizedQueryError`
+          # when the request finishes.
+          def with_bullet(&)
+            Bullet.enable = true
+            Bullet.raise = true
+            Bullet.stacktrace_includes = ["decidim-"]
+            Bullet.start_request
+
+            yield
+            Bullet.perform_out_of_channel_notifications(request.env)
+          ensure
+            Bullet.end_request
+            Bullet.enable = false
+            Bullet.raise = false
+          end
+
+          # The show template calls add_decidim_meta_tags(..., resource: @proposal)
+          # on its first line, which reads the proposal's attachments and the file
+          # attached to each of them.
+          def meta_image(resource)
+            controller.helpers.add_decidim_meta_tags(resource:)
+          end
+
+          let(:component) { create(:proposal_component) }
+          let(:proposal) { create(:proposal, component:) }
+          let!(:attachments) { create_list(:attachment, 3, :with_image, attached_to: proposal) }
+
+          it "does not raise the Bullet error reported for the attachment file" do
+            expect do
+              with_bullet { meta_image(proposal) }
+            end.not_to raise_error
+          end
+
+          it "reads the attached files from one eager-loaded query for the whole collection" do
+            queries = attachment_file_queries { meta_image(proposal) }
+
+            # Without eager loading the attachments are loaded as a collection and
+            # the file of each record is read lazily, which is what Bullet reports as
+            # the N+1 above. The whole collection has to be read with a single query.
+            expect(queries.size).to eq(1)
+            expect(queries).to all(include('record_id" IN ($'))
           end
         end
       end
