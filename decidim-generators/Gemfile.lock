@@ -309,7 +309,7 @@ GEM
       smart_properties
     bigdecimal (4.1.4)
     bindex (0.8.1)
-    bootsnap (1.26.2)
+    bootsnap (1.27.0)
       msgpack (~> 1.5)
     brakeman (8.1.1)
       racc
@@ -628,7 +628,7 @@ GEM
       cgi
       omniauth-oauth (~> 1.2)
       rack
-    openssl (4.0.2)
+    openssl (4.1.0)
     orm_adapter (0.5.0)
     ostruct (0.6.3)
     package_json (0.2.0)
@@ -660,7 +660,7 @@ GEM
     prettyprint (0.2.1)
     prism (2.2.0-x86_64-linux-gnu)
     public_suffix (7.1.0)
-    puma (8.1.4)
+    puma (8.2.0)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.9)
@@ -750,7 +750,7 @@ GEM
     responders (3.2.1)
       actionpack (>= 7.0)
       railties (>= 7.0)
-    rexml (3.4.7)
+    rexml (3.4.8)
     rqrcode (3.2.0)
       chunky_png (~> 1.0)
       rqrcode_core (~> 2.0)
@@ -872,7 +872,7 @@ GEM
     spring-watcher-listen (2.1.0)
       listen (>= 2.7, < 4.0)
       spring (>= 4)
-    stringio (3.2.0)
+    stringio (3.2.1)
     strscan (3.2.0)
     temple (0.10.4)
     terminal-table (4.1.0)

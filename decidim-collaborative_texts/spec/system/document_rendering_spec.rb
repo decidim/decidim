@@ -35,8 +35,23 @@ describe "Document rendering" do
     end
   end
 
+  shared_examples "does not allow applying a stale suggestion" do
+    before do
+      visit_component
+      click_on document.title
+      expect(page).to have_css(".collaborative-texts-suggestions-box-item", text: "Replace: Replacement paragraph", visible: :all)
+      click_on "1 suggestions"
+    end
+
+    it "shows the document changed error and does not allow to apply it" do
+      expect(page).to have_text(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
+      expect(page).to have_no_button("Apply")
+      expect(page).to have_no_button("Suggestion controls")
+    end
+  end
+
   context "when a suggestion no longer matches the rendered document" do
-    let!(:media_document) do
+    let!(:document) do
       create(
         :collaborative_text_document,
         :published,
@@ -53,7 +68,7 @@ describe "Document rendering" do
     let!(:suggestion) do
       create(
         :collaborative_text_suggestion,
-        document_version: media_document.current_version,
+        document_version: document.current_version,
         changeset: {
           firstNode: "2",
           lastNode: "2",
@@ -63,22 +78,26 @@ describe "Document rendering" do
       )
     end
 
-    before do
-      visit_component
-      click_on media_document.title
-      expect(page).to have_css(".collaborative-texts-suggestions-box-item", text: "Replace: Replacement paragraph", visible: :all)
-      click_on "1 suggestions"
+    context "when the visitor is anonymous" do
+      it_behaves_like "does not allow applying a stale suggestion"
     end
 
-    it "shows the document changed error and does not allow to apply it" do
-      expect(page).to have_text(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
-      expect(page).to have_no_button("Apply")
-      expect(page).to have_no_button("Suggestion controls")
+    # Anonymous visitors never have the suggestion controls. Checking them as an
+    # administrator, who does have them for an applicable suggestion, proves the
+    # absence comes from the suggestion being stale.
+    context "when the visitor is an administrator" do
+      let(:user) { create(:user, :admin, :confirmed, organization:) }
+
+      before do
+        login_as user, scope: :user
+      end
+
+      it_behaves_like "does not allow applying a stale suggestion"
     end
   end
 
   context "when a legacy suggestion targets duplicate text after a removed media element" do
-    let!(:duplicate_document) do
+    let!(:document) do
       create(
         :collaborative_text_document,
         :published,
@@ -90,7 +109,7 @@ describe "Document rendering" do
     let!(:suggestion) do
       create(
         :collaborative_text_suggestion,
-        document_version: duplicate_document.current_version,
+        document_version: document.current_version,
         changeset: {
           firstNode: "2",
           lastNode: "2",
@@ -100,17 +119,18 @@ describe "Document rendering" do
       )
     end
 
-    before do
-      visit_component
-      click_on duplicate_document.title
-      expect(page).to have_css(".collaborative-texts-suggestions-box-item", text: "Replace: Replacement paragraph", visible: :all)
-      click_on "1 suggestions"
+    context "when the visitor is anonymous" do
+      it_behaves_like "does not allow applying a stale suggestion"
     end
 
-    it "shows the document changed error and does not allow to apply it" do
-      expect(page).to have_text(I18n.t("decidim.collaborative_texts.suggestion.document_changed"))
-      expect(page).to have_no_button("Apply")
-      expect(page).to have_no_button("Suggestion controls")
+    context "when the visitor is an administrator" do
+      let(:user) { create(:user, :admin, :confirmed, organization:) }
+
+      before do
+        login_as user, scope: :user
+      end
+
+      it_behaves_like "does not allow applying a stale suggestion"
     end
   end
 end
