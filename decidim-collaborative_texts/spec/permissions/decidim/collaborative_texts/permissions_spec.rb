@@ -82,6 +82,25 @@ describe Decidim::CollaborativeTexts::Permissions do
         it { is_expected.to be true }
       end
     end
+
+    context "when the participatory space is a restricted assembly" do
+      let(:collaborative_text_component) { create(:collaborative_text_component, participatory_space:) }
+      let(:participatory_space) { create(:assembly, :restricted) }
+      let(:user) { create(:user, organization: participatory_space.organization) }
+      let(:document) { create(:collaborative_text_document, component: collaborative_text_component) }
+
+      context "when user is a user manager without an assembly role" do
+        let(:user) { create(:user, :user_manager, organization: participatory_space.organization) }
+
+        it_behaves_like "permission is not set"
+      end
+
+      context "when user has an assembly role" do
+        before { create(:assembly_user_role, user:, assembly: participatory_space) }
+
+        it { is_expected.to be true }
+      end
+    end
   end
 
   context "when action is suggest" do

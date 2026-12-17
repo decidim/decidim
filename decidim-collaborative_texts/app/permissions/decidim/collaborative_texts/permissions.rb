@@ -39,7 +39,9 @@ module Decidim
         return true unless space.respond_to?(:restricted?) && space.restricted?
         return false unless user
 
-        user.admin? || user_has_any_role?(user, space, broad_check: true) || space.users.include?(user)
+        return true if user.admin? || space.users.include?(user)
+
+        assembly_space?(space) ? assembly_user_role?(user, space, broad_check: true) : user_has_any_role?(user, space, broad_check: true)
       end
     end
   end

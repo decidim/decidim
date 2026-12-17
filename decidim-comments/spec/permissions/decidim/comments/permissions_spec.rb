@@ -65,6 +65,26 @@ module Decidim::Comments
           it { is_expected.to be true }
         end
       end
+
+      context "with a restricted assembly" do
+        let(:participatory_process) { create(:assembly, :restricted, organization:) }
+
+        it { is_expected.to be false }
+
+        context "with a user manager without an assembly role" do
+          let(:user) { create(:user, :user_manager, :confirmed, organization:) }
+
+          it { is_expected.to be false }
+        end
+
+        context "with a user who has an assembly role" do
+          let(:user) { create(:user, :confirmed, organization:) }
+
+          before { create(:assembly_user_role, user:, assembly: participatory_process) }
+
+          it { is_expected.to be true }
+        end
+      end
     end
 
     context "when creating a comment" do
