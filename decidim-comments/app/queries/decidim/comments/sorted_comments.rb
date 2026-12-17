@@ -42,7 +42,6 @@ module Decidim
         # the comment path, and the author's avatar attachment for the author cell.
         scope = base_scope
                 .includes(
-                  :author,
                   :commentable,
                   :root_commentable,
                   :moderation,

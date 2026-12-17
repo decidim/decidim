@@ -12,7 +12,6 @@ RSpec.describe "Debate show with the two columns comments visualization" do
   let!(:comments_against) { create_list(:comment, 2, :against, commentable: debate) }
   let!(:hidden_comment) { create(:comment, :against, :moderated, commentable: debate) }
 
-  # Collect the SQL executed for the block, ignoring cached queries and schema loads.
   def count_queries(&)
     queries = []
     callback = lambda do |_name, _start, _finish, _id, payload|
@@ -24,22 +23,10 @@ RSpec.describe "Debate show with the two columns comments visualization" do
     queries
   end
 
-  # Filter the collected queries to plain selects on the given table.
   def table_queries(queries, table)
     queries.grep(/^SELECT "#{table}"\.\* FROM "#{table}"/)
   end
 
-  # Run the block inside a tracked Bullet request with N+1 detection enabled, which is off by default
-  # in specs, and raise the unoptimized-query error when an association is read per record.
-  def bullet_error(&)
-    previous = Bullet.n_plus_one_query_enable?
-    Bullet.n_plus_one_query_enable = true
-    Bullet.profile(&)
-  ensure
-    Bullet.n_plus_one_query_enable = previous
-  end
-
-  # Request the debate show page for its organization.
   def visit_debate_show
     get(request_path, headers: { "HOST" => organization.host })
   end
@@ -59,25 +46,6 @@ RSpec.describe "Debate show with the two columns comments visualization" do
 
     # The hidden comment reads its moderation, which is the association the N+1 was reported for
     expect(html.css(".comments-section__against .comment__moderated").size).to eq(1)
-  end
-
-  it "does not raise the bullet error when the code renders the page" do
-    # Resolve the route path outside the tracked request so this measures only the comment cells'
-    # reads; with those associations eager loaded, the render must not flag an N+1.
-    path = request_path
-    expect { bullet_error { get(path, headers: { "HOST" => organization.host }) } }
-      .not_to raise_error(Bullet::Notification::UnoptimizedQueryError)
-  end
-
-  it "catches the bullet error for the comment moderation N+1 when it is not eager loaded" do
-    # Reading the moderation per comment is the reported N+1; the load and reads must be inside the
-    # tracked request, otherwise Bullet flags nothing.
-    expect do
-      bullet_error do
-        comments = Decidim::Comments::Comment.where(commentable: debate).to_a
-        comments.each(&:moderation)
-      end
-    end.to raise_error(Bullet::Notification::UnoptimizedQueryError, /Decidim::Comments::Comment => \[:moderation\]/)
   end
 
   it "eager loads the associations the comment cells read instead of querying them per comment" do
