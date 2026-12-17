@@ -118,11 +118,16 @@ module Decidim
       # already when the logic below is unnecessary. This logic is needed e.g.
       # for serializers where the request context is not available.
       #
+      # Explicit `host`, `protocol` and `scheme` options take precedence over an
+      # already set current host. For local disk storage, the URL is generated
+      # from `ActiveStorage::Current.url_options`, so those options must be
+      # applied there even when a current host is already available.
+      #
       # @param record [Object] The record for which to check the organization
       # @param opts [Hash] Options for building the URL
       # @return [void]
       def ensure_current_host(record, **opts)
-        return if asset_url_available?
+        return unless current_host_setup_required?(opts)
 
         options = remote? ? remote_storage_options : routes.default_url_options
         options = options.merge(opts)
@@ -140,6 +145,19 @@ module Decidim
           end
 
         ActiveStorage::Current.url_options = { host: uri.to_s }
+      end
+
+      # Determines whether the current host needs to be set for building the
+      # asset URL. An already available current host is kept unless explicit
+      # `host`, `protocol` or `scheme` options request a different URL.
+      #
+      # @param opts [Hash] Options for building the URL
+      # @return [Boolean] A boolean indicating if the current host needs to be
+      #   set.
+      def current_host_setup_required?(opts)
+        return false unless current_host_required?
+
+        !asset_url_available? || opts.slice(:host, :protocol, :scheme).compact_blank.present?
       end
 
       # Determines the organization for the passed record.

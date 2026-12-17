@@ -28,6 +28,31 @@ module Decidim::AssetRouter
           end
         end
 
+        context "when an ActiveStorage current host is already set" do
+          before do
+            ActiveStorage::Current.url_options = { host: "http://stale.example.org" }
+          end
+
+          it "keeps the current host by default" do
+            expect(subject).to match(%r{^http://stale\.example\.org/rails/active_storage/disk/[^/]+/avatar\.jpg$})
+          end
+
+          context "when the host and protocol are set" do
+            let(:options) { { host: organization.host, protocol: "https" } }
+
+            it "uses the given host and protocol" do
+              expect(subject).to match(%r{^https://#{organization.host}(:\d+)?/rails/active_storage/disk/[^/]+/avatar\.jpg$})
+            end
+
+            it "does not pass the route options to the storage service" do
+              blob = asset.is_a?(ActiveStorage::Blob) ? asset : asset.blob
+              expect(blob).to receive(:url).with(no_args).and_call_original
+
+              subject
+            end
+          end
+        end
+
         context "when the protocol is set" do
           let(:options) { { host: organization.host, protocol: "https" } }
 

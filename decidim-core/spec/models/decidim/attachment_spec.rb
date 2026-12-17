@@ -203,6 +203,20 @@ module Decidim
             expect(url.path).to include("/rails/active_storage/")
           end
 
+          context "when an ActiveStorage current host is already set" do
+            before do
+              ActiveStorage::Current.url_options = { host: "https://stale.example.org" }
+            end
+
+            it "uses the given host and configured protocol" do
+              url = URI.parse(subject.url(host: organization.host))
+
+              expect(url.host).to eq(organization.host)
+              expect(url.scheme).to eq("http")
+              expect(url.path).to include("/rails/active_storage/")
+            end
+          end
+
           it "returns an HTTP URL for the given host when SSL is not forced" do
             expect(subject.url(host: organization.host)).to start_with("http://")
           end
