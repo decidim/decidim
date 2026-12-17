@@ -23,6 +23,7 @@ module Decidim
       include UserBlockedChecker
       include ActiveStorage::SetCurrent
       include Decidim::OnboardingActionMethods
+      include Decidim::UrlHelper
 
       helper Decidim::TranslationsHelper
       helper Decidim::MetaTagsHelper
@@ -38,6 +39,7 @@ module Decidim
       helper Decidim::SanitizeHelper
       helper Decidim::ApplicationHelper
       helper Decidim::OnboardingActionHelper
+      helper Decidim::UrlHelper
 
       layout "layouts/decidim/application"
 
@@ -48,6 +50,8 @@ module Decidim
       # Saves the location before loading each page so we can return to the
       # right page.
       before_action :store_current_location
+
+      protected
 
       def permission_class_chain
         PermissionsRegistry.chain_for(DeviseControllers)

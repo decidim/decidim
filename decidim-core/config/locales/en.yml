@@ -118,8 +118,6 @@ en:
       decidim_with_month_name_short: "%d %b"
       help:
         date_format: 'Format: dd/mm/yyyy'
-      order: d-m-y
-      separator: "/"
   datetime:
     distance_in_words:
       about_x_hours:
@@ -564,6 +562,7 @@ en:
             dummy_global_attribute2: Dummy Attribute 2
             dummy_global_translatable_text: Dummy Translatable Text
             enable_pads_creation: Enable pads creation
+            error_honeypot_number: Error honeypot (number), leave as default
             no_taxonomy_filters_found: No taxonomy filters found.
             resources_permissions_enabled: Resources permissions enabled
             taxonomy_filters: Select filters for the component
@@ -865,6 +864,8 @@ en:
     errors:
       files:
         file_cannot_be_processed: File cannot be processed
+        file_contains_unsafe_content: The file contains unsafe content
+        file_is_not_a_valid_image: The file is not a valid image
         file_resolution_too_large: File resolution is too large
         not_inside_organization: The file is not attached to any organization.
       internal_server_error:
@@ -2248,6 +2249,7 @@ en:
       close: Close
       reset: Reset
       select: Select
+    clock_format: 24
     formats:
       day_of_month: "%b %d"
       day_of_week: "%a"
@@ -2256,6 +2258,8 @@ en:
       ddmm: "%d.%m"
       ddmmyyyy: "%d.%m.%Y"
       decidim_day_of_year: "%d %B %Y"
+      decidim_month: "%B"
+      decidim_month_and_year: "%B %Y"
       decidim_short: "%d/%m/%Y %H:%M"
       default: "%a, %d %b %Y %H:%M:%S %z"
       devise:
@@ -2269,7 +2273,8 @@ en:
       long_with_particles: "%B %d, %Y at %H:%M"
       short: "%d/%m/%Y %H:%M"
       time_of_day: "%H:%M"
-      tooltip: "%d-%m-%Y %H:%M %p %Z (GMT %:z)"
+      time_of_day_with_time_zone: "%H:%M %Z"
+      tooltip: "%d-%m-%Y %H:%M %Z (GMT %:z)"
   versions:
     directions:
       left: Deletions

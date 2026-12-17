@@ -8,7 +8,7 @@ describe "Admin checks pagination on participatory space private users" do
   let!(:user) { create(:user, :admin, :confirmed, organization:) }
   let(:assembly) { create(:assembly, organization:, private_space: true) }
 
-  let!(:private_users) { create_list(:assembly_private_user, 26, privatable_to: assembly, user: create(:user, organization: assembly.organization)) }
+  let!(:private_users) { create_list(:assembly_private_user, Decidim::Paginable::OPTIONS.first + 1, privatable_to: assembly, user: create(:user, organization: assembly.organization)) }
 
   before do
     switch_to_host(organization.host)

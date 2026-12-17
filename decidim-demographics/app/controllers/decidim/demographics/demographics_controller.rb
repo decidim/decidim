@@ -9,6 +9,8 @@ module Decidim
       helper_method :allow_editing_responses?, :demographic
 
       def show
+        enforce_permission_to :read, :demographics
+
         @form = form(Decidim::Forms::QuestionnaireForm).from_model(questionnaire)
         @form.add_responses!(questionnaire:, session_token:, ip_hash:)
         @form.allow_editing_responses = true
@@ -17,6 +19,8 @@ module Decidim
       end
 
       def destroy
+        enforce_permission_to :destroy, :demographics
+
         DeleteDemographicData.call(questionnaire, current_user) do
           on(:ok) do
             flash[:notice] = I18n.t("destroy.success", scope: "decidim.demographics")
@@ -30,11 +34,11 @@ module Decidim
         end
       end
 
+      private
+
       def template
         "decidim/demographics/demographics/show"
       end
-
-      private
 
       def after_response_path = demographics_path
 
@@ -61,7 +65,7 @@ module Decidim
       end
 
       def questionnaire
-        @questionnaire ||= Decidim::Forms::Questionnaire.where(questionnaire_for:).first_or_initialize
+        @questionnaire ||= Decidim::Forms::Questionnaire.where(questionnaire_for:).first_or_initialize # rubocop:disable Decidim/OrganizationScopedFinder -- questionnaire_for is a demographic scoped to current_organization
         Decidim::Demographics.create_default_questionnaire!(@questionnaire)
         @questionnaire
       end

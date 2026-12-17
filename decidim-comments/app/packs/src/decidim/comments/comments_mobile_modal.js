@@ -4,6 +4,7 @@
 
 import { screens } from "tailwindcss/defaultTheme"
 import { initializeCommentsDropdown } from "../../decidim/comments/comments_dropdown";
+import { isMobileScreen } from "src/decidim/comments/comments_screen_helper";
 
 // Add comment card for mobile
 const addCommentMobile = function (addCommentCard) {
@@ -19,13 +20,41 @@ const closeAddComment = function (addCommentCard) {
   addCommentCard.classList.remove("fullscreen");
 }
 
+let wasMobile = isMobileScreen();
+
+const syncAddCommentCard = function () {
+  const mobile = isMobileScreen();
+  if (mobile === wasMobile) {
+    return;
+  }
+
+  wasMobile = mobile;
+
+  const addCommentCard = document.getElementById("add-comment-anchor");
+  if (!addCommentCard) {
+    return;
+  }
+
+  if (mobile) {
+    closeAddComment(addCommentCard);
+  } else {
+    addCommentCard.classList.remove("fullscreen", "hidden");
+  }
+}
+
+window.addEventListener("resize", syncAddCommentCard);
+
 document.addEventListener("turbo:load", () => {
+  wasMobile = isMobileScreen();
+
   // Add comment card for mobile
   const addCommentCard = document.getElementById("add-comment-anchor");
   if (addCommentCard) {
     document.querySelectorAll(".add-comment-mobile").forEach((addButtonMobile) => {
       addButtonMobile.addEventListener("click", () => {
-        addCommentMobile(addCommentCard);
+        if (isMobileScreen()) {
+          addCommentMobile(addCommentCard);
+        }
       });
     });
   }

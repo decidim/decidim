@@ -34,6 +34,12 @@ module Decidim
         @form = form(manifest.component_form_class).from_params(component_params)
         enforce_permission_to :create, :component
 
+        @component = Component.new(
+          name: @form.name,
+          manifest: @form.manifest,
+          participatory_space: @form.participatory_space,
+          settings: @form.settings
+        )
         CreateComponent.call(@form) do
           on(:ok) do
             if (landing_page_path = participatory_space_landing_page_path(resource)).present?
@@ -86,7 +92,7 @@ module Decidim
 
         Decidim::Commands::SoftDeleteResource.call(trashable_deleted_resource, current_user) do
           on(:ok) do
-            Decidim::Reminder.where(component: resource).destroy_all
+            Decidim::Reminder.where(component: resource).destroy_all # rubocop:disable Decidim/OrganizationScopedFinder -- resource is the soft-deleted component, already scoped to current_participatory_space via query_scope
             flash[:notice] = I18n.t("soft_delete.success", scope: trashable_i18n_scope, resource_name: human_readable_resource_name.capitalize)
             redirect_to_resource_index
           end
@@ -135,9 +141,9 @@ module Decidim
       end
 
       def share
+        enforce_permission_to :share, :component
         @component = query_scope.find(params[:id])
         share_token = @component.share_tokens.create!(user: current_user, organization: current_organization)
-
         redirect_to share_token.url
       end
 

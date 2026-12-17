@@ -101,14 +101,14 @@ describe "Admin manages census" do
         dynamically_attach_file(:census_data_file, Decidim::Dev.asset("valid_emails.csv"))
         click_on "Upload file"
         expect(page).to have_content("Successfully imported")
-        expect(page).to have_css(".table-list tbody tr", count: 25)
+        expect(page).to have_css(".table-list tbody tr", count: Decidim::Paginable::OPTIONS.first)
         within "[data-pagination]" do
-          page.find("details", text: "25")
+          page.find("details", text: Decidim::Paginable::OPTIONS.first.to_s)
           expect(page).to have_content("Results per page")
           click_on "Next"
         end
         expect(page).to have_content("Current census data")
-        expect(page).to have_css(".table-list tbody tr", count: 2)
+        expect(page).to have_css(".table-list tbody tr", count: 27 - Decidim::Paginable::OPTIONS.first)
       end
     end
   end

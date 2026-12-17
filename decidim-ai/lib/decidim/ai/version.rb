@@ -3,7 +3,7 @@
 module Decidim
   module Ai
     def self.version
-      "0.31.7"
+      "0.31.9"
     end
   end
 end

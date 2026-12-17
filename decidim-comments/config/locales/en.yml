@@ -118,7 +118,7 @@ en:
         in_favor: In Favor
         loading: Loading comments ...
         single_comment_warning: <a href="%{url}">View all comments</a>
-        single_comment_warning_title: You are seeing a single comment
+        single_comment_warning_title: You are seeing a single comment thread
         title:
           one: "%{count} comment"
           other: "%{count} comments"

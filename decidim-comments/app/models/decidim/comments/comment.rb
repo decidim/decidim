@@ -59,6 +59,14 @@ module Decidim
 
       scope :not_deleted, -> { where(deleted_at: nil) }
 
+      # Scopes comments to the participatory spaces owned by the organization.
+      # Comments on resources store their participatory space, while comments
+      # on participatory spaces use the space itself as the root commentable.
+      def self.for_organization(organization:)
+        spaces = organization.participatory_spaces
+        where(participatory_space: spaces).or(where(root_commentable: spaces))
+      end
+
       translatable_fields :body
       searchable_fields({
                           participatory_space: :itself,
@@ -215,6 +223,23 @@ module Decidim
 
       def extra_actions_for(current_user)
         root_commentable.try(:actions_for_comment, self, current_user)
+      end
+
+      def thread_root
+        root = self
+        root = root.commentable while root.commentable.is_a?(self.class)
+        root
+      end
+
+      # Returns the ids from the thread root down to self, inclusive
+      def thread_chain_ids
+        ids = [id]
+        current = self
+        while current.commentable.is_a?(self.class)
+          current = current.commentable
+          ids.unshift(current.id)
+        end
+        ids
       end
 
       private

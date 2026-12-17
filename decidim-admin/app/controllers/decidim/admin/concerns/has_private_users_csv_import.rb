@@ -41,9 +41,11 @@ module Decidim
 
           def destroy_all
             enforce_permission_to :csv_import, :space_private_user
-            Decidim::ParticipatorySpacePrivateUser.by_participatory_space(privatable_to).delete_all
+            Decidim::ParticipatorySpacePrivateUser.by_participatory_space(privatable_to).delete_all # rubocop:disable Decidim/OrganizationScopedFinder -- by_participatory_space scopes to the current participatory space
             redirect_to new_participatory_space_private_users_csv_imports_path
           end
+
+          protected
 
           # Public: Returns a String or Object that will be passed to `redirect_to` after
           # importing private users. By default it redirects to the privatable_to.

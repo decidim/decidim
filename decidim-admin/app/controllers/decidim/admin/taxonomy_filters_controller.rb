@@ -8,9 +8,6 @@ module Decidim
       layout "decidim/admin/settings"
 
       before_action :set_taxonomies_breadcrumb_item
-      before_action only: :edit do
-        redirect_to taxonomy_filters_path(root_taxonomy) unless taxonomy_filter && root_taxonomy == taxonomy_filter.root_taxonomy
-      end
 
       helper_method :collection, :root_taxonomy, :taxonomy_filter
 
@@ -88,11 +85,11 @@ module Decidim
       end
 
       def root_taxonomy
-        @root_taxonomy ||= Taxonomy.roots.find(params[:taxonomy_id])
+        @root_taxonomy ||= current_organization.taxonomies.roots.find(params[:taxonomy_id])
       end
 
       def taxonomy_filter
-        @taxonomy_filter ||= TaxonomyFilter.find_by(id: params[:id])
+        @taxonomy_filter ||= collection.find(params.require(:id))
       end
 
       def set_taxonomies_breadcrumb_item

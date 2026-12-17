@@ -8,6 +8,11 @@ the instructions for all the patch releases in GitHub:
 - <https://github.com/decidim/decidim/releases/tag/v0.31.2>
 - <https://github.com/decidim/decidim/releases/tag/v0.31.3>
 - <https://github.com/decidim/decidim/releases/tag/v0.31.4>
+- <https://github.com/decidim/decidim/releases/tag/v0.31.5>
+- <https://github.com/decidim/decidim/releases/tag/v0.31.6>
+- <https://github.com/decidim/decidim/releases/tag/v0.31.7>
+- <https://github.com/decidim/decidim/releases/tag/v0.31.8>
+- <https://github.com/decidim/decidim/releases/tag/v0.31.9>
 
 ## 1. Upgrade notes
 
@@ -35,23 +40,34 @@ bin/rails data:migrate
 
 ## 2. General notes
 
-### 2.1. Verification code security hardening
+### 2.1. `DECIDIM_SYSTEM_ACCESSLIST_IPS` now works as an allow-list
 
-The verification code confirmation flow has been enhanced with multiple security improvements. Failed attempt tracking has been moved from client-side session to server-side database storage, with three layers of protection:
+`DECIDIM_SYSTEM_ACCESSLIST_IPS` (`Decidim.config.system_accesslist_ips`) is documented as the list of addresses allowed to access the `/system` area, but the `Rack::Attack` rule that implemented it was inverted: it blocked the requests from the addresses in the list and allowed all the others.
 
-1. **Server-side failed attempt tracking**: Failed attempts are now tracked in the database with automatic lockout after 5 failed attempts (configurable via `DECIDIM_VERIFICATION_MAX_FAILED_ATTEMPTS`) and automatic unlock after 30 minutes (configurable via `DECIDIM_VERIFICATION_UNLOCK_IN`).
+The rule now behaves as documented:
 
-2. **Code expiration**: SMS verification codes now expire after 10 minutes (configurable via `DECIDIM_VERIFICATION_CODE_EXPIRY_MINUTES`), reducing the window of opportunity for unauthorized access.
+- When the list is empty, access to the system area is not restricted, as before.
+- When the list has entries, only the addresses it contains — single IPs such as `1.2.3.4` or ranges such as `1.2.3.4/24` — can access the system area and its sub-paths. Any other address gets `403 Forbidden`.
+- Requests from an address that cannot be read, and configured entries that are not valid addresses, are blocked instead of raising an error inside the middleware.
+- The rule matches the system mount itself using `PATH_INFO`, so it also applies when the app is deployed under a subpath, and it no longer matches a public route that only contains a `system` segment.
 
-3. **HTTP-level rate limiting**: Rack::Attack now throttles verification confirmation endpoints to 10 requests per minute per IP.
+What to check when upgrading: if `DECIDIM_SYSTEM_ACCESSLIST_IPS` is set in production, make sure it includes the addresses used by the administrators, by the proxy or load balancer that forwards the requests, and by any monitoring tool that checks the system area, as after this change those are the only addresses that can reach it. An installation that relied on the previous behavior — blocking some addresses while leaving the rest open — cannot keep that configuration, since the list is now the only way to grant access.
 
-Server-side failed attempt tracking applies to all verification handlers (SMS, postal letter, ID documents, CSV census). Code expiration applies only to SMS verification. HTTP-level rate limiting applies only to SMS and postal letter authorization paths.
+You can read more about this change on PR [#17933](https://github.com/decidim/decidim/pull/17933).
 
-We strongly recommend that implementers review any custom authorization handlers for code that may still rely on the old session-based attempt tracking patterns, which have been replaced by the new server-side mechanism.
+### 2.2. Meeting embed domains are no longer added automatically to the CSP
 
-You can read more about this change on PR [#17639](https://github.com/decidim/decidim/pull/17639).
+Meeting and live event pages no longer append the meeting embed URL to the `frame-src` directive of the Content Security Policy at request time. The meetings engine also no longer adds `player.twitch.tv` and `meet.jit.si` to the global `Decidim.content_security_policies_extra` configuration at boot. Both hosts are now part of the default `frame-src` directive, together with `'self'`, `www.youtube-nocookie.com` and `player.vimeo.com`.
 
-### 2.2. [[TITLE OF THE ACTION]]
+Decidim rewrites the common YouTube URL forms (`watch?v=ID`, `/embed/ID`, `/live/ID` and `/shorts/ID`) to `https://www.youtube-nocookie.com/embed/ID`, so they keep working with the default policy.
+
+For other services, or for URLs that Decidim does not rewrite (for example `https://www.youtube.com/@channel/live`), the iframe loads from the host written in the URL. Add that host to `frame-src` through `Decidim.content_security_policies_extra` in the initializer or through the organization's System panel, otherwise the browser blocks the embedded service.
+
+The default hosts are appended before the organization settings, so the System panel can add sources but cannot remove the defaults.
+
+You can read more about this change on PR [#18199](https://github.com/decidim/decidim/pull/18199).
+
+### 2.3. [[TITLE OF THE ACTION]]
 
 You can read more about this change on PR [#XXXX](https://github.com/decidim/decidim/pull/XXXX).
 
