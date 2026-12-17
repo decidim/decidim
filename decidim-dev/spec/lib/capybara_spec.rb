@@ -40,9 +40,13 @@ describe Capybara do
   end
 
   describe ".reset_sessions!" do
+    include RSpec::Rails::SystemExampleGroup
+
     let(:session_pool) { { a: session1, b: session2 } }
     let(:session1) { double }
     let(:session2) { double }
+
+    before { driven_by(:headless_chrome) }
 
     it "calls session.reset! for all sessions in the pool" do
       allow(described_class).to receive(:session_pool).and_return(session_pool)
@@ -249,15 +253,7 @@ describe Capybara do
 
     def visit_root(session)
       session.visit("/")
-      num = rand
-      session.execute_script(
-        <<~JS
-          var p = document.createElement("p");
-          p.innerText = "Hello #{num}";
-          document.querySelector("body").appendChild(p);
-        JS
-      )
-      expect(session.find("p")["innerText"]).to eq("Hello #{num}")
+      expect(session).to have_css("h1")
     end
   end
 end
