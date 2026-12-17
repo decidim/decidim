@@ -102,13 +102,17 @@ end
 module Capybara
   class << self
     def app_host=(url)
-      host = normalized_host(url)
-      utilized_app_hosts << host if host && utilized_app_hosts.exclude?(host)
+      record_app_host(url)
       config.app_host = url
     end
 
     def utilized_app_hosts
-      @utilized_app_hosts ||= []
+      @utilized_app_hosts ||= Set.new
+    end
+
+    def record_app_host(url)
+      host = normalized_host(url)
+      utilized_app_hosts << host if host
     end
 
     def clear_utilized_app_hosts
@@ -124,8 +128,7 @@ module Capybara
 
       # In case `Capybara.app_host=` is not called, the current app host might
       # be left untracked.
-      host = normalized_host(config.app_host)
-      utilized_app_hosts << host if host
+      record_app_host(config.app_host)
     end
 
     private
