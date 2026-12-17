@@ -29,8 +29,21 @@ RSpec.describe "Debate show with the two columns comments visualization" do
     queries.grep(/^SELECT "#{table}"\.\* FROM "#{table}"/)
   end
 
-  # Run the block inside a Bullet request with N+1 detection enabled, which is off by default
-  # in specs, and raise the unoptimized-query error when an association is read per record.
+  # Return the N+1 associations Bullet flags during the block without raising, so the code's own
+  # rendering can be checked against the reported comment-moderation N+1.
+  def bullet_reports(&)
+    previous = Bullet.n_plus_one_query_enable?
+    Bullet.n_plus_one_query_enable = true
+    Bullet.start_request
+    yield
+    Bullet.text_notifications.join("\n")
+  ensure
+    Bullet.end_request
+    Bullet.n_plus_one_query_enable = previous
+  end
+
+  # Run the block inside a tracked Bullet request and raise the unoptimized-query error when an
+  # association is read per record, so the reported N+1 can be caught.
   def bullet_error(&)
     previous = Bullet.n_plus_one_query_enable?
     Bullet.n_plus_one_query_enable = true
@@ -61,9 +74,16 @@ RSpec.describe "Debate show with the two columns comments visualization" do
     expect(html.css(".comments-section__against .comment__moderated").size).to eq(1)
   end
 
-  it "catches the Bullet error for the comment moderation N+1 when it is not eager loaded" do
-    # Reading the moderation per comment is the reported N+1; the load and reads must be inside
-    # the tracked request, otherwise Bullet flags nothing.
+  it "renders the page without a bullet N+1 for the associations the comment cells read" do
+    # Resolve the route path outside the tracked request, so this measures only the comment cells'
+    # reads. With the associations eager loaded, the render must produce no N+1.
+    path = request_path
+    expect(bullet_reports { get(path, headers: { "HOST" => organization.host }) }).to be_empty
+  end
+
+  it "catches the bullet error for the comment moderation N+1 when it is not eager loaded" do
+    # Reading the moderation per comment is the reported N+1; the load and reads must be inside the
+    # tracked request, otherwise Bullet flags nothing.
     expect do
       bullet_error do
         comments = Decidim::Comments::Comment.where(commentable: debate).to_a
