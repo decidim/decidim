@@ -27,7 +27,7 @@
     @apply bg-gray-5 rounded p-4;
 
     &-original {
-      @apply text-gray-2 line-through;
+      @apply text-gray-2;
     }
 
     &-change {
@@ -80,16 +80,19 @@
   &-highlight {
     @apply relative outline-dashed outline-1 outline-offset-2 outline-gray;
 
+    &:not(.applied) .collaborative-texts-hidden {
+      @apply block;
+    }
+  }
+
+  &-highlight,
+  &-snippet-change {
     del {
       @apply text-alert line-through;
     }
 
     ins {
       @apply bg-success/20 text-success no-underline;
-    }
-
-    &:not(.applied) .collaborative-texts-hidden {
-      @apply block;
     }
   }
 
