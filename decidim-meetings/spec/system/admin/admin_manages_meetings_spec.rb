@@ -200,21 +200,21 @@ describe "Admin manages meetings" do
       click_on "Edit"
     end
 
-    within ".edit_meeting" do
-      fill_in_i18n(:meeting_title, "#meeting-title-tabs", **attributes[:title].except("machine_translations"))
+    perform_enqueued_jobs do
+      within ".edit_meeting" do
+        fill_in_i18n(:meeting_title, "#meeting-title-tabs", **attributes[:title].except("machine_translations"))
 
-      fill_in_i18n(:meeting_location, "#meeting-location-tabs", **attributes[:location].except("machine_translations"))
-      fill_in_i18n(:meeting_location_hints, "#meeting-location_hints-tabs", **attributes[:location_hints].except("machine_translations"))
-      fill_in_i18n_editor(:meeting_description, "#meeting-description-tabs", **attributes[:description].except("machine_translations"))
+        fill_in_i18n(:meeting_location, "#meeting-location-tabs", **attributes[:location].except("machine_translations"))
+        fill_in_i18n(:meeting_location_hints, "#meeting-location_hints-tabs", **attributes[:location_hints].except("machine_translations"))
+        fill_in_i18n_editor(:meeting_description, "#meeting-description-tabs", **attributes[:description].except("machine_translations"))
 
-      fill_in_geocoding :meeting_address, with: address
+        fill_in_geocoding :meeting_address, with: address
 
-      perform_enqueued_jobs do
         find("*[type=submit]").click
       end
-    end
 
-    expect(page).to have_callout("Meeting successfully updated.")
+      expect(page).to have_callout("Meeting successfully updated.")
+    end
 
     within "table" do
       expect(page).to have_text(translated(attributes[:title]))
