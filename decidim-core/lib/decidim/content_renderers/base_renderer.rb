@@ -189,7 +189,10 @@ module Decidim
       end
 
       def record_hidden?(record)
-        record.respond_to?(:hidden?) && record.hidden?
+        return true if record.respond_to?(:hidden?) && record.hidden?
+        return true if record.respond_to?(:blocked?) && record.blocked?
+
+        record.respond_to?(:deleted?) && record.deleted?
       end
 
       # Extracts the organization from the rendering options. Falls back to the
