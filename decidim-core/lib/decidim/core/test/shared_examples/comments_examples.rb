@@ -207,7 +207,7 @@ shared_examples "comments" do
     before do
       login_as user, scope: :user
       visit resource_path
-      expect(page).to have_button(id: "trigger-dropdown-account")
+      expect(page).to have_css("#timeoutModal", visible: :hidden)
     end
 
     it "shows form to add comments to user" do
