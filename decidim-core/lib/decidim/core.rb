@@ -8,6 +8,7 @@ require "decidim/core/version"
 module Decidim
   autoload :Env, "decidim/env"
   autoload :Deprecations, "decidim/deprecations"
+  autoload :BlobVariation, "decidim/blob_variation"
   autoload :ActsAsAuthor, "decidim/acts_as_author"
   autoload :ActsAsTree, "decidim/acts_as_tree"
   autoload :TranslatableAttributes, "decidim/translatable_attributes"
@@ -356,6 +357,10 @@ module Decidim
   #
   #   Decidim::ContentParsers::UserParser < BaseParser
   #   Decidim::ContentRenderers::UserRenderer < BaseRenderer
+  #
+  # The renderers are always called with the rendering options, including the
+  # `organization` option, so they can scope the rendered content to the
+  # current tenant.
   mattr_accessor :content_processors, default: Decidim::Env.new("DECIDIM_CONTENT_PROCESSORS", "").to_array
 
   # Exposes a configuration option: an object to configure geocoder
@@ -707,7 +712,7 @@ module Decidim
       ),
       CoreDataManifest.new(
         name: :users,
-        collection: ->(organization) { Decidim::User.where(organization:).confirmed.not_blocked.includes(avatar_attachment: :blob) },
+        collection: ->(organization) { Decidim::User.includes(:organization).where(organization:).confirmed.not_blocked.includes(avatar_attachment: :blob) },
         serializer: Decidim::Exporters::OpenDataUserSerializer,
         include_in_open_data: true
       ),

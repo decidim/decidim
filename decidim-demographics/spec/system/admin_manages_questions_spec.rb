@@ -42,6 +42,21 @@ describe "Admin manages demographic questions" do
 
   it_behaves_like "questionnaire admin access", allow_process_admin: false, denied_error: 403
 
+  context "with an unsaved question" do
+    let!(:question) { create(:questionnaire_question, questionnaire:, body: { en: "This is the first question" }) }
+
+    before do
+      visit decidim_admin_demographics.edit_questions_questions_path
+      expand_all_questions
+    end
+
+    it_behaves_like "an admin form with unsaved changes", "form.edit_questions_survey", :unsaved_form_question_body, "Settings"
+
+    def unsaved_form_question_body
+      find_nested_form_field_locator("body_en")
+    end
+  end
+
   shared_examples_for "add questions" do
     shared_examples_for "updating the max choices selector according to the configured options" do
       it "updates them" do
@@ -903,7 +918,19 @@ describe "Admin manages demographic questions" do
         expect do
           click_on "Add question"
           expand_all_questions
-        end.to change { page.all(".editor-toolbar").size }.by(1)
+        end.to change { page.all(".editor-container").size }.by(1)
+
+        # The container count above only proves that one container was added.
+        # Reveal the new question's editors to also check that each container
+        # holds a single editor instance, catching duplicates within a container.
+        new_question = page.all(".questionnaire-question").last
+        new_question.all(".editor", visible: :all).each do |editor|
+          reveal_editor(editor[:id])
+        end
+
+        containers = new_question.all(".editor-container", visible: :all)
+        expect(containers).to all(have_css(".ProseMirror", count: 1, visible: :all))
+        expect(containers).to all(have_css(".editor-toolbar", count: 1, visible: :all))
       end
 
       it "properly decides which button to show after adding/removing response options" do

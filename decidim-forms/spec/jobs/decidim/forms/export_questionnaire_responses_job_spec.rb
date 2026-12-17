@@ -5,6 +5,7 @@ require "spec_helper"
 describe Decidim::Forms::ExportQuestionnaireResponsesJob do
   subject { described_class }
 
+  let!(:organization) { user.organization }
   let!(:user) { create(:user, :admin) }
   let!(:title) { "The responses" }
   let!(:questionnaire) { create(:questionnaire) }
@@ -27,6 +28,20 @@ describe Decidim::Forms::ExportQuestionnaireResponsesJob do
         .and_return(mailer)
       expect(mailer)
         .to receive(:deliver_later)
+
+      subject.perform_now(user, title, collection)
+    end
+
+    it "does not change ActiveStorage::Current.url_options" do
+      expect { subject.perform_now(user, title, collection) }.not_to change(ActiveStorage::Current, :url_options)
+    end
+
+    it "changes the ActiveStorage::Current.url_options host during the job" do
+      allow(Decidim::ExportMailer).to receive(:export) do |*|
+        expect(ActiveStorage::Current.url_options).to eq(host: organization.host, port: Capybara.server_port)
+
+        double(deliver_later: true)
+      end
 
       subject.perform_now(user, title, collection)
     end

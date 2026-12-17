@@ -14,7 +14,7 @@ gem "decidim-elections", path: "."
 gem "decidim-initiatives", path: "."
 gem "decidim-templates", path: "."
 
-gem "bootsnap", "~> 1.26"
+gem "bootsnap", "~> 1.27"
 
 gem "puma", ">= 6.3.1"
 

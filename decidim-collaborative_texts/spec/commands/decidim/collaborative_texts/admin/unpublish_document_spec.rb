@@ -25,6 +25,20 @@ module Decidim
             end
           end
 
+          context "when the document has been trashed and restored" do
+            before do
+              document.destroy!
+              document.restore
+            end
+
+            it "unpublishes and recreates the organization coauthorship" do
+              expect { command.call }.to change(Decidim::Coauthorship, :count).by(1)
+
+              expect(document.reload).not_to be_published
+              expect(document.coauthorships.map(&:author)).to contain_exactly(document.component.organization)
+            end
+          end
+
           context "when the collaborative text document is not published" do
             before do
               document.update!(published_at: nil)

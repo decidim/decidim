@@ -72,6 +72,11 @@
         @apply bg-background-2;
       }
 
+      // Read-only editors must look like any other disabled input.
+      .editor-container .editor-input .ProseMirror[contenteditable="false"] {
+        @apply cursor-not-allowed bg-background-3 text-gray-2;
+      }
+
       &.edit_content_block {
         .tabs-content {
           @apply mb-2;
@@ -102,7 +107,7 @@
     &-container {
       @apply px-8 py-4 flex gap-x-4 justify-end;
 
-      .button {
+      .button:not([disabled]) {
         @apply bg-white text-secondary;
       }
     }

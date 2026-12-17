@@ -43,7 +43,7 @@ module Decidim
 
         private
 
-        attr_reader :initial_state
+        attr_reader :initial_status
 
         def resource
           @resource ||= fetch_resource
@@ -63,13 +63,13 @@ module Decidim
           proposal.answered_at = Time.current
           @initial_state = proposal.state
 
-          proposal_state = Decidim::Proposals::ProposalState.where(component:, token: state).first
+          proposal_status = Decidim::Proposals::ProposalStatus.where(component:, token: status).first
 
-          if proposal_state.present?
-            proposal.proposal_state = proposal_state
-            proposal.state_published_at = Time.current if component.current_settings.publish_answers_immediately?
+          if proposal_status.present?
+            proposal.proposal_status = proposal_status
+            proposal.status_published_at = Time.current if component.current_settings.publish_answers_immediately?
           else
-            proposal.errors.add(:state, :invalid)
+            proposal.errors.add(:status, :invalid)
           end
           proposal
         end
@@ -78,8 +78,8 @@ module Decidim
           normalize_id(data[:id])
         end
 
-        def state
-          data[:state]
+        def status
+          data[:status] || data[:state]
         end
 
         def answer

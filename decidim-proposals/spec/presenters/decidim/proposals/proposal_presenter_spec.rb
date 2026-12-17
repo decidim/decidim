@@ -131,6 +131,38 @@ module Decidim
         end
       end
 
+      describe "when the body references a blob from another organization" do
+        let(:other_organization) { create(:organization) }
+        let(:other_blob) { create(:editor_image, organization: other_organization).file.blob }
+        let(:content) { %(<p>Image: #{other_blob.to_global_id}</p>) }
+
+        it "does not render the blob URL" do
+          expect(subject.body).not_to include("/rails/active_storage/")
+        end
+      end
+
+      describe "when the body references a blob from a private record of another organization" do
+        let(:other_organization) { create(:organization) }
+        let(:private_export) { create(:private_export, organization: other_organization) }
+        let(:content) { %(<p>File: #{private_export.file.blob.to_global_id}</p>) }
+
+        it "does not render the private download URL" do
+          expect(subject.body).not_to include("/private_downloads/")
+        end
+      end
+
+      describe "when the body references a blob from a private record of the same organization" do
+        let(:organization) { create(:organization) }
+        let(:proposal) { build(:proposal, component: create(:proposal_component, organization:), body: content) }
+        let(:private_export) { create(:private_export, organization:) }
+        let(:content) { %(<p>File: #{private_export.file.blob.to_global_id}</p>) }
+
+        it "renders the private download URL" do
+          expect(subject.body).to include("/private_downloads/")
+          expect(subject.body).not_to include("/rails/active_storage/")
+        end
+      end
+
       describe "#versions", versioning: true do
         subject { presenter.versions }
 
@@ -138,9 +170,33 @@ module Decidim
 
         it { is_expected.to eq(proposal.versions) }
 
+        context "when the proposal has multiple versions" do
+          before do
+            proposal.update!(body: { en: "Updated body" })
+            proposal.reload
+          end
+
+          it "eager loads the items of the versions" do
+            queries = []
+            callback = lambda do |_name, _start, _finish, _id, payload|
+              queries << payload[:sql] unless payload[:cached] || payload[:name] == "SCHEMA"
+            end
+
+            ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { subject }
+
+            expect(queries.grep(/FROM "decidim_proposals_proposals"/).size).to eq(1)
+          end
+
+          it "memoizes the versions" do
+            versions = presenter.versions
+
+            expect(presenter.versions).to be(versions)
+          end
+        end
+
         context "when proposal has an answer that was not published yet" do
           before do
-            proposal.assign_state("accepted")
+            proposal.assign_status("accepted")
             proposal.update!(answer: "an answer", answered_at: Time.current)
           end
 
@@ -148,8 +204,8 @@ module Decidim
             expect(subject.count).to eq(1)
           end
 
-          it "does not include state on the version" do
-            expect(subject.first.changeset.keys).not_to include("state")
+          it "does not include status on the version" do
+            expect(subject.first.changeset.keys).not_to include("status")
           end
         end
 
@@ -157,27 +213,29 @@ module Decidim
           let(:proposal) { create(:proposal) }
 
           before do
-            proposal.assign_state("accepted")
+            proposal.assign_status("accepted")
             proposal.update!(answer: "an answer", answered_at: Time.current)
-            proposal.update!(state_published_at: Time.current)
+            proposal.update!(status_published_at: Time.current)
           end
 
           it "only consider two versions" do
             expect(subject.count).to eq(2)
           end
 
-          it "does not include state on the first version" do
-            expect(subject.first.changeset.keys).not_to include("decidim_proposals_proposal_state_id")
+          it "does not include status on the first version" do
+            expect(subject.first.changeset.keys).not_to include("decidim_proposals_proposal_status_id")
           end
 
-          it "includes the state and the state_published_at fields in the last version" do
-            expect(subject.last.changeset.keys).to include("decidim_proposals_proposal_state_id", "state_published_at")
+          it "includes the status and the status_published_at fields in the last version" do
+            expect(subject.last.changeset.keys).to include("decidim_proposals_proposal_status_id", "status_published_at")
           end
         end
       end
 
       describe "#editor_body" do
         let(:organization) { create(:organization) }
+        let(:component) { create(:proposal_component, organization:) }
+        let(:proposal) { build(:proposal, body: content, component:) }
         let(:html) do
           <<~HTML
             <p>Paragraph with a user mention #{user.to_global_id} and another user mention #{user2.to_global_id}</p>

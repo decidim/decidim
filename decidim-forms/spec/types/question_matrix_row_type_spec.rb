@@ -7,6 +7,7 @@ module Decidim
   module Forms
     describe QuestionMatrixRowType, type: :graphql do
       include_context "with a graphql class type"
+
       let(:model) { create(:question_matrix_row) }
 
       describe "id" do

@@ -5,8 +5,10 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   connect() {
     this.options = {
-      noDataFoundMessage: this.element.getAttribute("data-no_results") || "No results found",
-      searchPromptMessage: this.element.getAttribute("data-search_prompt") || "Type to search participants",
+      noDataFoundMessage: this.element.dataset.noResults ||
+        this.element.getAttribute("data-no_results") ||
+        "No results found",
+      searchPromptMessage: this.element.dataset.searchPrompt || "Type to search participants",
       debounceDelay: 250,
       menuItemLimit: 5
     };
@@ -51,7 +53,9 @@ export default class extends Controller {
     document.body.append(this.suggestion);
     this.suggestion.addEventListener("mousedown", (event) => event.preventDefault());
 
-    this.performRemoteSearch = this.debounce(this.performRemoteSearch.bind(this), this.options.debounceDelay);
+    if (!this.performRemoteSearch.cancel) {
+      this.performRemoteSearch = this.debounce(this.performRemoteSearch.bind(this), this.options.debounceDelay);
+    }
   }
 
   setupEventListeners() {
@@ -97,8 +101,9 @@ export default class extends Controller {
     this.currentMentionStart = trigger.start;
 
     if (trigger.query.length < 2) {
-      // Invalidate any pending debounced searches
+      // Invalidate and cancel any pending debounced searches
       this.requestId += 1;
+      this.performRemoteSearch?.cancel();
       this.showMessage(this.options.searchPromptMessage);
       return;
     }
@@ -401,6 +406,10 @@ export default class extends Controller {
       return;
     }
 
+    // Invalidate pending searches and outstanding responses
+    this.requestId += 1;
+    this.performRemoteSearch?.cancel();
+
     this.isActive = false;
     this.currentMentionStart = null;
     this.selectedIndex = -1;
@@ -411,7 +420,7 @@ export default class extends Controller {
 
   debounce(callback, wait) {
     let timeout = null;
-    return (...args) => {
+    const debounced = (...args) => {
       if (timeout) {
         clearTimeout(timeout);
       }
@@ -420,6 +429,15 @@ export default class extends Controller {
         Reflect.apply(callback, this, args)
       }, wait);
     };
+
+    debounced.cancel = () => {
+      if (timeout) {
+        clearTimeout(timeout);
+        timeout = null;
+      }
+    };
+
+    return debounced;
   }
 
   get initialized() {

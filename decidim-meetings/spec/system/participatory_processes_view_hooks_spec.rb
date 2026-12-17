@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Meetings in process home" do
   include_context "with a component"
+
   let(:manifest_name) { "meetings" }
   let(:meetings_count) { 5 }
   let(:meetings_selector) { "[id^='meetings__meeting_']" }

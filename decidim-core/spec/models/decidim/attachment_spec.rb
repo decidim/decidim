@@ -195,6 +195,25 @@ module Decidim
           it "returns the ActiveStorage URL" do
             expect(subject.url).to include("/rails/active_storage/")
           end
+
+          it "returns the ActiveStorage URL for the given host" do
+            url = URI.parse(subject.url(host: organization.host))
+
+            expect(url.host).to eq(organization.host)
+            expect(url.path).to include("/rails/active_storage/")
+          end
+
+          it "returns an HTTP URL for the given host when SSL is not forced" do
+            expect(subject.url(host: organization.host)).to start_with("http://")
+          end
+
+          context "when the application forces SSL" do
+            before { allow(Rails.application.config).to receive(:force_ssl).and_return(true) }
+
+            it "returns an HTTPS URL for the given host" do
+              expect(subject.url(host: organization.host)).to start_with("https://")
+            end
+          end
         end
 
         context "when attached to a restricted space" do
@@ -206,6 +225,71 @@ module Decidim
 
           it "returns the private download URL" do
             expect(subject.url).to include("/private_downloads/")
+          end
+
+          it "returns the private download URL for the given host as an absolute URL" do
+            expected_url = Decidim::Core::Engine.routes.url_helpers.private_download_url(
+              Decidim::PrivateDownload.for(subject, attachment_name: :file).token,
+              host: organization.host
+            )
+
+            expect(subject.url(host: organization.host)).to eq(expected_url)
+          end
+
+          it "returns an HTTP URL for the given host when SSL is not forced" do
+            expect(subject.url(host: organization.host)).to start_with("http://")
+          end
+
+          context "when the application forces SSL" do
+            before { allow(Rails.application.config).to receive(:force_ssl).and_return(true) }
+
+            it "returns an HTTPS URL for the given host" do
+              expect(subject.url(host: organization.host)).to start_with("https://")
+            end
+          end
+        end
+      end
+
+      describe "private downloads" do
+        let(:user) { create(:user) }
+        let(:organization) { user.organization }
+        let(:other_user) { create(:user, organization:) }
+        let(:owner) { create(:private_export, attached_to: user, organization:) }
+        let(:attachment) { build(:attachment, :with_pdf, attached_to: owner) }
+
+        describe "#private_download_required?" do
+          it "returns true when the attached record requires a private download" do
+            expect(attachment.private_download_required?).to be(true)
+          end
+
+          context "when the attached record does not require a private download" do
+            let(:owner) { create(:participatory_process, :published, organization:) }
+
+            it "falls back to the restricted space check" do
+              expect(attachment.private_download_required?).to be(false)
+            end
+          end
+        end
+
+        describe "#private_download_authorized?" do
+          it "delegates the authorization to the attached record" do
+            expect(attachment.private_download_authorized?(user, "file")).to be(true)
+            expect(attachment.private_download_authorized?(other_user, "file")).to be(false)
+          end
+
+          it "rejects attachment names other than file" do
+            expect(attachment.private_download_authorized?(user, "other")).to be(false)
+          end
+        end
+
+        describe "#url" do
+          let(:attachment) { create(:attachment, :with_pdf, attached_to: owner) }
+
+          it "returns the private download URL as an absolute URL for the given host" do
+            url = URI.parse(attachment.url(host: organization.host))
+
+            expect(url.host).to eq(organization.host.split(":").first)
+            expect(url.path).to include("/private_downloads/")
           end
         end
       end
@@ -242,6 +326,10 @@ module Decidim
 
       it "has a correct link url" do
         expect(subject.link).to be_url
+      end
+
+      it "returns the link url for the given host" do
+        expect(subject.url(host: "example.org")).to eq(subject.link)
       end
 
       describe "link?" do

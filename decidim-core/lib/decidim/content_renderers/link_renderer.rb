@@ -16,11 +16,16 @@ module Decidim
     #
     # @see BaseRenderer Examples of how to use a content renderer
     class LinkRenderer < BaseRenderer
+      # @param options [Hash] the anchor attributes added to the rendered
+      #   links. The `organization` option is not an anchor attribute: it is
+      #   only used by the renderers to scope the content to the current
+      #   tenant, so it is removed and never emitted as an HTML attribute.
       # @return [String] the content ready to display (contains HTML)
       def render(options = {})
         return content unless content.is_a?(String)
 
-        options = { target: "_blank", rel: "nofollow noopener noreferrer ugc" }.merge(options.transform_keys(&:to_sym))
+        options = options.transform_keys(&:to_sym).except(:organization)
+        options = { target: "_blank", rel: "nofollow noopener noreferrer ugc" }.merge(options)
         rendered = auto_link(content, options)
 
         # In case the content was already in HTML format, it may be that it

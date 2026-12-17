@@ -202,7 +202,11 @@ module Decidim
       # method from comment event in the resource_text method which requires
       # the use of this argument in translated_attribute of body
       def formatted_body(override_translation = nil)
-        Decidim::ContentProcessor.render(sanitize_content_for_comment(render_markdown(translated_body(override_translation))), "div")
+        Decidim::ContentProcessor.render(
+          sanitize_content_for_comment(render_markdown(translated_body(override_translation))),
+          "div",
+          organization:
+        )
       end
 
       def translated_body(override_translation = nil)
@@ -227,6 +231,23 @@ module Decidim
 
       def extra_actions_for(current_user)
         root_commentable.try(:actions_for_comment, self, current_user)
+      end
+
+      def thread_root
+        root = self
+        root = root.commentable while root.commentable.is_a?(self.class)
+        root
+      end
+
+      # Returns the ids from the thread root down to self, inclusive
+      def thread_chain_ids
+        ids = [id]
+        current = self
+        while current.commentable.is_a?(self.class)
+          current = current.commentable
+          ids.unshift(current.id)
+        end
+        ids
       end
 
       private

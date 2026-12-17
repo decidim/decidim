@@ -17,6 +17,7 @@ module Decidim
     include Headers::HttpCachingDisabler
     include Headers::ContentSecurityPolicy
     include Headers::BrowserFeaturePermissions
+    include Headers::SessionUpdater
     include ActionAuthorization
     include ForceAuthentication
     include SafeRedirect
@@ -28,6 +29,7 @@ module Decidim
     include ActiveStorage::SetCurrent
     include OnboardingActionMethods
     include EphemeralSessionChecker
+    include StoreCurrentViewer
     include Decidim::UrlHelper
 
     helper Decidim::MetaTagsHelper

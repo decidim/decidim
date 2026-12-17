@@ -3,6 +3,7 @@
 module Decidim
   class ExportParticipatorySpaceJob < ApplicationJob
     include Decidim::PrivateDownloadHelper
+    include Decidim::JobWithAssets
 
     queue_as :exports
 

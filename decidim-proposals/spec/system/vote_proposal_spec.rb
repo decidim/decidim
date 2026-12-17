@@ -4,6 +4,7 @@ require "spec_helper"
 
 describe "Vote Proposal", slow: true do
   include_context "with a component"
+
   let(:manifest_name) { "proposals" }
 
   let!(:proposals) { create_list(:proposal, 3, component:) }
@@ -1228,7 +1229,7 @@ describe "Vote Proposal", slow: true do
       it "cannot be voted" do
         visit_component
 
-        within "#panel-dropdown-menu-state" do
+        within "#panel-dropdown-menu-status" do
           check "All"
           uncheck "All"
           check "Rejected"

@@ -122,6 +122,67 @@ module Decidim::Meetings
           expect { subject.generate }.to have_enqueued_job(Decidim::Meetings::SendCloseMeetingReminderJob)
         end
       end
+
+      context "when the meeting is official and the space has admins" do
+        let(:intervals) { [3.days] }
+        let(:start_time) { 4.days.ago }
+        let(:end_time) { 3.days.ago }
+        let!(:meeting) { create(:meeting, :published, :official, component:, start_time:, end_time:, closed_at:) }
+
+        def count_queries
+          queries = []
+          callback = lambda do |_name, _start, _finish, _id, payload|
+            queries << payload[:sql] unless payload[:name] == "SCHEMA"
+          end
+
+          ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { yield }
+
+          queries
+        end
+
+        # Only the users loaded through the user roles, so the organization admins
+        # query does not interfere with the count.
+        def user_queries(queries)
+          queries.grep(/FROM "decidim_users" WHERE .*"decidim_users"\."id"/)
+        end
+
+        def create_admin_roles(count, space)
+          count.times.collect do
+            create(
+              :participatory_process_user_role,
+              participatory_process: space,
+              role: "admin",
+              user: create(:user, organization: space.organization)
+            )
+          end
+        end
+
+        it "eager loads the users instead of querying them per user role" do
+          create_admin_roles(1, participatory_space)
+          few = count_queries { described_class.new.generate }
+
+          create_admin_roles(3, participatory_space)
+          many = count_queries { described_class.new.generate }
+
+          expect(user_queries(many).size).to eq(user_queries(few).size)
+        end
+
+        it "uses the admins of each component's own participatory space" do
+          other_space = create(:participatory_process, organization:)
+          other_component = create(:component, :published, manifest_name: "meetings", participatory_space: other_space)
+          create(:meeting, :published, :official, component: other_component, start_time:, end_time:)
+
+          first_admin = create_admin_roles(1, participatory_space).first.user
+          second_admin = create_admin_roles(1, other_space).first.user
+
+          subject.generate
+
+          expect(Decidim::Reminder.pluck(:decidim_user_id, :decidim_component_id)).to contain_exactly(
+            [first_admin.id, component.id],
+            [second_admin.id, other_component.id]
+          )
+        end
+      end
     end
   end
 end
