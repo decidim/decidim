@@ -70,7 +70,8 @@ module Decidim
       def normalize_attachments(response)
         return if response.attachments.blank?
 
-        response.attachments.map(&:url)
+        host = response.organization&.host
+        response.attachments.map { |attachment| attachment.url(host:) }
       end
 
       def normalize_choices(response, choices)

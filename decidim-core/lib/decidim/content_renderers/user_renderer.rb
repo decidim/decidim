@@ -17,7 +17,10 @@ module Decidim
       # invalid Decidim::User are replaced with an empty string.
       #
       # @return [String] the content ready to display (contains HTML)
-      def render(editor: false, plain: false, **_)
+      def render(editor: false, plain: false, organization: nil, viewer: nil, **_)
+        @organization = organization || (RequestStore.store[:current_organization] if defined?(RequestStore))
+        @viewer = viewer || request_viewer
+
         if plain
           replace_plain_text(content)
         else
@@ -29,30 +32,67 @@ module Decidim
 
       def replace_pattern(text, pattern, editor:)
         replace_pattern_by_context(text, pattern) do |user_gid, context|
-          user = GlobalID::Locator.locate(user_gid)
-          if context.attribute?
-            render_profile_path(user)
-          elsif editor
-            render_editor(user)
+          user = renderable_user(user_gid)
+
+          if user.present?
+            next render_profile_path(user) if context.attribute?
+
+            editor ? render_editor(user, user_gid) : render_text(user)
+          elsif editor && !context.attribute? && editor_mention_user?(user_gid)
+            render_editor(nil, user_gid)
           else
-            render_text(user)
+            ""
           end
         end
       end
 
       def replace_plain_text(text)
         text.gsub(GLOBAL_ID_REGEX) do
-          user = GlobalID::Locator.locate(Regexp.last_match[0])
+          user = renderable_user(Regexp.last_match[0])
           user ? presenter_for(user).nickname : ""
         rescue ActiveRecord::RecordNotFound
           ""
         end
       end
 
-      def render_editor(mentionable)
-        mention = render_text(mentionable, editor: true)
-        label = CGI.escapeHTML(mention)
-        %(<span data-type="mention" data-id="#{label}" data-label="#{label}">#{label}</span>)
+      # Renders the mention the way the editor expects it.
+      #
+      # When there is no user to render (the referenced user exists in the
+      # current organization but is not publicly visible right now, such as a
+      # blocked user), the reference is kept without the nickname so that
+      # editing the content does not drop it and no non-public information is
+      # exposed.
+      def render_editor(mentionable, user_gid = nil)
+        label = mentionable ? render_text(mentionable, editor: true).to_s : ""
+        escaped_label = CGI.escapeHTML(label)
+        escaped_id = CGI.escapeHTML(mentionable ? label : user_gid.to_s)
+
+        %(<span data-type="mention" data-id="#{escaped_id}" data-label="#{escaped_label}">#{escaped_label}</span>)
+      end
+
+      # Resolves the user referenced by the Global ID, but only when it can be
+      # rendered for the current organization and viewer.
+      #
+      # @param user_gid [String] the Global ID found in the content
+      # @return [Decidim::User, nil]
+      def renderable_user(user_gid)
+        user = renderable_resource(user_gid)
+        return unless user
+
+        user unless user.blocked? || user.deleted?
+      end
+
+      # Whether the user referenced by the Global ID exists and belongs to the
+      # current organization, regardless of its public visibility.
+      #
+      # @param user_gid [String] the Global ID found in the content
+      # @return [Boolean]
+      def editor_mention_user?(user_gid)
+        user = GlobalID::Locator.locate(user_gid)
+        return false unless user
+        return false if @organization.present? && resource_organization(user) != @organization
+
+        true
       end
 
       def presenter_for(mentionable)
