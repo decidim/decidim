@@ -44,6 +44,25 @@ describe "Import proposals to projects" do
     end
   end
 
+  context "when navigating in another locale" do
+    before do
+      switch_to_locale(:es)
+    end
+
+    it "dynamically loads state checkboxes after selecting an origin component" do
+      within ".import_proposals" do
+        select origin_component.name["es"], from: "Origin component"
+      end
+
+      within "#states-container" do
+        expect(page).to have_unchecked_field("Aceptada")
+        expect(page).to have_unchecked_field("Rechazada")
+        expect(page).to have_unchecked_field("En evaluación")
+        expect(page).to have_unchecked_field("Sin respuesta")
+      end
+    end
+  end
+
   it "hides state checkboxes when the component selection is cleared" do
     within ".import_proposals" do
       select origin_component.name["en"], from: "Origin component"
