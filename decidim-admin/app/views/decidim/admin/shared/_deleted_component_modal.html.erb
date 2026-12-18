@@ -4,7 +4,7 @@
   component_type_name = t("decidim.components.#{component.manifest_name}.name")
   restore_title = t("restore_title", scope: "decidim.admin.manage_trash.modals", resource_type: t("labels.component", scope: "decidim.admin.manage_trash.modals").downcase)
   displayed_resources = resources.first(5)
-  resources_count = resources.count
+  resources_count = component.primary_stat || 0
 %>
 
 <div data-dialog-container>

@@ -27,10 +27,22 @@
           <dd><%= resource_title %></dd>
         </div>
 
-        <% if resource.respond_to?(:authors) && resource.authors.any? %>
+        <%
+          authors = if resource.respond_to?(:authors)
+                      resource.authors
+                    elsif resource.respond_to?(:author)
+                      [resource.author].compact
+                    else
+                      []
+                    end
+        %>
+
+        <% if authors.any? %>
           <div>
             <dt><%= t("labels.author", scope: "decidim.admin.manage_trash.modals") %></dt>
-            <dd><%= resource.authors.map { |author| translated_attribute(author.name) }.to_sentence %></dd>
+            <dd>
+              <%= authors.map { |author| translated_attribute(author.respond_to?(:name) ? author.name : author.title) }.to_sentence %>
+            </dd>
           </div>
         <% end %>
 

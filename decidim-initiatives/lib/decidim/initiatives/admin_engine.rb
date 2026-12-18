@@ -69,6 +69,7 @@ module Decidim
                 put :hide
                 patch :soft_delete
                 patch :restore
+                get :manage_trash_modal
               end
               resources :component_share_tokens, except: [:show], path: "share_tokens", as: "share_tokens"
               resources :exports, only: :create

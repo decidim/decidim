@@ -15,6 +15,31 @@ describe Decidim::Proposals::Admin::ProposalsController do
     sign_in current_user
   end
 
+  describe "GET manage_trash_modal" do
+    before do
+      proposal.destroy!
+      allow(controller).to receive(:restore_proposal_path)
+        .with(proposal)
+        .and_return("/proposals/#{proposal.id}/restore")
+    end
+
+    it "allows an admin to access the deleted proposal modal" do
+      get :manage_trash_modal, params: { id: proposal.id }
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    context "when the user is not an admin" do
+      let(:current_user) { create(:user, :confirmed, organization: component.organization) }
+
+      it "denies access to the deleted proposal modal" do
+        get :manage_trash_modal, params: { id: proposal.id }
+
+        expect(response).not_to have_http_status(:ok)
+      end
+    end
+  end
+
   describe "PATCH update" do
     let(:component) { create(:proposal_component, :with_creation_enabled, :with_attachments_allowed) }
     let(:proposal) { create(:proposal, :official, component:) }

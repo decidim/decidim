@@ -5,19 +5,21 @@
     <%= t(".title") %>
   </h1>
 </div>
+
 <div class="card" id="assemblies">
   <%= admin_filter_selector %>
 </div>
+
 <div class="table-stacked">
   <table class="table-list">
     <%= render partial: "assemblies_thead" %>
     <tbody>
-      <%= render partial: "decidim/assemblies/admin/assemblies/assembly_row",
-                 collection: trashable_deleted_collection,
-                 as: :assembly,
-                 locals: { view: :deleted } %>
-
-      <%= decidim_modal id: "deleted-item-modal", class: "deleted-item-modal", remote: true %>
+    <%= render partial: "decidim/assemblies/admin/assemblies/assembly_row",
+               collection: trashable_deleted_collection,
+               as: :assembly,
+               locals: { view: :deleted } %>
     </tbody>
   </table>
 </div>
+
+<%= decidim_modal id: "deleted-item-modal", class: "deleted-item-modal", remote: true %>

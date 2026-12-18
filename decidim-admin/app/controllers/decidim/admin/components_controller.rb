@@ -243,13 +243,14 @@ module Decidim
       end
 
       def component_resources(component)
-        manifest_name = component.manifest.name.to_s
+        Decidim.resource_manifests
+               .select { |rm| rm.component_manifest == component.manifest }
+               .flat_map do |resource_manifest|
+          model_class = resource_manifest.model_class
+          next [] unless model_class.respond_to?(:where)
 
-        resource_class = "Decidim::#{manifest_name.camelize}::#{manifest_name.singularize.camelize}".safe_constantize
-
-        return [] unless resource_class
-
-        resource_class.where(component:)
+          model_class.where(component:).to_a
+        end
       end
     end
   end
