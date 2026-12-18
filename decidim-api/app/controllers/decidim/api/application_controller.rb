@@ -13,6 +13,7 @@ module Decidim
       include ImpersonateUsers
       include ForceAuthentication
       include DisableRedirectionToExternalHost
+      include StoreCurrentViewer
 
       register_permissions(::Decidim::Api::ApplicationController,
                            ::Decidim::Permissions)

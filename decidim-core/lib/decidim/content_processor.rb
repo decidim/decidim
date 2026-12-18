@@ -93,10 +93,16 @@ module Decidim
     #
     # @param content [String] with the content to be rendered.
     # @param wrapper_tag [String] with the HTML tag to wrap the content.
-    # @param options [Hash] with options to pass to the renderer.
+    # @param options [Hash] with options to pass to the renderer. The
+    #   `organization` option is passed to every renderer.
     #
     # @return [String] the content processed and ready to display (it is expected to include HTML)
     def self.render(content, wrapper_tag = "p", options = {})
+      if wrapper_tag.is_a?(Hash)
+        options = wrapper_tag
+        wrapper_tag = "p"
+      end
+
       simple_format(
         render_without_format(content, options),
         {},
@@ -109,15 +115,26 @@ module Decidim
     # the processed content ready to display without wrapping the content in
     # HTML.
     #
+    # Every registered renderer receives the `organization` option, even when
+    # it is not one of the built-in renderers, so renderers provided by other
+    # modules can scope the content they render to the current tenant and
+    # cannot silently leak references between organizations.
+    #
     # @param content [String] with the content to be rendered.
-    # @param options [Hash] with options to pass to the renderer.
+    # @param options [Hash] with options to pass to the renderer. The
+    #   `organization` option is passed to every renderer, as a symbol key.
     #
     # @return [String] the content processed and ready to display.
     def self.render_without_format(content, options = {})
       return content if content.blank?
 
+      options = options.dup
+      organization = options.delete(:organization) || options.delete("organization")
+
       Decidim.content_processors.reduce(content) do |result, type|
-        renderer_klass(type).constantize.new(result).render(**options)
+        renderer = renderer_klass(type).constantize.new(result)
+
+        renderer.render(**options, organization:)
       end
     end
 
