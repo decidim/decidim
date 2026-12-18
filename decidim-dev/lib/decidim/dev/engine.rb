@@ -47,6 +47,14 @@ module Decidim
         app.config.middleware.insert_before 0, Decidim::Dev::Test::MapServer
       end
 
+      initializer "decidim_dev.middleware.origin_recorder" do |app|
+        next unless Rails.env.test?
+
+        require "decidim/dev/test/origin_recorder"
+
+        app.config.middleware.insert_before 0, Decidim::Dev::Test::OriginRecorder
+      end
+
       initializer "decidim_dev.moderation_content" do
         config.to_prepare do
           ActiveSupport::Notifications.subscribe("decidim.admin.block_user:after") do |_event_name, data|
