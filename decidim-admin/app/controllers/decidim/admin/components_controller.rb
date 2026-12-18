@@ -256,9 +256,6 @@ module Decidim
           next unless model_class.column_names.include?("decidim_component_id")
 
           component_resources = model_class.where(decidim_component_id: component.id)
-                                           .published
-                                           .not_withdrawn
-                                           .not_hidden
 
           resources_count += component_resources.count
           resources.concat(component_resources.limit(5 - resources.size).to_a) if resources.size < 5
