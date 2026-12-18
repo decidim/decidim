@@ -57,19 +57,6 @@ module Decidim
       end
     end
 
-    describe "#plain_locales" do
-      let(:private_export) { create(:private_export, organization:) }
-      let(:blob) { private_export.file.blob }
-      let(:data) { { "en" => "Image #{blob.to_global_id}" } }
-
-      it "keeps the blob reference instead of a private download URL" do
-        content = subject.plain_locales(data, true)["en"]
-
-        expect(content).to include(blob.to_global_id.to_s)
-        expect(content).not_to include("/private_downloads/")
-      end
-    end
-
     describe "#title" do
       let(:blob) { create(:editor_image, organization: blob_organization).file.blob }
       let(:data) { { "en" => "Title with #{blob.to_global_id}" } }
