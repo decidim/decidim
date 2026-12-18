@@ -29,7 +29,8 @@ module Decidim
           document:,
           current_user: user,
           current_organization: organization,
-          current_component: document.component
+          current_component: document.component,
+          duplicate_section_suggestion?: false
         )
       end
       let(:invalid) { false }
@@ -100,12 +101,127 @@ module Decidim
             document: other_document,
             current_user: user,
             current_organization: organization,
-            current_component: document.component
+            current_component: document.component,
+            duplicate_section_suggestion?: false
           )
         end
 
         it "does not lock a document from another organization" do
           expect { subject.call }.to raise_error(ActiveRecord::RecordNotFound)
+        end
+      end
+
+      context "when the section already has a suggestion after the lock is acquired" do
+        let(:form) do
+          double(
+            invalid?: false,
+            author: user,
+            document_version:,
+            changeset:,
+            render_format: RenderedBody::FORMAT,
+            document:,
+            current_user: user,
+            current_organization: organization,
+            current_component: document.component,
+            duplicate_section_suggestion?: true,
+            errors: double(add: nil)
+          )
+        end
+
+        it "broadcasts invalid without creating a suggestion" do
+          expect { subject.call }.to broadcast(:invalid)
+          expect(Decidim::CollaborativeTexts::Suggestion.count).to eq(0)
+        end
+      end
+
+      context "when two suggestions for the same section are created concurrently" do
+        include_context "with concurrency"
+
+        let!(:version) { create(:collaborative_text_version, document:) }
+        let(:users) { create_list(:user, 2, :confirmed, organization:) }
+        let(:forms) do
+          users.map do |user|
+            SuggestionForm.from_params(
+              changeset: {
+                firstNode: "1",
+                lastNode: "2",
+                original: ["Original line"],
+                replace: ["Replacement line"]
+              },
+              document_id: document.id,
+              render_format: RenderedBody::FORMAT
+            ).with_context(
+              current_user: user,
+              current_component: document.component,
+              current_organization: organization
+            )
+          end
+        end
+
+        it "saves only one suggestion" do
+          gate = Queue.new
+          threads = forms.map do |form|
+            Thread.new do
+              ActiveRecord::Base.connection_pool.with_connection do
+                gate.pop
+                described_class.new(form).call
+              end
+            end
+          end
+
+          2.times { gate << true }
+          threads.each(&:join)
+
+          expect(Decidim::CollaborativeTexts::Suggestion.where(document_version:).count).to eq(1)
+        end
+      end
+
+      context "when the section validation was cached before a competing suggestion was created" do
+        include_context "with concurrency"
+
+        let!(:version) { create(:collaborative_text_version, document:) }
+        let(:other_user) { create(:user, :confirmed, organization:) }
+        let(:build_form) do
+          lambda do |form_user|
+            SuggestionForm.from_params(
+              changeset: {
+                firstNode: "1",
+                lastNode: "2",
+                original: ["Original line"],
+                replace: ["Replacement line"]
+              },
+              document_id: document.id,
+              render_format: RenderedBody::FORMAT
+            ).with_context(
+              current_user: form_user,
+              current_component: document.component,
+              current_organization: organization
+            )
+          end
+        end
+
+        it "rechecks the section after the lock without using the cached result" do
+          form_a = build_form.call(user)
+          form_b = build_form.call(other_user)
+          primed = Queue.new
+          proceed = Queue.new
+
+          thread = Thread.new do
+            ActiveRecord::Base.connection_pool.with_connection do
+              ActiveRecord::Base.cache do
+                primed << form_b.duplicate_section_suggestion?
+                proceed.pop
+                described_class.new(form_b).call
+              end
+            end
+          end
+
+          expect(primed.pop).to be(false)
+          described_class.new(form_a).call
+          proceed << true
+          thread.value
+
+          expect(Decidim::CollaborativeTexts::Suggestion.where(document_version: version).count).to eq(1)
         end
       end
 

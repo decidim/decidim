@@ -1,5 +1,5 @@
+/* eslint-disable max-lines */
 /* eslint-disable prefer-reflect */
-/* eslint max-lines: ["error", 425] */
 /* global global, jest, process */
 
 import Document from "src/decidim/collaborative_texts/document";
@@ -57,35 +57,41 @@ describe("SuggestionsList", () => {
       </script>
 
       <script type="text/template" class="decidim-template" id="collaborative-texts-suggestions-box-item-template">
-        <div class="collaborative-texts-suggestions-box-item-header">
-          <div>{{PROFILE}}</div>
-          <div class="relative">
-            <button class="collaborative-texts-suggestions-box-item-dropdown"
-                    id="dropdown-trigger-{{ID}}"
-                    data-controller="dropdown"
-                    data-target="dropdown-menu-{{ID}}"
-                    data-auto-close="true">
-            </button>
+        <div class="collaborative-texts-suggestions-box-item-content">
+          <div class="collaborative-texts-suggestions-box-item-header">
+            <div>{{PROFILE}}</div>
+            <div class="relative">
+              <button class="collaborative-texts-suggestions-box-item-dropdown"
+                      id="dropdown-trigger-{{ID}}"
+                      data-controller="dropdown"
+                      data-target="dropdown-menu-{{ID}}"
+                      data-auto-close="true">
+              </button>
 
-            <div class="collaborative-texts-suggestions-box-header-menu" id="dropdown-menu-{{ID}}" role="menu" aria-labelledby="dropdown-trigger-{{ID}}" aria-hidden="true">
-              <ul role="menu">
-                <li role="menuitem">
-                  <button class="button-apply">Apply</button>
-                  <button class="button-restore">Restore</button>
-                </li>
-              </ul>
+              <div class="collaborative-texts-suggestions-box-header-menu" id="dropdown-menu-{{ID}}" role="menu" aria-labelledby="dropdown-trigger-{{ID}}" aria-hidden="true">
+                <ul role="menu">
+                  <li role="menuitem">
+                    <button class="button-apply">Apply</button>
+                    <button class="button-restore">Restore</button>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
+          <div class="collaborative-texts-suggestions-box-item-text"></div>
+          <div class="collaborative-texts-suggestions-box-item-votes">
+            <button class="js-collaborative-texts-vote-up">
+              <span class="js-collaborative-texts-vote-up-count">0</span>
+            </button>
+            <button class="js-collaborative-texts-vote-down">
+              <span class="js-collaborative-texts-vote-down-count">0</span>
+            </button>
+          </div>
+          <div class="collaborative-texts-suggestions-box-item-actions">
+            <button type="button" class="collaborative-texts-suggestions-box-item-comments-button" aria-expanded="false"></button>
+          </div>
         </div>
-        <div class="collaborative-texts-suggestions-box-item-text"></div>
-        <div class="collaborative-texts-suggestions-box-item-votes">
-          <button class="js-collaborative-texts-vote-up">
-            <span class="js-collaborative-texts-vote-up-count">0</span>
-          </button>
-          <button class="js-collaborative-texts-vote-down">
-            <span class="js-collaborative-texts-vote-down-count">0</span>
-          </button>
-        </div>
+        <div class="collaborative-texts-suggestions-box-item-comments hidden"></div>
       </script>
     </body>
   `;
@@ -96,7 +102,7 @@ describe("SuggestionsList", () => {
   let firstSuggestion = null;
   let fetchResult = [
     {
-      "id": 1,
+      "id": 101,
       "changeset": {
         "original": ["some content"],
         "replace": ["This is another replacement"],
@@ -106,12 +112,13 @@ describe("SuggestionsList", () => {
       "status": "pending",
       "profileHtml": "<div>Profile</div>",
       "summary": "This is another summary",
+      "commentsUrl": "http://example.com/comments",
       "upVotesCount": 0,
       "downVotesCount": 0,
       "voteWeight": 0,
       "votesUrl": "http://example.com/suggestions/1/votes"
     }, {
-      "id": 2,
+      "id": 102,
       "changeset": {
         "original": ["some content"],
         "replace": ["This is a replacement"],
@@ -121,6 +128,7 @@ describe("SuggestionsList", () => {
       "status": "pending",
       "profileHtml": "<div>Profile</div>",
       "summary": "This is a summary",
+      "commentsUrl": "http://example.com/comments",
       "upVotesCount": 0,
       "downVotesCount": 0,
       "voteWeight": 0,
@@ -129,11 +137,20 @@ describe("SuggestionsList", () => {
 
   ];
 
-  global.fetch = jest.fn(() =>
-    Promise.resolve({
+  const commentsHtml = "<div data-decidim-comments='{\"commentableGid\":\"commentable-gid\",\"commentsUrl\":\"/comments\"}'></div>";
+
+  global.fetch = jest.fn((url) => {
+    if (`${url}`.includes("/comments")) {
+      return Promise.resolve({
+        ok: true,
+        text: () => Promise.resolve(commentsHtml)
+      });
+    }
+    return Promise.resolve({
+      ok: true,
       json: () => Promise.resolve(fetchResult)
-    })
-  );
+    });
+  });
 
   global.matchMedia = jest.fn(() => ({
     matches: false,
@@ -150,6 +167,12 @@ describe("SuggestionsList", () => {
   });
 
   beforeEach(async () => {
+    window.history.pushState({}, "", "/");
+    window.Decidim = window.Decidim || {};
+    window.Decidim.CommentsComponent = jest.fn(() => ({
+      mountComponent: jest.fn(),
+      unmountComponent: jest.fn()
+    }));
     document.body.innerHTML = content;
     doc = new Document(document.querySelector("[data-collaborative-texts-document]"));
     suggestionsList = new SuggestionsList(doc);
@@ -176,6 +199,104 @@ describe("SuggestionsList", () => {
     expect(suggestion.nodes[0].classList.contains("collaborative-texts-hidden")).toBe(false);
     expect(suggestionsList.defaultSuggestions()).not.toContain(suggestion);
     expect(suggestionsList.defaultSuggestions()).toContain(firstSuggestion);
+  });
+
+  it("toggles the comments of a suggestion", async () => {
+    const button = suggestion.item.querySelector(".collaborative-texts-suggestions-box-item-comments-button");
+    const container = suggestion.item.querySelector(".collaborative-texts-suggestions-box-item-comments");
+
+    expect(container.classList.contains("hidden")).toBe(true);
+
+    button.click();
+    await new Promise(process.nextTick);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    expect(container.classList.contains("hidden")).toBe(false);
+    expect(container.querySelector("[data-decidim-comments]")).not.toBe(null);
+    expect(window.Decidim.CommentsComponent).toHaveBeenCalledTimes(1);
+
+    button.click();
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(container.classList.contains("hidden")).toBe(true);
+    expect(container.innerHTML).toBe("");
+
+    button.click();
+    await new Promise(process.nextTick);
+    expect(window.Decidim.CommentsComponent).toHaveBeenCalledTimes(2);
+  });
+
+  it("only shows comments for one suggestion at a time", async () => {
+    const firstButton = firstSuggestion.item.querySelector(".collaborative-texts-suggestions-box-item-comments-button");
+    const secondButton = suggestion.item.querySelector(".collaborative-texts-suggestions-box-item-comments-button");
+
+    firstButton.click();
+    await new Promise(process.nextTick);
+    expect(firstSuggestion.commentsContainer.querySelector("[data-decidim-comments]")).not.toBe(null);
+
+    secondButton.click();
+    await new Promise(process.nextTick);
+
+    expect(firstSuggestion.commentsButton.getAttribute("aria-expanded")).toBe("false");
+    expect(firstSuggestion.commentsContainer.innerHTML).toBe("");
+    expect(suggestion.commentsButton.getAttribute("aria-expanded")).toBe("true");
+    expect(suggestion.commentsContainer.querySelector("[data-decidim-comments]")).not.toBe(null);
+  });
+
+  it("scrolls to the linked comment when present", async () => {
+    window.history.pushState({}, "", "/?suggestionId=102&commentId=456");
+    const containerScroll = jest.fn();
+    suggestion.commentsContainer.scrollIntoView = containerScroll;
+
+    suggestionsList._openLinkedComments();
+    await new Promise(process.nextTick);
+
+    expect(suggestion.commentsButton.getAttribute("aria-expanded")).toBe("true");
+    expect(suggestion.commentsContainer.querySelector("[data-decidim-comments]")).not.toBe(null);
+
+    const target = document.createElement("div");
+    target.id = "comment_456";
+    const targetScroll = jest.fn();
+    target.scrollIntoView = targetScroll;
+    suggestion.commentsContainer.appendChild(target);
+
+    window.document.dispatchEvent(new CustomEvent("comments:loaded", { detail: { commentsIds: [999, 456] } }));
+    expect(targetScroll).toHaveBeenCalled();
+    expect(containerScroll).not.toHaveBeenCalled();
+    expect(suggestionsList.linkedCommentId).toBe(null);
+  });
+
+  it("falls back to the comments panel when the linked comment is not loaded", async () => {
+    window.history.pushState({}, "", "/?suggestionId=102&commentId=456");
+    const scrollIntoView = jest.fn();
+    suggestion.commentsContainer.scrollIntoView = scrollIntoView;
+
+    suggestionsList._openLinkedComments();
+    await new Promise(process.nextTick);
+
+    window.document.dispatchEvent(new CustomEvent("comments:loaded", { detail: { commentsIds: [999] } }));
+    expect(scrollIntoView).toHaveBeenCalled();
+    expect(suggestionsList.linkedCommentId).toBe(null);
+  });
+
+  it("navigates to the linked comment-only thread", () => {
+    suggestionsList.commentThreads = [{ id: 999, suggestionUrl: "http://example.com/suggestions/999" }];
+    window.history.pushState({}, "", "/?suggestionId=999&commentId=456");
+    suggestionsList._openLinkedComments();
+
+    expect(window.location.href).toBe("http://example.com/suggestions/999?full=true&tab=comments&commentId=456");
+  });
+
+  it("does not highlight the suggestion when hovering its comments", () => {
+    suggestion.commentsContainer.dispatchEvent(new MouseEvent("mouseenter"));
+    expect(suggestion.highlightWrapper).toBe(null);
+
+    suggestion.content.dispatchEvent(new MouseEvent("mouseenter"));
+    expect(suggestion.highlightWrapper).toBeInstanceOf(HTMLElement);
+
+    suggestion.content.dispatchEvent(new MouseEvent("mouseleave"));
+    expect(suggestion.highlightWrapper).toBe(null);
+
+    suggestion.commentsContainer.dispatchEvent(new MouseEvent("mouseenter"));
+    expect(suggestion.highlightWrapper).toBe(null);
   });
 
   it("applies a suggestion", () => {

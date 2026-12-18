@@ -171,7 +171,8 @@ module Decidim
               document:,
               current_user: user,
               current_organization: organization,
-              current_component: document.component
+              current_component: document.component,
+              duplicate_section_suggestion?: false
             )
           end
 

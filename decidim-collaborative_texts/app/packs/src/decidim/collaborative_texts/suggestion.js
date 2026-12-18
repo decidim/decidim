@@ -1,5 +1,8 @@
-/* eslint max-lines: ["error", 419] */
-import { diffWordsWithSpace } from "diff";
+import { renderDiff } from "src/decidim/collaborative_texts/diff";
+
+/* eslint-disable max-lines */
+
+const COMMENTS_PAGE_THRESHOLD = 3;
 
 export default class Suggestion {
   constructor(suggestionsList, entry) {
@@ -30,12 +33,20 @@ export default class Suggestion {
     this.original = entry.changeset.original || [];
     this.replace = entry.changeset.replace;
     this.summary = entry.summary;
+    this.createdAtLabel = entry.createdAtLabel;
     this.applicable = entry.applicable !== false;
     this.error = entry.error;
     this.item = null;
     this.boxWrapper = null;
     this.highlightWrapper = null;
     this.changesWrapper = null;
+    this.commentsLoaded = false;
+    this.commentsLoading = false;
+    this.commentsRequestId = 0;
+    this.commentsUrl = entry.commentsUrl;
+    this.url = entry.suggestionUrl;
+    this.commentsCount = entry.commentsCount || 0;
+    this.commentsComponent = null;
     this.applied = false;
     this.isFirst = false;
     this.valid = this.nodes.length > 0 && this.firstNode && this.lastNode && Array.isArray(this.replace);
@@ -77,7 +88,7 @@ export default class Suggestion {
       suggestion.changesWrapper.classList.add("collaborative-texts-highlight-hidden");
       suggestion.nodes.forEach((node) => node.classList.add("collaborative-texts-highlight-shown"));
     });
-    this._renderDiff(this.highlightWrapper);
+    renderDiff(this.highlightWrapper, this.original, this.replace);
   }
 
   // Restore the highlighted nodes when leaving the suggestion
@@ -148,65 +159,6 @@ export default class Suggestion {
     });
   }
 
-  // Highlight the removed text and the added text when hovering the suggestion
-  _renderDiff(wrapper) {
-    const before = this._text(this.original);
-    const after = this._text(this.replace);
-    // A markup-only change has no words to diff, show both versions instead
-    if (before === after && this.original.join("") !== this.replace.join("")) {
-      [["del", this.original], ["ins", this.replace]].forEach(([tag, nodes]) => {
-        const version = window.document.createElement(tag);
-        nodes.forEach((node) => version.insertAdjacentHTML("beforeend", node));
-        wrapper.appendChild(version);
-      });
-      return;
-    }
-    // Very long selections are not word-diffed, they are marked as fully removed and added
-    const changes = before.length + after.length > 10000
-      ? [{ removed: true, value: before }, { added: true, value: after }]
-      : diffWordsWithSpace(before, after);
-    let paragraph = window.document.createElement("p");
-    wrapper.appendChild(paragraph);
-    let previous = null;
-    changes.forEach((change) => {
-      change.value.split("\n").forEach((value, index) => {
-        if (index > 0) {
-          paragraph = window.document.createElement("p");
-          wrapper.appendChild(paragraph);
-        }
-        if (!value) {
-          return;
-        }
-        const flipped = previous && ((previous.added && change.removed) || (previous.removed && change.added));
-        if (flipped && !(/\s$/).test(previous.value) && !(/^\s/).test(value)) {
-          paragraph.appendChild(window.document.createTextNode(" "));
-        }
-        if (!change.added && !change.removed) {
-          paragraph.appendChild(window.document.createTextNode(value));
-          return;
-        }
-        const tag = change.added
-          ? "ins"
-          : "del";
-        const mark = window.document.createElement(tag);
-        mark.textContent = value;
-        paragraph.appendChild(mark);
-      });
-      previous = change;
-    });
-  }
-
-  // Preserve block and <br> breaks, textContent does not add them
-  _text(nodes) {
-    const wrapper = window.document.createElement("div");
-    wrapper.innerHTML = nodes.join("\n");
-    wrapper.querySelectorAll("br").forEach((element) => element.replaceWith("\uE000"));
-    wrapper.querySelectorAll("p, div, li, h1, h2, h3, h4, h5, h6, blockquote, pre").forEach((element) => {
-      element.after(window.document.createTextNode("\n"));
-    });
-    return wrapper.textContent.replace(/\n{2,}/g, "\n").trim().replace(/\uE000/g, "\n");
-  }
-
   _hideOriginalNodes(className = "collaborative-texts-hidden") {
     this.nodes.forEach((node) => node.classList.add(className));
   }
@@ -235,6 +187,7 @@ export default class Suggestion {
   }
 
   destroy() {
+    this.closeComments();
     if (this.item) {
       this.item.remove();
       this.item = null;
@@ -290,11 +243,19 @@ export default class Suggestion {
   _createBoxItem() {
     this.boxItems = this.boxWrapper.querySelector(".collaborative-texts-suggestions-box-items");
     this.itemsCounts = this.boxWrapper.querySelectorAll(".collaborative-texts-suggestions-box-items-count");
+    this.commentsCounts = this.boxWrapper.querySelectorAll(".collaborative-texts-suggestions-box-comments-count");
     this.item = window.document.createElement("div");
     this.item.classList.add("collaborative-texts-suggestions-box-item");
     this.item.innerHTML = this.templates.suggestionsBoxItem.innerHTML.replaceAll("{{ID}}", this.id).replaceAll("{{PROFILE}}", this.authorCell);
     this.text = this.item.querySelector(".collaborative-texts-suggestions-box-item-text");
     this.text.innerHTML = this.summary;
+    this.time = this.item.querySelector(".collaborative-texts-suggestions-box-item-time");
+    if (this.time) {
+      this.time.textContent = this.createdAtLabel || "";
+    }
+    this.content = this.item.querySelector(".collaborative-texts-suggestions-box-item-content");
+    this.commentsButton = this.item.querySelector(".collaborative-texts-suggestions-box-item-comments-button");
+    this.commentsContainer = this.item.querySelector(".collaborative-texts-suggestions-box-item-comments");
     this.voteUpButton = this.item.querySelector(".js-collaborative-texts-vote-up");
     this.voteDownButton = this.item.querySelector(".js-collaborative-texts-vote-down");
     this.voteUpCount = this.item.querySelector(".js-collaborative-texts-vote-up-count");
@@ -318,16 +279,151 @@ export default class Suggestion {
       }
     }
     this.itemsCounts.forEach((item) => {
-      item.textContent = this.boxItems.childElementCount;
+      item.textContent = this._suggestionsCount();
     });
+    this.commentsCounts.forEach((item) => {
+      item.textContent = this._boxCommentsCount();
+    });
+    this._updateBoxCommentsLink();
+  }
+
+  _suggestionsCount() {
+    return this.boxItems.querySelectorAll(".collaborative-texts-suggestions-box-item").length;
+  }
+
+  _boxCommentsCount() {
+    return this.suggestionsList.suggestions.
+      filter((suggestion) => suggestion !== this && suggestion.boxWrapper === this.boxWrapper).
+      reduce((total, suggestion) => total + Number(suggestion.commentsCount || 0), Number(this.commentsCount || 0));
+  }
+
+  // Link to the dedicated snippet page once the section has too many comments for inline comments
+  _updateBoxCommentsLink() {
+    const existing = this.boxItems.querySelector(".collaborative-texts-suggestions-box-comments-link");
+    if (!this.url || this._boxCommentsCount() < COMMENTS_PAGE_THRESHOLD) {
+      if (existing) {
+        existing.remove();
+      }
+      return;
+    }
+
+    const link = existing || window.document.createElement("a");
+    link.className = "collaborative-texts-suggestions-box-comments-link button button__sm button__text-secondary";
+    link.href = `${this.url}?tab=comments`;
+    link.textContent = this.suggestionsList.i18n.commentsPage;
+    this.boxItems.appendChild(link);
+  }
+
+  // Only one suggestion can show its comments at a time
+  toggleComments() {
+    if (this.commentsButton.getAttribute("aria-expanded") === "true") {
+      return this.closeComments();
+    }
+
+    if (this.url && this._boxCommentsCount() >= COMMENTS_PAGE_THRESHOLD) {
+      window.location.href = `${this.url}?tab=comments`;
+      return this;
+    }
+
+    this.suggestionsList.suggestions.forEach((suggestion) => {
+      if (suggestion !== this) {
+        suggestion.closeComments();
+      }
+    });
+
+    this.commentsButton.setAttribute("aria-expanded", "true");
+    this.commentsContainer.classList.remove("hidden");
+    this._loadComments();
+    return this;
+  }
+
+  closeComments() {
+    if (!this.commentsButton || !this.commentsContainer) {
+      return this;
+    }
+
+    this.commentsButton.setAttribute("aria-expanded", "false");
+    this.commentsContainer.classList.add("hidden");
+    this.commentsRequestId += 1;
+    this.commentsLoading = false;
+    this.commentsLoaded = false;
+    this._unmountComments();
+    this.commentsContainer.innerHTML = "";
+    return this;
+  }
+
+  // Load and mount the comments cell on first use
+  _loadComments() {
+    if (this.commentsLoaded || this.commentsLoading || !this.commentsUrl) {
+      return;
+    }
+
+    this.commentsLoading = true;
+    const requestId = this.commentsRequestId;
+
+    fetch(this.commentsUrl, {
+      headers: {
+        "X-Requested-With": "XMLHttpRequest"
+      }
+    }).
+      then((response) => {
+        if (!response.ok) {
+          throw new Error(response.statusText);
+        }
+        return response.text();
+      }).
+      then((html) => {
+        if (requestId !== this.commentsRequestId) {
+          return;
+        }
+        this.commentsContainer.innerHTML = html;
+        this._mountComments();
+        this.commentsLoaded = true;
+      }).
+      catch((error) => {
+        if (requestId === this.commentsRequestId) {
+          console.error("Error loading comments:", error);
+        }
+      }).
+      finally(() => {
+        if (requestId === this.commentsRequestId) {
+          this.commentsLoading = false;
+        }
+      });
+  }
+
+  _mountComments() {
+    const element = this.commentsContainer.querySelector("[data-decidim-comments]");
+    if (!element || !window.$ || !window.Decidim || !window.Decidim.CommentsComponent) {
+      return;
+    }
+
+    const $element = window.$(element);
+    this.commentsComponent = new window.Decidim.CommentsComponent($element, $element.data("decidim-comments"));
+    this.commentsComponent.mountComponent();
+    $element.data("comments", this.commentsComponent);
+  }
+
+  _unmountComments() {
+    if (!this.commentsComponent) {
+      return;
+    }
+
+    this.commentsComponent.unmountComponent();
+    this.commentsComponent = null;
   }
 
   _bindEvents() {
-    this.item.addEventListener("mouseenter", this.highlight.bind(this));
-    this.item.addEventListener("mouseleave", this.blur.bind(this));
+    if (this.content) {
+      this.content.addEventListener("mouseenter", this.highlight.bind(this));
+      this.content.addEventListener("mouseleave", this.blur.bind(this));
+    }
     this.item.addEventListener("touchstart", this._onTouchStart.bind(this));
     this.item.querySelector(".button-apply").addEventListener("click", this.apply.bind(this));
     this.item.querySelector(".button-restore").addEventListener("click", this.restore.bind(this));
+    if (this.commentsButton && this.commentsContainer) {
+      this.commentsButton.addEventListener("click", this.toggleComments.bind(this));
+    }
   }
 
   _bindVoteEvents() {

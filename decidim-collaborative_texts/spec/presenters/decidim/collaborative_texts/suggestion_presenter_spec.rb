@@ -31,6 +31,7 @@ module Decidim
             applicable: true,
             error: nil,
             createdAt: suggestion.created_at,
+            commentsCount: suggestion.comments_count,
             upVotesCount: 0,
             downVotesCount: 0,
             voteWeight: 0

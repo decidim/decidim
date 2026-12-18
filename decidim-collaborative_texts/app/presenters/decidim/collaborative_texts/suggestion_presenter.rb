@@ -52,8 +52,13 @@ module Decidim
           applicable: applicable?,
           error:,
           createdAt: created_at,
+          commentsCount: suggestion.comments_count,
           **vote_data(current_user, vote_counts:, user_vote_weight:)
         }
+      end
+
+      def diff_changeset
+        sanitized_changeset.slice("original", "replace")
       end
 
       def vote_data(user = nil, vote_counts: nil, user_vote_weight: nil)

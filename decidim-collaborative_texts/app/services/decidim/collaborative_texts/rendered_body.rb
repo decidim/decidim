@@ -24,10 +24,19 @@ module Decidim
       end
 
       def first_level_nodes
-        @first_level_nodes ||= Nokogiri::HTML5.fragment(rendered_body).element_children.each_with_index.map do |node, index|
+        @first_level_nodes ||= first_level_elements.map do |element|
+          {
+            id: element[:id],
+            text: normalize_text(element[:node].text)
+          }
+        end
+      end
+
+      def first_level_elements
+        @first_level_elements ||= Nokogiri::HTML5.fragment(rendered_body).element_children.each_with_index.map do |node, index|
           {
             id: node_id(node, index + 1),
-            text: normalize_text(node.text)
+            node:
           }
         end
       end

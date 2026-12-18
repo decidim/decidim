@@ -56,12 +56,17 @@ Decidim.register_component(:collaborative_texts) do |component|
     resource.searchable = true
   end
 
+  component.register_resource(:suggestion) do |resource|
+    resource.model_class_name = "Decidim::CollaborativeTexts::Suggestion"
+  end
+
   component.exports :document_suggestions do |exports|
     exports.collection do |component, _user, resource_id|
       documents_constraint = { decidim_component_id: component.id }
       documents_constraint[:id] = resource_id if resource_id.present?
 
       Decidim::CollaborativeTexts::Suggestion
+        .suggestions_only
         .joins(:document)
         .where(decidim_collaborative_texts_documents: documents_constraint)
         .includes(:document_version, document: [:component])

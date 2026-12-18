@@ -12,7 +12,7 @@ module Decidim
 
         case permission_action.action
         when :read
-          allow!
+          allow! if space_can_be_viewed?
         when :suggest, :vote
           allow! if user && document&.suggestions_enabled?
         when :rollout
@@ -32,6 +32,16 @@ module Decidim
         return false unless document.participatory_space.respond_to?(:admins)
 
         document.participatory_space.admins.exists?(id: user.id)
+      end
+
+      def space_can_be_viewed?
+        space = document&.participatory_space || context.fetch(:current_component, nil)&.participatory_space
+        return true unless space.respond_to?(:restricted?) && space.restricted?
+        return false unless user
+
+        return true if user.admin? || space.users.include?(user)
+
+        assembly_space?(space) ? assembly_user_role?(user, space, broad_check: true) : user_has_any_role?(user, space, broad_check: true)
       end
     end
   end
