@@ -132,6 +132,19 @@ describe "Admin manages participatory process components" do
             visible: :all
           )
         end
+
+        context "when the component name contains malicious content" do
+          let(:component_type_name) do
+            { en: "<script>alert('XSS')</script>" }
+          end
+
+          it "escapes the component name" do
+            within "#deleted-item-modal" do
+              expect(page).to have_text(component_type_name[:en])
+              expect(page).to have_no_css("script", visible: :all)
+            end
+          end
+        end
       end
     end
   end

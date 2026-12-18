@@ -58,6 +58,7 @@ module Decidim
           enforce_permission_to :manage_trash, :budget
 
           budget = trashable_deleted_resource
+          raise ActiveRecord::RecordNotFound unless budget
 
           render partial: "decidim/admin/shared/deleted_resource_modal",
                  locals: {

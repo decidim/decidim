@@ -3,8 +3,6 @@
   component_name = translated_attribute(component.name)
   component_type_name = t("decidim.components.#{component.manifest_name}.name")
   restore_title = t("restore_title", scope: "decidim.admin.manage_trash.modals", resource_type: t("labels.component", scope: "decidim.admin.manage_trash.modals").downcase)
-  displayed_resources = resources.first(5)
-  resources_count = component.primary_stat || 0
 %>
 
 <div data-dialog-container>
@@ -43,40 +41,40 @@
         <div class="deleted-item-modal__table-wrapper">
           <table class="deleted-item-modal__table">
             <thead>
-              <tr>
-                <th><%= t("labels.id", scope: "decidim.admin.manage_trash.modals") %></th>
-                <th class="deleted-item-modal__col-main"><%= t("labels.title", scope: "decidim.admin.manage_trash.modals") %></th>
-                <th><%= t("labels.created_at", scope: "decidim.admin.manage_trash.modals") %></th>
-              </tr>
+            <tr>
+              <th><%= t("labels.id", scope: "decidim.admin.manage_trash.modals") %></th>
+              <th class="deleted-item-modal__col-main"><%= t("labels.title", scope: "decidim.admin.manage_trash.modals") %></th>
+              <th><%= t("labels.created_at", scope: "decidim.admin.manage_trash.modals") %></th>
+            </tr>
             </thead>
 
             <tbody>
-              <% displayed_resources.each do |component_resource| %>
-                <%
-                  resource_title = if component_resource.respond_to?(:title)
-                                     translated_attribute(component_resource.title)
-                                   elsif component_resource.respond_to?(:resource_title)
-                                     translated_attribute(component_resource.resource_title)
-                                   end
-                %>
-                <tr>
-                  <td>#<%= component_resource.id %></td>
-                  <td class="deleted-item-modal__col-main"><%= resource_title.presence || "—" %></td>
-                  <td><%= l(component_resource.created_at, format: :short) %></td>
-                </tr>
-              <% end %>
+            <% resources.each do |component_resource| %>
+              <%
+                resource_title = if component_resource.respond_to?(:title)
+                                   translated_attribute(component_resource.title)
+                                 elsif component_resource.respond_to?(:resource_title)
+                                   translated_attribute(component_resource.resource_title)
+                                 end
+              %>
+              <tr>
+                <td>#<%= component_resource.id %></td>
+                <td class="deleted-item-modal__col-main"><%= resource_title.presence || "—" %></td>
+                <td><%= l(component_resource.created_at, format: :short) %></td>
+              </tr>
+            <% end %>
             </tbody>
           </table>
         </div>
 
-        <% if resources_count > displayed_resources.size %>
+        <% if resources_count > resources.size %>
           <p class="deleted-item-modal__more">
             <%= t(
                   "component.showing_resources",
                   scope: "decidim.admin.manage_trash.modals",
-                  displayed_count: displayed_resources.size,
+                  displayed_count: resources.size,
                   total_count: resources_count,
-                  remaining_count: resources_count - displayed_resources.size,
+                  remaining_count: resources_count - resources.size,
                   resource_type: component_type_name.downcase
                 ) %>
           </p>
