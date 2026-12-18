@@ -60,8 +60,17 @@ module Decidim
     # Fetches the first attachment image blob.
     #
     # @return [ActiveStorage::Blob, nil] - The image blob or nil if not found.
+    # The attached file is read from every record of the collection, so it has to be
+    # eager loaded; otherwise Bullet reports the N+1
+    # `Decidim::Attachment => [:file_attachment]`.
     def blob_from_attachments
-      attachment = resource.try(:attachments)&.find { |a| a.content_type.in?(%w(image/jpeg image/png image/webp)) }
+      attachments = resource.try(:attachments)
+      return unless attachments
+
+      # A collection the caller already eager loaded is used as it is.
+      attachments = attachments.with_attached_file unless attachments.loaded?
+
+      attachment = attachments.select(&:image?).first
       blob_from_attached_file(attachment&.file)
     end
 
