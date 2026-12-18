@@ -115,6 +115,86 @@ describe "Admin manages global moderations" do
     end
   end
 
+  context "when the hidden list shows commented resources" do
+    # Tables the index view reads per row, with the column a per-row read filters by. A batch load
+    # filters the whole set with `IN`, so these tables must never be read row by row.
+    let(:row_read_tables) { { "decidim_comments_comments" => "id", "decidim_reports" => "decidim_moderation_id" } }
+
+    let(:participatory_space) { create(:participatory_process, organization:) }
+    let(:other_participatory_space) { create(:assembly, organization:) }
+
+    # Two components in two spaces so a batch load must serve more than one record, which a
+    # row-by-row read cannot.
+    let(:components) { [create(:dummy_component, participatory_space:), create(:dummy_component, participatory_space: other_participatory_space)] }
+
+    let(:reportables) { components.flat_map { |component| create_list(:dummy_resource, 2, component:) } }
+
+    # Two reported comments per resource, so the hidden list renders enough rows for a row-by-row
+    # read of the component and its space to be detected as an N+1 query.
+    let(:moderations) do
+      reportables.flat_map do |reportable|
+        create_list(:comment, 2, commentable: reportable).map do |comment|
+          moderation = create(:moderation, reportable: comment, report_count: 1, hidden_at: Time.current)
+          create(:report, moderation:)
+          moderation
+        end
+      end
+    end
+
+    # A trashed resource is not rendered, so its reports must not be loaded for it.
+    let(:trashed_reportable) { create(:dummy_resource, component: components.first) }
+    let(:trashed_moderation) do
+      moderation = create(:moderation, reportable: trashed_reportable, report_count: 1, hidden_at: Time.current)
+      create(:report, moderation:)
+      trashed_reportable.destroy
+      moderation
+    end
+
+    # Private: the queries reading a single record by a `row_read_tables` column, which is how a
+    #          row-by-row read looks; a batch load filters the whole set with `IN`.
+    def single_record_queries(&)
+      queries = []
+      callback = lambda do |_name, _started, _finished, _unique_id, payload|
+        sql = payload[:sql]
+        table = sql[/FROM "([^"]+)"/, 1]
+        column = row_read_tables[table]
+        queries << table if column && sql.include?("\"#{table}\".\"#{column}\" = ")
+      end
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &)
+      queries
+    end
+
+    before do
+      moderations
+      trashed_moderation
+    end
+
+    it "renders one row per reported comment of the commented resources" do
+      visit decidim_admin.moderations_path(hidden: true)
+
+      expect(page).to have_css("tbody tr[data-id]", count: moderations.size)
+      expect(page).to have_no_css("tbody tr[data-id=\"#{trashed_moderation.id}\"]")
+      within "tbody" do
+        expect(page).to have_text(participatory_space.class.model_name.human)
+        expect(page).to have_text(other_participatory_space.class.model_name.human)
+      end
+    end
+
+    it "loads the associations the view reads for every row in a single query" do
+      expect(single_record_queries { visit decidim_admin.moderations_path(hidden: true) }).to be_empty
+    end
+
+    it "does not report an unoptimized query for the rows the view renders", driver: :rack_test do
+      # Bullet only tracks requests in the thread that started its state, so the browser driver never
+      # sees them. Start the tracking after the factories, so the request reads its own records.
+      Bullet.start_request
+
+      visit decidim_admin.moderations_path(hidden: true)
+
+      expect(Bullet.text_notifications).to be_empty
+    end
+  end
+
   context "when un-reporting reported participant" do
     let!(:reported_user) { create(:user, :confirmed, organization:) }
     let!(:moderation) { create(:user_moderation, user: reported_user, report_count: 1) }
