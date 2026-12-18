@@ -16,6 +16,8 @@ module Decidim
         private
 
         def record_host(env)
+          return unless Capybara.respond_to?(:record_app_host)
+
           Capybara.record_app_host(Rack::Request.new(env).base_url)
         end
       end
