@@ -12,6 +12,10 @@ shared_examples "update amendment draft" do
         .and change(form.emendation, :body)
       expect(amendable.class.last.versions.count).to eq(0)
     end
+
+    it "does not leave orphaned coauthorships" do
+      expect { command.call }.not_to change(Decidim::Coauthorship, :count)
+    end
   end
 
   describe "when the form is not valid" do
