@@ -36,6 +36,14 @@ describe Decidim::Proposals::ProposalMentionedEvent do
     it "is generated correctly" do
       expect(subject.email_subject).to eq("Your proposal \"#{decidim_sanitize_translated(mentioned_proposal.title)}\" has been mentioned")
     end
+
+    context "when the mentioned proposal title contains special characters" do
+      let(:mentioned_proposal) { create(:proposal, component: create(:proposal_component, organization:), title: "Parks & gardens") }
+
+      it "does not HTML-escape the title" do
+        expect(subject.email_subject).to eq('Your proposal "Parks & gardens" has been mentioned')
+      end
+    end
   end
 
   context "with content" do
@@ -58,6 +66,23 @@ describe Decidim::Proposals::ProposalMentionedEvent do
       it "is generated correctly" do
         expect(subject.notification_title).to include(content)
       end
+    end
+  end
+
+  context "when the mentioned proposal title contains HTML" do
+    let(:payload) { %(Check this proposal"><img src=x onerror=alert("XSS")>) }
+    let(:mentioned_proposal) { create(:proposal, component: create(:proposal_component, organization:), title: { en: payload }) }
+
+    it "escapes the title in notifications and emails" do
+      expect(subject.notification_title).to include("&lt;img")
+      expect(subject.notification_title).not_to include("<img")
+      expect(subject.email_intro).to include("&lt;img")
+      expect(subject.email_intro).not_to include("<img")
+    end
+
+    it "keeps the email subject as plain text" do
+      expect(subject.email_subject).to include("<img")
+      expect(subject.email_subject).not_to be_html_safe
     end
   end
 end

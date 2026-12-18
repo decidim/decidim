@@ -24,6 +24,18 @@ module Decidim::Meetings
       include_examples "localised email"
     end
 
+    context "when the meeting title contains HTML" do
+      let(:payload) { %(Check this meeting"><img src=x onerror=alert("XSS")>) }
+      let(:meeting) { create(:meeting, component:, title: { en: payload }) }
+
+      it "escapes the meeting title" do
+        body = email_body(mail)
+
+        expect(body).to include("&lt;img")
+        expect(body).not_to include("<img src=x onerror")
+      end
+    end
+
     context "when registration code is enabled" do
       before do
         component.update!(settings: { registration_code_enabled: true })

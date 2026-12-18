@@ -28,7 +28,7 @@ module Decidim
                                                    &.order(title: :asc)
                                                    &.map do |meeting|
                                                      OpenStruct.new(
-                                                       title: present(meeting).title,
+                                                       title: present(meeting).title(html_escape: true),
                                                        value: meeting.id
                                                      )
                                                    end

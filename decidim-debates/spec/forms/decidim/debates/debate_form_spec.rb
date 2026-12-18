@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require "decidim/proposals/test/factories"
 
 describe Decidim::Debates::DebateForm do
   subject(:form) { described_class.from_params(attributes).with_context(context) }
@@ -132,6 +133,26 @@ describe Decidim::Debates::DebateForm do
 
         it "does not include editor span tags" do
           expect(subject.description).not_to include("<span data-type=\"mention\"")
+        end
+      end
+    end
+
+    context "when description contains a resource mention" do
+      let(:mentioned_proposal) do
+        create(:proposal, component: create(:proposal_component, participatory_space: participatory_process),
+                          title: { en: "Fish & Chips proposal" })
+      end
+      let(:debate) do
+        create(:debate, component: current_component,
+                        description: { en: "Hello #{mentioned_proposal.to_global_id}" })
+      end
+
+      context "when rich text editor is disabled" do
+        before { organization.update!(rich_text_editor_in_public_views: false) }
+
+        it "renders the mention with the plain title" do
+          expect(subject.description).to include("Fish & Chips proposal")
+          expect(subject.description).not_to include("Fish &amp; Chips proposal")
         end
       end
     end
