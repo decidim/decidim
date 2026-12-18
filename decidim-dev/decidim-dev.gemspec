@@ -12,7 +12,7 @@ Gem::Specification.new do |s|
   s.email = ["josepjaume@gmail.com", "mrc2407@gmail.com", "oriolgual@gmail.com"]
   s.license = "AGPL-3.0"
   s.homepage = "https://github.com/decidim/decidim"
-  s.required_ruby_version = "~> 3.0.0"
+  s.required_ruby_version = ">= 3.0", "< 3.5"
 
   s.name = "decidim-dev"
   s.summary = "Decidim dev tools"
@@ -28,6 +28,10 @@ Gem::Specification.new do |s|
   s.add_dependency "capybara", "~> 3.24"
   s.add_dependency "decidim", Decidim::Dev.version
   s.add_dependency "factory_bot_rails", "~> 4.8"
+
+  # Ruby 3.4 no longer ships drb and observer as default gems: the Active Support 6.1 test helpers require drb, and factory_bot 4 requires observer
+  s.add_dependency "drb", "~> 2.0"
+  s.add_dependency "observer", "~> 0.1"
 
   s.add_dependency "axe-core-rspec", "~> 4.1.0"
   s.add_dependency "byebug", "~> 11.0"

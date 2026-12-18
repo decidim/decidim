@@ -29,6 +29,14 @@ module Decidim
         expect(mail.subject).to eq("Email for Sarah Connor")
       end
 
+      context "when it is a preview" do
+        let(:mail) { described_class.newsletter(user, newsletter, preview: true) }
+
+        it "parses the subject" do
+          expect(mail.subject).to eq("Email for Sarah Connor")
+        end
+      end
+
       it "parses the body" do
         expect(email_body(mail)).to include("Content for Sarah Connor")
       end
