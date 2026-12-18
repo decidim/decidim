@@ -112,24 +112,34 @@ module Decidim
 
       # Whether the viewer can participate in the space of the record. Records
       # with a component, such as proposals, delegate this check to the component
-      # through `can_participate_in_space?`. Spaces rely on their own
+      # through `can_participate_in_space?`, unless their space is publicly
+      # readable (for example a private transparent assembly), where membership
+      # is not required to read its records. Spaces rely on their own
       # `can_participate?` rules.
       def can_participate_in_space?(record)
-        return record.can_participate_in_space?(viewer) if record.respond_to?(:can_participate_in_space?)
-        return true if space_access_mode_visible?(record)
-        return record.can_participate?(viewer) if record.respond_to?(:can_participate?)
+        return true if space_publicly_readable?(record)
 
         space = record.try(:component)&.participatory_space || record.try(:participatory_space)
+        return true if space_publicly_readable?(space)
+        return record.can_participate_in_space?(viewer) if record.respond_to?(:can_participate_in_space?)
+        return record.can_participate?(viewer) if record.respond_to?(:can_participate?)
+
         space_accessible_to_viewer?(space)
       end
 
-      def space_access_mode_visible?(space)
-        space.respond_to?(:access_mode_visible?) && space.access_mode_visible?
+      # Whether the space is readable by everyone, such as an open space or a
+      # private transparent assembly. Resources also respond to `visible?` with
+      # their own rules, so only actual participatory spaces are checked here.
+      def space_publicly_readable?(space)
+        return false if space.blank?
+        return false unless space.class.respond_to?(:participatory_space?) && space.respond_to?(:visible?)
+
+        space.visible?
       end
 
       def space_accessible_to_viewer?(space)
         return true if space.blank?
-        return true if space_access_mode_visible?(space)
+        return true if space_publicly_readable?(space)
         return true unless space.respond_to?(:can_participate?)
 
         space.can_participate?(viewer)

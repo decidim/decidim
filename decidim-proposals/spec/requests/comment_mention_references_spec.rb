@@ -38,6 +38,16 @@ describe "Comment body mention references" do
       expect(content).to include("editor-mention")
       expect(content).to include(Decidim::ResourceLocatorPresenter.new(published_proposal).path)
     end
+
+    it "renders the mention of a published proposal in a private transparent assembly" do
+      assembly = create(:assembly, :published, :private, :transparent, organization:)
+      component = create(:proposal_component, participatory_space: assembly)
+      proposal = create(:proposal, :published, component:)
+      content = comment_content(post_comment("See #{proposal.to_global_id}"))
+
+      expect(content).to include("editor-mention")
+      expect(content).to include(Decidim::ResourceLocatorPresenter.new(proposal).path)
+    end
   end
 
   describe "security" do
