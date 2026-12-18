@@ -72,8 +72,12 @@ RSpec.describe "Proposal mentions in a restricted space" do
 
     it "does not render the mention for an API user that cannot access the space" do
       api_user.update!(admin: false)
+      formatted_body = api_formatted_body
 
-      expect(api_formatted_body).not_to include(Decidim::ResourceLocatorPresenter.new(mentioned_proposal).path)
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["errors"]).to be_blank
+      expect(formatted_body).to include("Look at")
+      expect(formatted_body).not_to include(Decidim::ResourceLocatorPresenter.new(mentioned_proposal).path)
     end
 
     it "renders the mention for an API user that can access the space" do
