@@ -87,6 +87,28 @@ module Decidim
         end
       end
 
+      describe "when a choice references records of another question" do
+        let(:other_question) { create(:questionnaire_question, questionnaire:, question_type: "matrix_multiple") }
+        let(:other_options) { create_list(:response_option, 2, question: other_question) }
+        let(:other_rows) { create_list(:question_matrix_row, 2, question: other_question) }
+
+        it "rejects a choice submitted with an option of another question" do
+          form_params["responses"][1]["choices"] = [{ "response_option_id" => other_options.first.id.to_s, "body" => "Foreign option" }]
+
+          expect { command.call }.to broadcast(:invalid)
+          expect(Response.count).to eq(0)
+        end
+
+        it "rejects a choice submitted with a matrix row of another question" do
+          form_params["responses"][1]["choices"] = [
+            { "response_option_id" => response_options.first.id.to_s, "body" => "Own option", "matrix_row_id" => other_rows.first.id.to_s }
+          ]
+
+          expect { command.call }.to broadcast(:invalid)
+          expect(Response.count).to eq(0)
+        end
+      end
+
       describe "when the form is valid" do
         it "broadcasts ok" do
           expect { command.call }.to broadcast(:ok)
