@@ -1,0 +1,19 @@
+<%# Header shared by the restore modals: icon, title and close button. %>
+<div class="deleted-item-modal__header">
+  <div class="deleted-item-modal__heading">
+    <%= icon "refresh-line" %>
+
+    <h3 id="dialog-title-<%= modal_id %>"
+        tabindex="-1"
+        data-dialog-title>
+      <%= title %>
+    </h3>
+  </div>
+
+  <button type="button"
+          class="deleted-item-modal__close"
+          data-dialog-close="<%= modal_id %>"
+          aria-label="<%= t("close_modal", scope: "decidim.shared.confirm_modal") %>">
+    <%= icon "close-line" %>
+  </button>
+</div>
