@@ -167,7 +167,7 @@ module Decidim
         enforce_permission_to :manage_trash, :component
 
         component = trashable_deleted_resource
-        raise ActiveRecord::RecordNotFound unless component
+        raise ActiveRecord::RecordNotFound unless component&.deleted?
 
         resources, resources_count = component_resources(component)
 
