@@ -15,7 +15,7 @@ Gem::Specification.new do |s|
   s.summary = "The core of the Decidim framework."
   s.description = "Adds core features so other engines can hook into the framework."
   s.license = "AGPL-3.0"
-  s.required_ruby_version = "~> 3.0.0"
+  s.required_ruby_version = ">= 3.0", "< 3.5"
 
   s.files = Dir.chdir(__dir__) do
     `git ls-files -z`.split("\x0").select do |f|
@@ -27,6 +27,10 @@ Gem::Specification.new do |s|
   # Lock Temporarily as it is failing in 0.27 branch. More info: https://github.com/rails/rails/pull/54264
   s.add_dependency "concurrent-ruby", "= 1.2.3"
   s.add_dependency "ostruct", "= 0.3.1"
+
+  # Ruby 3.4 no longer ships bigdecimal and mutex_m as default gems, and Active Support 6.1 requires them
+  s.add_dependency "bigdecimal", "~> 3.1"
+  s.add_dependency "mutex_m", "~> 0.1"
 
   s.add_dependency "active_link_to", "~> 1.0"
   s.add_dependency "acts_as_list", "~> 0.9"
@@ -58,7 +62,7 @@ Gem::Specification.new do |s|
   s.add_dependency "omniauth-rails_csrf_protection", "~> 1.0"
   s.add_dependency "omniauth-twitter", "~> 1.4"
   s.add_dependency "paper_trail", "~> 12.0"
-  s.add_dependency "pg", "~> 1.1.4", "< 2"
+  s.add_dependency "pg", ">= 1.1.4", "< 2"
   s.add_dependency "pg_search", "~> 2.2"
   s.add_dependency "premailer-rails", "~> 1.10"
   s.add_dependency "rack", "~> 2.2", ">= 2.2.3"

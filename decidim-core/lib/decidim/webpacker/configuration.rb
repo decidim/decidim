@@ -20,7 +20,12 @@ module Decidim
         load_asset_configurations
 
         # Read the original configuration and append the paths
-        config = YAML.load_file(original_configuration_file_path)
+        # Psych 4 (Ruby 3.1+) refuses YAML aliases unless asked; Psych 3 accepts them and has no aliases: keyword
+        config = if Psych::VERSION.to_i >= 4
+                   YAML.load_file(original_configuration_file_path, aliases: true)
+                 else
+                   YAML.load_file(original_configuration_file_path)
+                 end
         default = config["default"] || {}
         all_additional_paths = default["additional_paths"] || []
         all_additional_paths += additional_paths

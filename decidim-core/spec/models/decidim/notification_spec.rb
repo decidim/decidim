@@ -50,6 +50,13 @@ module Decidim
       it "returns only the notifications within the whole previous day" do
         expect(subject).to eq(correct_notifications)
       end
+
+      it "works through the user notifications, as the digest job calls it" do
+        notification = correct_notifications.first
+        create(:notification, user: notification.user, resource: resource, created_at: time.beginning_of_day)
+
+        expect(notification.user.notifications.try(:daily, time: time)).to eq([notification])
+      end
     end
 
     describe ".weekly" do
