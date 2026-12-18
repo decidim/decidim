@@ -12,6 +12,8 @@ module Decidim
         argument :id, GraphQL::Types::ID, "The Comment's unique ID", required: true
       end
 
+      field :upload_file, mutation: Decidim::Core::UploadFileType, description: "Upload a file"
+
       def component(id:)
         current_organization&.published_components&.find(id)
       end

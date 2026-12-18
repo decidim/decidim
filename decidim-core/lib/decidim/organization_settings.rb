@@ -17,6 +17,11 @@ module Decidim
         # to the registry.
         return new(organization) if organization.new_record?
 
+        # The registry is per process, so the settings are read once per organization and kept for the
+        # lifetime of the process. It is invalidated by `reload`, which `Decidim::System::UpdateOrganization`
+        # calls when the settings are changed through the System panel; a change written to the database by
+        # any other means is only seen by a new process. In the test suite the registry is reset between
+        # examples by the `decidim-dev` rspec support.
         @registry ||= {}
         @registry[organization.id] ||= new(organization)
       end
