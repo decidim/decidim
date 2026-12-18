@@ -262,4 +262,34 @@ This affects the public API of the `decidim-participatory_processes` module and 
 
 You can read more about this change on PR [#17781](https://github.com/decidim/decidim/pull/17781).
 
-### 5.3. [[TITLE OF THE CHANGE]]
+### 5.3. Map marker popups no longer use jQuery Templates
+
+In order to remove old jQuery dependencies, we have removed the `jquery-tmpl` library. If you have your own popup template for the map markers, such as:
+
+```erb
+<template id="custom-popup">
+  <a href="${link}">
+    <h3>${title}</h3>
+    <div>
+      {{each JSON.parse(items)}}
+      <span>{{html icon}}${text}</span>
+      {{/each}}
+    </div>
+  </a>
+</template>
+```
+
+You need to change it to:
+
+```erb
+<template id="custom-popup">
+  <a data-popup-link>
+    <h3 data-popup-title></h3>
+    <div data-popup-items></div>
+  </a>
+</template>
+```
+
+You can read more about this change on PR [#18330](https://github.com/decidim/decidim/pull/18330).
+
+### 5.4. [[TITLE OF THE CHANGE]]
