@@ -8,6 +8,7 @@ module Decidim
     class Suggestion < CollaborativeTexts::ApplicationRecord
       include Decidim::Traceable
       include Decidim::Authorable
+      include Decidim::Loggable
 
       # The keys allowed in a changeset. Shared by the form validation and the
       # presenter sanitization.
@@ -30,6 +31,12 @@ module Decidim
 
       def self.log_presenter_class_for(_log)
         Decidim::CollaborativeTexts::AdminLog::SuggestionPresenter
+      end
+
+      # The log path is the document's, reachable only through `document_version`,
+      # so it cannot be eager loaded with the polymorphic `resource`.
+      def self.log_resource_associations
+        [{ document: { component: { participatory_space: :organization } } }]
       end
 
       def presenter
