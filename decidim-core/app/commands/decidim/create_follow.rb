@@ -23,7 +23,6 @@ module Decidim
       return broadcast(:invalid) unless current_user.is_a?(Decidim::User)
 
       create_follow!
-      increment_score
 
       broadcast(:ok, follow)
     end
@@ -36,12 +35,6 @@ module Decidim
       @follow = current_user.following_follows.where(
         followable: form.followable
       ).first_or_create!
-    end
-
-    def increment_score
-      return unless form.followable.is_a? Decidim::User
-
-      Decidim::Gamification.increment_score(form.followable, :followers)
     end
   end
 end
