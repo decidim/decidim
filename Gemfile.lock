@@ -476,7 +476,7 @@ GEM
       ostruct (~> 0.6)
       sass-embedded (~> 1.58)
     hashdiff (1.3.0)
-    hashie (5.2.0)
+    hashie (6.1.0)
       logger
     hexapdf (1.12.1)
       cmdparse (~> 3.0, >= 3.0.3)
@@ -609,7 +609,7 @@ GEM
       rack (>= 1.2, < 4)
       snaky_hash (~> 2.0, >= 2.0.7)
       version_gem (~> 1.1, >= 1.1.14)
-    omniauth (2.4.2)
+    omniauth (2.4.3)
       hashie (>= 3.5.2)
       logger
       rack (>= 2.2.8)
@@ -878,9 +878,9 @@ GEM
       semantic_range (>= 2.3.0)
     simplecov (1.3.2)
     smart_properties (1.17.0)
-    snaky_hash (2.0.7)
-      hashie (>= 0.1.0, < 6)
-      version_gem (~> 1.1, >= 1.1.14)
+    snaky_hash (2.0.11)
+      hashie (>= 0.1.0, < 7)
+      version_gem (~> 1.1, >= 1.1.18)
     spring (4.7.0)
     spring-watcher-listen (2.1.0)
       listen (>= 2.7, < 4.0)
@@ -907,7 +907,7 @@ GEM
     valid_email2 (8.1.0)
       activemodel (>= 6.0)
       mail (~> 2.5)
-    version_gem (1.1.15)
+    version_gem (1.1.19)
     w3c_rspec_validators (0.3.0)
       rails
       rspec
