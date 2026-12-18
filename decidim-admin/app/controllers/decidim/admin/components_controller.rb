@@ -167,6 +167,8 @@ module Decidim
         enforce_permission_to :manage_trash, :component
 
         component = trashable_deleted_resource
+        raise ActiveRecord::RecordNotFound unless component
+
         resources, resources_count = component_resources(component)
 
         render partial: "decidim/admin/shared/deleted_component_modal",
