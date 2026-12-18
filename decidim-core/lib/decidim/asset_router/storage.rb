@@ -248,17 +248,17 @@ module Decidim
         return unless blob
 
         if options[:only_path] || remote?
-          options = options.except(:host) if remote?
+          options = options.except(:host, :port) if remote?
           routes.rails_blob_url(blob, **default_options, **options)
         else
           with_current_url_options(options) do
             ensured_host = !disk_service? || ensure_current_host(**options)
             return blob_url(**options, only_path: true) unless ensured_host
 
-            # The `host` and `protocol` parameters can break some storage
-            # service calls during the request validation phase, e.g. S3
-            # service.
-            blob.url(**options.except(:host, :protocol))
+            # The `host`, `port` and `protocol` parameters can break some
+            # storage service calls during the request validation phase, e.g.
+            # S3 service.
+            blob.url(**options.except(:host, :port, :protocol))
           end
         end
       end

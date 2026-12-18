@@ -200,11 +200,26 @@ module Decidim
             url = URI.parse(subject.url(host: organization.host))
 
             expect(url.host).to eq(organization.host)
+            expect(url.port).to eq(Capybara.server_port)
             expect(url.path).to include("/rails/active_storage/")
           end
 
           it "returns an HTTP URL for the given host when SSL is not forced" do
             expect(subject.url(host: organization.host)).to start_with("http://")
+          end
+
+          context "when a non-default port is configured" do
+            before do
+              allow(ENV).to receive(:fetch).and_call_original
+              allow(ENV).to receive(:fetch).with("HTTP_PORT", instance_of(Integer)).and_return("3000")
+            end
+
+            it "returns the ActiveStorage URL with the configured port" do
+              url = URI.parse(subject.url(host: organization.host))
+
+              expect(url.host).to eq(organization.host)
+              expect(url.port).to eq(3000)
+            end
           end
 
           context "when the application forces SSL" do
@@ -230,7 +245,8 @@ module Decidim
           it "returns the private download URL for the given host as an absolute URL" do
             expected_url = Decidim::Core::Engine.routes.url_helpers.private_download_url(
               Decidim::PrivateDownload.for(subject, attachment_name: :file).token,
-              host: organization.host
+              host: organization.host,
+              port: Capybara.server_port
             )
 
             expect(subject.url(host: organization.host)).to eq(expected_url)
@@ -238,6 +254,21 @@ module Decidim
 
           it "returns an HTTP URL for the given host when SSL is not forced" do
             expect(subject.url(host: organization.host)).to start_with("http://")
+          end
+
+          context "when a non-default port is configured" do
+            before do
+              allow(ENV).to receive(:fetch).and_call_original
+              allow(ENV).to receive(:fetch).with("HTTP_PORT", instance_of(Integer)).and_return("3000")
+            end
+
+            it "returns the private download URL with the configured port" do
+              url = URI.parse(subject.url(host: organization.host))
+
+              expect(url.host).to eq(organization.host)
+              expect(url.port).to eq(3000)
+              expect(url.path).to include("/private_downloads/")
+            end
           end
 
           context "when the application forces SSL" do

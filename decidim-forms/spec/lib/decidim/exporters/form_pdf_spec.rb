@@ -34,7 +34,8 @@ module Decidim
           expected_urls = response.attachments.map do |attachment|
             Decidim::Core::Engine.routes.url_helpers.private_download_url(
               Decidim::PrivateDownload.for(attachment, attachment_name: :file).token,
-              host: organization.host
+              host: organization.host,
+              port: Capybara.server_port
             )
           end
 
