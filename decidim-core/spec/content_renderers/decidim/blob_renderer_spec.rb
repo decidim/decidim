@@ -410,6 +410,16 @@ module Decidim
             expect(subject).not_to include("/private_downloads/")
             expect(subject).not_to include("/rails/active_storage/")
           end
+
+          context "when the same blob is referenced with different suffixes" do
+            let(:blob_gid) { private_export.file.blob.to_global_id.to_s }
+            let(:content) { %(<p>#{blob_gid}?first=1</p><p>#{blob_gid}?second=2</p>) }
+
+            it "keeps each reference with its own suffix" do
+              expect(subject).to include("#{blob_gid}?first=1")
+              expect(subject).to include("#{blob_gid}?second=2")
+            end
+          end
         end
 
         context "when the blob is attached to a restricted space" do

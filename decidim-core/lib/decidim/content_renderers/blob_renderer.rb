@@ -89,10 +89,12 @@ module Decidim
       end
 
       # The same blob reference is rendered only once, so repeated references
-      # reuse the same replacement.
+      # reuse the same replacement. The full matched reference is part of the
+      # key because editor mode can preserve it unchanged, including any
+      # trailing suffix after the blob Global ID.
       def render_cached_blob(blob_gid, variation_key, reference)
         @rendered_blobs ||= {}
-        cache_key = [blob_gid, variation_key]
+        cache_key = [blob_gid, variation_key, reference]
         return @rendered_blobs[cache_key] if @rendered_blobs.has_key?(cache_key)
 
         @rendered_blobs[cache_key] = render_blob(blob_for(blob_gid), variation_key, reference)
