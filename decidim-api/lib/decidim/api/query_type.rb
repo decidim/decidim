@@ -34,7 +34,8 @@ module Decidim
       end
       field :users,
             type: [Core::UserType], null: true,
-            description: "The participants (users or groups) for the current organization" do
+            description: "The participants (users or groups) for the current organization",
+            extras: [:lookahead] do
         argument :filter, Decidim::Core::UserEntityInputFilter, "Provides several methods to filter the results", required: false
         argument :order, Decidim::Core::UserEntityInputSort, "Provides several methods to order the results", required: false
       end
@@ -62,8 +63,8 @@ module Decidim
         Core::UserEntityFinder.new.call(object, { id:, nickname: }, context)
       end
 
-      def users(filter: {}, order: {})
-        Core::UserEntityList.new.call(object, { filter:, order: }, context)
+      def users(filter: {}, order: {}, lookahead: nil)
+        Core::UserEntityList.new.call(object, { filter:, order: }, context, lookahead:)
       end
 
       def participant_details(id: nil, nickname: nil)
