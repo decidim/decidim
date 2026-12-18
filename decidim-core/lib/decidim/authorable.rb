@@ -9,6 +9,25 @@ module Decidim
     extend ActiveSupport::Concern
     include Decidim::TranslatableAttributes
 
+    # Public: Checks whether an author that is a resource can be shown without being anonymised.
+    #
+    # `visible?` cannot be used, as it depends on the viewer's access to the participatory space.
+    #
+    # Returns a boolean.
+    def self.resource_author_visible?(author)
+      return false unless author.try(:resource_visible?)
+
+      # `resource_visible?` only checks confidentiality on some resources, so publication is verified separately.
+      return false if author.respond_to?(:published?) && !author.published?
+
+      return true unless author.respond_to?(:component)
+
+      component = author.component
+      return false unless component
+
+      component.published? && component.participatory_space&.published?
+    end
+
     included do
       belongs_to :author, polymorphic: true, foreign_key: "decidim_author_id", foreign_type: "decidim_author_type"
 
@@ -45,18 +64,15 @@ module Decidim
         return unless mapped_author
         return mapped_author if mapped_author.is_a?(Decidim::Organization)
         return mapped_author if mapped_author.try(:group?)
-        return mapped_author if mapped_author.try(:visible?)
-        return mapped_author if mapped_author.try(:deleted?)
-        return mapped_author if mapped_author.try(:ephemeral?)
 
-        Decidim::User.new(
-          id: 0,
-          name: "",
-          nickname: "",
-          confirmed_at: Time.current,
-          accepted_tos_version: Time.current,
-          decidim_organization_id: mapped_author.decidim_organization_id
-        )
+        # Without a viewer, only the state of a resource author can be checked, not the access mode of its space.
+        if resource_author?(mapped_author)
+          return mapped_author if Authorable.resource_author_visible?(mapped_author)
+        elsif mapped_author.try(:visible?) || mapped_author.try(:deleted?) || mapped_author.try(:ephemeral?)
+          return mapped_author
+        end
+
+        dummy_author(mapped_author)
       end
 
       # Checks whether the user is author of the given resource
@@ -83,6 +99,28 @@ module Decidim
         return if !author || !organization
 
         errors.add(:author, :invalid) unless author == organization || (author.respond_to?(:organization) && author.organization == organization)
+      end
+
+      # A dummy user can only replace a user entity, so resource authors keep their identity.
+      def resource_author?(mapped_author)
+        !mapped_author.is_a?(Decidim::UserBaseEntity)
+      end
+
+      # Builds the substitute author for an author that cannot be shown, kept unsaved so it is never stored.
+      def dummy_author(mapped_author)
+        Decidim::User.new(
+          id: 0,
+          name: "",
+          nickname: "",
+          confirmed_at: Time.current,
+          accepted_tos_version: Time.current,
+          decidim_organization_id: author_organization_id(mapped_author)
+        )
+      end
+
+      # The dummy author needs an organization, and resources do not have the `decidim_organization_id` column.
+      def author_organization_id(mapped_author)
+        mapped_author.try(:decidim_organization_id) || mapped_author.try(:organization)&.id || try(:organization)&.id
       end
     end
   end

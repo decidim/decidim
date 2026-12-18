@@ -35,7 +35,7 @@ module Decidim
     end
 
     def render?
-      linked_resources_items.any? { |item| item[:resources].present? }
+      history_items.any?
     end
 
     private
@@ -44,10 +44,13 @@ module Decidim
       return if resources.blank?
 
       resources.each do |resource|
+        next unless readable_by_viewer?(resource)
+
         title = decidim_sanitize_translated(resource.title)
         url = resource_locator(resource).path
         link = link_to(title, url, class: "underline decoration-current text-secondary font-semibold")
-        date = resource.respond_to?(:published_at) ? resource.published_at : resource.updated_at
+        date = resource.try(:published_at) || resource.updated_at
+        next if date.nil?
 
         @history_items << {
           id: "#{options[:link_name]}_#{resource.id}",
@@ -56,6 +59,13 @@ module Decidim
           icon: resource_type_icon_key(options[:icon_key])
         }
       end
+    end
+
+    # Checks whether the viewer can read a linked resource, as the query does not filter the state of the resource itself.
+    def readable_by_viewer?(resource)
+      return false if resource.respond_to?(:published?) && !resource.published?
+
+      !resource.respond_to?(:resource_visible?) || resource.resource_visible?
     end
 
     def history_items_contains?(link_name)

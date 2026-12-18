@@ -113,7 +113,7 @@ module Decidim
 
         context "when the author is a meeting" do
           let(:meetings_component) { create(:component, manifest_name: :meetings, organization: reportable.organization) }
-          let!(:meeting) { create(:meeting, component: meetings_component) }
+          let!(:meeting) { create(:meeting, :published, component: meetings_component) }
 
           it "includes the title of the meeting" do
             reportable.coauthorships.destroy_all
