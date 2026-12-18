@@ -4,7 +4,7 @@ require "spec_helper"
 
 RSpec.describe "Proposal mentions in a restricted space" do
   let(:organization) { create(:organization) }
-  let(:participatory_process) { create(:participatory_process, :published, :restricted, organization:) }
+  let(:participatory_process) { create(:participatory_process, :published, :private, organization:) }
   let(:component) { create(:proposal_component, :published, participatory_space: participatory_process) }
   let(:mentioned_proposal) { create(:proposal, :published, component:) }
   let(:proposal) do
@@ -20,7 +20,7 @@ RSpec.describe "Proposal mentions in a restricted space" do
 
   context "when the user is a member of the space" do
     before do
-      create(:member, participatory_space: participatory_process, user:)
+      create(:participatory_space_private_user, privatable_to: participatory_process, user:)
       login_as user, scope: :user
     end
 

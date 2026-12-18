@@ -58,7 +58,7 @@ describe "Comment body mention references" do
     end
 
     it "does not render the mention of a proposal in a restricted space" do
-      restricted_process = create(:participatory_process, :published, :restricted, organization:)
+      restricted_process = create(:participatory_process, :published, :private, organization:)
       component = create(:proposal_component, participatory_space: restricted_process)
       proposal = create(:proposal, component:)
       content = comment_content(post_comment("See #{proposal.to_global_id}"))

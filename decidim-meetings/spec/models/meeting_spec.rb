@@ -406,12 +406,12 @@ module Decidim::Meetings
       end
 
       context "when the meeting is public in a restricted space" do
-        let(:participatory_space) { create(:participatory_process, :restricted, organization:) }
+        let(:participatory_space) { create(:participatory_process, :private, organization:) }
         let(:component) { create(:meeting_component, :published, organization:, participatory_space:) }
         let(:meeting) { create(:meeting, :published, component:, private_meeting: false) }
 
         context "when the user is a member of the space" do
-          before { create(:member, user:, participatory_space:) }
+          before { create(:participatory_space_private_user, user:, privatable_to: participatory_space) }
 
           it { is_expected.to be(true) }
         end
@@ -434,7 +434,7 @@ module Decidim::Meetings
       end
 
       context "when the meeting is public in an open space" do
-        let(:participatory_space) { create(:participatory_process, :open, organization:) }
+        let(:participatory_space) { create(:participatory_process, organization:) }
         let(:component) { create(:meeting_component, :published, organization:, participatory_space:) }
         let(:meeting) { create(:meeting, :published, component:, private_meeting: false) }
 

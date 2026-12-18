@@ -166,7 +166,7 @@ module Decidim
       end
 
       context "when the proposal is in a restricted space" do
-        let(:restricted_process) { create(:participatory_process, :published, :restricted) }
+        let(:restricted_process) { create(:participatory_process, :published, :private) }
         let(:component) { create(:proposal_component, participatory_space: restricted_process) }
         let(:proposal) { create(:proposal, component:) }
         let(:user) { create(:user, organization: proposal.organization) }
@@ -187,7 +187,7 @@ module Decidim
 
         it "does not reuse the visibility decision of another viewer" do
           member = create(:user, organization: proposal.organization)
-          create(:member, participatory_space: restricted_process, user: member)
+          create(:participatory_space_private_user, privatable_to: restricted_process, user: member)
           non_member = create(:user, organization: proposal.organization)
 
           rendered_for_member = renderer.render(viewer: member, organization: proposal.organization)
@@ -199,7 +199,7 @@ module Decidim
         end
 
         context "when the user is a member of the space" do
-          before { create(:member, participatory_space: restricted_process, user:) }
+          before { create(:participatory_space_private_user, privatable_to: restricted_process, user:) }
 
           it "renders the mention" do
             expect(subject).to include("editor-mention")

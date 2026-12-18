@@ -51,7 +51,7 @@ module Decidim
       end
 
       context "when the meeting is public in a restricted space" do
-        let(:participatory_space) { create(:participatory_process, :restricted, organization:) }
+        let(:participatory_space) { create(:participatory_process, :private, organization:) }
         let(:component) { create(:meeting_component, :published, organization:, participatory_space:) }
         let(:meeting) { create(:meeting, :published, component:, private_meeting: false) }
 
@@ -74,7 +74,7 @@ module Decidim
         context "when the user is a member of the space" do
           let(:user) { create(:user, :confirmed, organization:) }
 
-          before { create(:member, user:, participatory_space:) }
+          before { create(:participatory_space_private_user, user:, privatable_to: participatory_space) }
 
           it "serves the attachment" do
             sign_in user

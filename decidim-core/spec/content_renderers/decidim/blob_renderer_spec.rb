@@ -217,7 +217,7 @@ module Decidim
       end
 
       context "when the blob is attached to an attachment in a restricted space" do
-        let(:restricted_process) { create(:participatory_process, :restricted, organization:) }
+        let(:restricted_process) { create(:participatory_process, :private, organization:) }
         let(:attachment) { create(:attachment, :with_image, attached_to: restricted_process) }
         let(:content) { %(<p>#{attachment.file.blob.to_global_id}</p>) }
 
@@ -266,7 +266,7 @@ module Decidim
 
       context "when the blob is attached to an attachment in a restricted space of another organization" do
         let(:other_organization) { create(:organization) }
-        let(:restricted_process) { create(:participatory_process, :restricted, organization: other_organization) }
+        let(:restricted_process) { create(:participatory_process, :private, organization: other_organization) }
         let(:attachment) { create(:attachment, :with_image, attached_to: restricted_process) }
         let(:content) { %(<p>#{attachment.file.blob.to_global_id}</p>) }
 
@@ -413,7 +413,7 @@ module Decidim
         end
 
         context "when the blob is attached to a restricted space" do
-          let(:restricted_process) { create(:participatory_process, :restricted, organization:) }
+          let(:restricted_process) { create(:participatory_process, :private, organization:) }
           let(:attachment) { create(:attachment, :with_image, attached_to: restricted_process) }
           let(:content) { %(<p>#{attachment.file.blob.to_global_id}</p>) }
 

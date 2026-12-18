@@ -7,6 +7,7 @@ module Decidim
   # private users
   module HasPrivateUsers
     extend ActiveSupport::Concern
+    include Decidim::UserRoleChecker
 
     included do
       has_many :participatory_space_private_users,
@@ -40,6 +41,7 @@ module Decidim
       def can_participate?(user)
         return false unless published?
         return true unless private_space?
+        return true if user_has_any_role?(user, self)
         return false unless user
 
         participatory_space_private_users.exists?(decidim_user_id: user.id)

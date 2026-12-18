@@ -11,7 +11,7 @@ module Decidim
       subject { renderer.render(organization:) }
 
       context "when the blob is attached to a published record in a restricted space" do
-        let(:restricted_process) { create(:participatory_process, :published, :restricted, organization:) }
+        let(:restricted_process) { create(:participatory_process, :published, :private, organization:) }
         let(:component) { create(:proposal_component, :published, participatory_space: restricted_process) }
         let(:proposal) { create(:proposal, :published, component:) }
         let(:attachment) { create(:attachment, :with_image, attached_to: proposal) }
@@ -26,7 +26,7 @@ module Decidim
       end
 
       context "when the blob is attached to an unpublished record in a restricted space" do
-        let(:restricted_process) { create(:participatory_process, :published, :restricted, organization:) }
+        let(:restricted_process) { create(:participatory_process, :published, :private, organization:) }
         let(:component) { create(:proposal_component, :published, participatory_space: restricted_process) }
         let(:draft) { create(:proposal, :unpublished, component:) }
         let(:attachment) { create(:attachment, :with_image, attached_to: draft) }
@@ -51,7 +51,7 @@ module Decidim
       end
 
       context "when the blob is attached to a hidden record in a restricted space" do
-        let(:restricted_process) { create(:participatory_process, :published, :restricted, organization:) }
+        let(:restricted_process) { create(:participatory_process, :published, :private, organization:) }
         let(:component) { create(:proposal_component, :published, participatory_space: restricted_process) }
         let(:hidden) { create(:proposal, :hidden, component:) }
         let(:attachment) { create(:attachment, :with_image, attached_to: hidden) }
@@ -76,7 +76,7 @@ module Decidim
       end
 
       context "when the blob is attached to a record in an unpublished restricted space" do
-        let(:restricted_process) { create(:participatory_process, :unpublished, :restricted, organization:) }
+        let(:restricted_process) { create(:participatory_process, :unpublished, :private, organization:) }
         let(:component) { create(:proposal_component, :published, participatory_space: restricted_process) }
         let(:proposal) { create(:proposal, :published, component:) }
         let(:attachment) { create(:attachment, :with_image, attached_to: proposal) }
