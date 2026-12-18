@@ -10,10 +10,14 @@ module Decidim
       end
 
       def start_date
+        return if model.start_date.blank?
+
         model.start_date.to_time
       end
 
       def end_date
+        return if model.end_date.blank?
+
         model.end_date.to_time
       end
     end
