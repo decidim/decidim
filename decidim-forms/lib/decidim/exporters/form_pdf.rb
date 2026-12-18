@@ -11,59 +11,56 @@ module Decidim
       include Decidim::Forms::Admin::QuestionnaireResponsesHelper
 
       class QuestionnaireResponsePresenter < Decidim::Forms::Admin::QuestionnaireResponsePresenter
-        def choice(choice_hash)
-          if choice_hash[:matrix_row_body].present?
-            row_text = choice_hash[:matrix_row_body]
-            option_text = choice_hash[:response_option_body]
-            custom_text = choice_hash[:choice_body].present? ? " (#{choice_hash[:choice_body]})" : ""
-            "#{row_text}: #{option_text}#{custom_text}"
-          else
-            render_body_for choice_hash
-          end
-        end
-
         delegate :attachments, to: :response
 
         def body
-          return { string: response.body } if response.body.present?
+          return { string: response.text_value } if response.text_value.present?
           return { attachments: response.attachments } if response.attachments.any?
-          return { string: "-" } if response.choices.empty?
 
-          choices = response.choices.map do |choice|
-            {
-              response_option_body: choice.try(:response_option).try(:translated_body),
-              choice_body: body_or_custom_body(choice),
-              matrix_row_body: choice.try(:matrix_row).try(:body) ? translated_attribute(choice.matrix_row.body) : nil
-            }
-          end
+          selections = response.selections
+          return { string: "-" } if selections.empty?
+          return { single_option: choice(selections.first) } if response.question.question_type == "single_option"
 
-          return { single_option: choice(choices.first) } if response.question.question_type == "single_option"
+          { multiple_option: selections.map { |selection| choice(selection) } }
+        end
 
-          { multiple_option: choices.map { |c| choice(c) } }
+        private
+
+        def choice(selection)
+          row_label = response.matrix_row_label(selection)
+          return render_body_for(selection) if row_label.blank?
+
+          "#{row_label}: #{render_body_for(selection)}"
         end
       end
 
       class ParticipantPresenter < Decidim::Forms::Admin::QuestionnaireParticipantPresenter
-        def responses
-          siblings.map { |response| QuestionnaireResponsePresenter.new(response:) }
+        private
+
+        def present(response)
+          QuestionnaireResponsePresenter.new(response:)
         end
       end
 
       protected
 
       def add_data!
-        composer.text(decidim_sanitize(translated_attribute(questionnaire.title), strip_tags: true), style: :h1)
-        composer.text(decidim_sanitize(translated_attribute(questionnaire.description), strip_tags: true), style: :description)
-        composer.text(I18n.t("title", scope: "decidim.forms.admin.questionnaires.responses.index", total: collection.count), style: :section_title)
+        composer.text(decidim_sanitize(translated_attribute(questionnaire.title, organization), strip_tags: true), style: :h1)
+        composer.text(decidim_sanitize(translated_attribute(questionnaire.description, organization), strip_tags: true), style: :description)
+        composer.text(I18n.t("title", scope: "decidim.forms.admin.questionnaires.responses.index", total: participants.size), style: :section_title)
 
-        local_collection = collection.map { |response| ParticipantPresenter.new(participant: response.first) }
-
-        local_collection.each_with_index do |record, index|
+        participants.each_with_index do |record, index|
           add_response_box(record, index)
         end
       end
 
-      def questionnaire = collection.first.first.questionnaire
+      def participants
+        @participants ||= collection.map { |submission| ParticipantPresenter.new(participant: submission) }
+      end
+
+      def questionnaire = participants.first.questionnaire
+
+      def organization = questionnaire.questionnaire_for.try(:organization)
 
       def styles
         {
@@ -111,7 +108,8 @@ module Decidim
       end
 
       def add_response_body(response)
-        return composer.text(response.body[:string], style: :question_response) if response.body.has_key?(:string)
+        body = response.body
+        return composer.text(body[:string], style: :question_response) if body.has_key?(:string)
 
         if response.attachments.any?
           composer.list(marker_type: :disc) do |sub_list|
@@ -129,13 +127,13 @@ module Decidim
           return
         end
 
-        if response.body.has_key?(:single_option)
+        if body.has_key?(:single_option)
           composer.list(marker_type: :disc) do |sub_list|
-            sub_list.text(response.body[:single_option], style: :question_response)
+            sub_list.text(body[:single_option], style: :question_response)
           end
         else
           composer.list(marker_type: :disc) do |sub_list|
-            response.body[:multiple_option].map { |choice| sub_list.text(choice, style: :question_response) }
+            body[:multiple_option].map { |choice| sub_list.text(choice, style: :question_response) }
           end
         end
       end

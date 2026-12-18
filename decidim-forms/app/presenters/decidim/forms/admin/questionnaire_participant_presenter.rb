@@ -4,12 +4,14 @@ module Decidim
   module Forms
     module Admin
       #
-      # Presenter for questionnaire response
+      # Presenter for a questionnaire participant, that is, a submission
       #
       class QuestionnaireParticipantPresenter < SimpleDelegator
         def participant
           __getobj__.fetch(:participant)
         end
+
+        delegate :id, :questionnaire, to: :participant
 
         def session_token
           participant.session_token || "-"
@@ -23,8 +25,6 @@ module Decidim
           participant.created_at
         end
 
-        delegate :questionnaire, to: :participant
-
         def registered?
           participant.decidim_user_id.present?
         end
@@ -34,31 +34,35 @@ module Decidim
         end
 
         def responses
-          siblings.map { |response| QuestionnaireResponsePresenter.new(response:) }
+          questions.map { |question| present(stored_responses[question.id] || Response.new(question:)) }
+        end
+
+        def first_short_question
+          questions.find { |question| question.question_type == "short_response" }
         end
 
         def first_short_response
-          short = siblings.where(decidim_forms_questions: { question_type: %w(short_response) })
-          short.first
+          stored_responses[first_short_question.id] if first_short_question
         end
 
         def completion
-          with_body = siblings.where(decidim_forms_questions: { question_type: %w(short_response long_response) })
-                              .where.not(body: "").count
-          with_choices = siblings.where.not(decidim_forms_questions: { question_type: %w(short_response long_response) })
-                                 .where("decidim_forms_responses.id IN (SELECT decidim_response_id FROM decidim_forms_response_choices)").count
+          return 0 if questions.empty?
 
-          (with_body + with_choices).to_f / questionnaire.questions.not_separator.not_title_and_description.count * 100
+          questions.count { |question| stored_responses[question.id]&.value }.to_f / questions.size * 100
         end
 
         private
 
-        def siblings
-          Response.not_separator
-                  .includes(:attachments, :question, choices: [:response_option])
-                  .not_title_and_description
-                  .where(questionnaire:, session_token: participant.session_token)
-                  .joins(:question).order("decidim_forms_questions.position ASC")
+        def present(response)
+          QuestionnaireResponsePresenter.new(response:)
+        end
+
+        def questions
+          @questions ||= questionnaire.questions.reject { |question| question.separator? || question.title_and_description? }
+        end
+
+        def stored_responses
+          @stored_responses ||= participant.responses.sort_by(&:id).index_by(&:decidim_question_id)
         end
       end
     end

@@ -42,17 +42,14 @@ module Decidim
       initializer "decidim_surveys.responses_email" do
         config.to_prepare do
           ActiveSupport::Notifications.subscribe("decidim.forms.response_questionnaire:after") do |_event_name, data|
+            survey = data[:resource].questionnaire_for
+            next unless survey.instance_of?(::Decidim::Surveys::Survey) && survey.component.manifest_name == "surveys"
+
             extra_data = data[:extra]
-            if data[:resource].questionnaire_for.instance_of?(::Decidim::Surveys::Survey)
-              component = data[:resource].questionnaire_for.component
+            submission = data[:resource].submissions.find_by(id: extra_data[:submission_id])
+            next unless submission
 
-              responses = Decidim::Forms::QuestionnaireUserResponses.for(data[:resource])
-              user_responses = responses.select { |a| a.first.session_token == extra_data[:session_token] }
-
-              if component.manifest_name == "surveys" && user_responses.present?
-                Decidim::Surveys::SurveyConfirmationMailer.confirmation(extra_data[:event_author], extra_data[:questionnaire], user_responses).deliver_later
-              end
-            end
+            Decidim::Surveys::SurveyConfirmationMailer.confirmation(extra_data[:event_author], extra_data[:questionnaire], [submission]).deliver_later
           end
         end
       end

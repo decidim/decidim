@@ -14,7 +14,7 @@ module Decidim
       #
       # @param question_id [Integer] the question id for Decidim:
       def chart_for_question(question_id)
-        question = Decidim::Forms::Question.includes(responses: { choices: [:response_option, :matrix_row] }).find(question_id)
+        question = Decidim::Forms::Question.includes(:response_options, :matrix_rows, :responses).find(question_id)
 
         Chartkick.options = {
           library: { animation: { easing: "easeOutQuart" } },
@@ -34,7 +34,8 @@ module Decidim
       end
 
       def options_column_chart_wrapper(question)
-        tally = question.responses.map { |response| response.choices.map { |choice| translated_attribute(choice.response_option.body) } }.tally
+        labels = {}
+        tally = question.responses.flat_map { |response| response.selections.map { |selection| labels[selection] ||= response.selection_label(selection) } }.tally
 
         column_chart(tally, download: true)
       end
@@ -58,11 +59,11 @@ module Decidim
 
       def matrix_stack_chart_wrapper(question)
         counts = Hash.new { |hash, key| hash[key] = Hash.new(0) }
+        labels = {}
 
         question.responses.each do |response|
-          response.choices.each do |choice|
-            name = translated_attribute(choice.response_option.body)
-            row = translated_attribute(choice.matrix_row.body)
+          response.selections.each do |selection|
+            name, row = labels[selection] ||= [response.selection_label(selection), response.matrix_row_label(selection)]
 
             counts[name][row] += 1
           end
@@ -80,13 +81,13 @@ module Decidim
 
       def sorting_stack_chart_wrapper(question)
         counts = Hash.new { |hash, key| hash[key] = Hash.new(0) }
+        labels = {}
 
         question.responses.each do |response|
-          response.choices.each do |choice|
-            name = translated_attribute(choice.response_option.body)
-            row = choice.position + 1
+          response.selections.each_with_index do |selection, index|
+            name = labels[selection] ||= response.selection_label(selection)
 
-            counts[row][name] += 1
+            counts[index + 1][name] += 1
           end
         end
 

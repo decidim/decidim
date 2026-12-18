@@ -465,6 +465,67 @@ module Decidim
             end
           end
         end
+
+        describe "when a response option with stored selections is deleted" do
+          let(:component) { create(:dummy_component, :unpublished, participatory_space: participatory_process) }
+          let(:questionnaire) { create(:questionnaire, questionnaire_for: create(:dummy_resource, component:)) }
+          let(:question) { create(:questionnaire_question, questionnaire:, question_type:) }
+          let(:question_type) { "multiple_option" }
+          let(:response_options) { create_list(:response_option, 2, question:) }
+          let(:deleted_option) { response_options.last }
+          let(:matrix_rows) { [] }
+          let(:value) { response_options.map { |option| { "option" => option.id } } }
+          let!(:response) { create(:response, questionnaire:, question:, value:) }
+          let(:form_params) do
+            {
+              "questions" => {
+                "0" => {
+                  "id" => question.id,
+                  "body" => question.body,
+                  "position" => 0,
+                  "question_type" => question_type,
+                  "matrix_rows" => matrix_rows.to_h { |row| [row.id.to_s, { "id" => row.id, "body" => row.body }] },
+                  "response_options" => response_options.to_h do |option|
+                    [option.id.to_s, { "id" => option.id, "body" => option.body, "deleted" => (option == deleted_option).to_s }]
+                  end
+                }
+              }
+            }
+          end
+
+          it "keeps the label of the deleted option in the stored selections" do
+            expect { command.call }.to broadcast(:ok)
+
+            expect(response.reload.value).to eq([{ "option" => response_options.first.id }, { "option" => deleted_option.id, "label" => deleted_option.body }])
+            expect(response.selection_label(response.value.last)).to eq(deleted_option.body["en"])
+          end
+
+          context "when the question accepts one option" do
+            let(:question_type) { "single_option" }
+            let(:value) { { "option" => deleted_option.id, "text" => "Mine" } }
+            let!(:other_response) { create(:response, questionnaire:, question:, value: { "option" => response_options.first.id }) }
+
+            it "keeps the label only in the responses that chose the deleted option" do
+              expect { command.call }.to broadcast(:ok)
+
+              expect(response.reload.value).to eq(value.merge("label" => deleted_option.body))
+              expect(other_response.reload.value).to eq({ "option" => response_options.first.id })
+            end
+          end
+
+          context "when the question is a matrix" do
+            let(:question_type) { "matrix_multiple" }
+            let(:matrix_rows) { create_list(:question_matrix_row, 2, question:) }
+            let(:value) { matrix_rows.to_h { |row| [row.id.to_s, response_options.map { |option| { "option" => option.id } }] } }
+
+            it "keeps the label in every row" do
+              expect { command.call }.to broadcast(:ok)
+
+              selections = [{ "option" => response_options.first.id }, { "option" => deleted_option.id, "label" => deleted_option.body }]
+              expect(response.reload.value).to eq(matrix_rows.to_h { |row| [row.id.to_s, selections] })
+            end
+          end
+        end
       end
     end
   end

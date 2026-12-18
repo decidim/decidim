@@ -22,6 +22,9 @@ module Decidim
 
       delegate :component, :organization, to: :meeting
 
+      # Public: set by the export, which loads all the submissions at once.
+      attr_writer :submission
+
       def self.user_collection(user)
         where(decidim_user_id: user.id)
       end
@@ -35,6 +38,13 @@ module Decidim
       # Returns Boolean.
       def validated?
         validated_at?
+      end
+
+      # Public: the latest submission of the user to the registration form.
+      def submission
+        return @submission if defined?(@submission)
+
+        Decidim::Forms::QuestionnaireUserResponses.for(meeting.questionnaire).where(user:).last
       end
 
       def presenter

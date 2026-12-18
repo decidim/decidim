@@ -43,6 +43,7 @@ module Decidim
           resource: questionnaire,
           extra: {
             session_token: @submission&.session_token || form.context.session_token,
+            submission_id: @submission&.id,
             questionnaire:,
             event_author: current_user
           }
@@ -88,29 +89,8 @@ module Decidim
 
         Response.transaction(requires_new: true) do
           submission.lock!
-          saved_response_ids = []
-
-          form.responses_by_step.flatten.select(&:display_conditions_fulfilled?).each do |form_response|
-            response = save_response(form_response)
-            saved_response_ids << response.id
-
-            next unless form_response.question.has_attachments?
-
-            # The attachments module expects `@form` to be the form with the
-            # attachments
-            @form = form_response
-            @attached_to = response
-
-            build_attachments
-
-            if attachments_invalid?
-              @errors = true
-              next
-            end
-
-            create_attachments if process_attachments?
-            attachment_cleanup!
-            response.update!(value: response.attachments.ids.presence)
+          saved_response_ids = form.responses_by_step.flatten.select(&:display_conditions_fulfilled?).filter_map do |form_response|
+            save_response(form_response)&.id
           end
 
           submission.responses.where.not(id: saved_response_ids).destroy_all
@@ -121,7 +101,10 @@ module Decidim
       end
 
       def save_response(form_response)
-        response = submission.responses.order(id: :desc).find_or_initialize_by(question: form_response.question)
+        question = form_response.question
+        return if question.title_and_description? || (form_response.value.nil? && !question.has_attachments?)
+
+        response = submission.responses.order(id: :desc).find_or_initialize_by(question:)
         response.assign_attributes(
           user: current_user,
           questionnaire:,
@@ -134,6 +117,28 @@ module Decidim
         response.attachments.destroy_all unless form_response.question.has_attachments?
         build_choices(response, form_response)
         response.save!
+        question.has_attachments? ? save_attachments(response, form_response) : response
+      end
+
+      def save_attachments(response, form_response)
+        @form = form_response
+        @attached_to = response
+        build_attachments
+
+        if attachments_invalid?
+          @errors = true
+          return response
+        end
+
+        create_attachments if process_attachments?
+        attachment_cleanup!
+
+        if response.attachments.empty?
+          response.destroy!
+          return
+        end
+
+        response.update!(value: response.attachments.ids)
         response
       end
 

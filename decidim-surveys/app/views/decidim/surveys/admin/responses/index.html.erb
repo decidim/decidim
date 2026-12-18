@@ -51,7 +51,7 @@
             <td data-label="#"> <%= idx + 1 + page_offset %> </td>
             <td class="!text-left" data-label="<%= first_table_th(@participants.first) %>">
               <% if allowed_to? :show, :questionnaire_responses %>
-                <%= link_to first_table_td(participant), questionnaire_participant_responses_url(participant.session_token) %>
+                <%= link_to first_table_td(participant), questionnaire_participant_responses_url(participant.id) %>
               <% else %>
                 <%= first_table_td(participant) %>
               <% end %>
@@ -77,7 +77,7 @@
                 <ul id="actions-participant-<%= idx %>" class="dropdown dropdown__action" aria-hidden="true">
                   <% if allowed_to? :show, :questionnaire_responses %>
                     <li class="dropdown__item">
-                      <%= link_to questionnaire_participant_responses_url(participant.session_token), target: "_blank", data: { "external-link": false }, class: "dropdown__button" do %>
+                      <%= link_to questionnaire_participant_responses_url(participant.id), target: "_blank", data: { "external-link": false }, class: "dropdown__button" do %>
                         <%= icon "eye-line" %>
                         <%= t("actions.show", scope: "decidim.forms.admin.questionnaires.responses") %>
                       <% end %>
@@ -88,7 +88,7 @@
 
                   <% if allowed_to? :export_response, :questionnaire_responses %>
                     <li class="dropdown__item">
-                      <%= link_to questionnaire_export_response_url(participant.session_token), class: "dropdown__button" do %>
+                      <%= link_to questionnaire_export_response_url(participant.id), class: "dropdown__button" do %>
                         <%= icon "download-line" %>
                         <%= t("actions.export", scope: "decidim.forms.admin.questionnaires.responses") %>
                       <% end %>
