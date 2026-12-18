@@ -24,6 +24,7 @@ module Decidim
         if (@identity = existing_identity)
           @user = existing_identity.user
           verify_user_confirmed(@user)
+          reset_stale_admin_password!(@user)
 
           trigger_omniauth_event("decidim.user.omniauth_login")
           return broadcast(:ok, @user)
@@ -78,6 +79,7 @@ module Decidim
         end
         @user.tos_agreement = "1"
         @user.save!
+        reset_stale_admin_password!(@user)
       else
         @user.email = (verified_email || form.email)
         @user.name = form.name.gsub(REGEXP_SANITIZER, "")
@@ -102,6 +104,35 @@ module Decidim
       @user.avatar.attach(io: file, filename:)
     rescue OpenURI::HTTPError, Errno::ECONNREFUSED
       # Do not attach the avatar, as it fails to fetch it.
+    end
+
+    # Invalidates an admin's expired  password on omniauth sign-in instead of forcing the
+    # "change your password" flow. Replaces it with an unusable random secure hex and clears
+    # `password_updated_at` (so `needs_password_update?` returns false). Mirrors
+    # `save_password_change` to keep password history, and clears pending reset/invitation tokens.
+    def reset_stale_admin_password!(user)
+      return unless user.needs_password_update?
+
+      user.with_lock do
+        # Re-check inside the lock in case a concurrent change already refreshed
+        # the password while we were waiting to acquire it.
+        break unless user.needs_password_update?
+
+        previous_passwords = [
+          user.encrypted_password,
+          *user.previous_passwords
+        ].first(Decidim.config.admin_password_repetition_times)
+
+        # rubocop:disable-next Rails/SkipsModelValidations
+        user.update_columns(
+          encrypted_password: user.send(:password_digest, SecureRandom.hex(32)),
+          password_updated_at: nil,
+          previous_passwords:,
+          reset_password_token: nil,
+          reset_password_sent_at: nil,
+          invitation_token: nil
+        )
+      end
     end
 
     def create_identity

@@ -350,6 +350,83 @@ module Decidim
             end
           end
         end
+
+        describe "stale admin password handling" do
+          before do
+            allow(Decidim.config).to receive(:admin_password_strong).and_return(true)
+          end
+
+          context "when the admin password is expired" do
+            let!(:user) { create(:user, :admin, email:, organization:, password_updated_at: 1.year.ago) }
+            let!(:identity) { create(:identity, user:, provider:, uid:) }
+
+            it "resets the password and clears password_updated_at" do
+              previous_password = user.encrypted_password
+
+              command.call
+
+              user.reload
+              expect(user.password_updated_at).to be_nil
+              expect(user.encrypted_password).not_to eq(previous_password)
+              expect(user.needs_password_update?).to be(false)
+            end
+
+            context "and the configured admin minimum length is longer than the generated value" do
+              before do
+                stub_const("Decidim::PasswordValidator::ADMIN_MINIMUM_LENGTH", 100)
+              end
+
+              it "still invalidates the password without failing validation" do
+                previous_password = user.encrypted_password
+
+                expect { command.call }.to broadcast(:ok)
+
+                user.reload
+                expect(user.password_updated_at).to be_nil
+                expect(user.encrypted_password).not_to eq(previous_password)
+                expect(user.needs_password_update?).to be(false)
+              end
+            end
+
+            context "and the generated value contains user's credentials" do
+              let(:email) { "abcdef@from-facebook.com" }
+              let(:nickname) { "abcdef" }
+
+              before do
+                allow(SecureRandom).to receive(:hex).and_return("abcdef1234567890abcdef1234567890")
+              end
+
+              it "still invalidates the password without failing validation" do
+                previous_password = user.encrypted_password
+
+                expect { command.call }.to broadcast(:ok)
+
+                user.reload
+                expect(user.password_updated_at).to be_nil
+                expect(user.encrypted_password).not_to eq(previous_password)
+                expect(user.needs_password_update?).to be(false)
+              end
+            end
+          end
+
+          context "when the admin password is fresh" do
+            let!(:user) { create(:user, :admin, email:, organization:, password_updated_at: 1.day.ago) }
+            let!(:identity) { create(:identity, user:, provider:, uid:) }
+
+            it "does not change the password_updated_at" do
+              expect { command.call }.not_to(change { user.reload.password_updated_at })
+            end
+          end
+
+          context "when the user is not an admin" do
+            let!(:user) { create(:user, email:, organization:, password_updated_at: 1.year.ago) }
+            let!(:identity) { create(:identity, user:, provider:, uid:) }
+
+            it "does not change the password_updated_at" do
+              expect { command.call }.not_to(change { user.reload.password_updated_at })
+            end
+          end
+        end
       end
     end
   end

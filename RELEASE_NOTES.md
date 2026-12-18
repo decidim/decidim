@@ -181,7 +181,14 @@ Existing proposal answer templates are migrated automatically by the `RenameProp
 
 You can read more about this change on PR [#17995](https://github.com/decidim/decidim/pull/17995).
 
-### 2.8. [[TITLE OF THE ACTION]]
+### 2.8. OmniAuth authentication and expired passwords
+
+When signing in via OmniAuth, admin users with expired passwords will have their local password replaced with a randomly generated one and password_updated_at cleared, provided the admin password policy is enabled.
+This prevents expired passwords from remaining usable while allowing OmniAuth authentication to proceed normally.
+
+You can read more about this change on PR [#18362](https://github.com/decidim/decidim/pull/18362).
+
+### 2.9. [[TITLE OF THE ACTION]]
 
 You can read more about this change on PR [#XXXX](https://github.com/decidim/decidim/pull/XXXX).
 
