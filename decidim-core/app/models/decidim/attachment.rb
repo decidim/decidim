@@ -104,11 +104,11 @@ module Decidim
     def url(host: nil)
       if file?
         if private_download_required?
-          return Decidim::Core::Engine.routes.url_helpers.private_download_url(private_download_token, host:, protocol: url_protocol) if host.present?
+          return Decidim::Core::Engine.routes.url_helpers.private_download_url(private_download_token, **url_options(host)) if host.present?
 
           @url ||= Decidim::Core::Engine.routes.url_helpers.private_download_path(private_download_token)
         elsif host.present?
-          attached_uploader(:file).url(host:, protocol: url_protocol)
+          attached_uploader(:file).url(**url_options(host))
         else
           @url ||= attached_uploader(:file).url
         end
@@ -176,12 +176,12 @@ module Decidim
       Decidim::PrivateDownload.for(self, attachment_name: :file).token
     end
 
-    # Rails route and uploader helpers default to HTTP when only the host is
-    # given. Use the configured protocol so that the absolute URLs generated
-    # outside a request context (e.g. exports and emails) are not downgraded
-    # to HTTP when the application forces SSL.
-    def url_protocol
-      Decidim::UrlOptionResolver.new.protocol
+    # Rails route and uploader helpers default to HTTP and omit non-default
+    # ports when only the host is given. Use the configured URL options so that
+    # the absolute URLs generated outside a request context (e.g. exports and
+    # emails) keep the configured protocol and port.
+    def url_options(host)
+      Decidim::UrlOptionResolver.new.options(host:)
     end
   end
 end
