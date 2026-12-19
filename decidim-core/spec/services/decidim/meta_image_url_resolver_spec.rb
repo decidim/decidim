@@ -123,6 +123,26 @@ describe Decidim::MetaImageUrlResolver do
     end
   end
 
+  context "when the attachment image needs the private download endpoint" do
+    let(:resource) { proposal }
+    let(:participatory_space) { create(:assembly, organization:, access_mode: :restricted, hero_image: nil) }
+    let(:body) { { en: "<p>No images in the description.</p>" } }
+
+    before do
+      expect(attachment.private_download_required?).to be(true)
+    end
+
+    it "skips the protected attachment and uses the next image" do
+      expect(subject).to end_with("/icon.png")
+    end
+
+    context "and there is no other image" do
+      let(:block_attachment_file) { nil }
+
+      it { is_expected.to be_nil }
+    end
+  end
+
   context "when no attachments and description image is present" do
     let(:resource) { proposal }
     let(:attachment) { nil }

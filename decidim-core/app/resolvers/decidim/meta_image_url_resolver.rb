@@ -60,8 +60,10 @@ module Decidim
     # Fetches the first attachment image blob that can be resized.
     #
     # @return [ActiveStorage::Blob, nil] - The image blob or nil if not found.
-    # Formats that the variant processor cannot resize, such as SVG, are skipped so
-    # that a later attachment or a lower priority image is still considered.
+    # Formats the variant processor cannot resize (such as SVG) and attachments of
+    # resources served through the authorized private download endpoint are skipped, so
+    # that a later attachment or a lower priority image is still considered: the
+    # resolver returns a signed URL, which is a bearer credential.
     # The attached file is read from every record of the collection, so it has to be
     # eager loaded; otherwise Bullet reports the N+1
     # `Decidim::Attachment => [:file_attachment]`.
@@ -70,10 +72,14 @@ module Decidim
       return unless attachments
 
       # A collection the caller already eager loaded is used as it is.
-      attachments = attachments.with_attached_file unless attachments.loaded?
+      unless attachments.loaded?
+        # The private download requirement walks `attached_to`, its component and the
+        # component's participatory space, so they are loaded with the attached file.
+        attachments = attachments.with_attached_file.preload(attached_to: { component: :participatory_space })
+      end
 
-      blobs = attachments.select(&:image?).map { |attachment| attachment.file.blob }
-      blobs.find(&:variable?)
+      image_attachments = attachments.select { |attachment| attachment.image? && !attachment.private_download_required? }
+      image_attachments.map { |attachment| attachment.file.blob }.find(&:variable?)
     end
 
     # Extracts the first image blob from the resource description.

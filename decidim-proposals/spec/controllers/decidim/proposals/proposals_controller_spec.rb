@@ -393,6 +393,14 @@ module Decidim
           # `Bullet.raise = true`, raise `Bullet::Notification::UnoptimizedQueryError`
           # when the request finishes.
           def with_bullet(&)
+            # The configuration is shared by the whole process, so the values are taken
+            # back for the following examples.
+            previous = {
+              enable: Bullet.enable?,
+              raise: UniformNotifier.raise,
+              stacktrace_includes: Bullet.stacktrace_includes
+            }
+
             Bullet.enable = true
             Bullet.raise = true
             Bullet.stacktrace_includes = ["decidim-"]
@@ -402,8 +410,9 @@ module Decidim
             Bullet.perform_out_of_channel_notifications(request.env)
           ensure
             Bullet.end_request
-            Bullet.enable = false
-            Bullet.raise = false
+            Bullet.enable = previous[:enable]
+            Bullet.raise = previous[:raise]
+            Bullet.stacktrace_includes = previous[:stacktrace_includes]
           end
 
           # The show template calls add_decidim_meta_tags(..., resource: @proposal)
