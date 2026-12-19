@@ -47,7 +47,11 @@ module Decidim
         title = decidim_sanitize_translated(resource.title)
         url = resource_locator(resource).path
         link = link_to(title, url, class: "underline decoration-current text-secondary font-semibold")
-        date = resource.respond_to?(:published_at) ? resource.published_at : resource.updated_at
+        date = if options[:date_attribute]
+                 resource.public_send(options[:date_attribute])
+               else
+                 resource.respond_to?(:published_at) ? resource.published_at : resource.updated_at
+               end
 
         @history_items << {
           id: "#{options[:link_name]}_#{resource.id}",

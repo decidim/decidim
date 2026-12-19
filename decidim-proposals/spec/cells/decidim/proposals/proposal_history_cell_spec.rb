@@ -52,7 +52,7 @@ module Decidim::Proposals
         let(:meeting_component) do
           create(:component, manifest_name: :meetings, participatory_space: proposal.component.participatory_space)
         end
-        let(:meeting) { create(:meeting, :published, component: meeting_component) }
+        let(:meeting) { create(:meeting, component: meeting_component, published_at: 1.day.ago, start_time: 2.weeks.ago) }
 
         before do
           meeting.link_resources([proposal], "proposals_from_meeting")
@@ -61,6 +61,8 @@ module Decidim::Proposals
         it "shows related meetings" do
           html = cell("decidim/proposals/proposal_history", proposal).call
           expect(html).to have_text("It was discussed in this meeting:")
+          expect(html).to have_text(meeting.start_time.strftime("%d/%m/%Y %H:%M"))
+          expect(html).to have_no_text(meeting.published_at.strftime("%d/%m/%Y %H:%M"))
         end
       end
     end

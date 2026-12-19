@@ -55,6 +55,7 @@ module Decidim
           {
             resources: @model.linked_resources(:meetings, "proposals_from_meeting"),
             link_name: "proposals_from_meeting",
+            date_attribute: :start_time,
             text_key: "decidim.meetings.meeting.text",
             icon_key: "Decidim::Meetings::Meeting"
           },
