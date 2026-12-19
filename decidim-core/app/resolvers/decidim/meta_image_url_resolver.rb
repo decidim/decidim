@@ -57,9 +57,11 @@ module Decidim
       nil
     end
 
-    # Fetches the first attachment image blob.
+    # Fetches the first attachment image blob that can be resized.
     #
     # @return [ActiveStorage::Blob, nil] - The image blob or nil if not found.
+    # Formats that the variant processor cannot resize, such as SVG, are skipped so
+    # that a later attachment or a lower priority image is still considered.
     # The attached file is read from every record of the collection, so it has to be
     # eager loaded; otherwise Bullet reports the N+1
     # `Decidim::Attachment => [:file_attachment]`.
@@ -70,8 +72,8 @@ module Decidim
       # A collection the caller already eager loaded is used as it is.
       attachments = attachments.with_attached_file unless attachments.loaded?
 
-      attachment = attachments.select(&:image?).first
-      blob_from_attached_file(attachment&.file)
+      blobs = attachments.select(&:image?).map { |attachment| attachment.file.blob }
+      blobs.find(&:variable?)
     end
 
     # Extracts the first image blob from the resource description.

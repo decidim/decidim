@@ -87,6 +87,42 @@ describe Decidim::MetaImageUrlResolver do
     it { is_expected.to end_with("/city3.jpeg") }
   end
 
+  context "when the first attachment image cannot be processed" do
+    let(:resource) { proposal }
+    let(:attachment) { nil }
+    let(:svg_blob) do
+      ActiveStorage::Blob.create_and_upload!(
+        io: File.open(Decidim::Dev.asset("test_comment_first.svg")),
+        filename: "attachment_image.svg",
+        content_type: "image/svg+xml"
+      )
+    end
+    let!(:svg_attachment) do
+      create(:attachment, attached_to: proposal, content_type: "image/svg+xml", file: nil, weight: 0).tap do |attachment|
+        attachment.file.attach(svg_blob)
+      end
+    end
+    let!(:jpeg_attachment) { create(:attachment, file: attachment_file, attached_to: proposal, weight: 1) }
+
+    before do
+      expect(svg_blob.variable?).to be(false)
+    end
+
+    it "skips the unsupported image and uses the next attachment image" do
+      expect(subject).to end_with("/city3.jpeg")
+    end
+
+    context "and there is no other attachment image" do
+      let(:jpeg_attachment) { nil }
+      let(:body) { { en: "<p>No images in the description.</p>" } }
+      let(:hero_image) { Decidim::Dev.test_file("city.jpeg", "image/jpeg") }
+
+      it "falls back to the participatory space image" do
+        expect(subject).to end_with("/city.jpeg")
+      end
+    end
+  end
+
   context "when no attachments and description image is present" do
     let(:resource) { proposal }
     let(:attachment) { nil }
