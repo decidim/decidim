@@ -43,6 +43,22 @@ module Decidim
         end
       end
 
+      context "when the user has already liked the resource" do
+        before do
+          create(:like, resource:, author: current_user)
+        end
+
+        it "broadcasts invalid" do
+          expect { command.call }.to broadcast(:invalid)
+        end
+
+        it "does not create a new like for the resource" do
+          expect do
+            command.call
+          end.not_to change(Like, :count)
+        end
+      end
+
       context "when the like is not valid" do
         before do
           resource.decidim_component_id = nil
