@@ -3,12 +3,13 @@
 
   <select id="proposals_list"
           placeholder="<%= t("proposals_picker.choose_proposals", scope: "decidim.proposals") %>"
+          data-tm-url="<%= options[:picker_url] %>"
           data-tm-name="<%= form_name %>"
           data-tm-items="<%= selected_ids.to_json %>"
           data-tm-no-results="<%= t("proposals_picker.no_proposals", scope: "decidim.proposals") %>"
           class="mt-4" multiple>
-    <% decorated_proposals do |proposal| %>
-      <option value="<%= proposal.id %>"><%= proposal.id_and_title(html_escape: true) %> (<%= proposal.reference %>)</option>
+    <% proposal_options.each do |option| %>
+      <option value="<%= option[:value] %>"><%= ERB::Util.html_escape(option[:text]) %></option>
     <% end %>
   </select>
 </label>
