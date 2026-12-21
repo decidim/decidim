@@ -7,10 +7,16 @@
 class ProposalLengthValidator < ActiveModel::EachValidator
   include ActionView::Helpers::SanitizeHelper
 
+  # Matches Global ID references (including blob variations) stored in the
+  # content. These are internal references, not participant-authored text, so
+  # they must not count toward the length limit when editing a proposal that
+  # still references a hidden or unpublished record.
+  GLOBAL_ID_REGEX = %r{gid://[\w-]+/[\w:]+/\d+(?:/[\w+/=-]+)?}
+
   def validate_each(record, attribute, value)
     return if value.blank?
 
-    text_value = strip_tags(value)
+    text_value = strip_tags(value).gsub(GLOBAL_ID_REGEX, "")
     validate_min_length(record, attribute, text_value)
     validate_max_length(record, attribute, text_value)
   end

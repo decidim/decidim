@@ -35,6 +35,24 @@ describe ProposalLengthValidator do
     it { is_expected.to be_invalid }
   end
 
+  context "when the text contains a Global ID reference" do
+    let(:body) { "#{"a" * 80} gid://decidim/Decidim::User/123" }
+
+    it { is_expected.to be_valid }
+  end
+
+  context "when the text contains a blob Global ID reference with a variation" do
+    let(:body) { "#{"a" * 80} gid://decidim/ActiveStorage::Blob/123/abc+def=" }
+
+    it { is_expected.to be_valid }
+  end
+
+  context "when the text without Global ID references is too long" do
+    let(:body) { "#{"a" * 101} gid://decidim/Decidim::User/123" }
+
+    it { is_expected.to be_invalid }
+  end
+
   context "when the text is written in HTML" do
     let(:body) do
       data = File.read(Decidim::Dev.asset("avatar.jpg"))
