@@ -17,13 +17,13 @@ module Decidim
       end
 
       def add_impossible_object(object)
-        return super unless RSpec.current_example
+        return super unless RSpec.current_example && ::Bullet.start?
 
         ::Bullet::Detector::NPlusOneQuery.send(:impossible_objects).add(instance_key(object))
       end
 
       def impossible?(object)
-        return super unless RSpec.current_example
+        return super unless RSpec.current_example && ::Bullet.start?
 
         ::Bullet::Detector::NPlusOneQuery.send(:impossible_objects).include?(instance_key(object))
       end
