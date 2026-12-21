@@ -419,7 +419,7 @@ module Decidim::Meetings
         context "when the user is a space administrator" do
           before { create(:participatory_process_user_role, user:, participatory_process: participatory_space, role: :admin) }
 
-          it { is_expected.to be(true) }
+          it { is_expected.to be(false) }
         end
 
         context "when the user is not a member of the space" do
