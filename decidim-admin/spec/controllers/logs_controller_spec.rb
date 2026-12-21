@@ -26,33 +26,33 @@ module Decidim
       describe "skip_bullet" do
         context "when Bullet supports skipping" do
           before do
-            allow(Bullet).to receive(:respond_to?).and_call_original
-            allow(Bullet).to receive(:respond_to?).with(:skip).and_return(true)
+            allow(::Bullet).to receive(:respond_to?).and_call_original
+            allow(::Bullet).to receive(:respond_to?).with(:skip).and_return(true)
           end
 
           it "uses Bullet.skip, runs the block and leaves Bullet enabled" do
-            expect(Bullet).to receive(:skip).and_yield
+            expect(::Bullet).to receive(:skip).and_yield
 
             executed = false
-            expect { controller.send(:skip_bullet) { executed = true } }.not_to change(Bullet, :enable?)
+            expect { controller.send(:skip_bullet) { executed = true } }.not_to change(::Bullet, :enable?)
             expect(executed).to be(true)
           end
         end
 
         context "when Bullet does not support skipping" do
           before do
-            allow(Bullet).to receive(:respond_to?).and_call_original
-            allow(Bullet).to receive(:respond_to?).with(:skip).and_return(false)
+            allow(::Bullet).to receive(:respond_to?).and_call_original
+            allow(::Bullet).to receive(:respond_to?).with(:skip).and_return(false)
           end
 
           it "disables Bullet while running the block and restores it afterwards" do
-            previous_value = Bullet.enable?
+            previous_value = ::Bullet.enable?
             enabled_during_block = nil
 
-            controller.send(:skip_bullet) { enabled_during_block = Bullet.enable? }
+            controller.send(:skip_bullet) { enabled_during_block = ::Bullet.enable? }
 
             expect(enabled_during_block).to be(false)
-            expect(Bullet.enable?).to eq(previous_value)
+            expect(::Bullet.enable?).to eq(previous_value)
           end
         end
       end
