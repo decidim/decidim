@@ -33,7 +33,18 @@ module Decidim
         end
 
         def resources
-          categorizations.filter_map do |categorization|
+          records = categorizations
+          # Every categorization is compared with its categorizable, and for the resources that
+          # belong to a component that also needs the component and its participatory space, so
+          # they are loaded together unless the caller already eager-loaded them.
+          unless records.loaded?
+            ActiveRecord::Associations::Preloader.new(
+              records:,
+              associations: { categorizable: { component: :participatory_space } }
+            ).call
+          end
+
+          records.filter_map do |categorization|
             next if invalid_categorization?(categorization)
 
             [categorization.categorizable.to_global_id.to_s, resource_name(categorization.categorizable)]
@@ -72,8 +83,21 @@ module Decidim
           end
         end
 
+        # The taxonomy tree reads the parent of each category, its participatory space and the
+        # categorizable (and the component for the resources that belong to one) of each
+        # categorization, so the whole tree is loaded together with the collection.
+        def self.taxonomy_preloads
+          level = {
+            parent: :parent,
+            participatory_space: nil,
+            categorizations: { categorizable: { component: :participatory_space } }
+          }
+
+          level.merge(subcategories: level.merge(subcategories: level))
+        end
+
         def self.children_taxonomies(participatory_space)
-          Category.where(participatory_space:, parent_id: nil).to_h do |category|
+          Category.where(participatory_space:, parent_id: nil).includes(taxonomy_preloads).to_h do |category|
             [
               category.name[I18n.locale.to_s],
               category.taxonomies
@@ -116,7 +140,7 @@ module Decidim
               list << {
                 name: root_taxonomy_name,
                 internal_name: name,
-                items: Category.where(participatory_space:).map do |category|
+                items: Category.where(participatory_space:).includes(taxonomy_preloads).map do |category|
                   names = [name]
                   if category.parent
                     names << if category.parent.parent

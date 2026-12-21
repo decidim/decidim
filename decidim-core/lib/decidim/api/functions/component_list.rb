@@ -33,6 +33,9 @@ module Decidim
         add_filter_keys(args[:filter])
         add_order_keys(args[:order].to_h)
         add_default_order
+        # Applied after `unscoped`, which would drop it: the authorization of every component reads
+        # its participatory space, so loading it with the collection avoids one query per component.
+        @query = @query.includes(:participatory_space)
         @query
       end
     end

@@ -139,7 +139,8 @@ module Decidim
           submission = Decidim::Forms::Submission.create!(questionnaire:, user:, session_token:, ip_hash:)
           response_options = { user:, questionnaire:, submission:, session_token:, ip_hash: }
 
-          questionnaire.questions.each do |question|
+          # The response builders read the options and matrix rows per question, so they are loaded with the collection.
+          questionnaire.questions.includes(:response_options, :matrix_rows).each do |question|
             case question.question_type
             when "short_response", "long_response"
               create_response_for_text_question_type!(response_options.merge({ question: }))

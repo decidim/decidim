@@ -3,6 +3,15 @@
 require "spec_helper"
 
 describe "rake decidim:upgrade:clean:action_logs", type: :task do
+  before do
+    # The task checks each record's polymorphic type and rescues the NameError of the removed
+    # classes; eager loading would raise it outside that rescue, so these associations are read
+    # one by one by design.
+    Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::ActionLog", :association => :participatory_space
+    Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::ActionLog", :association => :resource
+    Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::ActionLog", :association => :component
+  end
+
   context "when executing task" do
     it "does not throw exceptions keys" do
       expect { task.execute }.not_to raise_exception

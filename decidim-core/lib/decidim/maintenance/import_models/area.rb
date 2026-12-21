@@ -29,7 +29,8 @@ module Decidim
         end
 
         def self.filter_item_for_space_manifest(participatory_space_manifests)
-          items = all_in_org.map do |area|
+          # `area_type` is read for each record of the collection.
+          items = all_in_org.includes(:area_type).map do |area|
             if area.area_type
               [
                 area.area_type.name[I18n.locale.to_s],
