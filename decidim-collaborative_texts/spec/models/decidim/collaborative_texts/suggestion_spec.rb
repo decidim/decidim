@@ -16,6 +16,12 @@ module Decidim
         expect(collaborative_text_suggestion.document_version).to be_a(Decidim::CollaborativeTexts::Version)
       end
 
+      it "declares the associations the log presenter needs to build the path" do
+        expect(described_class.log_resource_associations).to eq(
+          [{ document: { component: { participatory_space: :organization } } }]
+        )
+      end
+
       describe "votes" do
         let(:suggestion) { create(:collaborative_text_suggestion) }
         let(:user) { create(:user, :confirmed, organization: suggestion.organization) }

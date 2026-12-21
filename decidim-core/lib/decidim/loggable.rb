@@ -27,6 +27,16 @@ module Decidim
       def log_presenter_class_for(_log)
         Decidim::Log::BasePresenter
       end
+
+      # Public: Associations the log presenters read beyond the polymorphic
+      # `resource`, which cannot be eager loaded with it. Models whose path goes
+      # through a parent resource must declare them here to avoid one query per
+      # log.
+      #
+      # Returns an Array of association names.
+      def log_resource_associations
+        []
+      end
     end
   end
 end
