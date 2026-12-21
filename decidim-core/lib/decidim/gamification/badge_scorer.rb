@@ -26,10 +26,14 @@ module Decidim
         raise InvalidAmountException unless amount.positive?
 
         with_level_tracking do
-          BadgeScore.find_or_create_by(
-            user: @model,
-            badge_name: @badge.name
-          ).increment(:value, amount).save!
+          # A single atomic upsert avoids lost increments and duplicate rows when
+          # concurrent requests update the same badge score.
+          # rubocop:disable-next Rails/SkipsModelValidations
+          BadgeScore.upsert(
+            { user_id: @model.id, badge_name: @badge.name, value: amount },
+            unique_by: [:user_id, :badge_name],
+            on_duplicate: Arel.sql("value = #{BadgeScore.quoted_table_name}.value + EXCLUDED.value")
+          )
         end
       end
 
@@ -42,16 +46,10 @@ module Decidim
         raise InvalidAmountException unless amount.positive?
 
         with_level_tracking do
-          badge_score = BadgeScore.find_by(
-            user: @model,
-            badge_name: @badge.name
-          )
-
-          next if badge_score.blank?
-
-          badge_score.decrement(:value, amount)
-          badge_score.value = 0 if badge_score.value.negative?
-          badge_score.save!
+          BadgeScore.where(user_id: @model.id, badge_name: @badge.name)
+                    .update_all( # rubocop:disable Rails/SkipsModelValidations
+                      ["value = CASE WHEN value > ? THEN value - ? ELSE 0 END", amount, amount]
+                    )
         end
       end
 
@@ -64,10 +62,11 @@ module Decidim
         raise NegativeScoreException if score.negative?
 
         with_level_tracking do
-          BadgeScore.find_or_create_by(
-            user_id: @model.id,
-            badge_name: @badge.name
-          ).update!(value: score)
+          # rubocop:disable-next Rails/SkipsModelValidations
+          BadgeScore.upsert(
+            { user_id: @model.id, badge_name: @badge.name, value: score },
+            unique_by: [:user_id, :badge_name]
+          )
         end
       end
 
@@ -83,7 +82,12 @@ module Decidim
         yield
 
         current_status = BadgeStatus.new(@model, @badge)
-        send_notification(previous_level, current_status.level)
+        current_level = current_status.level
+
+        ActiveRecord.after_all_transactions_commit do
+          send_notification(previous_level, current_level)
+        end
+
         current_status
       end
 
