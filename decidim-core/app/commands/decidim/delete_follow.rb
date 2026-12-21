@@ -31,7 +31,12 @@ module Decidim
     attr_reader :form
 
     def delete_follow!
-      form.follow.destroy!
+      follow = form.follow
+      followable = follow.followable
+
+      follow.destroy!
+
+      Decidim::Gamification::FollowersBadgeSynchronizer.call(followable) if follow.destroyed?
     end
   end
 end

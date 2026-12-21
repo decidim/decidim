@@ -24,11 +24,11 @@ module Decidim
         Decidim::Gamification.set_score(user2, :followers, 10)
       end
 
-      it "decrements the user's score" do
+      it "resynchronizes the followed user's score from the real followers count" do
         described_class.new(form).call
 
         expect(Decidim::Gamification.status_for(user1, :followers).score).to eq(10)
-        expect(Decidim::Gamification.status_for(user2, :followers).score).to eq(9)
+        expect(Decidim::Gamification.status_for(user2, :followers).score).to eq(0)
       end
     end
   end

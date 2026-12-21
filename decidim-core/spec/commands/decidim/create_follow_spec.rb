@@ -24,7 +24,7 @@ module Decidim
     end
 
     context "when the user is already following the item" do
-      let!(:follow) { create(:follow, followable: user2, user: user1) }
+      before { described_class.new(form).call }
 
       it "does not raise a validation error" do
         expect { described_class.new(form).call }.to broadcast(:ok)
@@ -84,6 +84,41 @@ module Decidim
         remaining_follows = Decidim::Follow.where(followable: user2).count
         expect(remaining_follows).to eq(1)
         expect(Decidim::Gamification.status_for(user2.reload, :followers).score).to eq(remaining_follows)
+      end
+    end
+
+    context "when concurrent follow requests are received" do
+      include_context "with concurrency"
+
+      let!(:followers) { create_list(:user, 3, organization:) }
+
+      it "keeps the badge score aligned with the created follows" do
+        followable_id = user2.id
+        follower_ids = followers.map(&:id)
+        ready = Queue.new
+        start = Queue.new
+
+        threads = follower_ids.map do |follower_id|
+          Thread.new do
+            ActiveRecord::Base.connection_pool.with_connection do
+              ready.push(true)
+              start.pop
+              form = double(
+                followable: Decidim::User.find(followable_id),
+                invalid?: false,
+                current_user: Decidim::User.find(follower_id)
+              )
+              CreateFollow.new(form).call
+            end
+          end
+        end
+
+        follower_ids.size.times { ready.pop }
+        follower_ids.size.times { start.push(true) }
+        threads.each(&:join)
+
+        expect(Decidim::Follow.where(followable: user2).count).to eq(follower_ids.size)
+        expect(Decidim::Gamification.status_for(user2.reload, :followers).score).to eq(follower_ids.size)
       end
     end
   end
