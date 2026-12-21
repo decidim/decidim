@@ -47,6 +47,18 @@ describe ProposalLengthValidator do
     it { is_expected.to be_valid }
   end
 
+  context "when a Global ID reference is followed by a slash and visible text" do
+    let(:body) { "gid://decidim/Decidim::User/123/#{"b" * 200}" }
+
+    it { is_expected.to be_invalid }
+  end
+
+  context "when a Global ID reference is followed by a slash and short visible text" do
+    let(:body) { "gid://decidim/Decidim::User/123/#{"b" * 10}" }
+
+    it { is_expected.to be_invalid }
+  end
+
   context "when the text without Global ID references is too long" do
     let(:body) { "#{"a" * 101} gid://decidim/Decidim::User/123" }
 

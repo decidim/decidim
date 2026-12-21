@@ -10,8 +10,11 @@ class ProposalLengthValidator < ActiveModel::EachValidator
   # Matches Global ID references (including blob variations) stored in the
   # content. These are internal references, not participant-authored text, so
   # they must not count toward the length limit when editing a proposal that
-  # still references a hidden or unpublished record.
-  GLOBAL_ID_REGEX = %r{gid://[\w-]+/[\w:]+/\d+(?:/[\w+/=-]+)?}
+  # still references a hidden or unpublished record. Only ActiveStorage::Blob
+  # references consume a variation suffix, as that is the only renderer that
+  # treats the suffix as part of the reference; any trailing text after other
+  # references remains visible and must still count toward the limit.
+  GLOBAL_ID_REGEX = %r{gid://[\w-]+/(?:ActiveStorage::Blob/\d+/[\w+/=-]+|[\w:]+/\d+)}
 
   def validate_each(record, attribute, value)
     return if value.blank?
