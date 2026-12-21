@@ -162,8 +162,26 @@ module Decidim::AssetRouter
             it_behaves_like "no blob attachments fetched"
           end
 
-          context "when passing a port as an option" do
+          context "when passing the application port as an option" do
             let(:options) { { host: "another.example.org", port: default_port } }
+
+            it_behaves_like "current URL options override"
+            it_behaves_like "blob redirect URL"
+            it_behaves_like "no blob attachments fetched"
+          end
+
+          context "when passing an explicit CDN port as an option" do
+            let(:options) { { port: 8443 } }
+            let(:expected_host_url) { "https://cdn.example.org:8443" }
+
+            it_behaves_like "current URL options override"
+            it_behaves_like "blob redirect URL"
+            it_behaves_like "no blob attachments fetched"
+          end
+
+          context "when passing a CDN host and port as options" do
+            let(:options) { { host: "another.example.org", port: 8443 } }
+            let(:expected_host_url) { "https://cdn.example.org:8443" }
 
             it_behaves_like "current URL options override"
             it_behaves_like "blob redirect URL"
@@ -348,6 +366,21 @@ module Decidim::AssetRouter
 
             context "when passing another host as an option" do
               let(:options) { { host: "another.example.org" } }
+
+              it_behaves_like "representation redirect URL"
+              it_behaves_like "no blob attachments fetched"
+            end
+
+            context "when passing the application port as an option" do
+              let(:options) { { host: "another.example.org", port: default_port } }
+
+              it_behaves_like "representation redirect URL"
+              it_behaves_like "no blob attachments fetched"
+            end
+
+            context "when passing an explicit CDN port as an option" do
+              let(:options) { { port: 8443 } }
+              let(:expected_host_url) { "https://cdn.example.org:8443" }
 
               it_behaves_like "representation redirect URL"
               it_behaves_like "no blob attachments fetched"

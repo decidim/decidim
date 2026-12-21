@@ -229,6 +229,18 @@ module Decidim
               expect(subject.url(host: organization.host)).to start_with("https://")
             end
           end
+
+          context "when a CDN host is configured" do
+            before do
+              allow(Decidim).to receive(:storage_cdn_host).and_return("https://cdn.example.org")
+              allow(ENV).to receive(:fetch).and_call_original
+              allow(ENV).to receive(:fetch).with("HTTP_PORT", instance_of(Integer)).and_return("3000")
+            end
+
+            it "returns the ActiveStorage URL on the CDN host without the application port" do
+              expect(subject.url(host: organization.host)).to start_with("https://cdn.example.org/rails/active_storage/")
+            end
+          end
         end
 
         context "when attached to a restricted space" do
@@ -276,6 +288,22 @@ module Decidim
 
             it "returns an HTTPS URL for the given host" do
               expect(subject.url(host: organization.host)).to start_with("https://")
+            end
+          end
+
+          context "when a CDN host is configured" do
+            before do
+              allow(Decidim).to receive(:storage_cdn_host).and_return("https://cdn.example.org")
+              allow(ENV).to receive(:fetch).and_call_original
+              allow(ENV).to receive(:fetch).with("HTTP_PORT", instance_of(Integer)).and_return("3000")
+            end
+
+            it "keeps the private download URL on the application host with the configured port" do
+              url = URI.parse(subject.url(host: organization.host))
+
+              expect(url.host).to eq(organization.host)
+              expect(url.port).to eq(3000)
+              expect(url.path).to include("/private_downloads/")
             end
           end
         end
