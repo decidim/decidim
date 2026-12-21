@@ -24,7 +24,7 @@ module Decidim
           create(
             :proposal,
             component:,
-            body: { en: "This body has enough text to fit the limit when references are ignored #{blocked_user.to_global_id}" }
+            body: { en: "This body has enough text to fit the limit when references are ignored in edits #{blocked_user.to_global_id}" }
           )
         end
 
