@@ -114,6 +114,11 @@ module Decidim
             return redirect_to(internal_redirect_path || { action: :index })
           end
 
+          if template.blank?
+            flash[:alert] = I18n.t("templates.apply.select_template", scope: "decidim.admin")
+            return redirect_to(internal_redirect_path || { action: :index })
+          end
+
           ApplyQuestionnaireTemplate.call(questionnaire, template) do
             on(:ok) do
               flash[:notice] = I18n.t("templates.apply.success", scope: "decidim.admin")
@@ -121,7 +126,7 @@ module Decidim
             end
             on(:invalid) do
               flash[:error] = I18n.t("templates.apply.error", scope: "decidim.admin")
-              redirect_to EngineRouter.admin_proxy(questionnaire.questionnaire_for.component).survey_path
+              redirect_to(internal_redirect_path || { action: :index })
             end
           end
         end

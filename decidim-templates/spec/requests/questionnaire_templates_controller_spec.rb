@@ -57,6 +57,45 @@ RSpec.describe "Questionnaire templates cross-organization protection" do
       end
     end
 
+    context "without selecting a template" do
+      let(:chooser_path) { "/en/admin/participatory_processes/#{participatory_process.slug}/components/#{component.id}/manage/surveys/#{survey.id}/questions/edit_questions" }
+      let(:params) do
+        {
+          questionnaire_id: questionnaire.id,
+          questionnaire: { questionnaire_template_id: "" },
+          url: "http://#{organization.host}#{chooser_path}"
+        }
+      end
+
+      it "redirects back to the chooser asking to select a template" do
+        expect { post(path, params:, headers:) }
+          .not_to(change { questionnaire.reload.title })
+
+        expect(response).to redirect_to(chooser_path)
+        expect(flash[:alert]).to eq("Please select a template before continuing.")
+      end
+
+      context "when the template is invalid" do
+        let(:params) do
+          {
+            questionnaire_id: questionnaire.id,
+            questionnaire: { questionnaire_template_id: template.id },
+            url: "http://#{organization.host}#{chooser_path}"
+          }
+        end
+
+        before { template.update_column(:name, {}) } # rubocop:disable Rails/SkipsModelValidations
+
+        it "redirects back to the chooser with an error" do
+          expect { post(path, params:, headers:) }
+            .not_to(change { questionnaire.reload.title })
+
+          expect(response).to redirect_to(chooser_path)
+          expect(flash[:error]).to eq("There was a problem applying this template.")
+        end
+      end
+    end
+
     context "when the user is a process admin" do
       let(:user) { create(:user, :confirmed, :admin_terms_accepted, organization:) }
       let!(:process_admin_role) { create(:participatory_process_user_role, role: :admin, user:, participatory_process:) }
