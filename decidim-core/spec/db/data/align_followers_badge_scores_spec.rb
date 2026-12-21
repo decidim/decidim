@@ -82,7 +82,10 @@ describe AlignFollowersBadgeScores do
       let!(:user) { create(:user, organization:) }
       let!(:follower) { create(:user, organization:) }
 
-      before { create(:follow, user: follower, followable: user) }
+      before do
+        create(:follow, user: follower, followable: user)
+        create_badge_score(user, 1)
+      end
 
       it "does not change the score" do
         badge_score = badge_score_for(user)
@@ -139,7 +142,7 @@ describe AlignFollowersBadgeScores do
 
       before do
         create(:follow, user: follower, followable: user)
-        badge_score_for(user).update!(value: 5)
+        create_badge_score(user, 5)
         user.update_column(:followers_count, 42) # rubocop:disable Rails/SkipsModelValidations
       end
 

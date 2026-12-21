@@ -59,8 +59,8 @@ class AlignFollowersBadgeScores < ActiveRecord::Migration[7.2]
                             .group(:decidim_followable_id)
                             .count
 
-    # Grouped by user as well: the badge scores table has no unique index on
-    # (user_id, badge_name), so a user may have more than one row.
+    # Grouped by user as well so the repair still works if it runs before the
+    # unique index on (user_id, badge_name) has been added.
     badge_scores = BadgeScore.where(badge_name: BADGE_NAME)
                              .pluck(:user_id, :value)
                              .group_by(&:first)
