@@ -344,6 +344,10 @@ module Decidim
   #
   #   Decidim::ContentParsers::UserParser < BaseParser
   #   Decidim::ContentRenderers::UserRenderer < BaseRenderer
+  #
+  # The renderers are always called with the rendering options, including the
+  # `organization` option, so they can scope the rendered content to the
+  # current tenant.
   config_accessor :content_processors do
     Decidim::Env.new("DECIDIM_CONTENT_PROCESSORS", "").to_array
   end
