@@ -119,6 +119,7 @@ pl:
         settings:
           global:
             amendments_enabled: Można dodawać poprawki
+            amendments_enabled_help: Jeśli aktywne, skonfiguruj funkcje poprawek dla każdego kroku.
             amendments_wizard_help_text: Tekst pomocy Kreatora poprawek
             announcement: Ogłoszenie
             attachments_allowed: Zezwalaj na załączniki
@@ -273,6 +274,7 @@ pl:
     proposals:
       actions:
         answer_proposal: Odpowiedz na propozycję
+        destroy: Usuń stan
         edit_proposal: Edytuj propozycję
         edit_proposal_status: Edytuj status
         import: Importuj z innego komponentu
