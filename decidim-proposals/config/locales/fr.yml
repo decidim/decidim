@@ -161,6 +161,7 @@ fr:
         settings:
           global:
             amendments_enabled: Modifications activées
+            amendments_enabled_help: Si actif, configurez les fonctionnalités d'amendement pour chaque étape.
             amendments_wizard_help_text: Texte d'aide de l'assistant
             announcement: Annonce
             attachments_allowed: Autoriser les pièces jointes
