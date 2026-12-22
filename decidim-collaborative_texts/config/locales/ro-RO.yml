@@ -105,6 +105,7 @@ ro:
             one: "%{count} text colaborativ"
             few: "%{count} texte colaborativ"
             other: "%{count} texte colaborative"
+          empty: Niciun text colaborativ nu corespunde criteriilor dvs. de căutare.
       models:
         collaborative_text:
           fields:
