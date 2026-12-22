@@ -105,6 +105,7 @@ lt:
         settings:
           global:
             amendments_enabled: Pataisos leidžiamos
+            amendments_enabled_help: Jeigu jie aktyvūs, sukonfigūruokite kiekvieno etapo pakeitimo požymius.
             amendments_wizard_help_text: Pakeitimų vedlio pagalbos tekstas
             announcement: Pranešimas
             attachments_allowed: Leisti failų prisegimus
