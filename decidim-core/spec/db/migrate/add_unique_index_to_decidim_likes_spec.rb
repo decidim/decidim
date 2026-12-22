@@ -181,7 +181,7 @@ describe "AddUniqueIndexToDecidimLikes", type: :migration do
   end
 
   def remove_likes_index
-    return unless connection.index_exists?(:decidim_likes, name: index_name)
+    return unless connection.index_name_exists?(:decidim_likes, index_name)
 
     connection.remove_index(:decidim_likes, name: index_name)
   end
