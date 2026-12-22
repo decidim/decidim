@@ -157,6 +157,7 @@ de:
         settings:
           global:
             amendments_enabled: Änderungsvorschläge aktiviert
+            amendments_enabled_help: Wenn aktiviert, konfigurieren Sie Änderungsmerkmale für jeden Schritt.
             amendments_wizard_help_text: Hilfetext für Änderungsassistent
             announcement: Ankündigung
             attachments_allowed: Anhänge zulassen
@@ -442,6 +443,7 @@ de:
         answer_proposal: Vorschlag beantworten
         cancel_coauthor_invitation: Einladung zur Mitverfassung zurückziehen
         cancel_coauthor_invitation_confirm: Sind Sie sicher, dass Sie die Einladung zur Mitverfassung zurückziehen möchten?
+        destroy: Status löschen
         edit_proposal: Vorschlag bearbeiten
         edit_proposal_status: Status bearbeiten
         import: Importieren von einer anderen Komponente
@@ -480,6 +482,14 @@ de:
             subject: Die Vorschläge wurden erfolgreich importiert
         imports:
           help:
+            answers: |
+              Das Importdokument sollte die folgenden Spaltennamen bei CSV- oder Excel-Dateien enthalten bzw. Schlüsselnamen im Falle von JSON-Dateien:
+              <ul>
+              <li><b>id:</b> ID des Vorschlages zur Beantwortung</li>
+              <li><b>state:</b> Einer von "akzeptiert", "in Bearbeitung" oder "abgelehnt"</li>
+              <li><b>answer/de:</b> Antwort in Deutscher Sprache. Dies hängt von der Sprachkonfiguration Ihrer Plattform ab.</li>
+              </ul>
+
             proposals: |
               Die Datei muss bei CSV- oder Excel-Dateien die folgenden Spaltennamen haben bzw. Schlüsselnamen bei JSON-Dateien:
               <ul>
