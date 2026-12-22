@@ -88,7 +88,16 @@ fi-pl:
           impersonated_only: Ainoastaan esiintymiset toisena käyttäjänä
           of_total: / %{total}
           revoke_button: Kumoa tunnistautumiset
+          revoke_description: Voit kumota kaikki tunnistautumiset tai ainoastaan ne, jotka on luotu toisena käyttäjänä esiintymisen kautta. Tämä on hyödyllistä, kun uusi prosessi alkaa ja haluat poistaa aikaisemman prosessin käyttäjien oikeudet tai tunnistautumiset.
           revoke_title: Kumoa tunnistautumiset
+          revoked:
+            impersonated:
+              one: '%{count} toisena käyttäjänä esiintymisen kumoaminen, joka on suoritettu tunnistautumistavalla "%{workflow}", on käynnissä. Tämän valmistuminen voi kestää useita minuutteja.'
+              other: '%{count} toisena käyttäjänä esiintymisen kumoamista, jotka on suoritettu tunnistautumistavalla "%{workflow}", on käynnissä. Tämän valmistuminen voi kestää useita minuutteja.'
+            total:
+              one: '%{count} tunnistautumisen kumoaminen, joka on suoritettu tunnistautumistavalla "%{workflow}", on käynnissä. Tämän valmistuminen voi kestää useita minuutteja.'
+              other: '%{count} tunnistautumisen kumoamista, jotka on suoritettu tunnistautumistavalla "%{workflow}", on käynnissä. Tämän valmistuminen voi kestää useita minuutteja.'
+          total_verified: Tunnistautuneita yhteensä
         authorization_workflows: Tunnistautumistavat
     admin_log:
       organization:
