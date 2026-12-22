@@ -42,6 +42,8 @@ pt-BR:
       menu:
         authorization_revocation:
           before_date_info: Útil se o processo já começou e você deseja revogar as permissões do processo anterior.
+          destroy:
+            confirm: Revogar antes da data as autorizações não podem ser desfeitas. Tem certeza que deseja continuar?
           destroy_nok: Ocorreu um problema ao revogar as autorizações.
         authorization_workflows: Autorizações
     admin_log:
