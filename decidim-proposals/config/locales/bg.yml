@@ -239,7 +239,7 @@ bg:
           notification_title_official: Официалното предложение <a href="%{resource_path}">%{resource_title}</a> е добавено към %{participatory_space_title}.
         proposal_state_changed:
           affected_user:
-            email_intro: 'Предложението „%{resource_title}“ беше отхвърлено. Можете да прочетете отговора на тази страница:'
+            email_intro: 'Предложението „%{resource_title}“ промени състоянието си на „%{state}“. Можете да прочетете отговора на тази страница:'
             email_outro: Получавате това известие, защото сте автор на %{resource_title}".
             email_subject: Вашето предложение е променило състоянието си
             notification_title: Вашето предложение <a href="%{resource_path}">%{resource_title}</a> промени състоянието си на „%{state}“.
