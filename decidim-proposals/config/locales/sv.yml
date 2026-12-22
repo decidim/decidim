@@ -485,11 +485,10 @@ sv:
             answers: |
               Importdokumentet ska innehålla följande kolumnnamn vid CSV eller Excel-filer, eller nyckelnamn vid JSON-filer (andra kolumner kommer att ignoreras):
               <ul>
-              <li><b>id:</b> ID för förslaget att svara</li>
-              <li><b>state:</b> En av "godkänd", "utvärderas", eller "avvisad"</li>
-              <li><b>answer/sv:</b> Svar på en svenska, beroende på din plattforms språkkonfiguration.</li>
+              <li><b>id:</b> ID för förslaget att svara på</li>
+              <li><b>status:</b> En av "accepted", "evaluating" eller "rejected". Det äldre kolumnnamnet "state" accepteras också.</li>
+              <li><b>answer/sv:</b> Svar på svenska. Detta beror på din plattforms språkkonfiguration.</li>
               </ul>
-
             proposals: |
               Filen måste ha följande kolumnnamn för CSV eller Excel-filer, eller nyckelnamn för JSON-filer:
               <ul>
