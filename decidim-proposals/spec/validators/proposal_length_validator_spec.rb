@@ -47,6 +47,36 @@ describe ProposalLengthValidator do
     it { is_expected.to be_valid }
   end
 
+  context "when the text contains a blob Global ID reference without a variation" do
+    let(:body) { "#{"a" * 80} gid://decidim/ActiveStorage::Blob/123" }
+
+    it { is_expected.to be_valid }
+  end
+
+  context "when the text contains a proposal Global ID reference" do
+    let(:body) { "#{"a" * 80} gid://decidim/Decidim::Proposals::Proposal/123" }
+
+    it { is_expected.to be_valid }
+  end
+
+  context "when the text contains a meeting Global ID reference" do
+    let(:body) { "#{"a" * 80} gid://decidim/Decidim::Meetings::Meeting/123" }
+
+    it { is_expected.to be_valid }
+  end
+
+  context "when the text contains a Global ID reference for an unsupported class" do
+    let(:body) { "#{"a" * 80} gid://decidim/Decidim::Unknown/123" }
+
+    it { is_expected.to be_invalid }
+  end
+
+  context "when only an unsupported Global ID literal meets the minimum length" do
+    let(:body) { "Hello gid://decidim/Decidim::Unknown/123" }
+
+    it { is_expected.to be_valid }
+  end
+
   context "when a Global ID reference is followed by a slash and visible text" do
     let(:body) { "gid://decidim/Decidim::User/123/#{"b" * 200}" }
 
