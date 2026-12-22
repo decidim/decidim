@@ -42,6 +42,8 @@ cs:
       menu:
         authorization_revocation:
           before_date_info: Užitečné, pokud již proces začal a chcete zrušit oprávnění z předchozího procesu.
+          destroy:
+            confirm: Zrušení před datem autorizace nelze vrátit zpět. Jste si jisti, že chcete pokračovat?
           destroy_nok: Při odebírání autorizací došlo k chybě.
         authorization_workflows: Autorizace
     admin_log:
