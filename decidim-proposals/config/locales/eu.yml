@@ -462,6 +462,7 @@ eu:
         answer_proposal: Erantzun proposamenari
         cancel_coauthor_invitation: Ezeztatu egilekide-gonbidapena
         cancel_coauthor_invitation_confirm: Ziur zaude egilekide-gonbidapena ezeztatu nahi duzula?
+        destroy: Ezabatu egoera
         edit_proposal: Proposamena editatu
         edit_proposal_status: Egoera editatu
         import: Inportatu proposamenak beste osagai batetik
@@ -500,6 +501,14 @@ eu:
             subject: Proposamenak zuzen inportatu dira
         imports:
           help:
+            answers: |
+              Inportazio-dokumentuak zutabe-izen hauek izan behar ditu CSV edo Excel fitxategien kasuan, edo gako-izenak JSON fitxategien kasuan (beste zutabe batzuk ez dira kontuan hartuko):
+              <ul>
+              <li>ERANTZUN BEHARREKO PROPOSAMENAREN IDENTIFIKAZIOA<b></b> </li>
+              <li>Bat "onartua", "ebaluatzailea" edo "baztertua"<b>.</b> </li>
+              <li>Erantzuna ingelesez, plataformaren hizkuntza-konfigurazioaren araberakoa izango da.<b></b> </li>
+              </ul>
+
             proposals: |
               Fitxategiak zutabeko izen hauek izan behar ditu CSV edo Excel fitxategien kasuan, edo gako-izenak JSON fitxategien kasuan:
               <ul>
