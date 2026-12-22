@@ -208,6 +208,7 @@ sv:
             actions: Åtgärder
             cancel: Avbryt
             change_budget: Ändra budget
+            change_selected: Ändra status
             change_taxonomies: Ändra kategorier
             deselect_implementation: Välj bort från genomförande
             finished_orders: Avslutade omröstningar
@@ -237,6 +238,7 @@ sv:
               selected: 'De här projekten har redan valts för genomförande: %{errored}.'
               unselected: 'Projekten har redan valts bort för genomförande: %{errored}.'
             select_a_project: Välj ett projekt.
+            select_a_selection: Välj status för genomförandet.
             success:
               selected: 'Projekten har valts för genomförande: %{successful}.'
               unselected: 'Projekten har valts bort från genomförande: %{successful}.'
