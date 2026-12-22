@@ -10,6 +10,10 @@ module Decidim
 
       field :versions, [Decidim::Core::TraceVersionType, { null: true }], "This object's versions", null: false
       field :versions_count, Integer, "Total number of versions", null: false
+
+      def versions
+        object.versions.includes(:item)
+      end
     end
   end
 end
