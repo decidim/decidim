@@ -125,6 +125,7 @@ de:
           count:
             one: "%{count} kollaborativer Text"
             other: "%{count} kollaborative Texte"
+          empty: Keine kollaborativen Texte entsprechen Ihren Suchkriterien.
         show:
           contributors: Mitwirkende
       models:
