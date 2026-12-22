@@ -101,6 +101,8 @@ cs:
           selection_active: Výběr je aktivní. Prosím, zrušte aktuální výběr pro vytvoření nového.
         toggle: Zobrazit/skrýt návrhy
       documents:
+        index:
+          empty: Žádné kolaborativní texty neodpovídají vašim kritériím vyhledávání.
         show:
           contributors: Přispěvatelé
       models:
