@@ -113,6 +113,7 @@ ar:
         settings:
           global:
             amendments_enabled: تم تمكين التعديلات
+            amendments_enabled_help: في حال كانت نشطة، يمكن إعداد ميزات التعديل لكل خطوة.
             amendments_wizard_help_text: نص مساعدة معالج التعديلات
             announcement: إعلان
             attachments_allowed: السماح للمرفقات
