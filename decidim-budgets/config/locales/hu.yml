@@ -72,6 +72,7 @@ hu:
             actions: Műveletek
             cancel: Mégsem
             change_budget: Költségvetés megváltoztatása
+            change_selected: Kijelölés módosítása
             deselect_implementation: A kiválasztpott törlése a megvalósításra várók közül
             finished_orders: Befejezett szavazások
             pending_orders: Függőben lévő szavazások
@@ -91,6 +92,7 @@ hu:
             select_a_project: Kérem, válasszon projektet.
           update_selected:
             select_a_project: Kérlek, válassz projektet.
+            select_a_selection: Kérjük, válasszon egy végrehajtási állapotot.
         proposals_imports:
           create:
             invalid: Probléma merült fel a javaslatok projektekbe történő importálásakor.
