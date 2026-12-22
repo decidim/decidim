@@ -74,6 +74,7 @@ pl:
             actions: Działania
             cancel: Anuluj
             change_budget: Zmień budżet
+            change_selected: Zmień wybrany status
             deselect_implementation: Odznacz ze wdrożenia
             finished_orders: Ukończone głosowania
             pending_orders: Głosowania oczekujące
@@ -94,6 +95,7 @@ pl:
             select_a_project: Proszę wybrać projekt.
           update_selected:
             select_a_project: Proszę wybrać projekt.
+            select_a_selection: Proszę wybrać stan wdrożenia.
         proposals_imports:
           create:
             invalid: Wystąpił błąd podczas importowania propozycji do projektów.
