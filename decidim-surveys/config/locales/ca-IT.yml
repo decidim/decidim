@@ -37,6 +37,8 @@ ca-IT:
           announcement: Avís
           global:
             announcement: Avís
+          phase:
+            announcement: Anunci/Avís
     events:
       surveys:
         survey_closed:
