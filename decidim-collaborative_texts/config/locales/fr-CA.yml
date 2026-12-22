@@ -130,6 +130,7 @@ fr-CA:
           count:
             one: "%{count} texte collaboratif"
             other: "%{count} textes collaboratifs"
+          empty: Aucun texte collaboratif ne correspond à vos critères de recherche.
         show:
           contributors: Contributeur/trices
       models:
