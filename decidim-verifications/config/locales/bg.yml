@@ -38,6 +38,8 @@ bg:
       menu:
         authorization_revocation:
           before_date_info: Полезна функция, ако процесът вече е започнал и искате да анулирате разрешенията на предходния процес.
+          destroy:
+            confirm: Отмяната на разрешенията преди определена дата, не може да бъде възстановено. Сигурни ли сте, че искате да продължите?
         authorization_workflows: Оторизации
     admin_log:
       organization:
