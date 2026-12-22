@@ -519,11 +519,11 @@ es-PY:
         imports:
           help:
             answers: |
-              El documento de importación debe contener los siguientes nombres de columna en caso de archivos CSV o Excel. o nombres de claves en caso de archivos JSON (se ignorarán otras columnas):
+              El documento de importación debe contener los siguientes nombres de columna en caso de archivos CSV o Excel o nombres de claves en caso de archivos JSON (se ignorarán otras columnas):
               <ul>
               <li><b>id:</b> ID de la propuesta a responder</li>
-              <li>estado<b>:</b> Uno de estos "aceptada", "en evaluación" o "rechazada". También se acepta el nombre de columna heredado «estado».</li>
-              <li><b>respuesta/en:</b> Respuesta en idioma inglés. Esto dependerá de la configuración de idioma predeterminado de tu plataforma.</li>
+              <li><b>status:</b> Uno de estos "accepted", "evaluating" o "rejected". También se acepta el nombre de columna heredado "state".</li>
+              <li><b>answer/en:</b> Respuesta en idioma inglés. Esto dependerá de la configuración de idioma predeterminado de tu plataforma.</li>
               </ul>
             proposals: |
               El documento de importación debe contener los siguientes nombres de columna en caso de archivos CSV o Excel. o nombres de claves en caso de archivos JSON:
