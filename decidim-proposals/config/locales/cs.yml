@@ -475,10 +475,9 @@ cs:
               Importovaný dokument by měl obsahovat tyto názvy sloupců v případě souborů CSV nebo Excel, nebo názvy klíčů v případě JSON souborů (ostatní sloupce budou ignorovány):
               <ul>
               <li><b>id:</b> ID návrhu na odpověď</li>
-              <li><b>state:</b> Jeden z "přijatých", "vyhodnocení" nebo "odmítnuto"</li>
+              <li><b>status:</b> Jeden z "accepted", "evaluating" nebo "rejected". Přijímá se také starší název sloupce "state".</li>
               <li><b>answer/en:</b> Odpověď v angličtině. Bude to záviset na konfiguraci jazyka vaší platformy.</li>
               </ul>
-
             proposals: |
               Soubor musí mít následující názvy sloupců v případě souborů CSV nebo Excel, nebo názvy klíčů pro JSON soubory:
               <ul>
