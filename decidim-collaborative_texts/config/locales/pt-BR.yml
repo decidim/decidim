@@ -118,6 +118,7 @@ pt-BR:
           count:
             one: "%{count} texto colaborativo"
             other: "%{count} textos colaborativos"
+          empty: Nenhum texto colaborativo corresponde aos seus critérios de pesquisa.
         show:
           contributors: Colaboradores
       models:
