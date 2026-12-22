@@ -165,6 +165,7 @@ cs:
         settings:
           global:
             amendments_enabled: Pozměňovací návrhy povoleny
+            amendments_enabled_help: Pokud je aktivní, nastavte funkce změny pro každý krok.
             amendments_wizard_help_text: Nápověda průvodce k Pozměňovacím návrhům
             announcement: Oznámení
             attachments_allowed: Povolit přílohy
@@ -435,6 +436,7 @@ cs:
         answer_proposal: Odpověď na návrh
         cancel_coauthor_invitation: Zrušit pozvánku spoluautora
         cancel_coauthor_invitation_confirm: Opravdu chcete zrušit pozvánku spoluautora?
+        destroy: Odstranit stav
         edit_proposal: Upravit návrh
         edit_proposal_status: Upravit status
         import: Import z jiné součásti
@@ -469,6 +471,14 @@ cs:
             subject: Návrhy byly úspěšně importovány
         imports:
           help:
+            answers: |
+              Importovaný dokument by měl obsahovat tyto názvy sloupců v případě souborů CSV nebo Excel, nebo názvy klíčů v případě JSON souborů (ostatní sloupce budou ignorovány):
+              <ul>
+              <li><b>id:</b> ID návrhu na odpověď</li>
+              <li><b>state:</b> Jeden z "přijatých", "vyhodnocení" nebo "odmítnuto"</li>
+              <li><b>answer/en:</b> Odpověď v angličtině. Bude to záviset na konfiguraci jazyka vaší platformy.</li>
+              </ul>
+
             proposals: |
               Soubor musí mít následující názvy sloupců v případě souborů CSV nebo Excel, nebo názvy klíčů pro JSON soubory:
               <ul>
