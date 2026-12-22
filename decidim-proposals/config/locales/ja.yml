@@ -126,11 +126,11 @@ ja:
           state_eq:
             label: ステータス
             values:
-              accepted: 受理
+              accepted: 承認済み
               evaluating: 評価
-              not_answered: 未回答
+              not_answered: 応答がありません
               published: 公開済
-              rejected: 却下済み
+              rejected: 拒否
               validating: 技術的検証
               withdrawn: 撤回
           taxonomies_part_of_contains:
@@ -138,7 +138,7 @@ ja:
           with_any_state:
             label: 回答済み
             values:
-              state_not_published: 未回答
+              state_not_published: 応答がありません
               state_published: 回答済み
       tooltips:
         cannot_edit_proposal_info: この提案は参加者によって作成されたか投票されているため編集できません
@@ -357,7 +357,7 @@ ja:
         proposal_state_changed:
           affected_user:
             email_intro: '提案「%{resource_title}」のステータスが「%{state}」に変更されました。このページで回答を読めます:'
-            email_outro: あなたが "%{resource_title}" の著者であるため、この通知を受け取りました。
+            email_outro: あなたは "%{resource_title}" の作成者であるため、この通知を受け取りました。
             email_subject: 提案のステータスが変更されました（%{state}）
             notification_title: あなたの提案 <a href="%{resource_path}">%{resource_title}</a> のステータスを「%{state} 」に変更しました。
           follower:
@@ -367,10 +367,10 @@ ja:
             notification_title: 提案 <a href="%{resource_path}">%{resource_title}</a> のステータスを「%{state} 」に変更しました。
         proposal_state_changed_for_authors:
           affected_user:
-            email_intro: '提案「%{resource_title}」のステータスが「%{state}」に変更されました。回答はこのページで確認できます：'
-            email_outro: あなたが"%{resource_title}"の執筆者であるため、この通知を受け取りました。
+            email_intro: '提案「%{resource_title}」のステータスが「%{state}」に変更されました。このページで回答を読めます:'
+            email_outro: あなたは "%{resource_title}" の作成者であるため、この通知を受け取りました。
             email_subject: 提案のステータスが変更されました（%{state}）
-            notification_title: あなたの提案 <a href="%{resource_path}">%{resource_title}</a> は、そのステータスを「%{state} 」に変更しました。
+            notification_title: あなたの提案 <a href="%{resource_path}">%{resource_title}</a> のステータスを「%{state} 」に変更しました。
         proposal_update_taxonomies:
           email_intro: '管理者があなたの提案 "%{resource_title}" のタクソノミーを更新しました。このページでチェックしてください：'
           email_outro: あなたが提案の作成者であるため、この通知を受け取りました。

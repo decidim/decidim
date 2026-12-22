@@ -241,6 +241,9 @@ zh-TW:
           success: 已成功更新附件
       attachments_privacy_warning:
         message: 在操作私有空間的附加檔案時請注意，任何參與者可以把文件分享給其他人
+      authorization_workflows:
+        index:
+          title: 驗證方式
       autocomplete:
         no_results: 找不到結果
         search_prompt: 請至少輸入三個字元才可搜尋

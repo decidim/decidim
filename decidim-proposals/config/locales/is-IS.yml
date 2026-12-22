@@ -14,6 +14,19 @@ is:
       proposals_copy:
         origin_component_id: Hluti til að afrita tillögurnar frá
   decidim:
+    admin:
+      filters:
+        proposals:
+          state_eq:
+            values:
+              accepted: Samþykkt
+              evaluating: Mat
+              not_answered: Ekki svarað
+              rejected: Hafnað
+              withdrawn: Aftakað
+          with_any_state:
+            values:
+              state_not_published: Ekki svarað
     components:
       proposals:
         actions:
@@ -33,6 +46,9 @@ is:
           step:
             announcement: Tilkynning
             comments_blocked: Athugasemdir læst
+            default_sort_order_options:
+              random: Handahófi
+              recent: Nýleg
             proposal_answering_enabled: Tillaga svarað virkt
     events:
       proposals:
@@ -68,6 +84,11 @@ is:
             note: Athugaðu
             submit: Senda inn
           title: Einkaskilaboð
+        proposal_states:
+          form:
+            preview: Preview
+          new:
+            create: Búa til
         proposals:
           index:
             actions: Aðgerðir

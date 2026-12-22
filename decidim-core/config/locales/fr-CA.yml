@@ -81,6 +81,10 @@ fr-CA:
         password_confirmation: Confirmation du mot de passe
         remember_me: Retenir le mot de passe
     models:
+      decidim:
+        history:
+          one: Historique
+          other: Historique
       decidim/amendment:
         one: Amendement
         other: Amendements
@@ -1468,6 +1472,8 @@ fr-CA:
         success: Cette ressource a été masquée.
       parent_hidden:
         report_details: La ressource parente a été masquée
+    resource:
+      controls_label: Contrôles de la ressource
     resource_autocomplete:
       help: Tapez pour rechercher des propositions
     scopes:
@@ -1544,6 +1550,7 @@ fr-CA:
         please_log_in: Veuillez vous connecter
         sign_up: Créer un compte
       mentions:
+        no_results: Aucun résultat trouvé
         search_prompt: Tapez pour rechercher des participants
       mentions_modal:
         remove_recipient: Supprimer le destinataire %{name}

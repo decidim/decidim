@@ -201,6 +201,9 @@ nl:
           success: Bijlage is succesvol bijgewerkt.
       attachments_privacy_warning:
         message: Wees voorzichtig bij het werken met bijlagen in een privéruimte. Elke deelnemer kan dit document delen met anderen.
+      authorization_workflows:
+        index:
+          title: Verificatiemethoden
       autocomplete:
         no_results: geen resultaten gevonden
       block_user:

@@ -300,7 +300,7 @@ ja:
         message: プライベートスペースで添付ファイルを扱う場合は注意してください．すべての参加者がこの文書を他の人と共有することができます．
       authorization_workflows:
         index:
-          title: 検証方法
+          title: 確認方法
       autocomplete:
         no_results: 結果が見つかりませんでした
         search_prompt: 検索には3文字以上入力してください。

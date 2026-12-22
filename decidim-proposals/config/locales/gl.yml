@@ -130,18 +130,18 @@ gl:
             label: Estado
             values:
               accepted: Aceptada
-              evaluating: En avaliación
-              not_answered: Sen responder
+              evaluating: Avaliación
+              not_answered: Non respondeu
               published: Publicadas
-              rejected: Rexeitada
+              rejected: Rexeitado
               validating: Validación técnica
-              withdrawn: Retiradas
+              withdrawn: Retirada
           taxonomies_part_of_contains:
             label: Taxonomía
           with_any_state:
             label: Respondida
             values:
-              state_not_published: Sen responder
+              state_not_published: Non respondeu
               state_published: Respondida
       tooltips:
         cannot_edit_proposal_info: Non se pode editar esta proposta porque foi creada por unha persoa participante ou xa recibiu algún apoio
@@ -241,10 +241,10 @@ gl:
             default_sort_order_options:
               automatic: Automático
               most_commented: Máis comentadas
-              most_followed: Máis seguidas
+              most_followed: Con máis seguidores
               most_liked: Con máis «Gústame»
               most_voted: Máis apoiadas
-              random: Ao chou
+              random: Aleatorio
               recent: Recentes
               with_more_authors: Con máis autores
             likes_blocked: '«Gústame» bloqueados'
@@ -360,7 +360,7 @@ gl:
         proposal_state_changed:
           affected_user:
             email_intro: 'A proposta «%{resource_title}» cambiou o seu estado a «%{state}». Podes consultar a resposta nesta páxina:'
-            email_outro: Recibiches esta notificación porque formas parte da autoría de «%{resource_title}».
+            email_outro: Recibiches esta notificación porque es un autor de "%{resource_title}".
             email_subject: A túa proposta cambiou de estado (%{state})
             notification_title: A túa proposta <a href="%{resource_path}">%{resource_title}</a> cambiou o seu estado a «%{state}».
           follower:
@@ -371,7 +371,7 @@ gl:
         proposal_state_changed_for_authors:
           affected_user:
             email_intro: 'A proposta «%{resource_title}» cambiou o seu estado a «%{state}». Podes consultar a resposta nesta páxina:'
-            email_outro: Recibiches esta notificación porque formas parte da autoría de «%{resource_title}».
+            email_outro: Recibiches esta notificación porque es un autor de "%{resource_title}".
             email_subject: A túa proposta cambiou de estado (%{state})
             notification_title: A túa proposta <a href="%{resource_path}">%{resource_title}</a> cambiou o seu estado a «%{state}».
         proposal_update_taxonomies:
@@ -603,7 +603,7 @@ gl:
             success: O estado eliminouse correctamente
           edit:
             title: Editar estado
-            update: Actualizar
+            update: Actualización
           form:
             preview: Vista previa
           index:

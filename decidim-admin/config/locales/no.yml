@@ -201,6 +201,9 @@
           success: Vedlegg ble oppdatert.
       attachments_privacy_warning:
         message: Vær forsiktig når du arbeider med vedlegg i et privat rom. Alle deltakere kan dele dette dokumentet med andre.
+      authorization_workflows:
+        index:
+          title: Verifiseringsmetoder
       autocomplete:
         no_results: Ingen resultat funnet
       block_user:

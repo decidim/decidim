@@ -164,6 +164,9 @@ lv:
         update:
           error: Šī pielikuma atjaunināšanas laikā radās problēma.
           success: Pielikums ir veiksmīgi atjaunināts.
+      authorization_workflows:
+        index:
+          title: Verifikācijas metodes
       autocomplete:
         no_results: Netika atrasts neviens rezultāt
       categories:

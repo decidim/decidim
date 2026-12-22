@@ -159,6 +159,9 @@ is:
           title: Ný viðhengi
         update:
           success: Viðhengi uppfærður með góðum árangri.
+      authorization_workflows:
+        index:
+          title: Staðfestingaraðferðir
       autocomplete:
         no_results: Engar niðurstöður fundust
       categories:

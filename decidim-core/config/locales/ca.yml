@@ -558,6 +558,7 @@ ca:
             dummy_global_attribute2: Atribut de prova 2
             dummy_global_translatable_text: Text traduïble de proves
             enable_pads_creation: Habilitar la creació de pads
+            error_honeypot_number: 'Error de validació del honeypot (número): manteniu el valor per defecte'
             no_taxonomy_filters_found: No s'han trobat filtres de taxonomia.
             resources_permissions_enabled: Permisos de recursos habilitats
             taxonomy_filters: Seleccionar filtres pel component
@@ -1712,6 +1713,7 @@ ca:
         please_log_in: Si us plau, inicia la sessió
         sign_up: Crea un compte
       mentions:
+        no_results: No s'han trobat resultats
         search_prompt: Escriu aquí per cercar entre les participants
       mentions_modal:
         remove_recipient: Eliminar destinatària %{name}

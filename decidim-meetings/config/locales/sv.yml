@@ -394,7 +394,7 @@ sv:
             assign: Tilldela
             link_a_space: Länka en process
             private_meeting_warning: Processer kan inte länkas om mötet är privat eller inte transparent.
-            restricted_space_warning: Processer kan inte länkas om mötet är del av en privat process.
+            restricted_space_warning: Länkade processer används inte om mötet är del av en privat process.
             select: Välj en process
             table:
               actions: Åtgärder

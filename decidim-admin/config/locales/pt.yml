@@ -197,6 +197,9 @@ pt:
         update:
           error: Ocorreu um problema ao atualizar este anexo.
           success: Anexo atualizado com sucesso.
+      authorization_workflows:
+        index:
+          title: Métodos de verificação
       autocomplete:
         no_results: Nenhum resultado encontrado
       block_user:

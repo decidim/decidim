@@ -202,6 +202,9 @@ ko:
           success: 첨부 파일이 업데이트되었습니다.
       attachments_privacy_warning:
         message: 개인 공간에서 첨부파일을 사용할 때는 주의해야 합니다. 참가자는 누구나 이 문서를 다른 사람에게 공유할 수 있습니다.
+      authorization_workflows:
+        index:
+          title: 인증 방식
       autocomplete:
         no_results: 검색 결과가 없습니다.
         search_prompt: 검색하려면 3자 이상 입력하세요

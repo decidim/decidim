@@ -320,8 +320,8 @@ sk:
     help:
       participatory_spaces:
         participatory_processes:
-          contextual: "<p><strong>Participatívny proces</strong> je sled participačných aktivít (napr. vyplnenie prieskumu, vytvorenie návrhov, diskutovanie o návrhoch naživo alebo virtuálne, a nakoniec prioritizácia návrhov) s cieěom definovať a rozhodnúť o konkrétnej téme</p>. <p>Príklady participatívnych procesov sú: proces voľby členov komisie (kde sú predstavení kandidáti, potom sa o nich diskutuje a nakoniec sa zvolia), participatívne rozpočty (kde sú vytvorené návrhy, finančne nacenené a nakoniec sa o nich hlasuje podľa rozpočtu), alebo strategický proces plánovania, spoločná tvorba regulácie alebo normy, návrh mestského priestoru, či tvorba spoločnej verejnej politiky, či plánu.</p>"
-          page: "<p><strong>Participatívny proces</strong> je sled participačných aktivít (napr. vyplnenie prieskumu, vytvorenie návrhov, diskutovanie o návrhoch naživo alebo virtuálne, a nakoniec prioritizácia návrhov) s cieěom definovať a rozhodnúť o konkrétnej téme</p>. <p>Príklady participatívnych procesov sú: proces voľby členov komisie (kde sú predstavení kandidáti, potom sa o nich diskutuje a nakoniec sa zvolia), participatívne rozpočty (kde sú vytvorené návrhy, finančne nacenené a nakoniec sa o nich hlasuje podľa rozpočtu), alebo strategický proces plánovania, spoločná tvorba regulácie alebo normy, návrh mestského priestoru, či tvorba spoločnej verejnej politiky, či plánu.</p>"
+          contextual: "<p><strong>Participatívny proces</strong> je sled participačných aktivít (napr. vyplnenie prieskumu, vytvorenie návrhov, diskutovanie o návrhoch naživo alebo virtuálne, a nakoniec prioritizácia návrhov) s cieľom definovať a rozhodnúť o konkrétnej téme</p>. <p>Príklady participatívnych procesov sú: proces voľby členov komisie (kde sú predstavení kandidáti, potom sa o nich diskutuje a nakoniec sa zvolia), participatívne rozpočty (kde sú vytvorené návrhy, finančne nacenené a nakoniec sa o nich hlasuje podľa rozpočtu), alebo strategický proces plánovania, spoločná tvorba regulácie alebo normy, návrh mestského priestoru, či tvorba spoločnej verejnej politiky, či plánu.</p>"
+          page: "<p><strong>Participatívny proces</strong> je sled participačných aktivít (napr. vyplnenie prieskumu, vytvorenie návrhov, diskutovanie o návrhoch naživo alebo virtuálne, a nakoniec prioritizácia návrhov) s cieľom definovať a rozhodnúť o konkrétnej téme</p>. <p>Príklady participatívnych procesov sú: proces voľby členov komisie (kde sú predstavení kandidáti, potom sa o nich diskutuje a nakoniec sa zvolia), participatívne rozpočty (kde sú vytvorené návrhy, finančne nacenené a nakoniec sa o nich hlasuje podľa rozpočtu), alebo strategický proces plánovania, spoločná tvorba regulácie alebo normy, návrh mestského priestoru, či tvorba spoločnej verejnej politiky, či plánu.</p>"
           title: Čo je participatívny proces?
     menu:
       processes: Procesy
@@ -511,7 +511,7 @@ sk:
           edit:
             title: Upraviť fázu participatívneho procesu
           index:
-            title: Fázy
+            title: Kroky
           new:
             title: Nová fáza participatívneho procesu
         participatory_process_user_roles:

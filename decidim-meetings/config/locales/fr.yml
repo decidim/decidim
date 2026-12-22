@@ -366,7 +366,7 @@ fr:
           form:
             address_help: 'L''adresse entrée est utilisée par le géocodage pour trouver l''emplacement et afficher la réunion sur la carte. Format accepté : [rue] [code postal] [ville]'
             disclaimer: 'Avertissement : En utilisant un système d''enregistrement externe, sachez que les organisateurs de %{organization} ne sont pas responsables des données fournies par les utilisateurs au service externe.'
-            iframe_embed_type_html: 'Seuls quelques services permettent d''intégrer des réunions ou des événements en direct depuis les domaines suivants : %{domains}'
+            iframe_embed_type_html: 'Seuls quelques services permettent d''intégrer une réunion ou un événement en direct depuis les domaines suivants : %{domains}. L''hôte que l''iframe charge doit également être autorisé dans la directive frame-src de la politique de sécurité de contenu configurée pour l''organisation ; il peut différer du domaine listé ici lorsque Decidim ne réécrit pas l''URL.'
             location_help: 'Le lieu indique le nom de l''endroit qui accueille la réunion (ex : Maison de la citoyenneté)'
             location_hints_help: 'Indices de localisation : informations complémentaires. Exemple: l''étage du bâtiment s''il s''agit d''une réunion en personne, ou le mot de passe de la réunion s''il s''agit d''une réunion en ligne avec accès restreint.'
             online_meeting_url_help: 'Lien : permet aux participants de se connecter directement à votre réunion'
@@ -585,7 +585,7 @@ fr:
           address_help: 'L''adresse entrée est utilisée par le géocodage pour trouver l''emplacement et afficher la réunion sur la carte. Format accepté : [rue] [code postal] [ville]'
           available_slots_help: Laisser à 0 si le nombre de places disponibles est illimité
           disclaimer: 'Avertissement : En utilisant un système d''enregistrement externe, sachez que les organisateurs de %{organization} ne sont pas responsables des données fournies par les utilisateurs au service externe.'
-          iframe_embed_type_html: 'Seuls quelques services permettent d''intégrer des réunions ou des événements en direct depuis les domaines suivants : %{domains}'
+          iframe_embed_type_html: 'Seuls quelques services permettent d''intégrer une réunion ou un événement en direct depuis les domaines suivants : %{domains}. L''hôte que l''iframe charge doit également être autorisé dans la directive frame-src de la politique de sécurité de contenu configurée pour l''organisation ; il peut différer du domaine listé ici lorsque Decidim ne réécrit pas l''URL.'
           location_help: 'Emplacement: message adressé aux utilisateurs impliquant le point de rencontre'
           location_hints_help: 'Indices de localisation : informations complémentaires. Exemple: l''étage du bâtiment s''il s''agit d''une réunion en personne, ou le mot de passe de la réunion s''il s''agit d''une réunion en ligne avec accès restreint.'
           online_meeting_url_help: 'Lien : permettre aux participants de se connecter directement à votre rencontre'

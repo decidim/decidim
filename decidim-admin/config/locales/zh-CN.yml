@@ -171,6 +171,9 @@ zh-CN:
         update:
           error: 更新此附件时出现问题。
           success: 附件更新成功。
+      authorization_workflows:
+        index:
+          title: 核查方法
       autocomplete:
         no_results: 未找到结果
       categories:
