@@ -157,6 +157,11 @@ ca-IT:
         remove_html: <span class="type">Eliminar:</span> <span class="text">%{text}</span>
         replace_html: <span class="type">Reemplaçar:</span> <span class="text">%{text}</span>
         unsupported_content: Aquest suggeriment conté contingut que no és compatible.
+      suggestion_votes:
+        create:
+          error: S'ha produït un error en registrar el teu vot.
+        downvote: En contra
+        upvote: A favor
       suggestions:
         create:
           invalid: S'ha produït un error en crear aquest suggeriment.
