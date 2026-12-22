@@ -116,6 +116,7 @@ bg:
         settings:
           global:
             amendments_enabled: Поправките са разрешени
+            amendments_enabled_help: Ако е активно, конфигурирайте свойствата на измененията за всяка стъпка.
             amendments_wizard_help_text: Помощен текст на съветника за изменения
             announcement: Обявление
             attachments_allowed: Позволи прикачвания
@@ -270,6 +271,7 @@ bg:
     proposals:
       actions:
         answer_proposal: Отговор на предложение
+        destroy: Изтрий състояние
         edit_proposal: Редактиране на предложение
         edit_proposal_status: Редактирай на статуса
         import: Импортиране на предложения от друг компонент
