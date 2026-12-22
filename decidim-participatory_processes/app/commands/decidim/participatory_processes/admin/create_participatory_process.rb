@@ -49,7 +49,9 @@ module Decidim
         end
 
         def related_processes
-          @related_processes ||= resource.participatory_space_sibling_scope(:participatory_processes).where(id: form.related_process_ids)
+          # Each link is validated with `same_organization`, which reads the organization of both
+          # sides, so it is loaded with the collection instead of once per related process.
+          @related_processes ||= resource.participatory_space_sibling_scope(:participatory_processes).where(id: form.related_process_ids).includes(:organization)
         end
 
         def link_related_processes

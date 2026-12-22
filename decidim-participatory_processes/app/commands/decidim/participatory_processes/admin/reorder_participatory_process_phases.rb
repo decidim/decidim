@@ -38,10 +38,14 @@ module Decidim
 
           # rubocop:disable-next Rails/SkipsModelValidations
           ParticipatoryProcessPhase.transaction do
-            collection.update_all(position: nil)
-            collection.reload
-            collection.update(data.keys, data.values)
-            collection.each(&:save!)
+            # Saving each phase runs the `machine_translation` callback, which reads its
+            # `organization` through `participatory_process`, so it is loaded with the
+            # collection instead of once per phase.
+            phases = collection.preload(:organization)
+            phases.update_all(position: nil)
+            phases.reload
+            phases.update(data.keys, data.values)
+            phases.each(&:save!)
           end
         end
 
