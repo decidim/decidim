@@ -490,7 +490,7 @@ module Decidim
         describe "stale admin password handling" do
           context "when the admin password is expired" do
             let(:user) { create(:user, :admin, :confirmed, email:, organization:, password_updated_at: 1.year.ago) }
-            let(:identity) { create(:identity, user:, provider:, uid:) }
+            let!(:identity) { create(:identity, user:, provider:, uid:) }
 
             it "resets the password and clears password_updated_at" do
               previous_password = user.encrypted_password

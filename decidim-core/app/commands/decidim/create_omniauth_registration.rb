@@ -125,6 +125,8 @@ module Decidim
         # the password while we were waiting to acquire it.
         break unless user.needs_password_update?
 
+        user.invalidate_all_sessions!
+
         previous_passwords = [
           user.encrypted_password,
           *user.previous_passwords
