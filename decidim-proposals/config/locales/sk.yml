@@ -988,8 +988,8 @@ sk:
       included_projects:
         project_result: 'Výsledky zobrazené v tomto projektu:'
       included_proposals:
-        proposal_project: 'Návrh se objevuje v těchto projektech:'
-        proposal_result: 'Návrh se objeví v těchto výsledcích:'
+        proposal_project: 'Návrh sa nachádza v týchto projektoch:'
+        proposal_result: 'Návrh sa nachádza v týchto výsledkoch:'
     statistics:
       participatory_space_proposals_count: Návrhy
       proposals_accepted: Prijaté návrhy
