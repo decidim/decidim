@@ -91,7 +91,7 @@ zh-TW:
           attachments: 附件
           components: 组件
           moderations: 版主
-          phases: 分類
+          phases: 階段
           process_admins: 程序管理員
       models:
         participatory_process:
@@ -280,7 +280,7 @@ zh-TW:
             document_legend: 添加文檔
         participatory_process_phases:
           index:
-            title: 分類
+            title: 階段
         participatory_processes:
           form:
             duration: 持續時間
