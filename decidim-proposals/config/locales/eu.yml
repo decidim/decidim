@@ -504,11 +504,10 @@ eu:
             answers: |
               Inportazio-dokumentuak zutabe-izen hauek izan behar ditu CSV edo Excel fitxategien kasuan, edo gako-izenak JSON fitxategien kasuan (beste zutabe batzuk ez dira kontuan hartuko):
               <ul>
-              <li>ERANTZUN BEHARREKO PROPOSAMENAREN IDENTIFIKAZIOA<b></b> </li>
-              <li>Bat "onartua", "ebaluatzailea" edo "baztertua"<b>.</b> </li>
-              <li>Erantzuna ingelesez, plataformaren hizkuntza-konfigurazioaren araberakoa izango da.<b></b> </li>
+              <li><b>id:</b> Erantzun beharreko proposamenaren IDa</li>
+              <li><b>status:</b> "accepted", "evaluating" edo "rejected" balioetako bat. "state" zutabe-izen zaharra ere onartzen da.</li>
+              <li><b>answer/en:</b> Ingelesezko erantzuna. Plataformaren hizkuntza-konfigurazioaren araberakoa izango da.</li>
               </ul>
-
             proposals: |
               Fitxategiak zutabeko izen hauek izan behar ditu CSV edo Excel fitxategien kasuan, edo gako-izenak JSON fitxategien kasuan:
               <ul>
