@@ -34,6 +34,8 @@ hu:
       menu:
         authorization_revocation:
           before_date_info: Hasznos, ha a folyamat már megkezdődött, és vissza szeretné vonni az előző folyamat jogosultságait.
+          destroy:
+            confirm: A dátum előtti engedélyek visszavonása nem vonható vissza. Biztos, hogy folytatni szeretné?
         authorization_workflows: Engedélyezések
     admin_log:
       organization:
