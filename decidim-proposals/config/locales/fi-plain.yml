@@ -522,10 +522,9 @@ fi-pl:
               CSV- tai Excel-tuontitiedostossa on oltava seuraavat sarakenimet ja JSON-tuontitiedostossa vastaavat avainten nimet (muut sarakkeet tai nimikkeet jätetään huomiotta):
               <ul>
               <li><b>id:</b> Vastattavan ehdotuksen yksilöivä ID-tunniste</li>
-              <li><b>state:</b> Jokin vaihtoehdoista "accepted", "evaluating" tai "rejected"</li>
+              <li><b>status:</b> Jokin vaihtoehdoista "accepted", "evaluating" tai "rejected". Vanhempi sarakenimi "state" hyväksytään myös.</li>
               <li><b>answer/fi:</b> Vastaus suomeksi. Tämän sarakkeen nimi riippuu alustalle määritetyistä kielistä.</li>
               </ul>
-
             proposals: |
               CSV- tai Excel-tiedostossa on oltava seuraavat sarakenimet ja JSON-tiedostossa vastaavat avainten nimet:
               <ul>
