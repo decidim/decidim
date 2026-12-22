@@ -99,6 +99,7 @@ el:
         settings:
           global:
             amendments_enabled: Οι τροποποιήσεις ενεργοποιήθηκαν
+            amendments_enabled_help: Εάν είναι ενεργό, διαμορφώστε τα χαρακτηριστικά Τροποποίησης για κάθε βήμα.
             amendments_wizard_help_text: Κείμενο βοήθειας για τον Οδηγό τροποποιήσεων
             announcement: Ανακοίνωση
             attachments_allowed: Να επιτρέπονται τα συνημμένα
