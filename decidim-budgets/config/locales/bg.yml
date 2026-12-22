@@ -76,6 +76,7 @@ bg:
             actions: Активности
             cancel: Отказ
             change_budget: Промяна на бюджета
+            change_selected: Промяна на избраното състояние
             deselect_implementation: Премахване на избора от внедряване
             finished_orders: Приключили гласувания
             pending_orders: Предстоящи гласувания
@@ -96,6 +97,7 @@ bg:
             select_a_project: Моля, изберете проект.
           update_selected:
             select_a_project: Моля, изберете проект.
+            select_a_selection: Моля, изберете състояние на внедряване.
         proposals_imports:
           create:
             invalid: Възникна проблем при импортирането на предложенията в проектите.
