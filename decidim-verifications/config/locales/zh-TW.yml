@@ -34,6 +34,8 @@ zh-TW:
       menu:
         authorization_revocation:
           before_date_info: '"如果程序已經開始進行，且您希望撤銷先前程序的權限，此選項會很有用。'
+          destroy:
+            confirm: 撤銷在指定日期之前的授權無法撤消。您確定要繼續嗎？
         authorization_workflows: 授權
     admin_log:
       organization:
