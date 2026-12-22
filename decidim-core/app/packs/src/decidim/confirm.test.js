@@ -201,6 +201,28 @@ describe("Confirm dialog for button[type='button']", () => {
       expect(openSpy).toHaveBeenCalled();
     });
 
+    it("shows the current data-confirm when it changes between clicks", async () => {
+      const { initializeConfirm } = await import("src/decidim/confirm.js");
+
+      document.body.insertAdjacentHTML("beforeend", `
+        <button type="button" data-confirm="First message">Click me</button>
+      `);
+
+      const button = document.querySelector('button[type="button"]');
+      const content = document.querySelector("[data-confirm-modal-content]");
+
+      initializeConfirm();
+
+      button.click();
+      expect(content.innerHTML).toBe("First message");
+
+      document.querySelector("[data-confirm-cancel]").click();
+      button.setAttribute("data-confirm", "Second message");
+      button.click();
+
+      expect(content.innerHTML).toBe("Second message");
+    });
+
     it("does not trigger confirm for button without data-confirm attribute", async () => {
       const { initializeConfirm } = await import("src/decidim/confirm.js");
 
@@ -218,6 +240,38 @@ describe("Confirm dialog for button[type='button']", () => {
       button.click();
 
       expect(openSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("resolving the confirmation", () => {
+    it("resolves true when the confirm button is clicked", async () => {
+      const { default: confirmAction } = await import("src/decidim/confirm.js");
+
+      const answer = confirmAction("Unsaved changes");
+
+      document.querySelector("[data-confirm-ok]").click();
+
+      await expect(answer).resolves.toBe(true);
+    });
+
+    it("resolves false when the cancel button is clicked", async () => {
+      const { default: confirmAction } = await import("src/decidim/confirm.js");
+
+      const answer = confirmAction("Unsaved changes");
+
+      document.querySelector("[data-confirm-cancel]").click();
+
+      await expect(answer).resolves.toBe(false);
+    });
+
+    it("resolves false when the dialog is closed without an answer", async () => {
+      const { default: confirmAction } = await import("src/decidim/confirm.js");
+
+      const answer = confirmAction("Unsaved changes");
+
+      document.querySelector("#confirm-modal").dispatchEvent(new CustomEvent("close.dialog"));
+
+      await expect(answer).resolves.toBe(false);
     });
   });
 });

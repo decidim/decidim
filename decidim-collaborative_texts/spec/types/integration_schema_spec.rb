@@ -32,6 +32,7 @@ describe "Decidim::Api::QueryType" do
     )
     end
   end
+
   let(:component_type) { "CollaborativeTexts" }
   let!(:current_component) { create(:collaborative_text_component, participatory_space: participatory_process) }
   let!(:document) { create(:collaborative_text_document, component: current_component, published_at: 2.days.ago) }

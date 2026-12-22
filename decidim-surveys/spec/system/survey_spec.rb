@@ -33,20 +33,18 @@ describe "Respond a survey" do
 
   include_context "with a component"
 
-  it_behaves_like "preview component with a share_token"
+  it_behaves_like "preview component with a share_token" do
+    let(:resource_path) { Decidim::EngineRouter.main_proxy(component).survey_path(survey) }
+  end
 
   context "when the survey does not allow responses" do
     it "does not allow responding the survey" do
       visit_component
 
-      choose "All"
-
       expect(page).to have_i18n_content(questionnaire.title)
       expect(page).to have_i18n_content(questionnaire.description)
 
       expect(page).to have_no_i18n_content(question.body)
-
-      click_on translated_attribute(questionnaire.title)
 
       expect(page).to have_text("The form is closed and cannot be responded.")
     end
@@ -97,8 +95,6 @@ describe "Respond a survey" do
 
       it "shows the charts when questions responses are published" do
         visit_component
-        choose "All"
-        click_on translated_attribute(questionnaire.title)
 
         # does not show the charts if not published
         expect(page.html).not_to include('new Chartkick["ColumnChart"]("chart-1"')
@@ -135,8 +131,6 @@ describe "Respond a survey" do
 
       component.update!(permissions:)
       visit_component
-      choose "All"
-      click_on translated_attribute(questionnaire.title)
     end
 
     it_behaves_like "accessible page"
@@ -163,8 +157,6 @@ describe "Respond a survey" do
       component.update!(permissions:)
       survey.update!(allow_responses: true, starts_at: 1.week.ago, ends_at: 1.day.from_now)
       visit_component
-      choose "All"
-      click_on translated_attribute(questionnaire.title)
     end
 
     it "renders the inline authorization page with a verification call to action" do
@@ -190,14 +182,11 @@ describe "Respond a survey" do
 
       it "does not allow responding the survey" do
         visit_component
-        choose "All"
 
         expect(page).to have_i18n_content(questionnaire.title)
         expect(page).to have_i18n_content(questionnaire.description)
 
         expect(page).to have_no_i18n_content(question.body)
-
-        click_on translated_attribute(questionnaire.title)
 
         expect(page).to have_text("The form is closed and cannot be responded.")
       end
@@ -206,12 +195,74 @@ describe "Respond a survey" do
     context "when the survey is open" do
       let(:callout_failure) { "There was a problem responding the survey." }
       let(:callout_success) { "Survey successfully responded." }
+      let!(:questionnaire) { create(:questionnaire) }
 
       before do
         survey.update!(allow_responses: true, starts_at: 1.week.ago, ends_at: 1.day.from_now)
       end
 
       it_behaves_like "has questionnaire"
+
+      context "when a mandatory file question is left blank" do
+        let!(:question) do
+          create(
+            :questionnaire_question,
+            questionnaire:,
+            position: 0,
+            question_type: "files",
+            mandatory: true
+          )
+        end
+
+        before do
+          login_as user, scope: :user
+          visit Decidim::EngineRouter.main_proxy(component).survey_path(survey)
+          check "questionnaire_tos_agreement"
+          accept_confirm { click_on "Submit" }
+        end
+
+        it "renders the validation error only once" do
+          expect(page).to have_callout(callout_failure)
+
+          within ".response-questionnaire__question" do
+            expect(page).to have_css(".form-error", count: 1)
+            expect(page).to have_text(/blank/i)
+          end
+        end
+      end
+
+      context "when a mandatory matrix question is left blank" do
+        let!(:question) do
+          create(
+            :questionnaire_question,
+            :with_response_options,
+            questionnaire:,
+            position: 0,
+            question_type: "matrix_single",
+            mandatory: true,
+            rows: [
+              { "body" => Decidim::Faker::Localized.sentence },
+              { "body" => Decidim::Faker::Localized.sentence }
+            ]
+          )
+        end
+
+        before do
+          login_as user, scope: :user
+          visit Decidim::EngineRouter.main_proxy(component).survey_path(survey)
+          check "questionnaire_tos_agreement"
+          accept_confirm { click_on "Submit" }
+        end
+
+        it "renders the validation error only once" do
+          expect(page).to have_callout(callout_failure)
+
+          within ".response-questionnaire__question" do
+            expect(page).to have_css(".form-error", count: 1)
+            expect(page).to have_text(/blank/i)
+          end
+        end
+      end
     end
 
     context "when displaying questionnaire rich content" do
@@ -223,7 +274,6 @@ describe "Respond a survey" do
           ends_at: 1.day.from_now
         )
         visit_component
-        click_on translated_attribute(questionnaire.title)
       end
 
       context "when displaying questionnaire description" do
@@ -257,7 +307,6 @@ describe "Respond a survey" do
         )
         login_as user, scope: :user
         visit_component
-        click_on translated_attribute(questionnaire.title)
         fill_in "questionnaire_responses_0", with: "test"
         check "questionnaire_tos_agreement"
         click_on "Submit"
@@ -277,11 +326,41 @@ describe "Respond a survey" do
 
     before do
       visit_component
-      click_on translated_attribute(questionnaire.title)
     end
 
     it "displays the announcement in the survey" do
       expect(page).to have_text("This is a custom announcement.")
+    end
+  end
+
+  context "when the component has a custom announcement" do
+    let(:announcement) { { en: "Important announcement" } }
+    let(:survey_path) { Decidim::EngineRouter.main_proxy(component).survey_path(survey) }
+
+    context "with the component's settings" do
+      before do
+        component.update!(settings: { announcement: })
+        visit survey_path
+      end
+
+      it "displays the component announcement in the survey" do
+        expect(page).to have_text("Important announcement")
+      end
+    end
+
+    context "with the phase's settings" do
+      before do
+        component.update!(
+          phase_settings: {
+            component.participatory_space.active_phase.id => { announcement: }
+          }
+        )
+        visit survey_path
+      end
+
+      it "displays the component announcement in the survey" do
+        expect(page).to have_text("Important announcement")
+      end
     end
   end
 
@@ -290,7 +369,6 @@ describe "Respond a survey" do
 
     before do
       visit_component
-      click_on translated_attribute(questionnaire.title)
     end
 
     it "shows the survey reference" do
@@ -317,10 +395,10 @@ describe "Respond a survey" do
   end
 
   def questionnaire_public_path
-    main_component_path(component)
+    Decidim::EngineRouter.main_proxy(component).survey_path(survey)
   end
 
   def see_questionnaire_questions
-    click_on translated_attribute(questionnaire.title)
+    # The survey is rendered directly, there is no intermediate list to navigate from.
   end
 end

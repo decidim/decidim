@@ -20,12 +20,37 @@ module Decidim
       end
 
       def latest_action_logs
-        @latest_action_logs ||= Decidim::ActionLog
-                                .where(organization: current_organization)
-                                .includes(:participatory_space, :user, :resource, :component, version: :item)
-                                .for_admin
-                                .order(created_at: :desc)
-                                .first(5)
+        @latest_action_logs ||= begin
+          logs = Decidim::ActionLog
+                 .where(organization: current_organization)
+                 .includes(:participatory_space, :user, :resource, :component, version: :item)
+                 .for_admin
+                 .order(created_at: :desc)
+                 .first(5)
+
+          preload_resource_associations(logs)
+          logs
+        end
+      end
+
+      # Private: polymorphic associations cannot be eager loaded with the
+      # presenter's path associations, so preload per resource type to avoid one
+      # query per log.
+      def preload_resource_associations(logs)
+        logs.group_by(&:resource_type).each do |resource_type, group|
+          klass = resource_type.safe_constantize
+          next unless klass.respond_to?(:reflect_on_association)
+
+          associations = []
+          associations << { component: { participatory_space: :organization } } if klass.reflect_on_association(:component)
+          associations.concat(Array(klass.try(:log_resource_associations)))
+          next if associations.empty?
+
+          ActiveRecord::Associations::Preloader.new(
+            records: group.map(&:resource).compact,
+            associations:
+          ).call
+        end
       end
 
       def users_counter

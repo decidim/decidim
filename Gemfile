@@ -14,7 +14,7 @@ gem "decidim-elections", path: "."
 gem "decidim-initiatives", path: "."
 gem "decidim-templates", path: "."
 
-gem "bootsnap", "~> 1.26"
+gem "bootsnap", "~> 1.27"
 
 gem "puma", ">= 6.3.1"
 
@@ -24,7 +24,7 @@ group :development, :test do
   gem "decidim-dev", path: "."
 
   gem "brakeman", "~> 8.1"
-  gem "parallel_tests", "~> 5.8"
+  gem "parallel_tests", "~> 5.9"
 end
 
 group :development do

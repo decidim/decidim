@@ -2,6 +2,8 @@
 
 module Decidim
   class DownloadYourDataExportJob < ApplicationJob
+    include Decidim::JobWithAssets
+
     queue_as :default
 
     def perform(user, export_format = ::Decidim::DownloadYourDataExporter::DEFAULT_EXPORT_FORMAT)

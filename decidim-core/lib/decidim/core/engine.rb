@@ -40,6 +40,7 @@ require "chartkick"
 require "shakapacker"
 require "data_migrate"
 
+require "active_record/session_store"
 require "decidim/api"
 require "decidim/core/content_blocks/registry_manager"
 require "decidim/core/menu"
@@ -161,6 +162,10 @@ module Decidim
         Decidim.icons.register(name: "survey-line", icon: "survey-line", category: "system", description: "Survey line", engine: :core)
         Decidim.icons.register(name: "draft-line", icon: "draft-line", category: "system", description: "", engine: :core)
         Decidim.icons.register(name: "user-voice-line", icon: "user-voice-line", category: "system", description: "", engine: :core)
+        Decidim.icons.register(name: "thumb-up-line", icon: "thumb-up-line", description: "Upvote comment button", category: "system", engine: :core)
+        Decidim.icons.register(name: "thumb-up-fill", icon: "thumb-up-fill", description: "User upvoted comment", category: "system", engine: :core)
+        Decidim.icons.register(name: "thumb-down-line", icon: "thumb-down-line", description: "Downvote comment button", category: "system", engine: :core)
+        Decidim.icons.register(name: "thumb-down-fill", icon: "thumb-down-fill", description: "User downvoted comment", category: "system", engine: :core)
 
         # Attachments
         Decidim.icons.register(name: "file-text-line", icon: "file-text-line", category: "system", description: "", engine: :core)
@@ -376,6 +381,23 @@ module Decidim
           config.add_predicate("dtlteq", arel_predicate: "lteq", formatter: minute_end, validator: value_presence, type: :datetime)
           # this allows to search for an integer inside a column that is an array
           config.add_predicate("contains", arel_predicate: "contains", formatter: array_cast, validator: integer_presence)
+
+          # Ransack 6 passes the case_sensitive flag to Arel, so the plain LIKE
+          # predicates became case-sensitive on PostgreSQL; before 6.0 the flag
+          # was never passed and every LIKE there became ILIKE. Decidim's search
+          # filters are case-insensitive by design (users type lowercase text
+          # against capitalized titles), so keep them case-insensitive on every
+          # dialect. See: https://github.com/activerecord-hackery/ransack/issues/1421
+          like_predicates = %w(cont not_cont start not_start end not_end)
+          like_predicates.each do |name|
+            formatter = Ransack.predicates[name].formatter
+            config.add_predicate(
+              name,
+              arel_predicate: "matches",
+              formatter: ->(value) { formatter.call(value.to_s.downcase) },
+              case_insensitive: true
+            )
+          end
         end
       end
 
@@ -555,10 +577,45 @@ module Decidim
         end
       end
 
-      initializer "decidim_core.session_store" do |app|
-        next if app.config.session_store?
+      # We need to do this monkey patching as in some cases the ActiveRecord Session Store does not detect that the session data has changed
+      # See more: https://github.com/rails/activerecord-session_store/issues/236
+      initializer "decidim_core.session_store_override" do
+        ActiveRecord::SessionStore::Session.class_eval do
+          def data=(local_data)
+            attribute_will_change!(self.class.data_column_name) if local_data != self.class.deserialize(read_attribute(self.class.data_column_name))
+            @data = local_data
+          end
+        end
+      end
 
-        app.config.session_store :cookie_store, secure: Decidim.config.force_ssl, expire_after: Decidim.config.expire_session_after
+      initializer "decidim_core.session_store" do |app|
+        if app.config.session_store?
+          Decidim.deprecator.warn(
+            <<~DEPRECATION.strip
+              Configuring sessions has changed
+
+              To improve the security, by default Decidim stores now the session data in the database, having the following setup.
+
+              Rails.application.config.session_store :active_record_store,
+                                       key: "_decidim_session_id",
+                                       secure: Decidim.config.force_ssl,
+                                       expire_after: Decidim.config.expire_session_after,
+                                       httponly: true,
+                                       secure_session_only: true,
+                                       same_site: :lax
+
+              You are seeing this message because we have detected that your application already configures the session store. We recommend that you remove your snippet and use the default value provided by Decidim.
+            DEPRECATION
+          )
+        else
+          app.config.session_store :active_record_store,
+                                   key: "_decidim_session_id",
+                                   secure: Decidim.config.force_ssl,
+                                   expire_after: Decidim.config.expire_session_after,
+                                   httponly: true,
+                                   secure_session_only: true,
+                                   same_site: :lax
+        end
       end
 
       initializer "decidim_core.register_resources" do

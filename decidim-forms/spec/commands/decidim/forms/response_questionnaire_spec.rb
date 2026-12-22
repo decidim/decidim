@@ -33,8 +33,8 @@ module Decidim
             },
             {
               "choices" => [
-                { "response_option_id" => response_option_ids[3], "body" => "Third", "position" => 0 },
-                { "response_option_id" => response_option_ids[4], "body" => "response", "position" => 1 }
+                { "response_option_id" => sorting_options[0].id, "body" => "Third", "position" => 0 },
+                { "response_option_id" => sorting_options[1].id, "body" => "response", "position" => 1 }
               ],
               "question_id" => question3.id
             }
@@ -46,8 +46,9 @@ module Decidim
       let(:matrix_rows) { create_list(:question_matrix_row, 3, question: question2) }
       let(:response_option_ids) { response_options.pluck(:id).map(&:to_s) }
       let(:response_options) { create_list(:response_option, 5, question: question2) }
-      let(:question3) { create(:questionnaire_question, questionnaire:) }
-      let(:question2) { create(:questionnaire_question, questionnaire:) }
+      let(:sorting_options) { create_list(:response_option, 2, question: question3) }
+      let(:question3) { create(:questionnaire_question, questionnaire:, question_type: "sorting") }
+      let(:question2) { create(:questionnaire_question, questionnaire:, question_type: "matrix_single") }
       let(:question1) { create(:questionnaire_question, questionnaire:) }
       let(:questionnaire) { create(:questionnaire, questionnaire_for: participatory_process) }
       let(:participatory_process) { create(:participatory_process, organization: current_organization) }
@@ -106,6 +107,116 @@ module Decidim
           expect(Response.third.choices.pluck(:body, :position)).to eq([["Third", 0], ["response", 1]])
         end
 
+        it "stores the value of every response" do
+          command.call
+          expect(Response.first.value).to eq("This is my first response")
+          expect(Response.second.value).to eq(
+            matrix_rows[0].id.to_s => { "option" => response_options[0].id },
+            matrix_rows[1].id.to_s => { "option" => response_options[1].id },
+            matrix_rows[2].id.to_s => { "option" => response_options[2].id }
+          )
+          expect(Response.third.value).to eq([{ "option" => sorting_options[0].id }, { "option" => sorting_options[1].id }])
+        end
+
+        it "uses the array order of a sorting as rank, whatever the positions say" do
+          form_params["responses"].last["choices"].reverse!
+          command.call
+          expect(Response.third.value).to eq([{ "option" => sorting_options[1].id }, { "option" => sorting_options[0].id }])
+        end
+
+        context "when a question is left blank" do
+          let!(:blank_question) { create(:questionnaire_question, questionnaire:, question_type: "short_response") }
+
+          before { form_params["responses"] << { "body" => "", "question_id" => blank_question.id } }
+
+          it "saves the response without a value" do
+            command.call
+            expect(questionnaire.responses.find_by(question: blank_question).value).to be_nil
+          end
+        end
+
+        it "groups all responses under one submission" do
+          command.call
+          submission = questionnaire.submissions.sole
+          expect(submission.user).to eq(current_user)
+          expect(submission.session_token).to eq(session_token)
+          expect(submission.ip_hash).to eq(ip_hash)
+          expect(submission.responses.count).to eq(questionnaire.questions.count)
+        end
+
+        context "when the submission was created by a concurrent request" do
+          before { create(:submission, questionnaire:, user: current_user, session_token:) }
+
+          it "reuses it instead of failing" do
+            allow(questionnaire).to receive(:responded_by?).and_return(false)
+            allow(questionnaire).to receive(:submission_for).and_return(nil)
+            expect { command.call }.to broadcast(:ok)
+            expect(questionnaire.submissions.count).to eq(1)
+          end
+        end
+
+        context "when editing is allowed" do
+          let(:command) { described_class.new(form, questionnaire, allow_editing_responses: true) }
+          let!(:submission) { create(:submission, questionnaire:, user: current_user, session_token: "legacy-token") }
+          let!(:existing_response) { create(:response, questionnaire:, question: question1, user: current_user, submission:, body: "old") }
+
+          it "updates the same submission in place" do
+            expect { command.call }.not_to change(Submission, :count)
+            expect(existing_response.reload.body).to eq("This is my first response")
+            expect(submission.reload.updated_at).to be > submission.created_at
+            expect(submission.ip_hash).to eq(ip_hash)
+          end
+
+          it "keeps the session token of the submission on its responses" do
+            command.call
+            expect(submission.responses.pluck(:session_token).uniq).to eq(["legacy-token"])
+          end
+
+          it "publishes the session token of the submission with the after event" do
+            payloads = []
+            subscriber = ActiveSupport::Notifications.subscribe("decidim.forms.response_questionnaire:after") { |_name, payload| payloads << payload }
+            command.call
+            expect(payloads.sole[:extra][:session_token]).to eq("legacy-token")
+          ensure
+            ActiveSupport::Notifications.unsubscribe(subscriber)
+          end
+
+          it "removes responses to questions that are no longer displayed" do
+            hidden_question = create(:questionnaire_question, questionnaire:)
+            create(:display_condition, question: hidden_question, condition_question: question1, condition_type: :not_responded)
+            hidden_response = create(:response, questionnaire:, question: hidden_question, user: current_user, submission:)
+            form_params["responses"] << { "body" => "Hidden response", "question_id" => hidden_question.id }
+            command.call
+            expect(Response.where(id: hidden_response.id)).not_to exist
+          end
+
+          it "updates the latest duplicate of a re-answered question and removes the older one" do
+            latest = create(:response, questionnaire:, question: question1, user: current_user, submission:, body: "latest")
+            command.call
+            expect(submission.responses.where(question: question1)).to contain_exactly(latest)
+            expect(latest.reload.body).to eq("This is my first response")
+          end
+
+          it "replaces the stored choices of a re-answered question" do
+            existing = create(:response, questionnaire:, question: question2, user: current_user, submission:, body: nil)
+            create(:response_choice, response: existing, response_option: response_options[4], matrix_row: matrix_rows[0])
+            command.call
+            expect(existing.reload.choices.pluck(:decidim_response_option_id)).to match_array(response_options.first(3).map(&:id))
+          end
+
+          it "removes the attachments of a re-answered question that no longer accepts files" do
+            create(:attachment, :with_pdf, attached_to: existing_response)
+            command.call
+            expect(existing_response.reload.attachments).to be_empty
+          end
+
+          it "keeps the responses of other participants" do
+            other = create(:response, questionnaire:, question: question1)
+            command.call
+            expect(Response.where(id: other.id)).to exist
+          end
+        end
+
         # This is to ensure that always exists a uniq identifier per-user
         context "and user is registered" do
           let(:ip_hash) { nil }
@@ -157,6 +268,8 @@ module Decidim
               expect { command.call }.to change(Decidim::Attachment, :count).by(2)
               last_attachment = Decidim::Attachment.last
               expect(last_attachment.attached_to).to be_a(Decidim::Forms::Response)
+              expect(Response.last.value).to eq(Response.last.attachments.ids)
+              expect(Response.last.value.size).to eq(2)
             end
           end
 
@@ -178,6 +291,10 @@ module Decidim
               expect { command.call }.not_to change(Decidim::Attachment, :count)
             end
 
+            it "does not create a submission" do
+              expect { command.call }.not_to change(Decidim::Forms::Submission, :count)
+            end
+
             it "broadcasts invalid" do
               expect { command.call }.to broadcast(:invalid)
             end
@@ -192,6 +309,75 @@ module Decidim
 
             it "broadcasts invalid" do
               expect { command.call }.to broadcast(:invalid)
+            end
+          end
+
+          context "when editing is allowed and an existing attachment is kept" do
+            let(:command) { described_class.new(form, questionnaire, allow_editing_responses: true) }
+            let(:submission) { create(:submission, questionnaire:, user: current_user) }
+            let!(:existing_response) { create(:response, :with_attachments, questionnaire:, question: question1, user: current_user, submission:) }
+            let(:existing_attachment) { existing_response.attachments.first }
+            let(:form_params) do
+              {
+                "responses" => [
+                  {
+                    "attachments" => [existing_attachment.id],
+                    "question_id" => question1.id
+                  }
+                ],
+                "tos_agreement" => "1"
+              }
+            end
+
+            it "keeps the attachment on the same response" do
+              expect { command.call }.to broadcast(:ok)
+              expect(existing_response.reload.attachments).to eq([existing_attachment])
+              expect(existing_response.reload.value).to eq([existing_attachment.id])
+            end
+          end
+
+          context "when editing is allowed and a new attachment is invalid" do
+            let(:command) { described_class.new(form, questionnaire, allow_editing_responses: true) }
+            let(:submission) { create(:submission, questionnaire:, user: current_user) }
+            let!(:existing_response) { create(:response, :with_attachments, questionnaire:, question: question1, user: current_user, submission:) }
+            let(:uploaded_files) { [{ title: "Text document", file: upload_test_file(Decidim::Dev.asset("invalid_extension.log"), content_type: "text/plain") }] }
+
+            it "keeps the stored response, its attachments and the submission" do
+              updated_at = existing_response.reload.updated_at
+              expect { command.call }.to broadcast(:invalid)
+              expect(existing_response.reload.updated_at).to eq(updated_at)
+              expect(existing_response.attachments.count).to eq(2)
+              expect(submission.reload.responses).to contain_exactly(existing_response)
+            end
+          end
+
+          context "when editing is allowed and an attachment is kept by id and another one added" do
+            let(:command) { described_class.new(form, questionnaire, allow_editing_responses: true) }
+            let(:submission) { create(:submission, questionnaire:, user: current_user) }
+            let!(:existing_response) { create(:response, :with_attachments, questionnaire:, question: question1, user: current_user, submission:) }
+            let(:existing_attachment) { existing_response.attachments.first }
+            let(:form_params) do
+              { "responses" => [{ "add_attachments" => [{ id: existing_attachment.id }, uploaded_files.first], "question_id" => question1.id }], "tos_agreement" => "1" }
+            end
+
+            it "stores the kept and the new attachment ids in order" do
+              expect { command.call }.to broadcast(:ok)
+              expect(existing_response.reload.value).to eq([existing_attachment.id, Decidim::Attachment.last.id])
+            end
+          end
+
+          context "when editing is allowed and every attachment is removed" do
+            let(:command) { described_class.new(form, questionnaire, allow_editing_responses: true) }
+            let(:submission) { create(:submission, questionnaire:, user: current_user) }
+            let!(:existing_response) { create(:response, :with_attachments, questionnaire:, question: question1, user: current_user, submission:) }
+            let(:form_params) { { "responses" => [{ "question_id" => question1.id }], "tos_agreement" => "1" } }
+
+            before { existing_response.update!(value: existing_response.attachments.ids) }
+
+            it "keeps the response without a value" do
+              expect { command.call }.to broadcast(:ok)
+              expect(existing_response.reload.value).to be_nil
+              expect(existing_response.attachments).to be_empty
             end
           end
         end

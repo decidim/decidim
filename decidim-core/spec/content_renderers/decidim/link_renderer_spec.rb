@@ -37,6 +37,22 @@ module Decidim
         end
       end
 
+      describe "organization option" do
+        let(:organization) { build(:organization) }
+        let(:url) { "https://decidim.org" }
+        let(:content) { "foo #{url} bar" }
+        let(:expected) { "foo <a href=\"#{url}\" target=\"_blank\" rel=\"nofollow noopener noreferrer ugc\">#{url}</a> bar" }
+
+        it "does not add an organization attribute" do
+          expect(renderer.render(organization:)).to eq(expected)
+          expect(renderer.render("organization" => organization)).to eq(expected)
+        end
+
+        it "renders the same links as without the option" do
+          expect(renderer.render(organization:)).to eq(renderer.render)
+        end
+      end
+
       describe "just a link" do
         it "renders link tag" do
           urls.each do |url|

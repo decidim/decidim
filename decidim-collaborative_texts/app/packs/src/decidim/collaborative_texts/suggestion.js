@@ -1,3 +1,6 @@
+/* eslint max-lines: ["error", 419] */
+import { diffWordsWithSpace } from "diff";
+
 export default class Suggestion {
   constructor(suggestionsList, entry) {
     this.id = entry.id;
@@ -6,6 +9,9 @@ export default class Suggestion {
     this.selection = suggestionsList.document.selection;
     this.templates = suggestionsList.document.templates;
     this.doc = suggestionsList.doc;
+    this.entry = entry;
+    this.votesUrl = entry.votesUrl;
+    this.voteWeight = entry.voteWeight;
     this.nodes = [];
     for (const node of suggestionsList.nodes) {
       if (node.id === `ct-node-${entry.changeset.firstNode}`) {
@@ -21,8 +27,11 @@ export default class Suggestion {
         break;
       }
     }
+    this.original = entry.changeset.original || [];
     this.replace = entry.changeset.replace;
     this.summary = entry.summary;
+    this.applicable = entry.applicable !== false;
+    this.error = entry.error;
     this.item = null;
     this.boxWrapper = null;
     this.highlightWrapper = null;
@@ -33,7 +42,10 @@ export default class Suggestion {
     if (this.valid) {
       this._createBoxWrapper();
       this._createBoxItem();
-      this._bindEvents();
+      this._bindVoteEvents();
+      if (this.applicable) {
+        this._bindEvents();
+      }
     }
   }
 
@@ -44,12 +56,17 @@ export default class Suggestion {
     });
   }
 
-  // wrap affected nodes by the suggestion in a div to temporarily apply the changes
-  // this is used to highlight (or replace) the nodes when hovering the suggestion
+  // Wrap affected nodes in a div to temporarily highlight or replace them on hover
   highlight() {
+    // Only one preview can be shown for the same text
+    this.siblingSuggestions().forEach((suggestion) => suggestion.blur());
     // If applied, just add the style to the changesWrapper
     if (this.applied) {
       this.changesWrapper.classList.add("collaborative-texts-highlight");
+      return;
+    }
+    // Browsers can fire mouseenter after touchstart, avoid duplicating the preview
+    if (this.highlightWrapper) {
       return;
     }
     this.highlightWrapper = window.document.createElement("div");
@@ -60,11 +77,10 @@ export default class Suggestion {
       suggestion.changesWrapper.classList.add("collaborative-texts-highlight-hidden");
       suggestion.nodes.forEach((node) => node.classList.add("collaborative-texts-highlight-shown"));
     });
-    this._applyTo(this.highlightWrapper);
+    this._renderDiff(this.highlightWrapper);
   }
 
-  // Restores the highlighted nodes to their original state
-  // this is used to remove the highlight when leaving the suggestion
+  // Restore the highlighted nodes when leaving the suggestion
   blur() {
     // If applied, just remove the style from the changesWrapper
     if (this.applied && this.changesWrapper) {
@@ -83,6 +99,9 @@ export default class Suggestion {
 
   // Apply the suggestion by replacing the nodes with the replace content
   apply() {
+    if (!this.applicable) {
+      return this;
+    }
     if (!this.applied && !this.selection || !this.selection.blocked) {
       this.applied = true;
       if (this.highlightWrapper) {
@@ -117,7 +136,6 @@ export default class Suggestion {
   }
 
   // Apply the changes to the wrapper passed as argument
-  // this does not manipulate the DOM, but only the wrapper
   _applyTo(wrapper) {
     this.replace.forEach((text) => wrapper.insertAdjacentHTML("beforeend", text));
     // wrap in <p> any text nodes
@@ -128,6 +146,65 @@ export default class Suggestion {
         node.replaceWith(paragraph);
       }
     });
+  }
+
+  // Highlight the removed text and the added text when hovering the suggestion
+  _renderDiff(wrapper) {
+    const before = this._text(this.original);
+    const after = this._text(this.replace);
+    // A markup-only change has no words to diff, show both versions instead
+    if (before === after && this.original.join("") !== this.replace.join("")) {
+      [["del", this.original], ["ins", this.replace]].forEach(([tag, nodes]) => {
+        const version = window.document.createElement(tag);
+        nodes.forEach((node) => version.insertAdjacentHTML("beforeend", node));
+        wrapper.appendChild(version);
+      });
+      return;
+    }
+    // Very long selections are not word-diffed, they are marked as fully removed and added
+    const changes = before.length + after.length > 10000
+      ? [{ removed: true, value: before }, { added: true, value: after }]
+      : diffWordsWithSpace(before, after);
+    let paragraph = window.document.createElement("p");
+    wrapper.appendChild(paragraph);
+    let previous = null;
+    changes.forEach((change) => {
+      change.value.split("\n").forEach((value, index) => {
+        if (index > 0) {
+          paragraph = window.document.createElement("p");
+          wrapper.appendChild(paragraph);
+        }
+        if (!value) {
+          return;
+        }
+        const flipped = previous && ((previous.added && change.removed) || (previous.removed && change.added));
+        if (flipped && !(/\s$/).test(previous.value) && !(/^\s/).test(value)) {
+          paragraph.appendChild(window.document.createTextNode(" "));
+        }
+        if (!change.added && !change.removed) {
+          paragraph.appendChild(window.document.createTextNode(value));
+          return;
+        }
+        const tag = change.added
+          ? "ins"
+          : "del";
+        const mark = window.document.createElement(tag);
+        mark.textContent = value;
+        paragraph.appendChild(mark);
+      });
+      previous = change;
+    });
+  }
+
+  // Preserve block and <br> breaks, textContent does not add them
+  _text(nodes) {
+    const wrapper = window.document.createElement("div");
+    wrapper.innerHTML = nodes.join("\n");
+    wrapper.querySelectorAll("br").forEach((element) => element.replaceWith("\uE000"));
+    wrapper.querySelectorAll("p, div, li, h1, h2, h3, h4, h5, h6, blockquote, pre").forEach((element) => {
+      element.after(window.document.createTextNode("\n"));
+    });
+    return wrapper.textContent.replace(/\n{2,}/g, "\n").trim().replace(/\uE000/g, "\n");
   }
 
   _hideOriginalNodes(className = "collaborative-texts-hidden") {
@@ -218,8 +295,23 @@ export default class Suggestion {
     this.item.innerHTML = this.templates.suggestionsBoxItem.innerHTML.replaceAll("{{ID}}", this.id).replaceAll("{{PROFILE}}", this.authorCell);
     this.text = this.item.querySelector(".collaborative-texts-suggestions-box-item-text");
     this.text.innerHTML = this.summary;
+    this.voteUpButton = this.item.querySelector(".js-collaborative-texts-vote-up");
+    this.voteDownButton = this.item.querySelector(".js-collaborative-texts-vote-down");
+    this.voteUpCount = this.item.querySelector(".js-collaborative-texts-vote-up-count");
+    this.voteDownCount = this.item.querySelector(".js-collaborative-texts-vote-down-count");
+    if (this.voteUpButton && this.voteDownButton) {
+      this._updateVotes(this.entry.upVotesCount, this.entry.downVotesCount, this.voteWeight);
+    }
+    if (!this.applicable && this.error) {
+      this.errorElement = window.document.createElement("div");
+      this.errorElement.classList.add("collaborative-texts-suggestions-box-item-error");
+      this.errorElement.textContent = this.error;
+      this.item.appendChild(this.errorElement);
+    }
     this.boxItems.appendChild(this.item);
-    if (!this.doc.dataset.collaborativeTextsRolloutUrl) {
+    if (!this.applicable) {
+      this.item.querySelectorAll(".collaborative-texts-suggestions-box-item-dropdown, .collaborative-texts-suggestions-box-header-menu").forEach((element) => element.remove());
+    } else if (!this.doc.dataset.collaborativeTextsRolloutUrl) {
       this.dropdown = this.item.querySelector('[data-controller="dropdown"]');
       if (this.dropdown) {
         this.dropdown.remove();
@@ -230,14 +322,98 @@ export default class Suggestion {
     });
   }
 
-  _resetDropdown() {
-
-  }
-
   _bindEvents() {
     this.item.addEventListener("mouseenter", this.highlight.bind(this));
     this.item.addEventListener("mouseleave", this.blur.bind(this));
+    this.item.addEventListener("touchstart", this._onTouchStart.bind(this));
     this.item.querySelector(".button-apply").addEventListener("click", this.apply.bind(this));
     this.item.querySelector(".button-restore").addEventListener("click", this.restore.bind(this));
+  }
+
+  _bindVoteEvents() {
+    if (!this.voteUpButton || !this.voteDownButton) {
+      return;
+    }
+    if (!this.votesUrl) {
+      this.voteUpButton.disabled = true;
+      this.voteDownButton.disabled = true;
+      return;
+    }
+    if (this.suggestionsList.document.signedIn) {
+      this.voteUpButton.addEventListener("click", () => this.vote(1));
+      this.voteDownButton.addEventListener("click", () => this.vote(-1));
+    } else {
+      this.voteUpButton.dataset.dialogOpen = "loginModal";
+      this.voteDownButton.dataset.dialogOpen = "loginModal";
+    }
+  }
+
+  // Add, change or remove the current user's vote
+  vote(weight) {
+    if (!this.votesUrl || this.votePending) {
+      return;
+    }
+    const remove = this.voteWeight === weight;
+    this.votePending = true;
+    this.voteUpButton.disabled = true;
+    this.voteDownButton.disabled = true;
+
+    fetch(this.votesUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+        "X-CSRF-Token": this.suggestionsList.document.csrfToken
+      },
+      body: JSON.stringify({ weight, remove })
+    }).
+      then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || data);
+        }
+        return data;
+      }).
+      then((data) => {
+        this._updateVotes(data.upVotesCount, data.downVotesCount, data.voteWeight);
+      }).
+      catch((error) => {
+        console.error("Error voting suggestion:", error);
+        this.suggestionsList.document.alert(error.message);
+      }).
+      finally(() => {
+        this.votePending = false;
+        this.voteUpButton.disabled = false;
+        this.voteDownButton.disabled = false;
+      });
+  }
+
+  _updateVotes(upVotesCount, downVotesCount, voteWeight) {
+    this.voteWeight = voteWeight || 0;
+    this.voteUpCount.textContent = upVotesCount || 0;
+    this.voteDownCount.textContent = downVotesCount || 0;
+
+    const upVoted = this.voteWeight === 1;
+    const downVoted = this.voteWeight === -1;
+    this.voteUpButton.classList.toggle("is-vote-selected", upVoted);
+    this.voteDownButton.classList.toggle("is-vote-selected", downVoted);
+    this.voteUpButton.setAttribute("aria-pressed", upVoted);
+    this.voteDownButton.setAttribute("aria-pressed", downVoted);
+  }
+
+  // An event handler for touchstart for mobile devices
+  _onTouchStart(event) {
+    if (event.target.closest(".button-apply, .button-restore")) {
+      return;
+    }
+    let isShown = this.highlightWrapper;
+    if (this.applied) {
+      isShown = this.changesWrapper.classList.contains("collaborative-texts-highlight");
+    }
+    if (isShown) {
+      this.blur();
+    } else {
+      this.highlight();
+    }
   }
 }

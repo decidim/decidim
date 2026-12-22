@@ -40,10 +40,11 @@ module Decidim
         attr_reader :component, :user, :proposal_ids
 
         def proposals
+          # rubocop:disable-next Decidim/OrganizationScopedFinder -- the chain is scoped to the current component
           @proposals ||= Decidim::Proposals::Proposal
                          .published
                          .answered
-                         .state_not_published
+                         .status_not_published
                          .where(component:)
                          .where(id: proposal_ids)
         end
@@ -54,7 +55,7 @@ module Decidim
             proposal,
             user
           ) do
-            proposal.update!(state_published_at: Time.current)
+            proposal.update!(status_published_at: Time.current)
           end
         end
 

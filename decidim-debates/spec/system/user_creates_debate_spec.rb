@@ -5,6 +5,7 @@ require "spec_helper"
 describe "User creates debate" do
   include_context "with a component"
   include_context "with taxonomy filters context"
+
   let(:manifest_name) { "debates" }
   let(:participatory_space_manifests) { [participatory_process.manifest.name] }
   let(:taxonomies) { [taxonomy] }

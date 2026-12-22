@@ -28,9 +28,18 @@ module Decidim
         end
       end
 
-      def add_responses!(questionnaire:, session_token:, ip_hash:)
+      def add_responses!(questionnaire:, session_token:)
+        submission = questionnaire.submission_for(user: current_user, session_token:)
+        existing = if submission
+                     submission.responses
+                               .includes(:attachments, :choices, question: [:display_conditions, :matrix_rows, :response_options])
+                               .order(:id)
+                               .index_by(&:decidim_question_id)
+                   else
+                     {}
+                   end
         self.responses = questionnaire.questions.map do |question|
-          ResponseForm.from_model(Decidim::Forms::Response.where(question:, user: current_user, session_token:, ip_hash:).first_or_initialize).with_context(context)
+          ResponseForm.from_model(existing[question.id] || Decidim::Forms::Response.new(question:)).with_context(context)
         end
       end
 
