@@ -42,6 +42,8 @@ sv:
       menu:
         authorization_revocation:
           before_date_info: Användbart om processen har påbörjats och du vill återkalla behörigheterna för den tidigare processen.
+          destroy:
+            confirm: Återkallande av auktorisering före datum kan inte ångras. Vill du fortsätta?
           destroy_nok: Det gick inte att återkalla auktoriseringen.
         authorization_workflows: Auktoriseringar
     admin_log:
