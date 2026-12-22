@@ -42,6 +42,8 @@ gl:
       menu:
         authorization_revocation:
           before_date_info: Útil se o proceso ten comezado e queres rexeitar os permisos do proceso anterior.
+          destroy:
+            confirm: Revogar autorizacións anteriores a unha data non se pode desfacer. Seguro que queres continuar?
           destroy_nok: Produciuse un problema ao revogar as autorizacións.
         authorization_workflows: Autorizacións
     admin_log:
