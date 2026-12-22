@@ -205,6 +205,7 @@ gl:
             actions: Accións
             cancel: Cancelar
             change_budget: Cambiar orzamento
+            change_selected: Cambiar estado de selección
             change_taxonomies: Cambiar taxonomías
             deselect_implementation: Retirar da execución
             finished_orders: Apoios rematados
@@ -234,6 +235,7 @@ gl:
               selected: 'Estes proxectos xa estaban seleccionados para execución: %{errored}.'
               unselected: 'Estes proxectos xa estaban retirados da execución: %{errored}.'
             select_a_project: Selecciona un proxecto.
+            select_a_selection: Selecciona un estado de execución.
             success:
               selected: 'Estes proxectos seleccionáronse correctamente para execución: %{successful}.'
               unselected: 'Estes proxectos retiráronse correctamente da execución: %{successful}.'
