@@ -62,6 +62,7 @@ ro:
           index:
             actions: Acțiuni
             cancel: Anulează
+            change_selected: Schimbă starea selectată
             finished_orders: Voturi terminate
             pending_orders: Voturi în așteptare
             select_for_implementation: Ales pentru implementare
