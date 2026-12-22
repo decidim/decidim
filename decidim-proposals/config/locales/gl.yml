@@ -485,10 +485,9 @@ gl:
               O documento de importación debe conter os seguintes nomes de columna no caso de ficheiros CSV ou Excel, ou nomes de clave no caso de ficheiros JSON (ignoraranse as demais columnas):
               <ul>
               <li><b>id:</b> ID da proposta que se vai responder</li>
-              <li><b>state:</b> Un de "accepted", "evaluating" ou "rejected"</li>
+              <li><b>status:</b> Un de "accepted", "evaluating" ou "rejected". Tamén se acepta o nome de columna herdado "state".</li>
               <li><b>answer/en:</b> Resposta en lingua inglesa. Isto dependerá da configuración de idiomas da plataforma.</li>
               </ul>
-
             proposals: |
               O ficheiro debe conter os seguintes nomes de columna no caso de ficheiros CSV ou Excel, ou nomes de clave no caso de ficheiros JSON:
               <ul>
