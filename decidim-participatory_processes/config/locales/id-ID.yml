@@ -78,7 +78,7 @@ id:
           components: Komponen
           moderations: Moderasi
           process_admins: Memproses pengguna
-          steps: Tangga
+          steps: Langkah-langkah proses
       models:
         participatory_process:
           fields:
@@ -229,7 +229,7 @@ id:
             max_results: Jumlah maksimum elemen untuk ditampilkan
         participatory_process_steps:
           index:
-            title: Tangga
+            title: Langkah-langkah proses
         participatory_processes:
           form:
             duration: Lamanya
