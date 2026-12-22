@@ -92,6 +92,7 @@ zh-TW:
         settings:
           global:
             amendments_enabled: 修改功能已啟用
+            amendments_enabled_help: 如果啟用，則可以為每個步驟設置修改功能。
             amendments_wizard_help_text: 修改向導説明文字
             announcement: 公告
             attachments_allowed: 允許附檔
