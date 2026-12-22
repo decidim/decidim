@@ -559,7 +559,7 @@ sk:
         few: a %{count} ďalších
         many: a %{count} ďalších
         other: a %{count} ďalších
-      see_less: "(pozri nižšie)"
+      see_less: "(zobraziť menej)"
     components:
       component_order_selector:
         no_content: Nenašli sme žiadny obsah vyhovujúci týmto kritériám.
@@ -926,7 +926,7 @@ sk:
             notification_title: <a href="%{emendation_path}">Pozmeňujúci návrh</a>, ktorý vytvoril/a <a href="%{emendation_author_path}">%{emendation_author_name}</a>, bol prijatý pre <a href="%{amendable_path}">%{amendable_title}</a>.
         amendment_created:
           affected_user:
-            email_intro: 'Nová zmena bola vytvorená pre hodnotu%{amendable_title}. Môžete ju vidieť z tejto stránky: '
+            email_intro: 'Nový pozmeňujúci návrh bol vytvorený pre %{amendable_title}. Môžete ho vidieť na tejto stránke: '
             email_outro: Toto oznámenie ste dostali, pretože ste autorom %{amendable_title}.
             email_subject: Nový pozmeňujúci návrh k %{amendable_title}
             notification_title: Bol vytvorený nový pozmeňovací návrh pre <a href="%{amendable_path}">%{amendable_title} </a>.
@@ -942,18 +942,18 @@ sk:
             email_subject: Pozmeňujúci návrh od %{emendation_author_name} bol zverejnený ako nový %{amendable_type}
             notification_title: <a href="%{emendation_path}">Zamietnutý pozmeňujúci návrh</a> pre <a href="%{amendable_path}">%{amendable_title}</a> zverejnil/a <a href="%{emendation_author_path}">%{emendation_author_name}</a> ako nový %{amendable_type}.
           follower:
-            email_intro: 'Označenie odmietnutej pre číslo %{amendable_title} bolo povýšené na nezávislý%{amendable_type}. Môžete ju vidieť z tejto stránky: '
+            email_intro: 'Zamietnutý pozmeňujúci návrh pre %{amendable_title} bol publikovaný ako nový %{amendable_type}. Môžete ho vidieť na tejto stránke: '
             email_outro: Toto oznámenie ste dostali, pretože sledujete %{amendable_title}. Notifikácie môžete zrušiť po kliknutí na predchádzajúci odkaz.
             email_subject: Pozmeňujúci návrh od %{emendation_author_name} bol zverejnený ako nový %{amendable_type}
             notification_title: <a href="%{emendation_path}">Zamietnutý pozmeňujúci návrh</a> pre <a href="%{amendable_path}">%{amendable_title}</a> zverejnil/a <a href="%{emendation_author_path}">%{emendation_author_name}</a> ako nový %{amendable_type}.
         amendment_rejected:
           affected_user:
-            email_intro: 'Oznámenie bolo zamietnuté za %{amendable_title}. Môžete ju vidieť z tejto stránky: '
+            email_intro: 'Pozmeňujúci návrh pre %{amendable_title} bol zamietnutý. Môžete ho vidieť na tejto stránke: '
             email_outro: Toto oznámenie ste dostali, pretože ste autorom %{amendable_title}.
             email_subject: Zamietnutý pozmeňujúci návrh pre %{amendable_title} od %{emendation_author_name}
             notification_title: <a href="%{emendation_path}">Pozmeňujúci návrh</a>, ktorý vytvoril/a <a href="%{emendation_author_path}">%{emendation_author_name}</a>, bol zamietnutý pre <a href="%{amendable_path}">%{amendable_title}</a>.
           follower:
-            email_intro: 'Oznámenie bolo zamietnuté za %{amendable_title}. Môžete ju vidieť z tejto stránky: '
+            email_intro: 'Pozmeňujúci návrh pre %{amendable_title} bol zamietnutý. Môžete ho vidieť na tejto stránke: '
             email_outro: Toto oznámenie ste dostali, pretože sledujete %{amendable_title}. Notifikácie môžete zrušiť po kliknutí na predchádzajúci odkaz.
             email_subject: Zamietnutý pozmeňujúci návrh pre %{amendable_title} od %{emendation_author_name}
             notification_title: <a href="%{emendation_path}">Pozmeňujúci návrh</a>, ktorý vytvoril/a <a href="%{emendation_author_path}">%{emendation_author_name}</a>, bol zamietnutý pre <a href="%{amendable_path}">%{amendable_title}</a>.
@@ -1210,14 +1210,14 @@ sk:
         title: Otvoriť externý odkaz
     log:
       base_presenter:
-        create: "%{user_name} vytvořeno %{resource_name}"
-        create_with_space: "%{user_name} vytvořeno %{resource_name} v %{space_name}"
-        delete: "%{user_name} odstraněno %{resource_name}"
+        create: "%{user_name} vytvoril(a) %{resource_name}"
+        create_with_space: "%{user_name} vytvoril(a) %{resource_name} v %{space_name}"
+        delete: "%{user_name} odstránil(a) %{resource_name}"
         delete_with_space: "%{user_name} smazán %{resource_name} v %{space_name}"
         publish: "%{user_name} zverejnil/a %{resource_name}"
         publish_with_space: "%{user_name} zverejnil/a %{resource_name} v %{space_name}"
-        unknown_action: "%{user_name} provedla nějakou akci na %{resource_name}"
-        unknown_action_with_space: "%{user_name} provedlo nějakou akci na %{resource_name} v %{space_name}"
+        unknown_action: "%{user_name} vykonal(a) akciu na %{resource_name}"
+        unknown_action_with_space: "%{user_name} vykonal(a) akciu na %{resource_name} v %{space_name}"
         unpublish_with_space: "%{user_name} zrušil/a zverejnenie %{resource_name} z %{space_name}"
         update: "%{user_name} aktualizováno %{resource_name}"
         update_filters: "%{user_name} aktualizoval/a filtre pre %{resource_name}"
@@ -1287,7 +1287,7 @@ sk:
           new_conversation: Nová konverzácia
           next: Nasledujúce
           no_conversations: Zatiaľ nemáte žiadne konverzácie.
-          title: Konverzace
+          title: Konverzácie
         reply_form:
           placeholder: Vaša odpoveď...
           send: Odoslať
@@ -1296,7 +1296,7 @@ sk:
           chat_with: Konverzácia s
           deleted_accounts: Nemôžete viesť konverzáciu s odstránenými účtami.
           not_allowed: Tento účastník neprijíma priame správy.
-          title: Konverzace s číslem %{usernames}
+          title: Konverzácia s %{usernames}
         start:
           placeholder: Vaša správa...
           send: Poslat
@@ -1313,7 +1313,7 @@ sk:
         no_reply_notice: Tento e-mail bol odoslaný z e-mailovej adresy pre upozornenia, ktorá neprijíma prichádzajúce e-maily. Na túto správu neodpovedajte.
         note: Tento e-mail ste dostali, pretože ste prihlásený/á na odber noviniek na %{organization_name}. Svoje nastavenia môžete zmeniť na <a href="%{link}">stránke upozornení</a>.
         see_on_website: Nezobrazuje sa vám tento e-mail správne? Pozrite si ho na <a href="%{link}" target="_blank" class="see-on-website">webovej stránke</a>.
-        unsubscribe: Chcete-li odhlásit přijímání tento typ e-mailů, <a href="%{link}" target="_blank" class="unsubscribe">Odhlásit</a>.
+        unsubscribe: Ak už nechcete dostávať tento typ e-mailov, <a href="%{link}" target="_blank" class="unsubscribe">odhláste sa</a>.
     newsletter_templates:
       basic_only_text:
         body_preview: 'Lorem ipsum: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque fringilla nisl tellus. Donec sed mi dui. Sed efficitur libero a felis tempor sollicitudin. Nullam vestibulum fringilla felis, id efficitur lorem sagittis et. Vivamus aliquam maximus velit vel dapibus. Mauris pellentesque, enim eu varius lacinia, risus ante rutrum ipsum, non lobortis augue lorem quis urna. Aenean et malesuada arcu.'
@@ -1684,8 +1684,8 @@ sk:
       create:
         error: Pri akcii páči sa mi to sa vyskytol problém.
     scopes:
-      global: Globální oblast působnosti
-      prompt: Vyberte oblast
+      global: Globálna oblasť pôsobnosti
+      prompt: Vyberte oblasť pôsobnosti
     search:
       name: Hľadať
       results: Výsledky vyhľadávania
@@ -2018,7 +2018,7 @@ sk:
       unlocked: Váš účet bol úspešne odomknutý. Pre pokračovanie sa prosím prihláste.
   doorkeeper:
     scopes:
-      public: Vaše veřejné informace.
+      public: Vaše verejné informácie.
   editor:
     extensions:
       image:
@@ -2248,11 +2248,11 @@ sk:
         title: Chcete pokračovať vo svojej relácii?
       user_menu:
         account: 'Používateľský účet: %{name}'
-        admin_dashboard: Správne panel
+        admin_dashboard: Správa platformy
         configuration: Konfigurácia
-        conversations: Konverzace
+        conversations: Konverzácie
         log_out: Odhlásiť sa
-        notifications: Oznámenie
+        notifications: Upozornenia
         profile: Môj účet
         public_profile: Môj verejný profil
         title: Odkazy profilu
