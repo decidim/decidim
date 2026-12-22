@@ -180,6 +180,23 @@ module Decidim
             expect(user.password_updated_at).to be_nil
           end
 
+          context "when the email is unverified and matches an existing account" do
+            let(:verified_email) { nil }
+
+            it "broadcasts error and does not link" do
+              user = create(:user, email:, organization:)
+              expect { command.call }.to broadcast(:error)
+              expect(user.reload.identities).to be_empty
+            end
+
+            it "does not rotate credentials on the existing account" do
+              user = create(:user, email:, organization:)
+              previous_password = user.encrypted_password
+              command.call
+              expect(user.reload.encrypted_password).to eq(previous_password)
+            end
+          end
+
           it "notifies about registration with oauth data" do
             user = create(:user, email:, organization:)
             identity = Decidim::Identity.new(id: 1234)
@@ -232,6 +249,80 @@ module Decidim
                 user = User.find_by(email:)
                 expect(user).to be_confirmed
               end
+
+              context "when the existing user is unconfirmed" do
+                let!(:existing_user) { create(:user, email:, organization:, confirmed_at: nil) }
+
+                it "invalidates pending authentication tokens" do
+                  # rubocop:disable-next Rails/SkipsModelValidations
+                  existing_user.update_columns(
+                    reset_password_token: "pending-reset-token",
+                    reset_password_sent_at: Time.current,
+                    invitation_token: "pending-invitation-token"
+                  )
+
+                  expect { command.call }.to broadcast(:ok)
+
+                  existing_user.reload
+
+                  expect(existing_user.reset_password_token).to be_nil
+                  expect(existing_user.reset_password_sent_at).to be_nil
+                  expect(existing_user.invitation_token).to be_nil
+                end
+
+                it "invalidates the existing password before confirming" do
+                  previous_password = "Att4cker-Chosen-Passw0rd!x"
+                  existing_user.update!(password: previous_password)
+
+                  expect(existing_user.valid_password?(previous_password)).to be(true)
+
+                  expect { command.call }.to broadcast(:ok)
+
+                  existing_user.reload
+
+                  expect(existing_user).to be_confirmed
+                  expect(existing_user.valid_password?(previous_password)).to be(false)
+                end
+
+                it "clears password_updated_at" do
+                  existing_user.update!(password_updated_at: 1.day.ago)
+                  command.call
+                  existing_user.reload
+                  expect(existing_user.password_updated_at).to be_nil
+                end
+
+                it "invalidates all existing sessions" do
+                  previous_session_token = existing_user.session_token
+
+                  expect { command.call }.to broadcast(:ok)
+
+                  expect(existing_user.reload.session_token).not_to eq(previous_session_token)
+                end
+
+                it "clears unconfirmed_email" do
+                  # rubocop:disable-next Rails/SkipsModelValidations
+                  existing_user.update_columns(unconfirmed_email: "pending@example.org")
+                  command.call
+                  existing_user.reload
+                  expect(existing_user.unconfirmed_email).to be_nil
+                end
+
+                it "rolls back credential changes when confirmation fails" do
+                  previous_password = existing_user.encrypted_password
+                  previous_session_token = existing_user.session_token
+
+                  # rubocop:disable-next RSpec/AnyInstance
+                  allow_any_instance_of(User).to receive(:save!).and_raise(StandardError, "Confirmation failed")
+
+                  expect { command.call }.to raise_error(StandardError, "Confirmation failed")
+
+                  existing_user.reload
+
+                  expect(existing_user).not_to be_confirmed
+                  expect(existing_user.encrypted_password).to eq(previous_password)
+                  expect(existing_user.session_token).to eq(previous_session_token)
+                end
+              end
             end
 
             context "with an unverified email" do
@@ -250,6 +341,13 @@ module Decidim
 
                 user = User.find_by(email:)
                 expect(user).not_to be_confirmed
+              end
+
+              it "does not rotate credentials on the existing account" do
+                user = create(:user, email:, organization:)
+                previous_password = user.encrypted_password
+                command.call
+                expect(user.reload.encrypted_password).to eq(previous_password)
               end
             end
           end
@@ -338,6 +436,29 @@ module Decidim
 
               expect(user.reload).to be_confirmed
             end
+
+            context "when user was unconfirmed" do
+              let!(:user) { create(:user, email:, organization:, confirmed_at: nil) }
+
+              it "rotates credentials and invalidates sessions before confirming" do
+                previous_password = "Att4cker-Chosen-Passw0rd!x"
+                user.update!(password: previous_password)
+
+                previous_session_token = user.session_token
+
+                expect(user.valid_password?(previous_password)).to be(true)
+
+                expect { command.call }.to broadcast(:ok)
+
+                user.reload
+
+                expect(user).to be_confirmed
+                expect(user.valid_password?(previous_password)).to be(false)
+                expect(user.session_token).not_to eq(previous_session_token)
+                expect(user.password_updated_at).to be_nil
+                expect(user.unconfirmed_email).to be_nil
+              end
+            end
           end
 
           context "with another email than in the one reported by the identity" do
@@ -349,11 +470,26 @@ module Decidim
               expect(user.reload).not_to be_confirmed
             end
           end
+
+          context "with an unverified email" do
+            let(:verified_email) { nil }
+
+            it "does not confirm the user" do
+              command.call
+              expect(user.reload).not_to be_confirmed
+            end
+
+            it "does not rotate credentials" do
+              previous_password = user.encrypted_password
+              command.call
+              expect(user.reload.encrypted_password).to eq(previous_password)
+            end
+          end
         end
 
         describe "stale admin password handling" do
           context "when the admin password is expired" do
-            let(:user) { create(:user, :admin, email:, organization:, password_updated_at: 1.year.ago) }
+            let(:user) { create(:user, :admin, :confirmed, email:, organization:, password_updated_at: 1.year.ago) }
             let(:identity) { create(:identity, user:, provider:, uid:) }
 
             it "resets the password and clears password_updated_at" do
@@ -406,7 +542,7 @@ module Decidim
           end
 
           context "when the admin password is fresh" do
-            let!(:user) { create(:user, :admin, email:, organization:, password_updated_at: 1.day.ago) }
+            let!(:user) { create(:user, :admin, :confirmed, email:, organization:, password_updated_at: 1.day.ago) }
             let!(:identity) { create(:identity, user:, provider:, uid:) }
 
             it "does not change the password_updated_at" do
@@ -415,7 +551,7 @@ module Decidim
           end
 
           context "when the user is not an admin" do
-            let!(:user) { create(:user, email:, organization:, password_updated_at: 1.year.ago) }
+            let!(:user) { create(:user, :confirmed, email:, organization:, password_updated_at: 1.year.ago) }
             let!(:identity) { create(:identity, user:, provider:, uid:) }
 
             it "does not change the password_updated_at" do

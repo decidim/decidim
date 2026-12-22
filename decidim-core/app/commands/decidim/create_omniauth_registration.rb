@@ -23,7 +23,8 @@ module Decidim
       begin
         if (@identity = existing_identity)
           @user = existing_identity.user
-          verify_user_confirmed(@user)
+          return broadcast(:invalid) unless verify_user_confirmed(@user)
+
           reset_stale_admin_password!(@user)
 
           trigger_omniauth_event("decidim.user.omniauth_login")
@@ -70,15 +71,21 @@ module Decidim
       @user = organization.users.find_or_initialize_by(email: verified_email)
 
       if @user.persisted?
-        # If user has left the account unconfirmed and later on decides to sign
-        # in with omniauth with an already verified account, the account needs
-        # to be marked confirmed.
-        if !@user.confirmed? && @user.email == verified_email
-          @user.skip_confirmation!
-          @user.after_confirmation
+        was_unconfirmed = false
+
+        @user.with_lock do
+          unless @user.confirmed?
+            rotate_credentials!(@user)
+            @user.skip_confirmation!
+            @user.unconfirmed_email = nil
+            was_unconfirmed = true
+          end
+
+          @user.tos_agreement = "1"
+          @user.save!
         end
-        @user.tos_agreement = "1"
-        @user.save!
+
+        @user.after_confirmation if was_unconfirmed
         reset_stale_admin_password!(@user)
       else
         @user.email = (verified_email || form.email)
@@ -106,7 +113,7 @@ module Decidim
       # Do not attach the avatar, as it fails to fetch it.
     end
 
-    # Invalidates an admin's expired  password on omniauth sign-in instead of forcing the
+    # Invalidates an admin's expired password on omniauth sign-in instead of forcing the
     # "change your password" flow. Replaces it with an unusable random secure hex and clears
     # `password_updated_at` (so `needs_password_update?` returns false). Mirrors
     # `save_password_change` to keep password history, and clears pending reset/invitation tokens.
@@ -158,10 +165,39 @@ module Decidim
 
     def verify_user_confirmed(user)
       return true if user.confirmed?
-      return false if user.email != verified_email
+      return false unless verified_email.present? && user.email == verified_email
 
-      user.skip_confirmation!
-      user.save!
+      user.with_lock do
+        unless user.confirmed?
+          rotate_credentials!(user)
+          user.skip_confirmation!
+          user.unconfirmed_email = nil
+          user.save!
+        end
+      end
+
+      true
+    end
+
+    # Invalidates the existing password and sessions before confirming
+    # an unconfirmed account through OmniAuth to prevent account pre-hijacking.
+    def rotate_credentials!(user)
+      user.invalidate_all_sessions!
+
+      previous_passwords = [
+        user.encrypted_password,
+        *user.previous_passwords
+      ].first(Decidim.config.admin_password_repetition_times)
+
+      # rubocop:disable-next Rails/SkipsModelValidations
+      user.update_columns(
+        encrypted_password: user.send(:password_digest, SecureRandom.hex(32)),
+        password_updated_at: nil,
+        previous_passwords:,
+        reset_password_token: nil,
+        reset_password_sent_at: nil,
+        invitation_token: nil
+      )
     end
 
     def verify_oauth_signature!
