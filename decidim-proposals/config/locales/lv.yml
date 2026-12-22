@@ -70,6 +70,7 @@ lv:
         settings:
           global:
             amendments_enabled: Grozījumi ir iespējoti
+            amendments_enabled_help: Ja aktīvs, tad konfigurējiet grozījumu iespējas katram solim.
             amendments_wizard_help_text: Grozījumu vedņa palīdzības teksts
             announcement: Paziņojums
             attachments_allowed: Atļaut pielikumus
