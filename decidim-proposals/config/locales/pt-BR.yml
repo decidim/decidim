@@ -466,11 +466,10 @@ pt-BR:
             answers: |
               O documento de importação deve conter os seguintes nomes de coluna, no caso de arquivos CSV ou Excel, ou nomes de chave, no caso de arquivos JSON (outras colunas serão ignoradas):
               <ul>
-              <li><b>id:</b> Id da proposta a ser respondida</li>
-              <li><b>estado:</b> Uma das opções "aceito", "avaliando" ou "rejeitado"</li>
-              <li><b>resposta/en:</b> Resposta no idioma inglês. Isso dependerá da configuração de idioma de sua plataforma.</li>
+              <li><b>id:</b> ID da proposta a ser respondida</li>
+              <li><b>status:</b> Uma das opções "accepted", "evaluating" ou "rejected". O nome de coluna legado "state" também é aceito.</li>
+              <li><b>answer/en:</b> Resposta no idioma inglês. Isso dependerá da configuração de idioma de sua plataforma.</li>
               </ul>
-
             proposals: |
               O arquivo deve ter os seguintes nomes de coluna em caso de arquivos CSV ou Excel. ou nomes de chaves no caso dos arquivos JSON:
               <ul>
