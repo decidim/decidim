@@ -70,6 +70,7 @@ el:
           index:
             actions: Ενέργειες
             cancel: Ακύρωση
+            change_selected: Αλλαγή επιλεγμένης κατάστασης
             deselect_implementation: Αποεπιλογή για υλοποίηση
             finished_orders: Ολοκληρωμένες ψηφοφορίες
             pending_orders: Ψηφοφορίες σε εκκρεμότητα
@@ -84,6 +85,7 @@ el:
             success: Το έργο ενημερώθηκε με επιτυχία.
           update_selected:
             select_a_project: Παρακαλώ επιλέξτε ένα έργο.
+            select_a_selection: Παρακαλώ επιλέξτε μια κατάσταση υλοποίησης.
         proposals_imports:
           create:
             invalid: Υπήρξε ένα πρόβλημα κατά την εισαγωγή των προτάσεων στα έργα.
