@@ -38,6 +38,8 @@ lt:
       menu:
         authorization_revocation:
           before_date_info: Naudinga, jei procesas jau prasidėjo ir norite atšaukti ankstesnio proceso leidimus.
+          destroy:
+            confirm: Atšaukus leidimus iki datos, veiksmo nebus galima anuliuoti. Ar tikrai norite tęsti?
         authorization_workflows: Autorizacijos
     admin_log:
       organization:
