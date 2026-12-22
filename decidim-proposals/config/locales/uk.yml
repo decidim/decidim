@@ -37,6 +37,19 @@ uk:
         many: Голосів
         other: Голосів
   decidim:
+    admin:
+      filters:
+        proposals:
+          state_eq:
+            values:
+              accepted: Прийнято
+              evaluating: Розглядається
+              not_answered: Без відповідей
+              rejected: Відхилено
+              withdrawn: Відкликана
+          with_any_state:
+            values:
+              state_not_published: Без відповідей
     components:
       proposals:
         actions:
@@ -59,7 +72,10 @@ uk:
           step:
             announcement: Оголошення
             comments_blocked: Коментарі вимкнено
-            proposal_answering_enabled: Відповіді на пропозиції увімкнено
+            default_sort_order_options:
+              random: Довільно
+              recent: Нещодавні
+            proposal_answering_enabled: Увімкнено відповіді на пропозиції
             votes_blocked: Голосування вимкнене
             votes_enabled: Голосування увімкнене
             votes_hidden: Голоси приховані (якщо голосування увімкнене, то буде сховано кількість голосів)
@@ -101,6 +117,11 @@ uk:
             note: Примітка
             submit: Надіслати
           title: Приватні примітки
+        proposal_states:
+          form:
+            preview: Попередній перегляд
+          new:
+            create: Внести
         proposals:
           index:
             actions: Дії

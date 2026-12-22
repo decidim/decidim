@@ -54,6 +54,8 @@ ja:
           edit_settings:
             title: コラボレーションテキストを設定する
             update: 更新
+          form:
+            body_help: テキストの書式設定のみがサポートされています。画像、ビデオ、iframe などの埋め込みコンテンツはサポートされていません。
           index:
             title: コラボレーションテキスト
           manage_trash:

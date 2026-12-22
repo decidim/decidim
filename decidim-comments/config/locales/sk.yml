@@ -128,7 +128,7 @@ sk:
         in_favor: Za
         loading: Nahrávanie komentárov...
         single_comment_warning: <a href="%{url}">Zobraziť všetky komentáre</a>
-        single_comment_warning_title: Zobrazujete jeden komentár
+        single_comment_warning_title: Zobrazujete jedno vlákno komentárov
         title:
           one: "%{count} komentár"
           few: "%{count} komentárov"

@@ -78,7 +78,7 @@ id:
           components: Komponen
           moderations: Moderasi
           process_admins: Memproses pengguna
-          steps: Tangga
+          steps: Langkah-langkah proses
       models:
         participatory_process:
           fields:

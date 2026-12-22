@@ -64,6 +64,19 @@ nl:
         one: Notitie
         other: Notes
   decidim:
+    admin:
+      filters:
+        proposals:
+          state_eq:
+            values:
+              accepted: Aanvaard
+              evaluating: Aan het beoordelen
+              not_answered: Nog niet beantwoord
+              rejected: Geweigerd
+              withdrawn: Ingetrokken
+          with_any_state:
+            values:
+              state_not_published: Nog niet beantwoord
     components:
       proposals:
         actions:
@@ -128,7 +141,7 @@ nl:
               random: Willekeurig
               recent: Meest recent
               with_more_authors: Met meer auteurs
-            proposal_answering_enabled: Formeel antwoord op voorstellen toegestaan.
+            proposal_answering_enabled: Reacties op voorstellen ingeschakeld
             publish_answers_immediately: Publiceer voorstel antwoorden onmiddellijk
             votes_blocked: Stemmen geblokkeerd
             votes_enabled: Stemmen actief
@@ -165,6 +178,9 @@ nl:
           email_intro: Het voorstel "%{resource_title}" is toegevoegd aan "%{participatory_space_title}" dat je volgt.
           email_outro: Je hebt deze melding ontvangen omdat je "%{participatory_space_title}" volgt. Schakel de meldingen uit door op bovenstaande link te klikken en te stoppen met volgen.
           email_subject: Nieuw voorstel "%{resource_title}" toegevoegd aan %{participatory_space_title}
+        proposal_state_changed:
+          affected_user:
+            email_outro: U hebt deze melding ontvangen omdat u een auteur bent van "%{resource_title}".
         voting_enabled:
           email_intro: 'Je kan op voorstellen in %{participatory_space_title} stemmen! Neem deel via deze pagina:'
           email_outro: Je hebt deze melding ontvangen omdat je %{participatory_space_title} volgt. Schakel de meldingen uit door te klikken op de voorgaande link.
@@ -266,6 +282,13 @@ nl:
             note: Opmerking
             submit: Bevestigen
           title: Privé-opmerkingen
+        proposal_states:
+          edit:
+            update: Bijwerken
+          form:
+            preview: Voorbeeldweergave
+          new:
+            create: Creëren
         proposals:
           edit:
             title: Voorstel bijwerken

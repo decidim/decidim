@@ -19,6 +19,9 @@ sl:
               published: Objavljeno
               rejected: Zavrnjen
     proposals:
+      answers:
+        accepted: Sprejeto
+        rejected: Zavrnjen
       collaborative_drafts:
         filters:
           published: Objavljeno

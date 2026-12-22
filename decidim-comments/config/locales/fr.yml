@@ -118,7 +118,7 @@ fr:
         in_favor: Pour
         loading: Chargement des commentaires ...
         single_comment_warning: <a href="%{url}">Voir tous les commentaires</a>
-        single_comment_warning_title: Vous ne voyez qu'un seul commentaire
+        single_comment_warning_title: Vous ne voyez qu'un seul fil de commentaires
         title:
           one: "%{count} commentaire"
           other: "%{count} commentaires"

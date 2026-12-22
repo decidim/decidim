@@ -100,7 +100,7 @@ zh-TW:
           info: 關於此流程
           moderations: 版主
           process_admins: 程序管理員
-          steps: 分類
+          steps: 階段
       models:
         participatory_process:
           fields:

@@ -132,7 +132,7 @@ fi:
             values:
               accepted: Hyväksytty
               evaluating: Arvioitavana
-              not_answered: Ei vastattu
+              not_answered: Vastaamaton
               published: Julkaistu
               rejected: Hylätty
               validating: Teknisessä validoinnissa
@@ -142,7 +142,7 @@ fi:
           with_any_state:
             label: Vastattu
             values:
-              state_not_published: Ei vastattu
+              state_not_published: Vastaamaton
               state_published: Vastattu
         search_placeholder:
           id_string_or_title_cont: Hae kohteesta %{collection} ID-numeron tai otsikon perusteella
@@ -363,7 +363,7 @@ fi:
         proposal_state_changed:
           affected_user:
             email_intro: 'Ehdotuksen "%{resource_title}" tilaksi on muutettu "%{state}". Voit lukea vastauksen täältä:'
-            email_outro: Tämä ilmoitus on lähetetty sinulle, koska olet luonut kohteen "%{resource_title}".
+            email_outro: Tämä ilmoitus on lähetetty sinulle, koska olet laatinut kohteen "%{resource_title}".
             email_subject: Ehdotuksesi tila on muuttunut (%{state})
             notification_title: Ehdotuksesi <a href="%{resource_path}">%{resource_title}</a> tilaksi on muutettu "%{state}".
           follower:

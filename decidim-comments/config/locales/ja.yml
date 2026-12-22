@@ -113,7 +113,7 @@ ja:
         in_favor: 賛成
         loading: コメントを読み込んでいます...
         single_comment_warning: <a href="%{url}">すべてのコメントを表示</a>
-        single_comment_warning_title: コメントを1件のみ表示しています
+        single_comment_warning_title: 単一のコメントスレッドを表示しています
         title:
           other: "%{count} 件のコメント"
         top_comment_label: Upvoteの多い順

@@ -545,6 +545,7 @@ ja:
             dummy_global_attribute2: ダミーステータス2
             dummy_global_translatable_text: ダミー翻訳可能なテキスト
             enable_pads_creation: パッドの作成を有効にする
+            error_honeypot_number: エラーハニーポット(数値)。デフォルトのままにする
             no_taxonomy_filters_found: タクソノミーフィルタが見つかりません。
             resources_permissions_enabled: リソースの権限を有効にする
             taxonomy_filters: コンポーネントのフィルタを選択
@@ -2219,6 +2220,7 @@ ja:
       close: 閉じる
       reset: リセット
       select: 選択
+    clock_format: 24
     formats:
       day_of_month: "%b %d"
       day_of_week: "%a"
@@ -2227,6 +2229,8 @@ ja:
       ddmm: "%m/%d"
       ddmmyyyy: "%Y/%m/%d"
       decidim_day_of_year: "%Y年%-m月%-d日"
+      decidim_month: "%B"
+      decidim_month_and_year: "%B %Y"
       decidim_short: "%Y/%m/%d %H:%M"
       default: "%Y %d %b (%a) %H:%M:%S %z"
       devise:
@@ -2240,6 +2244,7 @@ ja:
       long_with_particles: "%Y年%m月%d日 %H:%M"
       short: "%Y/%m/%d %H:%M"
       time_of_day: "%H:%M"
+      time_of_day_with_time_zone: "%H:%M %Z"
       tooltip: "%Y-%m-%d %H:%M %Z (GMT %:z)"
   versions:
     directions:
