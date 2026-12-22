@@ -38,6 +38,8 @@ pl:
       menu:
         authorization_revocation:
           before_date_info: Przydatne, jeśli proces już się rozpoczął i chcesz cofnąć uprawnienia poprzedniego procesu.
+          destroy:
+            confirm: Unieważnienie przed autoryzacjami dat nie może zostać cofnięte. Czy na pewno chcesz kontynuować?
         authorization_workflows: Autoryzacje
     admin_log:
       organization:
