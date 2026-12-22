@@ -483,13 +483,12 @@ de:
         imports:
           help:
             answers: |
-              Das Importdokument sollte die folgenden Spaltennamen bei CSV- oder Excel-Dateien enthalten bzw. Schlüsselnamen im Falle von JSON-Dateien:
+              Das Importdokument sollte die folgenden Spaltennamen bei CSV- oder Excel-Dateien enthalten bzw. Schlüsselnamen im Falle von JSON-Dateien (andere Spalten werden ignoriert):
               <ul>
               <li><b>id:</b> ID des Vorschlages zur Beantwortung</li>
-              <li><b>state:</b> Einer von "akzeptiert", "in Bearbeitung" oder "abgelehnt"</li>
-              <li><b>answer/de:</b> Antwort in Deutscher Sprache. Dies hängt von der Sprachkonfiguration Ihrer Plattform ab.</li>
+              <li><b>status:</b> Einer von "accepted", "evaluating" oder "rejected". Der veraltete Spaltenname "state" wird ebenfalls akzeptiert.</li>
+              <li><b>answer/de:</b> Antwort auf Deutsch. Dies hängt von der Sprachkonfiguration Ihrer Plattform ab.</li>
               </ul>
-
             proposals: |
               Die Datei muss bei CSV- oder Excel-Dateien die folgenden Spaltennamen haben bzw. Schlüsselnamen bei JSON-Dateien:
               <ul>
