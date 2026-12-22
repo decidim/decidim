@@ -297,6 +297,9 @@ sk:
           success: Príloha bola upravená úspešne.
       attachments_privacy_warning:
         message: Pri práci s prílohami v súkromnom priestore buďte opatrní. Ktorýkoľvek účastník by mohol tento dokument zdieľať s ostatnými.
+      authorization_workflows:
+        index:
+          title: Metódy overenia
       autocomplete:
         no_results: Neboli nájdené žiadne výsledky
         search_prompt: Pre vyhľadávanie zadajte aspoň tri znaky.
