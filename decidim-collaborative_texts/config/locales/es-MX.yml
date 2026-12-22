@@ -157,6 +157,11 @@ es-MX:
         remove_html: <span class="type">Eliminar:</span> <span class="text">%{text}</span>
         replace_html: <span class="type">Reemplazar:</span> <span class="text">%{text}</span>
         unsupported_content: Esta sugerencia contiene contenido que no es compatible.
+      suggestion_votes:
+        create:
+          error: Se ha producido un error al registrar tu voto.
+        downvote: En contra
+        upvote: A favor
       suggestions:
         create:
           invalid: Se ha producido un error al crear esta sugerencia.
