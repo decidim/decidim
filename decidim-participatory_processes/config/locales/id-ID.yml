@@ -71,7 +71,7 @@ id:
           attachments: Lampiran
           components: Komponen
           moderations: Moderasi
-          phases: Tangga
+          phases: Langkah-langkah proses
           process_admins: Memproses pengguna
       models:
         participatory_process:
@@ -215,7 +215,7 @@ id:
             max_results: Jumlah maksimum elemen untuk ditampilkan
         participatory_process_phases:
           index:
-            title: Tangga
+            title: Langkah-langkah proses
         participatory_processes:
           form:
             duration: Lamanya
