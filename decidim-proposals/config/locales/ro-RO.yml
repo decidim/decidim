@@ -104,6 +104,7 @@ ro:
         settings:
           global:
             amendments_enabled: Trimiterea de amendamente este activată
+            amendments_enabled_help: Dacă este activă, configurațI funcționalitățile aferente amendamentelor pentru fiecare pas.
             amendments_wizard_help_text: Text de ajutor pentru amendamente
             announcement: Anunţ
             attachments_allowed: Permite atașamente
