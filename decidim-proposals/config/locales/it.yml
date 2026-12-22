@@ -96,6 +96,7 @@ it:
         settings:
           global:
             amendments_enabled: Emendamenti abilitati
+            amendments_enabled_help: Se attivo, configura le caratteristiche di emendamento per ogni passo.
             amendments_wizard_help_text: Creazione guidata emendamenti
             announcement: Annuncio
             attachments_allowed: Consenti allegati
