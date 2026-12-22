@@ -45,6 +45,8 @@ ja:
           before_date_hint: すべてを取り消すには空白のままにしてください
           before_date_info: 参加型プロセスがすでに開始されており、以前のプロセスでの許可を取り消したい場合に便利です。
           created_before: '%{date} より前'
+          destroy:
+            confirm: 指定日以前の認証の取り消しはやり直すことができません。続行してもよろしいですか？
           destroy_nok: 認証の取り消し中に問題が発生しました。
           impersonated_only: なりすましのみ
           of_total: / %{total}
