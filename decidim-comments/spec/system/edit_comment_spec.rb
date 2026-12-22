@@ -64,7 +64,7 @@ describe "Edit comments" do
         edit_comment(thread_root)
 
         expect(page).to have_text("This comment has been fixed")
-        expect(page).to have_css("#comment-#{thread_root.id}-replies.comment-reply:not(.hidden)")
+        expect(page).to have_css("#comment-#{thread_root.id}-replies.comment-reply[aria-hidden='false']")
         expect(page).to have_css("#comment_#{reply.id}")
         expect(page).to have_css("#comment_#{target_comment.id}.comment--highlighted")
       end
@@ -82,7 +82,7 @@ describe "Edit comments" do
           expect(page).to have_text("This comment has been fixed")
         end
 
-        expect(page).to have_css("#comment-#{thread_root.id}-replies.comment-reply:not(.hidden) #comment_#{reply.id}")
+        expect(page).to have_css("#comment-#{thread_root.id}-replies.comment-reply[aria-hidden='false'] #comment_#{reply.id}")
         expect(page).to have_css("#comment_#{reply.id}.comment--highlighted[aria-current='true']")
       end
     end
@@ -96,7 +96,7 @@ describe "Edit comments" do
 
     it "keeps the loaded replies displayed and toggleable after editing their parent" do
       toggle_replies(thread_root)
-      expect(page).to have_css("#comment-#{thread_root.id}-replies:not(.hidden) #comment_#{reply.id}")
+      expect(page).to have_css("#comment-#{thread_root.id}-replies[aria-hidden='false'] #comment_#{reply.id}")
 
       edit_comment(thread_root)
 
@@ -104,13 +104,13 @@ describe "Edit comments" do
         expect(page).to have_text("This comment has been fixed")
       end
 
-      expect(page).to have_css("#comment-#{thread_root.id}-replies:not(.hidden) #comment_#{reply.id}")
+      expect(page).to have_css("#comment-#{thread_root.id}-replies[aria-hidden='false'] #comment_#{reply.id}")
 
       toggle_replies(thread_root)
-      expect(page).to have_css("#comment-#{thread_root.id}-replies.hidden", visible: :all)
+      expect(page).to have_css("#comment-#{thread_root.id}-replies[aria-hidden='true']", visible: :all)
 
       toggle_replies(thread_root)
-      expect(page).to have_css("#comment-#{thread_root.id}-replies:not(.hidden) #comment_#{reply.id}")
+      expect(page).to have_css("#comment-#{thread_root.id}-replies[aria-hidden='false'] #comment_#{reply.id}")
     end
 
     context "when the comment had no replies when the page was rendered" do
@@ -127,7 +127,7 @@ describe "Edit comments" do
 
         toggle_replies(lonely_comment)
 
-        expect(page).to have_css("#comment-#{lonely_comment.id}-replies:not(.hidden) #comment_#{added_reply.id}")
+        expect(page).to have_css("#comment-#{lonely_comment.id}-replies[aria-hidden='false'] #comment_#{added_reply.id}")
       end
     end
   end

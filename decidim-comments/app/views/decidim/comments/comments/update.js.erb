@@ -22,8 +22,13 @@ document.addEventListener("turbo:load", () => {
   // displayed for this comment: the thread chain or the loaded replies, and the highlight of
   // the comment the page is showing. An empty placeholder has nothing displayed, so the
   // freshly rendered section is kept instead, as it reports the current reply count.
-  var $replies = $comment.children(repliesSelector).first();
-  var $newReplies = $newComment.children(repliesSelector).first();
+  var repliesSection = function($element) {
+    var $footer = $element.children("[data-comment-footer]");
+    var $parent = $footer.length ? $footer : $element;
+    return $parent.children(repliesSelector).first();
+  };
+  var $replies = repliesSection($comment);
+  var $newReplies = repliesSection($newComment);
 
   if ($replies.length) {
     // Only the section's own container counts, otherwise a nested comment's container decides.
@@ -37,10 +42,18 @@ document.addEventListener("turbo:load", () => {
     var pending = $replies.find("[data-show-replies-target='spinner']:not(.hidden)").length > 0;
 
     if ($container.children().length > 0 || pending) {
+      // The accordion reinitializes on the freshly rendered trigger, so carry over whether the
+      // replies were expanded (a chain rendered without a trigger has no aria-hidden attribute).
+      var repliesExpanded = $replies.attr("aria-hidden") !== "true";
+
       if ($newReplies.length) {
         $newReplies.replaceWith($replies);
       } else {
         $newComment.append($replies);
+      }
+
+      if (repliesExpanded) {
+        $newComment.find("[data-comment-hide]").first().attr("data-open", "true");
       }
     }
   }
