@@ -127,6 +127,7 @@ sv:
           count:
             one: "%{count} kollaborativ text"
             other: "%{count} kollaborativa texter"
+          empty: Inga samarbetstexter matchar dina sökkriterier.
         show:
           contributors: Medverkande
       models:
