@@ -100,8 +100,20 @@ module RuboCop
           key = pair.key
           value = pair.value
           return unless key && value && value.first_line > key.last_line
+          return if multiline_value?(node, value)
 
           pair
+        end
+
+        # A keyword value written on the next line is usually indented further
+        # than the call. A trailing shorthand key followed by a statement keeps
+        # the same indentation as the call.
+        def multiline_value?(node, value)
+          line_indent(value.first_line) > line_indent(node.first_line)
+        end
+
+        def line_indent(line_number)
+          processed_source.lines[line_number - 1].to_s[/\A\s*/].length
         end
       end
     end
