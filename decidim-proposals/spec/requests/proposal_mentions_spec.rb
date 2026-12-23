@@ -1,0 +1,33 @@
+# frozen_string_literal: true
+
+require "spec_helper"
+
+RSpec.describe "Proposal mentions in a restricted space" do
+  let(:organization) { create(:organization) }
+  let(:participatory_process) { create(:participatory_process, :published, :restricted, organization:) }
+  let(:component) { create(:proposal_component, :published, participatory_space: participatory_process) }
+  let(:mentioned_proposal) { create(:proposal, :published, component:) }
+  let(:proposal) do
+    create(:proposal, :published, component:, body: { en: "Look at #{mentioned_proposal.to_global_id}" })
+  end
+  let(:user) { create(:user, :confirmed, organization:) }
+
+  def visit_proposal
+    get(Decidim::EngineRouter.main_proxy(component).proposal_path(proposal), headers: { "HOST" => organization.host })
+
+    expect(response).to have_http_status(:ok)
+  end
+
+  context "when the user is a member of the space" do
+    before do
+      create(:member, participatory_space: participatory_process, user:)
+      login_as user, scope: :user
+    end
+
+    it "renders the mention" do
+      visit_proposal
+
+      expect(response.parsed_body.css("a[href='#{Decidim::ResourceLocatorPresenter.new(mentioned_proposal).path}']")).not_to be_empty
+    end
+  end
+end

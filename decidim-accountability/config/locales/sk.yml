@@ -75,8 +75,8 @@ sk:
               few: "Budú importované %{count} návrhy"
               many: "Bude importovaných %{count} návrhov"
               other: "Bude importovaných %{count} návrhov"
-            proposal_state: Stav návrhu
-            select_state: Vybrať stav
+            proposal_status: Stav návrhu
+            select_status: Vybrať stav
           form:
             create: Importovať
             no_components: V tomto participatívnom priestore nie sú žiadne komponenty na import.
@@ -324,7 +324,7 @@ sk:
             no_taxonomy_filters_found: Nenašli sa žiadne filtre taxonómie.
             taxonomy_filters: Vyberte filtre pre komponent
             taxonomy_filters_add: Pridať filter
-          step:
+          phase:
             comments_blocked: Zablokované komentáre
           visualization: Vizualizácia
     download_your_data:

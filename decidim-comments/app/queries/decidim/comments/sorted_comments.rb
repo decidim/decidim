@@ -33,12 +33,20 @@ module Decidim
         @options = options
       end
 
-      # Finds the Comments for a resource that can have comments and eager
-      # loads comments replies. It uses Comment's MAX_DEPTH to load a maximum
-      # level of nested replies.
+      # Finds the Comments for a resource that can have comments, eager loading the
+      # associations the comment cells read when rendering to avoid N+1 queries. It
+      # uses Comment's MAX_DEPTH to load a maximum level of nested replies.
       def query
+        # Eager load the associations the comment cells read, avoiding per-comment N+1 loads.
+        # The cells read the moderation, commentable and root commentable for the hidden state and
+        # the comment path, and the author's avatar attachment for the author cell.
         scope = base_scope
-                .includes(:author)
+                .includes(
+                  :commentable,
+                  :root_commentable,
+                  :moderation,
+                  { author: { avatar_attachment: { blob: { attachments: :record } } } }
+                )
 
         sorted_scope = case @options[:order_by]
                        when "recent"

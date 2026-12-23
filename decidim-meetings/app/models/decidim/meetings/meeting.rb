@@ -261,8 +261,38 @@ module Decidim
         can_participate_in_space?(user) && can_participate_in_meeting?(user)
       end
 
+      # Whether the meeting is visible to the given user. Private meetings that
+      # are not transparent are only visible to the users that can visit them.
+      def visible_for?(user)
+        return true unless private_meeting?
+        return true if transparent?
+        return false if user.blank?
+
+        current_user_can_visit_meeting?(user)
+      end
+
       def current_user_can_visit_meeting?(user)
         Decidim::Meetings::Meeting.visible_for(user).exists?(id:)
+      end
+
+      # Attachments of a private meeting that is not transparent are only
+      # visible to the users that can visit the meeting, so they must be served
+      # through the private download endpoint instead of a signed Active
+      # Storage URL, which would bypass the meeting access check.
+      def private_download_required?
+        private_meeting? && !transparent?
+      end
+
+      def private_download_authorized?(user, requested_attachment_name)
+        return false unless requested_attachment_name.to_s == "file"
+        return false if user.blank?
+        return false unless user.organization == organization
+        return true if user.admin?
+        # `Meeting.visible_for` accepts every public meeting, even in a
+        # restricted space, so the space participation must be checked here.
+        return false unless can_participate_in_space?(user)
+
+        current_user_can_visit_meeting?(user)
       end
 
       def iframe_access_level_allowed_for_user?(user)

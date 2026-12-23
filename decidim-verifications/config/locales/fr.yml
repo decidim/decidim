@@ -42,16 +42,9 @@ fr:
       menu:
         authorization_revocation:
           before_date_info: Utile si le processus a déjà commencé et que vous voulez révoquer les permissions du processus précédent.
-          button: Révoquer tout
-          button_before: Révoquer avant
           destroy:
             confirm: Révoquer avant la date d'autorisation ne peut pas être annulée. Êtes-vous sûr de vouloir continuer ?
-            confirm_all: La révocation des autorisations ne peut être annulée. Êtes-vous sur de vouloir continuer?
           destroy_nok: Une erreur s'est produite lors de la révocation des autorisations.
-          destroy_ok: La révocation des autorisations est en cours. Cela peut prendre quelques minutes.
-          info: Il y a un total de %{count} participants vérifiés.
-          no_data: Aucun participant vérifié.
-          title: Révocation des autorisations
         authorization_workflows: Autorisations
     admin_log:
       organization:
@@ -105,12 +98,10 @@ fr:
         explanation: Faites-vous vérifier en utilisant le recensement de l'organisation.
         name: Recensement de l'organisation
       direct: Direct
-      help: Texte d'aide
       id_documents:
         explanation: Téléchargez vos documents d'identité afin que nous puissions vérifier votre identité.
         name: Documents d'identité
       multistep: En plusieurs étapes
-      name: Nom
       postal_letter:
         explanation: Nous vous enverrons un courrier postal contenant un code que vous devrez saisir afin de nous permettre de vérifier votre adresse.
         name: Code par lettre postale

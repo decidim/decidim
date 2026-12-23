@@ -65,8 +65,8 @@ ru:
           create:
             invalid: Возникла проблема при импорте результатов. Пожалуйста, тщательно следуйте инструкциям и убедитесь, что вы выбрали проекты для реализации.
           filters:
-            proposal_state: Статус предложения
-            select_state: Выберите статус
+            proposal_status: Статус предложения
+            select_status: Выберите статус
           form:
             create: Импорт
             no_components:
@@ -297,7 +297,7 @@ ru:
             no_taxonomy_filters_found: Фильтры таксономии не найдены.
             taxonomy_filters: Выберите фильтры для компонента
             taxonomy_filters_add: Добавить фильтр
-          step:
+          phase:
             comments_blocked: Комментарии отключены
           visualization: Визуализация
     download_your_data:

@@ -35,14 +35,10 @@ sk:
               bar: Stĺpec
               baz: Baz
               foo: Test
-          step:
+          phase:
             likes_blocked: Lajky zablokované
             likes_enabled: Lajky povolené
-            readonly_step_attribute: Atribút kroku iba na čítanie
-            test_options:
-              bar: Stĺpec
-              baz: Baz
-              foo: Test
+            readonly_phase_attribute: Atribút fázy len na čítanie
     dummy:
       admin:
         exports:

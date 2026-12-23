@@ -16,6 +16,19 @@ describe Decidim::OpenDataJob do
       expect { subject.perform_now(organization) }.to change { organization.open_data_files.attached? }.from(false).to(true)
     end
 
+    it "does not change ActiveStorage::Current.url_options" do
+      expect { subject.perform_now(organization) }.not_to change(ActiveStorage::Current, :url_options)
+    end
+
+    it "changes the ActiveStorage::Current.url_options host during the job" do
+      allow(Decidim::OpenDataExporter).to receive(:new).and_wrap_original do |original, *args|
+        expect(ActiveStorage::Current.url_options).to eq(host: organization.host, port: Capybara.server_port)
+        original.call(*args)
+      end
+
+      subject.perform_now(organization)
+    end
+
     context "when exporting a resource twice" do
       let(:resource) { "users" }
       let(:filename) { organization.open_data_file_path(resource) }

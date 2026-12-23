@@ -326,9 +326,7 @@ pt-BR:
           title: Editar componente
           update: Atualizar
         form:
-          default_step_settings: Configurações de etapa padrão
           global_settings: Configurações globais
-          step_settings: Configurações de etapa
         hide:
           success: O componente foi escondido do menu com sucesso.
         index:
@@ -1241,7 +1239,6 @@ pt-BR:
           title: Novo item em %{taxonomy}
       titles:
         areas: Áreas
-        authorization_workflows: Métodos de verificação
         menu: Menu
         panel: Administrador
         scopes: Âmbitos

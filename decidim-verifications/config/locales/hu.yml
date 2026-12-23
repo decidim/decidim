@@ -34,14 +34,8 @@ hu:
       menu:
         authorization_revocation:
           before_date_info: Hasznos, ha a folyamat már megkezdődött, és vissza szeretné vonni az előző folyamat jogosultságait.
-          button: Összes visszavonása
-          button_before: Dátum előtti visszavonás
           destroy:
             confirm: A dátum előtti engedélyek visszavonása nem vonható vissza. Biztos, hogy folytatni szeretné?
-            confirm_all: Az összes jogosultság visszavonása nem vonható vissza. Biztos, hogy folytatni szeretné?
-          info: Összesen %{count} ellenőrzött résztvevő.
-          no_data: Nincsenek ellenőrzött résztvevők.
-          title: Engedélyezés és visszavonás
         authorization_workflows: Engedélyezések
     admin_log:
       organization:
@@ -70,12 +64,10 @@ hu:
         explanation: Ellenőrizze magát a szervezet névjegyzékének segítségével.
         name: A szervezet névjegyzéke
       direct: Közvetlen
-      help: Segítség
       id_documents:
         explanation: Töltse fel személyazonossági okmányait, hogy ellenőrizni tudjuk személyazonosságát.
         name: Személyazonosító okmányok
       multistep: Több lépéses
-      name: Név
       postal_letter:
         explanation: Postai úton küldünk Önnek egy levelet egy kóddal, amelyet be kell írnia, hogy ellenőrizni tudjuk a címét.
         name: Kód postai levéllel

@@ -7,8 +7,10 @@ module Decidim
     let(:renderer) { described_class.new(content) }
     let(:current_host) { "https://example.lvh.me" }
 
-    let(:image_blob) { create(:blob, :image) }
-    let(:document_blob) { create(:blob, :document) }
+    let(:organization) { create(:organization) }
+    let(:public_record) { create(:dummy_resource, :published, organization:) }
+    let(:image_blob) { create(:editor_image, organization:).file.blob }
+    let(:document_blob) { create(:attachment, :with_pdf, attached_to: public_record).file.blob }
     let(:image_variant) { image_blob.variant(image_variant_transforms) }
     let(:image_variant_transforms) { { format: "png", resize_to_limit: [100, 100] } }
     let(:image_variant_encoded) { Base64.strict_encode64(ActiveSupport::JSON.encode(image_variant_transforms)) }
@@ -42,7 +44,7 @@ module Decidim
     end
 
     describe "#render" do
-      subject { renderer.render }
+      subject { renderer.render(organization:) }
 
       shared_examples "correctly rendered blob URLs" do
         it "renders the correct result" do
@@ -65,6 +67,57 @@ module Decidim
         let(:current_host) { nil }
 
         it_behaves_like "correctly rendered blob URLs"
+      end
+
+      context "when the content references existing blobs" do
+        let(:content) do
+          <<~HTML.squish
+            <p><img src="#{image_blob.to_global_id}/#{image_variant_encoded}" alt="Representation image"></p>
+            <p><img src="#{image_blob.to_global_id}" alt="Blob image"></p>
+            <p><a href="#{document_blob.to_global_id}">Link to document</a></p>
+          HTML
+        end
+
+        it "preloads the blobs instead of locating them one by one" do
+          expect(GlobalID::Locator).not_to receive(:locate)
+
+          document = Nokogiri::HTML(subject)
+          expect(document.at("a").attr(:href)).to be_blob_url(document_blob)
+          expect(document.at("img[alt='Blob image']").attr(:src)).to be_blob_url(image_blob)
+        end
+      end
+
+      context "when the same blob is referenced multiple times" do
+        let(:single_reference) { %(<p>#{document_blob.to_global_id}</p>) }
+        let(:repeated_references) { Array.new(5) { single_reference }.join }
+
+        before { document_blob }
+
+        it "does not run additional queries for each reference" do
+          count_queries = lambda do |html|
+            count = 0
+            callback = lambda do |_name, _start, _finish, _id, payload|
+              count += 1 unless payload[:name] == "SCHEMA"
+            end
+
+            ActiveRecord::Base.connection.clear_query_cache
+            ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+              described_class.new(html).render(organization:)
+            end
+            count
+          end
+
+          single_count = count_queries.call(single_reference)
+          expect(count_queries.call(repeated_references)).to eq(single_count)
+        end
+
+        it "renders the same replacement for every reference" do
+          rendered = described_class.new(repeated_references).render(organization:)
+          sources = Nokogiri::HTML(rendered).css("p").map(&:inner_html)
+
+          expect(sources.uniq.size).to eq(1)
+          expect(sources.first).to be_blob_url(document_blob)
+        end
       end
 
       context "when blob GID is inside a code tag" do
@@ -137,6 +190,293 @@ module Decidim
         let(:suffix) { "%something" }
 
         it_behaves_like "correctly rendered blob URLs"
+      end
+
+      context "when the blob is attached to a private record" do
+        let(:private_export) { create(:private_export, organization:) }
+        let(:content) { %(<p>#{private_export.file.blob.to_global_id}</p>) }
+
+        subject { renderer.render(organization:) }
+
+        it "renders the private download path instead of an Active Storage URL" do
+          expect(subject).to include("/private_downloads/")
+          expect(subject).not_to include("/rails/active_storage/")
+        end
+
+        it "renders an absolute private download URL" do
+          expect(subject).to include("http://#{organization.host}/private_downloads/")
+        end
+
+        context "when the application forces SSL" do
+          before { allow(Rails.application.config).to receive(:force_ssl).and_return(true) }
+
+          it "renders an HTTPS private download URL" do
+            expect(subject).to include("https://#{organization.host}/private_downloads/")
+          end
+        end
+      end
+
+      context "when the blob is attached to an attachment in a restricted space" do
+        let(:restricted_process) { create(:participatory_process, :restricted, organization:) }
+        let(:attachment) { create(:attachment, :with_image, attached_to: restricted_process) }
+        let(:content) { %(<p>#{attachment.file.blob.to_global_id}</p>) }
+
+        subject { renderer.render(organization:) }
+
+        it "renders the private download path instead of an Active Storage URL" do
+          expect(subject).to include("/private_downloads/")
+          expect(subject).not_to include("/rails/active_storage/")
+        end
+      end
+
+      context "when the blob is attached to a verification document" do
+        let(:user) { create(:user, :confirmed, organization:) }
+        let(:authorization) do
+          create(
+            :authorization,
+            :pending,
+            name: "id_documents",
+            user:,
+            verification_attachment: Decidim::Dev.test_file("id.jpg", "image/jpeg")
+          )
+        end
+        let(:content) { %(<p>#{authorization.verification_attachment.blob.to_global_id}</p>) }
+
+        subject { renderer.render(organization:) }
+
+        it "renders the private download path instead of an Active Storage URL" do
+          expect(subject).to include("/private_downloads/")
+          expect(subject).not_to include("/rails/active_storage/")
+        end
+      end
+
+      context "when the blob is attached to a private record of another organization" do
+        let(:other_organization) { create(:organization) }
+        let(:private_export) { create(:private_export, organization: other_organization) }
+        let(:content) { %(<p>#{private_export.file.blob.to_global_id}</p>) }
+
+        subject { renderer.render(organization:) }
+
+        it "does not render the blob" do
+          expect(subject).not_to include("/private_downloads/")
+          expect(subject).not_to include("/rails/active_storage/")
+          expect(Nokogiri::HTML(subject).at("p").text).to be_blank
+        end
+      end
+
+      context "when the blob is attached to an attachment in a restricted space of another organization" do
+        let(:other_organization) { create(:organization) }
+        let(:restricted_process) { create(:participatory_process, :restricted, organization: other_organization) }
+        let(:attachment) { create(:attachment, :with_image, attached_to: restricted_process) }
+        let(:content) { %(<p>#{attachment.file.blob.to_global_id}</p>) }
+
+        subject { renderer.render(organization:) }
+
+        it "does not render the blob" do
+          expect(subject).not_to include("/private_downloads/")
+          expect(subject).not_to include("/rails/active_storage/")
+          expect(Nokogiri::HTML(subject).at("p").text).to be_blank
+        end
+      end
+
+      context "when the organization is unknown and the blob is attached to a private record" do
+        let(:private_export) { create(:private_export, organization:) }
+        let(:content) { %(<p>#{private_export.file.blob.to_global_id}</p>) }
+
+        before { RequestStore.store[:current_organization] = nil }
+
+        it "renders the private download path" do
+          expect(renderer.render).to include("/private_downloads/")
+          expect(renderer.render).not_to include("/rails/active_storage/")
+        end
+      end
+
+      context "when the organization is unknown and the blob belongs to a public record" do
+        let(:content) { %(<p>#{image_blob.to_global_id}</p>) }
+
+        before { RequestStore.store[:current_organization] = nil }
+
+        it "does not render a blob URL" do
+          expect(renderer.render).not_to include("/rails/active_storage/")
+          expect(Nokogiri::HTML(renderer.render).at("p").text).to be_blank
+        end
+      end
+
+      context "when the blob is a user data export" do
+        let(:user) { create(:user, :confirmed, organization:) }
+        let(:content) { %(<p>#{user.download_your_data_file.blob.to_global_id}</p>) }
+
+        before do
+          user.download_your_data_file.attach(Decidim::Dev.test_file("city.jpeg", "image/jpeg"))
+        end
+
+        it "does not render a blob URL" do
+          expect(subject).not_to include("/rails/active_storage/")
+          expect(Nokogiri::HTML(subject).at("p").text).to be_blank
+        end
+      end
+
+      context "when the blob is not attached to any record" do
+        let(:unattached_blob) { create(:blob, :image) }
+        let(:content) { %(<p>#{unattached_blob.to_global_id}</p>) }
+
+        subject { renderer.render(organization:) }
+
+        it "does not render a blob URL" do
+          expect(subject).not_to include("/rails/active_storage/")
+          expect(Nokogiri::HTML(subject).at("p").text).to be_blank
+        end
+      end
+
+      context "when the blob belongs to another organization" do
+        let(:other_organization) { create(:organization) }
+        let(:other_editor_image) { create(:editor_image, organization: other_organization) }
+        let(:content) { %(<p>#{other_editor_image.file.blob.to_global_id}</p>) }
+
+        subject { renderer.render(organization:) }
+
+        it "does not render a blob URL" do
+          expect(subject).not_to include("/rails/active_storage/")
+          expect(Nokogiri::HTML(subject).at("p").text).to be_blank
+        end
+      end
+
+      context "when the organization is only available in the request store" do
+        around do |example|
+          RequestStore.store[:current_organization] = organization
+          example.run
+        ensure
+          RequestStore.store[:current_organization] = nil
+        end
+
+        context "when the blob belongs to the current organization" do
+          let(:content) { %(<p>#{image_blob.to_global_id}</p>) }
+
+          it "renders the blob URL" do
+            expect(Nokogiri::HTML(renderer.render).at("p").inner_html).to be_blob_url(image_blob)
+          end
+        end
+
+        context "when the blob belongs to another organization" do
+          let(:other_organization) { create(:organization) }
+          let(:other_editor_image) { create(:editor_image, organization: other_organization) }
+          let(:content) { %(<p>#{other_editor_image.file.blob.to_global_id}</p>) }
+
+          it "does not render a blob URL" do
+            expect(renderer.render).not_to include("/rails/active_storage/")
+            expect(Nokogiri::HTML(renderer.render).at("p").text).to be_blank
+          end
+        end
+
+        context "when the blob is attached to a private record of another organization" do
+          let(:other_organization) { create(:organization) }
+          let(:private_export) { create(:private_export, organization: other_organization) }
+          let(:content) { %(<p>#{private_export.file.blob.to_global_id}</p>) }
+
+          it "does not render the blob" do
+            expect(renderer.render).not_to include("/private_downloads/")
+            expect(Nokogiri::HTML(renderer.render).at("p").text).to be_blank
+          end
+        end
+      end
+
+      context "when the blob belongs to the current organization" do
+        let(:content) { %(<p>#{image_blob.to_global_id}</p>) }
+
+        subject { renderer.render(organization:) }
+
+        it "renders the blob URL" do
+          expect(Nokogiri::HTML(subject).at("p").inner_html).to be_blob_url(image_blob)
+        end
+      end
+
+      context "when rendering in editor mode" do
+        subject { renderer.render(organization:, editor: true) }
+
+        context "when the blob is publicly visible" do
+          let(:content) { %(<p>#{image_blob.to_global_id}</p>) }
+
+          it "renders the Active Storage URL" do
+            expect(Nokogiri::HTML(subject).at("p").inner_html).to be_blob_url(image_blob)
+          end
+        end
+
+        context "when the blob is attached to a private record" do
+          let(:private_export) { create(:private_export, organization:) }
+          let(:content) { %(<p>#{private_export.file.blob.to_global_id}</p>) }
+
+          it "keeps the blob reference instead of a private download URL" do
+            expect(subject).to include(private_export.file.blob.to_global_id.to_s)
+            expect(subject).not_to include("/private_downloads/")
+            expect(subject).not_to include("/rails/active_storage/")
+          end
+        end
+
+        context "when the blob is attached to a restricted space" do
+          let(:restricted_process) { create(:participatory_process, :restricted, organization:) }
+          let(:attachment) { create(:attachment, :with_image, attached_to: restricted_process) }
+          let(:content) { %(<p>#{attachment.file.blob.to_global_id}</p>) }
+
+          it "keeps the blob reference instead of a private download URL" do
+            expect(subject).to include(attachment.file.blob.to_global_id.to_s)
+            expect(subject).not_to include("/private_downloads/")
+            expect(subject).not_to include("/rails/active_storage/")
+          end
+        end
+
+        context "when the blob belongs to another organization" do
+          let(:other_organization) { create(:organization) }
+          let(:other_editor_image) { create(:editor_image, organization: other_organization) }
+          let(:content) { %(<p>#{other_editor_image.file.blob.to_global_id}</p>) }
+
+          it "keeps the blob reference instead of deleting it" do
+            expect(subject).to include(other_editor_image.file.blob.to_global_id.to_s)
+            expect(subject).not_to include("/rails/active_storage/")
+            expect(subject).not_to include("/private_downloads/")
+          end
+        end
+
+        context "when the blob is not attached to any record" do
+          let(:unattached_blob) { create(:blob, :image) }
+          let(:content) { %(<p>#{unattached_blob.to_global_id}</p>) }
+
+          it "keeps the blob reference instead of deleting it" do
+            expect(subject).to include(unattached_blob.to_global_id.to_s)
+            expect(subject).not_to include("/rails/active_storage/")
+          end
+        end
+
+        context "when the blob is a user data export" do
+          let(:user) { create(:user, :confirmed, organization:) }
+          let(:content) { %(<p>#{user.download_your_data_file.blob.to_global_id}</p>) }
+
+          before do
+            user.download_your_data_file.attach(Decidim::Dev.test_file("city.jpeg", "image/jpeg"))
+          end
+
+          it "keeps the blob reference instead of deleting it" do
+            expect(subject).to include(user.download_your_data_file.blob.to_global_id.to_s)
+            expect(subject).not_to include("/rails/active_storage/")
+          end
+        end
+
+        context "when the organization is unknown" do
+          let(:content) { %(<p>#{image_blob.to_global_id}</p>) }
+
+          subject { renderer.render(editor: true) }
+
+          around do |example|
+            RequestStore.store[:current_organization] = nil
+            example.run
+          ensure
+            RequestStore.store[:current_organization] = nil
+          end
+
+          it "keeps the blob reference instead of deleting it" do
+            expect(subject).to include(image_blob.to_global_id.to_s)
+            expect(subject).not_to include("/rails/active_storage/")
+          end
+        end
       end
 
       context "when the variation contains an unsafe transformation" do

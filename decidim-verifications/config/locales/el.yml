@@ -28,9 +28,6 @@ el:
       menu:
         authorization_revocation:
           before_date_info: Χρήσιμο εάν η διαδικασία έχει ήδη ξεκινήσει και θέλετε να ανακαλέσετε τα δικαιώματα της προηγούμενης διαδικασίας.
-          button: Ανάκληση όλων
-          button_before: Ανάκληση πριν από την ημερομηνία
-          info: Υπάρχουν συνολικά %{count} επαληθευμένοι συμμετέχοντες.
     authorization_handlers:
       admin:
         id_documents:
@@ -48,11 +45,9 @@ el:
       csv_census:
         name: Απογραφή οργανισμού
       direct: Άμεση
-      help: Βοήθεια
       id_documents:
         name: Έγγραφα ταυτότητας
       multistep: Πολλαπλά βήματα
-      name: Όνομα
       postal_letter:
         name: Κωδικός μέσω ταχυδρομικής επιστολής
     verifications:

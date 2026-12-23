@@ -99,11 +99,148 @@ module Decidim
 
         let(:query) { %({ users { id }}) }
 
+        # The avatar url reads the organization host only when there is no asset host or default URL host
+        # configured and the current host has not been resolved yet, which is the state the organization
+        # is eager loaded for. Keep it for the whole block so every user reads the eager loaded organization
+        # instead of only the first one, otherwise Bullet reports the eager loading as unused.
+        include_context "without ENV hostname"
+
+        before do
+          allow(Rails.env).to receive(:local?).and_return(false)
+          allow(Rails.configuration.action_controller).to receive(:asset_host).and_return(nil)
+          allow(ActiveStorage::Current).to receive(:url_options).and_return({})
+        end
+
+        def avatar_queries(&)
+          queries = []
+          callback = lambda do |_name, _start, _finish, _id, payload|
+            sql = payload[:sql]
+            queries << sql if sql&.match?(/FROM "active_storage_attachments"/)
+          end
+
+          ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &)
+          queries
+        end
+
+        def organization_queries(&)
+          queries = []
+          callback = lambda do |_name, _start, _finish, _id, payload|
+            sql = payload[:sql]
+            queries << sql if sql&.match?(/FROM "decidim_organizations"/)
+          end
+
+          ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &)
+          queries
+        end
+
         it "returns all the users" do
-          expect(response["users"]).to include("id" => user1.id.to_s)
-          expect(response["users"]).to include("id" => user2.id.to_s)
-          expect(response["users"]).not_to include("id" => user3.id.to_s)
-          expect(response["users"]).not_to include("id" => user4.id.to_s)
+          queries = organization_queries do
+            expect(response["users"]).to include("id" => user1.id.to_s)
+            expect(response["users"]).to include("id" => user2.id.to_s)
+            expect(response["users"]).not_to include("id" => user3.id.to_s)
+            expect(response["users"]).not_to include("id" => user4.id.to_s)
+          end
+
+          expect(queries).to be_empty
+        end
+
+        it "does not query the attachments when the avatar is not requested" do
+          expect(avatar_queries { execute_query(query, {}) }).to be_empty
+        end
+
+        context "when the selection reads the organization" do
+          let(:query) do
+            %({
+              users {
+                organizationName { translation(locale: "en") }
+                profilePath
+                badges { name }
+              }
+            })
+          end
+
+          it "eager loads the organization instead of querying it for each user" do
+            few_queries = organization_queries { execute_query(query, {}) }
+
+            create_list(:user, 3, :confirmed, organization: current_organization)
+
+            many_queries = organization_queries { execute_query(query, {}) }
+
+            expect(many_queries.size).to eq(few_queries.size)
+          end
+        end
+
+        context "when the avatar is requested" do
+          let(:query) { %({ users { nickname name avatarUrl } }) }
+
+          before do
+            allow(ActiveStorage::Current).to receive(:url_options).and_return({})
+          end
+
+          it "returns the avatar url for each user" do
+            expect(response["users"].map { |user| user["avatarUrl"] }).to all(be_present)
+          end
+
+          it "eager loads the avatar instead of querying it for each user" do
+            few_queries = avatar_queries { execute_query(query, {}) }
+
+            create_list(:user, 3, :confirmed, organization: current_organization)
+
+            many_queries = avatar_queries { execute_query(query, {}) }
+
+            expect(many_queries.size).to eq(few_queries.size)
+          end
+
+          it "eager loads the organization instead of querying it for each user" do
+            few_queries = organization_queries { execute_query(query, {}) }
+
+            create_list(:user, 3, :confirmed, organization: current_organization)
+
+            many_queries = organization_queries { execute_query(query, {}) }
+
+            expect(many_queries.size).to eq(few_queries.size)
+          end
+
+          context "when the users do not have an avatar" do
+            before do
+              create_list(:user, 2, :confirmed, organization: current_organization, avatar: nil)
+            end
+
+            it "returns the default avatar url for users without an avatar" do
+              expect(response["users"].map { |user| user["avatarUrl"] }).to all(be_present)
+            end
+
+            it "eager loads the organization used for the default avatar url instead of querying it for each user" do
+              few_queries = organization_queries { execute_query(query, {}) }
+
+              create_list(:user, 3, :confirmed, organization: current_organization, avatar: nil)
+
+              many_queries = organization_queries { execute_query(query, {}) }
+
+              expect(many_queries.size).to eq(few_queries.size)
+            end
+          end
+
+          context "when an asset host is configured" do
+            # Every returned user has no avatar, so the url is built from the configured asset host
+            # instead of the organization host and nothing reads the organization. The resolver must
+            # not eager load it, as Bullet reports an eager loaded association nothing reads
+            let!(:current_user) { create(:user, :confirmed, organization: current_organization, avatar: nil) }
+            let!(:user1) { create(:user, :confirmed, organization: current_organization, avatar: nil) }
+            let!(:user2) { create(:user, :confirmed, organization: current_organization, avatar: nil) }
+
+            before do
+              allow(Rails.configuration.action_controller).to receive(:asset_host).and_return("https://cdn.example.com")
+            end
+
+            it "builds the default avatar url from the asset host without reading the organization" do
+              # No organization query runs: the resolver does not eager load it and the url is built
+              # from the asset host, so Bullet does not report an unused eager loading either
+              expect(organization_queries { execute_query(query, {}) }).to be_empty
+
+              expect(response["users"].map { |user| user["avatarUrl"] }).to all(include("cdn.example.com"))
+            end
+          end
         end
       end
 

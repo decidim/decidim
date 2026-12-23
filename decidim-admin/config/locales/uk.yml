@@ -154,9 +154,7 @@ uk:
           title: Редагувати складову
           update: Оновити
         form:
-          default_step_settings: Налаштування за замовчуванням для кроків
           global_settings: Загальні налаштування
-          step_settings: Налаштування кроку
         index:
           add: Додати складову
           headers:
@@ -410,7 +408,6 @@ uk:
           error: При спробі оновити цю сторінку сталася помилка.
       titles:
         areas: Дільниці
-        authorization_workflows: Методи підтвердження особи
         scopes: Обсяги
       users:
         create:
