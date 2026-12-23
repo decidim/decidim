@@ -5,7 +5,6 @@ fi:
         description: Kuvaus
         title: Otsikko
         total_budget: Kokonaisbudjetti
-        weight: Järjestysnumero
       pabulib_rules:
         equalshares:
           help: Tasa-arvoisten osuuksien menetelmä (MES) ilman loppuunsaattamista. MES-menetelmässä jokainen äänestäjä aloittaa tasa-arvoisella virtuaalisella osuudella budjetista ja hanke valitaan, mikäli sen kannattajilla on yhdessä varaa kyseiseen hankkeeseen.
@@ -209,7 +208,7 @@ fi:
             actions: Toiminnot
             cancel: Peruuta
             change_budget: Muuta budjettia
-            change_selected: Muuta tilaa
+            change_selected: Muuta valittua tilaa
             change_taxonomies: Muuta luokitteluja
             deselect_implementation: Ei valittu toteutukseen
             finished_orders: Valmiit äänet
@@ -257,8 +256,8 @@ fi:
             default_budget: Oletusbudjetti
             no_components: Tässä osallistumistilassa ei ole ole muita ehdotuskomponentteja, joista voitaisiin tuoda ehdotuksia projekteiksi.
             origin_component_id: Lähdekomponentti
-            proposal_states: Ehdotusten tilat
-            proposal_states_help: Valitse yksi tai useampi ehdotusten tila, joiden perusteella ehdotuksia tuodaan projekteiksi. Mikäli et valitse yhtään tilaa, kaikki julkaistut ehdotukset tuodaan, jos niitä ei ole aikaisemmin tuotu tämän komponentin budjetteihin.
+            proposal_statuses: Ehdotusten tilat
+            proposal_statuses_help: Valitse yksi tai useampi ehdotusten tila, joiden perusteella ehdotuksia tuodaan projekteiksi. Mikäli et valitse yhtään tilaa, kaikki julkaistut ehdotukset tuodaan, jos niitä ei ole aikaisemmin tuotu tämän komponentin budjetteihin.
             select_component: Valitse komponentti
             title: Tuo ehdotuksia projekteiksi
         reminders:
@@ -491,7 +490,7 @@ fi:
             workflow_choices:
               all: 'Äänestä kaikissa: sallii osallistujien äänestää kaikissa budjeteissa.'
               one: 'Äänestä yhdessä: sallii osallistujien äänestää missä tahansa budjetissa, mutta vain yhdessä.'
-          step:
+          phase:
             announcement: Ilmoitus
             comments_blocked: Kommentointi estetty
             highlighted_heading: Korostuksen otsikko

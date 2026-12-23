@@ -71,8 +71,6 @@ gl:
           index:
             component_constraint: Engadir restrición
             confirm_delete: Seguro que queres eliminar este modelo?
-            missing_state: Falta o estado
-            proposal_state_id: Estado interno
             title: Respostas a propostas
           new:
             title: Novo modelo de resposta a propostas

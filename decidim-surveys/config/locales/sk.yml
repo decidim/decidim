@@ -41,7 +41,7 @@ sk:
           announcement: Oznámenie
           global:
             announcement: Oznámenie
-          step:
+          phase:
             announcement: Oznámenie
     events:
       surveys:

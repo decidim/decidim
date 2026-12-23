@@ -332,9 +332,7 @@ cs:
           title: Upravit komponentu
           update: Aktualizace
         form:
-          default_step_settings: Výchozí nastavení kroku
           global_settings: Globální nastavení
-          step_settings: Nastavení kroku
         hide:
           success: Komponenta byla úspěšně skryta z menu.
         index:
@@ -1289,7 +1287,6 @@ cs:
           title: Nová položka v %{taxonomy}
       titles:
         areas: Oblasti
-        authorization_workflows: Metody ověření
         menu: Nabídka
         panel: Admin
         scopes: Oblasti působnosti

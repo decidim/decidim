@@ -6,7 +6,6 @@ is-IS:
         answered_at: Svarað á
         body: Líkami
         has_address: Hefur heimilisfang
-        state: Ríki
         title: Titill
       proposal_answer:
         answer: Svara
@@ -29,10 +28,8 @@ is-IS:
             proposal_length: Hámark umsóknar lengd líkamans
             proposal_wizard_step_1_help_text: Tillaga töframaður "Búa til" skref hjálpartexta
             threshold_per_proposal: Gildi fyrir hverja tillögu
-          step:
-            announcement: Tilkynning
+          phase:
             comments_blocked: Athugasemdir læst
-            proposal_answering_enabled: Tillaga svarað virkt
     events:
       proposals:
         creation_enabled:
@@ -96,8 +93,6 @@ is-IS:
       application_helper:
         filter_origin_values:
           official: Opinber
-        filter_state_values:
-          not_answered: Ekki svarað
       models:
         proposal:
           fields:

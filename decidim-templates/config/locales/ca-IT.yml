@@ -71,8 +71,8 @@ ca-IT:
           index:
             component_constraint: Afegir restricció
             confirm_delete: Segur que vols eliminar aquesta plantilla?
-            missing_state: Hi manca l'estat
-            proposal_state_id: Estat intern
+            missing_status: Hi manca l'estat
+            proposal_status_id: Estat intern
             title: Respostes a la proposta
           new:
             title: Nova plantilla de resposta a proposta

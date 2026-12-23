@@ -69,8 +69,8 @@ ca:
             new_items_proposals:
               one: S'importarà 1 proposta
               other: "S'importaran %{count} propostes"
-            proposal_state: Estat de la proposta
-            select_state: Seleccionar estat
+            proposal_status: Estat de la proposta
+            select_status: Seleccionar estat
           form:
             create: Importar
             no_components: No hi ha component per a importar en aquest espai de participació.
@@ -311,7 +311,7 @@ ca:
             no_taxonomy_filters_found: No s'han trobat filtres de taxonomia.
             taxonomy_filters: Seleccionar filtres pel component
             taxonomy_filters_add: Afegir un filtre
-          step:
+          phase:
             comments_blocked: Comentaris bloquejats
           visualization: Visualització
     download_your_data:

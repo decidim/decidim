@@ -28,9 +28,6 @@ zh-CN:
       menu:
         authorization_revocation:
           before_date_info: 如果进程已经开始并且你想要撤销上一个进程的权限，将非常有用。
-          button: 全部取消
-          button_before: 取消之前的日期
-          info: 共有 %{count} 个已验证的参与者。
     authorization_handlers:
       admin:
         id_documents:
@@ -48,11 +45,9 @@ zh-CN:
       csv_census:
         name: 本组织的人口普查情况
       direct: 直线
-      help: 帮助
       id_documents:
         name: 身份文件
       multistep: 多步
-      name: 名称
       postal_letter:
         name: 邮寄代码
     verifications:

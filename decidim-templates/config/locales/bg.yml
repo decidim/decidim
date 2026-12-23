@@ -71,8 +71,6 @@ bg:
           index:
             component_constraint: Добавяне на ограничение
             confirm_delete: Сигурни ли сте, че желаете да изтриете този шаблон?
-            missing_state: Липсващо състояние
-            proposal_state_id: Вътрешно състояние
             title: Отговори на предложенията
           new:
             title: Нов шаблон за отговор на предложение

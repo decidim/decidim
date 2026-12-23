@@ -41,17 +41,63 @@ fi:
     admin:
       menu:
         authorization_revocation:
+          before_date: Ennen päivämäärää
+          before_date_hint: Jätä tyhjäksi kumotaksesi kaikki
           before_date_info: Hyödyllinen, jos prosessi on jo alkanut ja haluat kumota aikaisemman prosessin vahvistukset ja käyttäjien oikeudet prosesseihin.
-          button: Kumoa kaikki
-          button_before: Kumoa ennen tiettyä päivämäärää luodut
+          callout:
+            impersonated:
+              all:
+                one: 'Ei asetettua päivämäärää: %{count} esiintyminen toisena käyttäjänä peruutetaan, riippumatta sen luontipäivämäärästä. Sinua pyydetään vahvistamaan toiminto.'
+                other: 'Ei asetettua päivämäärää: %{count} esiintymistä toisena käyttäjänä peruutetaan, riippumatta niiden luontipäivämäärästä. Sinua pyydetään vahvistamaan toiminto.'
+              before_date:
+                one: "%{count} esiintyminen toisena käyttäjänä ennen %{date} peruutetaan, riippumatta sen luontipäivämäärästä. Sinua pyydetään vahvistamaan toiminto."
+                other: "%{count} esiintymistä toisena käyttäjänä ennen %{date} peruutetaan, riippumatta niiden luontipäivämäärästä. Sinua pyydetään vahvistamaan toiminto."
+              nothing_before_date:
+                one: Esiintymisiä toisena käyttäjänä ei ole suoritettu ennen %{date}, joten mitään ei ole kumottavissa. Valitse jokin myöhempi päivä tai jätä kenttä tyhjäksi valitaksesi %{count} esiintymisen kumottavaksi.
+                other: Esiintymisiä toisena käyttäjänä ei ole suoritettu ennen %{date}, joten mitään ei ole kumottavissa. Valitse jokin myöhempi päivä tai jätä kenttä tyhjäksi valitaksesi %{count} esiintymistä kumottavaksi.
+            no_verifications: Yhtään tilin vahvistusta ei ole kumottavissa tälle tunnistautumistavalle.
+            total:
+              all:
+                one: 'Ei asetettua päivämäärää: %{count} tunnistautuminen peruutetaan, riippumatta sen luontipäivämäärästä. Sinua pyydetään vahvistamaan toiminto.'
+                other: 'Ei asetettua päivämäärää: %{count} tunnistautumista peruutetaan, riippumatta niiden luontipäivämäärästä. Sinua pyydetään vahvistamaan toiminto.'
+              before_date:
+                one: "%{count} tunnistautuminen ennen %{date} peruutetaan, riippumatta sen luontipäivämäärästä. Sinua pyydetään vahvistamaan toiminto."
+                other: "%{count} tunnistautumista ennen %{date} peruutetaan, riippumatta niiden luontipäivämäärästä. Sinua pyydetään vahvistamaan toiminto."
+              nothing_before_date:
+                one: Tunnistautumisia ei ole suoritettu ennen %{date}, joten mitään ei ole kumottavissa. Valitse jokin myöhempi päivä tai jätä kenttä tyhjäksi valitaksesi %{count} tunnistautumisen kumottavaksi.
+                other: Tunnistautumisia ei ole suoritettu ennen %{date}, joten mitään ei ole kumottavissa. Valitse jokin myöhempi päivä tai jätä kenttä tyhjäksi valitaksesi kaikki %{count} tunnistautumista kumottavaksi.
+          created_before: ennen päivämäärää %{date}
           destroy:
-            confirm: Ennen valittua päivämäärää tehtyjen vahvistustietojen kumoamista ei voi perua. Haluatko varmasti jatkaa?
-            confirm_all: Vahvistusten kumoamista ei voi perua. Haluatko varmasti jatkaa?
+            confirm: Tunnistautumisten kumoamista ei voi perua. Haluatko varmasti jatkaa?
+            confirm_message:
+              impersonated:
+                all_html:
+                  one: Olet kumoamassa <strong>%{count} esiintymisen toisena käyttäjänä</strong>, joka on toteutettu tunnistautumistavalla "%{workflow}". Tätä toimintoa ei voi peruuttaa. Haluatko varmasti jatkaa?
+                  other: Olet kumoamassa <strong>%{count} esiintymistä toisena käyttäjänä</strong>, jotka on toteutettu tunnistautumistavalla "%{workflow}". Tätä toimintoa ei voi peruuttaa. Haluatko varmasti jatkaa?
+                before_date_html:
+                  one: Olet kumoamassa <strong>%{count} esiintymisen toisena käyttäjänä</strong>, joka on toteutettu tunnistautumistavalla "%{workflow}" ennen päivämäärää %{date}. Tätä toimintoa ei voi peruuttaa. Haluatko varmasti jatkaa?
+                  other: Olet kumoamassa <strong>%{count} esiintymistä toisena käyttäjänä</strong>, jotka on toteutettu tunnistautumistavalla "%{workflow}" ennen päivämäärää %{date}. Tätä toimintoa ei voi peruuttaa. Haluatko varmasti jatkaa?
+              total:
+                all_html:
+                  one: Olet kumoamassa <strong>%{count} tunnistautumisen</strong>, joka on toteutettu tunnistautumistavalla "%{workflow}". Tätä toimintoa ei voi peruuttaa. Haluatko varmasti jatkaa?
+                  other: Olet kumoamassa <strong>%{count} tunnistautumista</strong>, jotka on toteutettu tunnistautumistavalla "%{workflow}". Tätä toimintoa ei voi peruuttaa. Haluatko varmasti jatkaa?
+                before_date_html:
+                  one: Olet kumoamassa <strong>%{count} tunnistautumisen</strong>, joka on toteutettu tunnistautumistavalla "%{workflow}" ennen päivämäärää %{date}. Tätä toimintoa ei voi peruuttaa. Haluatko varmasti jatkaa?
+                  other: Olet kumoamassa <strong>%{count} tunnistautumista</strong>, jotka on toteutettu tunnistautumistavalla "%{workflow}" ennen päivämäärää %{date}. Tätä toimintoa ei voi peruuttaa. Haluatko varmasti jatkaa?
           destroy_nok: Vahvistusten kumoaminen epäonnistui.
-          destroy_ok: Tunnistautumisten kumoaminen on käynnissä. Tämän valmistuminen voi kestää useamman minuutin ajan.
-          info: Yhteensä %{count} vahvistettua osallistujaa.
-          no_data: Ei vahvistettuja osallistujia.
-          title: Tunnistautumisten kumoaminen
+          impersonated_only: Ainoastaan esiintymiset toisena käyttäjänä
+          of_total: / %{total}
+          revoke_button: Kumoa tunnistautumiset
+          revoke_description: Voit kumota kaikki tunnistautumiset tai ainoastaan ne, jotka on luotu toisena käyttäjänä esiintymisen kautta. Tämä on hyödyllistä, kun uusi prosessi alkaa ja haluat poistaa aikaisemman prosessin käyttäjien oikeudet tai tunnistautumiset.
+          revoke_title: Kumoa tunnistautumiset
+          revoked:
+            impersonated:
+              one: '%{count} toisena käyttäjänä esiintymisen kumoaminen, joka on suoritettu tunnistautumistavalla "%{workflow}", on käynnissä. Tämän valmistuminen voi kestää useita minuutteja.'
+              other: '%{count} toisena käyttäjänä esiintymisen kumoamista, jotka on suoritettu tunnistautumistavalla "%{workflow}", on käynnissä. Tämän valmistuminen voi kestää useita minuutteja.'
+            total:
+              one: '%{count} tunnistautumisen kumoaminen, joka on suoritettu tunnistautumistavalla "%{workflow}", on käynnissä. Tämän valmistuminen voi kestää useita minuutteja.'
+              other: '%{count} tunnistautumisen kumoamista, jotka on suoritettu tunnistautumistavalla "%{workflow}", on käynnissä. Tämän valmistuminen voi kestää useita minuutteja.'
+          total_verified: Tunnistautuneita yhteensä
         authorization_workflows: Tunnistautumistavat
     admin_log:
       organization:
@@ -105,12 +151,10 @@ fi:
         explanation: Vahvista käyttäjätilisi organisaation henkilötietorekisterin avulla.
         name: Organisaation rekisteritiedot
       direct: Suoraan
-      help: Ohjeet
       id_documents:
         explanation: Lataa henkilöllisyystodistuksesi, jotta voimme tarkistaa henkilöllisyytesi.
         name: Henkilöllisyystodistukset
       multistep: Monivaiheinen
-      name: Nimi
       postal_letter:
         explanation: Lähetämme sinulle postitse koodin, joka sinun tulee syöttää osoitteesi varmistamiseksi.
         name: Koodi postissa lähetettävällä kirjeellä

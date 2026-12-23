@@ -224,9 +224,7 @@ pt:
           title: Editar componente
           update: Atualizar
         form:
-          default_step_settings: Configurações do passo padrão
           global_settings: Configurações globais
-          step_settings: Configurações do passo
         index:
           add: Adicionar componente
           headers:
@@ -669,7 +667,6 @@ pt:
           error: Ocorreu um problema ao atualizar esta página.
       titles:
         areas: Áreas
-        authorization_workflows: Métodos de verificação
         panel: Administrador
         scopes: Âmbitos
       users:

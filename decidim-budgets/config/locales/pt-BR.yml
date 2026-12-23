@@ -5,7 +5,6 @@ pt-BR:
         description: Descrição
         title: Título
         total_budget: Orçamento total
-        weight: Posição do pedido
       project:
         budget_amount: Valor do orçamento
         description: Descrição
@@ -144,8 +143,6 @@ pt-BR:
             default_budget: Orçamento padrão
             no_components: Não há outros componentes da proposta neste espaço participativo para importar as propostas para projetos.
             origin_component_id: Componente de origem
-            proposal_states: Estados da proposta
-            proposal_states_help: Selecione um ou mais estados da proposta para importar para os projetos. Selecionando nenhuma, você importará todas as propostas publicadas que não foram já importadas para outros orçamentos deste componente.
             select_component: Selecione um componente
             title: Importar propostas para os projetos
         reminders:
@@ -377,15 +374,11 @@ pt-BR:
             workflow_choices:
               all: 'Votar em todos: permite que os participantes votem em todos os orçamentos.'
               one: 'Vote em um: permite que os participantes votem em qualquer orçamento, mas apenas em um.'
-          step:
-            announcement: Anúncio
+          phase:
             comments_blocked: Comentários bloqueados
             highlighted_heading: Cabeçalho destacado
-            landing_page_content: Página inicial dos orçamentos
             list_heading: Cabeçalho da lista
-            more_information_modal: Modal de mais informação
             show_votes: Mostrar votos
-            title: Título
             votes: Votação
             votes_choices:
               disabled: Votação desativada

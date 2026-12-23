@@ -299,7 +299,10 @@ ca:
         message: Tingues cura quan treballis amb adjunts en un espai privat. Qualsevol participant pot compartir aquest document amb tercers.
       authorization_workflows:
         index:
-          title: Mètodes de verificació
+          intro: |-
+            Les autoritzacions permeten concedir drets de participació específics a les participantes que han completat un procés de verificació. Segons les necessitats de cada cas d'ús, es poden utilitzar diferents mecanismes de verificació per garantir la validesa i la seguretat del procés de verificació.
+            Per activar una autorització, cal tenir accés al panell del sistema o demanar-ho al vostre implementador de Decidim. A continuació podeu veure els mètodes d'autorització disponibles:
+          title: Autoritzacions
       autocomplete:
         no_results: No s'han trobat resultats
         search_prompt: Escriu com a mínim tres caràcters per cercar.
@@ -332,9 +335,9 @@ ca:
           title: Configura el component
           update: Actualitzar
         form:
-          default_step_settings: Configuració per defecte
+          default_phase_settings: Configuració predeterminada per a cada fase
           global_settings: Configuració global
-          step_settings: Configuració de fase
+          phase_settings: Configuració per les fases
         hide:
           success: El component s'ha amagat correctament del menú.
         index:
@@ -1276,7 +1279,6 @@ ca:
           title: Editar element a "%{taxonomy}"
       titles:
         areas: Àrees
-        authorization_workflows: Mètodes de verificació
         menu: Menú
         panel: Administradora
         scopes: Àmbits

@@ -299,7 +299,10 @@ ja:
         message: プライベートスペースで添付ファイルを扱う場合は注意してください．すべての参加者がこの文書を他の人と共有することができます．
       authorization_workflows:
         index:
-          title: 検証方法
+          intro: |-
+            認証設定により、検証プロセスを完了した参加者に対して、特定の参加権を付与できます。各ユースケースのニーズに応じて、検証プロセスの妥当性とセキュリティを確保するためのさまざまな検証メカニズムを利用可能です。
+            認証を有効にするには、システムパネルへのアクセス権を持つか、Decidimの導入担当者に依頼してください。以下に、利用可能な認証設定の方法を示します：
+          title: 認証
       autocomplete:
         no_results: 結果が見つかりませんでした
         search_prompt: 検索には3文字以上入力してください。
@@ -332,9 +335,9 @@ ja:
           title: コンポーネントを編集
           update: 更新
         form:
-          default_step_settings: デフォルトのステップ設定
+          default_phase_settings: デフォルトのフェーズ設定
           global_settings: グローバル設定
-          step_settings: ステップの設定
+          phase_settings: フェーズ設定
         hide:
           success: コンポーネントはメニューから非表示になりました。
         index:
@@ -1268,7 +1271,6 @@ ja:
           title: '%{taxonomy} の新しい項目'
       titles:
         areas: エリア
-        authorization_workflows: 確認方法
         menu: メニュー
         panel: 管理者
         scopes: スコープ

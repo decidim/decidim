@@ -253,9 +253,7 @@ ar:
           title: تحرير المكون
           update: تحديث
         form:
-          default_step_settings: إعدادات الخطوة الافتراضية
           global_settings: الاعدادات العامة
-          step_settings: إعدادات الخطوة
         index:
           add: إضافة عنصر
           headers:
@@ -720,7 +718,6 @@ ar:
           save: حفظ
       titles:
         areas: المناطق
-        authorization_workflows: طرق التحقق
         menu: القائمة الرئيسية
         panel: مدير
         scopes: مجالات

@@ -42,16 +42,9 @@ de:
       menu:
         authorization_revocation:
           before_date_info: Das ist nützlich, wenn der Prozess bereits begonnen hat und Sie die Rechte des vorherigen Prozesses zurückziehen möchten.
-          button: Alle entziehen
-          button_before: Entziehen vor Datum
           destroy:
             confirm: Das Entziehen aller Berechtigungen vor einem Datum kann nicht rückgängig gemacht werden. Sind Sie sicher, dass Sie fortfahren möchten?
-            confirm_all: Das Entziehen aller Berechtigungen nicht rückgängig gemacht werden. Sind Sie sicher, dass Sie fortfahren möchten?
           destroy_nok: Beim Entziehen der Berechtigungen ist ein Fehler aufgetreten.
-          destroy_ok: Der Widerruf der Verifizierungen läuft. Dies kann einige Minuten in Anspruch nehmen.
-          info: Es gibt insgesamt %{count} verifizierte Teilnehmer.
-          no_data: Keine verifizierten Teilnehmer.
-          title: Berechtigungen widerrufen
         authorization_workflows: Berechtigungen
     admin_log:
       organization:
@@ -105,12 +98,10 @@ de:
         explanation: Lassen Sie sich anhand der Erhebung der Organisation überprüfen.
         name: Zählung der Organisation
       direct: Direkte
-      help: Hilfe
       id_documents:
         explanation: Laden Sie Ihre Identitätsdokumente hoch, damit wir Ihre Identität überprüfen können.
         name: Identitätsdokumente
       multistep: Mehrschritt
-      name: Name
       postal_letter:
         explanation: Wir senden Ihnen einen Brief mit einem Code, den Sie eingeben müssen, damit wir Ihre Adresse bestätigen können.
         name: Code per Post

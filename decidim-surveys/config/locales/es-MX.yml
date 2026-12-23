@@ -37,8 +37,8 @@ es-MX:
           announcement: Aviso
           global:
             announcement: Anuncio
-          step:
-            announcement: Anuncio
+          phase:
+            announcement: Anuncio/Aviso
     events:
       surveys:
         survey_closed:

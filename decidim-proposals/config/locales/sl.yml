@@ -12,8 +12,10 @@ sl:
             values:
               'false': Predlogi
               'true': Amandmaji
-          state_eq:
+          status_eq:
             values:
-              accepted: Sprejeto
               published: Objavljeno
-              rejected: Zavrnjen
+    proposals:
+      answers:
+        accepted: Sprejeto
+        rejected: Zavrnjen
