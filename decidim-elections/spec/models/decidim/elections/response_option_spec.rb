@@ -21,6 +21,15 @@ module Decidim
         expect(subject.votes_count).to eq(response_option.votes.count)
       end
 
+      it "can link to a candidate proposal" do
+        proposal_component = create(:proposal_component, organization: question.election.organization)
+        proposal = create(:proposal, component: proposal_component)
+
+        subject.link_resources([proposal], described_class::CANDIDATE_PROPOSAL_LINK)
+
+        expect(subject.candidate_proposal).to eq(proposal)
+      end
+
       describe "validations" do
         context "when body is missing" do
           let(:response_option) { build(:election_response_option, question:, body: {}) }

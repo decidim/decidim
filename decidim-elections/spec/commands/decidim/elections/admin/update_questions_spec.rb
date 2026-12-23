@@ -243,6 +243,53 @@ module Decidim
             expect(translated(questions.last.description)).to eq("New Desc")
           end
         end
+
+        context "when linking a response option to a candidate proposal" do
+          let(:proposal_component) { create(:proposal_component, organization:) }
+          let(:proposal) { create(:proposal, component: proposal_component) }
+          let(:link_params) do
+            {
+              "questions" => [
+                {
+                  "id" => first_question.id,
+                  "body" => first_question.body,
+                  "description" => first_question.description,
+                  "question_type" => first_question.question_type,
+                  "response_options" => [
+                    {
+                      "id" => first_question_first_option.id,
+                      "body" => first_question_first_option.body,
+                      "proposal_id" => proposal.id
+                    },
+                    {
+                      "id" => first_question_second_option.id,
+                      "body" => first_question_second_option.body
+                    }
+                  ]
+                },
+                {
+                  "id" => second_question.id,
+                  "body" => second_question.body,
+                  "description" => second_question.description,
+                  "question_type" => second_question.question_type,
+                  "response_options" => [
+                    { "id" => second_question_first_option.id, "body" => second_question_first_option.body },
+                    { "id" => second_question_second_option.id, "body" => second_question_second_option.body }
+                  ]
+                }
+              ]
+            }
+          end
+
+          let(:form) { Decidim::Elections::Admin::QuestionsForm.from_params(link_params).with_context(context_params) }
+          let(:command) { described_class.new(form, election) }
+
+          it "creates and exposes the native candidate proposal link" do
+            command.call
+
+            expect(first_question_first_option.reload.candidate_proposal).to eq(proposal)
+          end
+        end
       end
     end
   end

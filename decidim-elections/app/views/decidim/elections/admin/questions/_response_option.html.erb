@@ -27,6 +27,18 @@
         )
       %>
     </div>
+
+    <div class="row column">
+      <%= form.select(
+        :proposal_id,
+        options_for_select(
+          [["", nil]] + form.object.candidate_proposals.map { |proposal| [form.object.candidate_proposal_label(proposal), proposal.id] },
+          form.object.proposal_id
+        ),
+        { label: t("candidate_proposal", scope: "decidim.elections.admin.questions") },
+        disabled: !editable
+      ) %>
+    </div>
   </div>
 
   <% if response_option.persisted? %>

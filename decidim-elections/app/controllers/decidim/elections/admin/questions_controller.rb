@@ -75,7 +75,9 @@ module Decidim
         end
 
         def blank_response_option
-          @blank_response_option ||= Decidim::Elections::Admin::ResponseOptionForm.new
+          @blank_response_option ||= Decidim::Elections::Admin::ResponseOptionForm
+                                          .new
+                                          .with_context(current_organization:)
         end
       end
     end
