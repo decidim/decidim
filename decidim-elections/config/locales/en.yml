@@ -152,7 +152,7 @@ en:
             invalid: There was a problem updating the election.
             success: Election updated successfully.
         questions:
-          candidate_proposal_id: Candidate proposal ID
+          candidate_proposal: Candidate proposal
           target_position: Target position
           edit_questions:
             new_question: New question

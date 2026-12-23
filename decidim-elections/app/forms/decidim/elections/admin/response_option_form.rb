@@ -26,6 +26,21 @@ module Decidim
           proposal_class&.find_by(id: proposal_id)
         end
 
+        def candidate_proposals
+          proposal_class = "Decidim::Proposals::Proposal".safe_constantize
+          return [] unless proposal_class
+
+          components = Decidim::Component
+                       .where(manifest_name: "proposals")
+                       .select { |component| component.organization == context[:current_organization] }
+
+          proposal_class
+            .where(component: components)
+            .published
+            .not_withdrawn
+            .order(created_at: :desc)
+        end
+
         def proposal_belongs_to_current_organization
           return if proposal_id.blank?
 

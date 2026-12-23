@@ -6,9 +6,16 @@ namespace :decidim do
     task backfill_candidate_proposals: :environment do
       proposal_class = "Decidim::Proposals::Proposal".safe_constantize
       abort "decidim-proposals is not available" unless proposal_class
+      normalize = lambda { |value| I18n.transliterate(value.to_s).downcase.gsub(/[[:space:]]+/, " ").strip }
+      translated = lambda do |localized|
+        next "" unless localized.respond_to?(:values)
 
-      normalize = lambda do |value|
-        I18n.transliterate(value.to_s).downcase.gsub(/[[:space:]]+/, " ").strip
+        localized[I18n.locale.to_s].presence ||
+          localized.values.find(&:present?).presence ||
+          ""
+      end
+      taxonomy_name_matches = lambda do |taxonomy, label|
+        taxonomy.name.values.any? { |value| normalize.call(value) == normalize.call(label) }
       end
 
       linked = 0
@@ -18,8 +25,7 @@ namespace :decidim do
       Decidim::Elections::Election.find_each do |election|
         organization = election.organization
         position_root = organization.taxonomies.roots.find do |taxonomy|
-          normalize.call(taxonomy.name[I18n.locale.to_s]).presence ==
-            "poste vise"
+          taxonomy_name_matches.call(taxonomy, "Poste visé")
         end
 
         next unless position_root
@@ -30,23 +36,23 @@ namespace :decidim do
           end
 
           position_taxonomy ||= position_root.children.find do |taxonomy|
-            normalize.call(translated_attribute_for_task(taxonomy.name)) ==
-              normalize.call(translated_attribute_for_task(question.body))
+            taxonomy_name_matches.call(taxonomy, translated.call(question.body))
           end
 
           next unless position_taxonomy
 
-          question.taxonomies = [position_taxonomy] if question.taxonomies.blank?
+          question.update!(taxonomies: [position_taxonomy]) if question.taxonomies.blank?
 
           candidate_type = organization.taxonomies.find do |taxonomy|
-            normalize.call(taxonomy.name[I18n.locale.to_s]).presence ==
-              "candidature"
+            taxonomy_name_matches.call(taxonomy, "Candidature")
           end
 
           next unless candidate_type
 
           proposals = proposal_class.all.select do |proposal|
             proposal.component&.organization == organization &&
+              proposal.published_at.present? &&
+              !proposal.withdrawn_at.present? &&
               proposal.taxonomies.map(&:id).include?(candidate_type.id) &&
               proposal.taxonomies.map(&:id).include?(position_taxonomy.id)
           end
@@ -57,9 +63,9 @@ namespace :decidim do
               next
             end
 
-            option_name = normalize.call(option.body[I18n.locale.to_s])
+            option_name = normalize.call(translated.call(option.body))
             matches = proposals.select do |proposal|
-              title = normalize.call(proposal.title[I18n.locale.to_s])
+              title = normalize.call(translated.call(proposal.title))
               title == option_name || title.start_with?("#{option_name} ")
             end
 
@@ -80,9 +86,4 @@ namespace :decidim do
       puts "Linked=#{linked} Ambiguous=#{ambiguous} Unresolved=#{unresolved}"
     end
   end
-end
-
-def translated_attribute_for_task(value)
-  value[I18n.locale.to_s].presence ||
-    value.values.find(&:present?)
 end
