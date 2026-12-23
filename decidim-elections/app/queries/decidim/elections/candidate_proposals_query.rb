@@ -33,8 +33,7 @@ module Decidim
         when String
           title.strip
         when Hash
-          title[I18n.locale.to_s].presence ||
-            title.values.find { |value| value.present? }.to_s.strip
+          title.values.find { |value| value.present? }.to_s.strip
         else
           ""
         end

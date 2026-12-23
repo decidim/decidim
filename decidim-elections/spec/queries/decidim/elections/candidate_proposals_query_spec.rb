@@ -27,4 +27,10 @@ describe Decidim::Elections::CandidateProposalsQuery do
   it "returns an empty label for a missing title" do
     expect(query.candidate_proposal_label(untitled_candidate)).to eq("")
   end
+
+  it "handles a nil proposal title" do
+    untitled_candidate.update_column(:title, nil)
+
+    expect(query.candidate_proposal_label(untitled_candidate)).to eq("")
+  end
 end
