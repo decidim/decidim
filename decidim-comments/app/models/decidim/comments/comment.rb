@@ -36,7 +36,9 @@ module Decidim
       belongs_to :root_commentable, foreign_key: "decidim_root_commentable_id", foreign_type: "decidim_root_commentable_type", polymorphic: true, touch: true
       belongs_to :participatory_space, foreign_key: "decidim_participatory_space_id", foreign_type: "decidim_participatory_space_type", polymorphic: true, optional: true
       has_many :comment_votes, class_name: "CommentVote", foreign_key: "decidim_comment_id", dependent: :destroy, inverse_of: :comment
+      # rubocop:disable-next Rails/HasManyOrHasOneDependent
       has_many :up_votes, -> { where(weight: 1) }, foreign_key: "decidim_comment_id", class_name: "CommentVote", inverse_of: :comment
+      # rubocop:disable-next Rails/HasManyOrHasOneDependent
       has_many :down_votes, -> { where(weight: -1) }, foreign_key: "decidim_comment_id", class_name: "CommentVote", inverse_of: :comment
 
       # Updates the counter caches for the root_commentable when a comment is
