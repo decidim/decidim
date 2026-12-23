@@ -84,6 +84,12 @@ module Decidim
           it "returns a blank ResponseOptionForm" do
             expect(controller.send(:blank_response_option)).to be_a(Decidim::Elections::Admin::ResponseOptionForm)
           end
+
+          it "provides the current organization context" do
+            blank_response_option = controller.send(:blank_response_option)
+
+            expect(blank_response_option.context[:current_organization]).to eq(controller.send(:current_organization))
+          end
         end
       end
     end
