@@ -63,6 +63,12 @@ module Decidim
           it "provides a stable text label" do
             expect(subject.candidate_proposal_label(proposal)).to be_present
           end
+
+          it "returns an empty list without an organization context" do
+            blank_form = described_class.from_params(response_option: attributes)
+
+            expect(blank_form.candidate_proposals).to eq([])
+          end
         end
 
         context "when the candidate proposal does not exist" do

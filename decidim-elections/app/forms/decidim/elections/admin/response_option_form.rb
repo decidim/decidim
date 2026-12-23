@@ -27,12 +27,14 @@ module Decidim
         end
 
         def candidate_proposals
-          CandidateProposalsQuery.new(context[:current_organization]).call
+          organization = context.respond_to?(:[]) ? context[:current_organization] : nil
+          CandidateProposalsQuery.new(organization).call
         end
 
         def candidate_proposal_label(proposal)
+          organization = context.respond_to?(:[]) ? context[:current_organization] : nil
           CandidateProposalsQuery
-            .new(context[:current_organization])
+            .new(organization)
             .candidate_proposal_label(proposal)
         end
 
