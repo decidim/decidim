@@ -34,6 +34,7 @@ module Decidim
           {
             resources: @model.linked_resources(:meetings, "meetings_through_proposals"),
             link_name: "meetings_through_proposals",
+            date_attribute: :start_time,
             text_key: "decidim.accountability.result.meetings_ids",
             icon_key: "Decidim::Meetings::Meeting"
           }

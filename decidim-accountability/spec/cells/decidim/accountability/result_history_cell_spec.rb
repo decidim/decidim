@@ -53,7 +53,7 @@ module Decidim::Accountability
         let(:meeting_component) do
           create(:component, manifest_name: :meetings, participatory_space: result.component.participatory_space)
         end
-        let(:meeting) { create(:meeting, :published, component: meeting_component) }
+        let(:meeting) { create(:meeting, component: meeting_component, published_at: 1.day.ago, start_time: 2.weeks.ago) }
 
         before do
           meeting.link_resources([result], "meetings_through_proposals")
@@ -62,6 +62,8 @@ module Decidim::Accountability
         it "shows related meetings" do
           html = cell("decidim/accountability/result_history", result).call
           expect(html).to have_text("It was discussed in this meeting:")
+          expect(html).to have_text(meeting.start_time.strftime("%d/%m/%Y %H:%M"))
+          expect(html).to have_no_text(meeting.published_at.strftime("%d/%m/%Y %H:%M"))
         end
       end
     end
