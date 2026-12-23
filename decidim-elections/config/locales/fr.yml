@@ -136,6 +136,8 @@ fr:
             invalid: Une erreur s'est produite lors de la mise à jour de l'élection.
             success: Élection mise à jour avec succès.
         questions:
+          candidate_proposal_id: ID de la proposition candidate
+          target_position: Poste visé
           edit_questions:
             new_question: Nouvelle question
             remove_question_confirm: Êtes-vous sûr(e) de vouloir supprimer cette question ?

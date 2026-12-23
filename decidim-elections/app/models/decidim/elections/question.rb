@@ -5,11 +5,16 @@ module Decidim
     class Question < ApplicationRecord
       include Decidim::Traceable
       include Decidim::TranslatableResource
+      include Decidim::Taxonomizable
 
       belongs_to :election, class_name: "Decidim::Elections::Election", inverse_of: :questions
 
       has_many :response_options, class_name: "Decidim::Elections::ResponseOption", dependent: :destroy, inverse_of: :question
       has_many :votes, class_name: "Decidim::Elections::Vote", dependent: :restrict_with_error, inverse_of: :question
+
+      def organization
+        election.organization
+      end
 
       translatable_fields :body, :description
 

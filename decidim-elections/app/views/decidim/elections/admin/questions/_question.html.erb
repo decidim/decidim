@@ -70,6 +70,23 @@
         %>
       </div>
 
+      <div class="row column">
+        <%
+          poste_root = current_organization.taxonomies.roots.find do |taxonomy|
+            I18n.transliterate(translated_attribute(taxonomy.name)).downcase.strip == "poste vise"
+          end
+        %>
+        <% if poste_root %>
+          <%= form.select(
+            :taxonomy_ids,
+            options_from_collection_for_select(poste_root.children, :id, :translated_name, question.taxonomy_ids),
+            { label: t("target_position", scope: "decidim.elections.admin.questions"), include_blank: true },
+            multiple: false,
+            disabled: !editable
+          ) %>
+        <% end %>
+      </div>
+
       <% if question.persisted? %>
         <%= form.hidden_field :id %>
       <% end %>

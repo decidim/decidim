@@ -11,6 +11,7 @@ module Decidim
         attribute :question_type, String, default: "multiple_option"
         attribute :response_options, Array[Decidim::Elections::Admin::ResponseOptionForm]
         attribute :deleted, Boolean, default: false
+        attribute :taxonomy_ids, Array[Integer], default: []
 
         translatable_attribute :body, String
         translatable_attribute :description, String
@@ -31,6 +32,11 @@ module Decidim
 
         def editable?
           @editable ||= id.blank? || Decidim::Elections::Question.exists?(id:)
+        end
+
+        def map_model(model)
+          super
+          self.taxonomy_ids = model.taxonomy_ids
         end
       end
     end

@@ -42,6 +42,20 @@ module Decidim
           it { is_expected.to be_valid }
         end
 
+        context "when a candidate proposal ID is provided" do
+          let(:proposal_component) { create(:proposal_component, organization:) }
+          let(:proposal) { create(:proposal, component: proposal_component) }
+          before { attributes[:proposal_id] = proposal.id }
+
+          it { is_expected.to be_valid }
+        end
+
+        context "when the candidate proposal does not exist" do
+          before { attributes[:proposal_id] = 999_999_999 }
+
+          it { is_expected.not_to be_valid }
+        end
+
         it_behaves_like "form to param", default_id: "questionnaire-question-response-option-id"
       end
     end

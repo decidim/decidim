@@ -27,6 +27,15 @@
         )
       %>
     </div>
+
+    <div class="row column">
+      <%= form.number_field(
+        :proposal_id,
+        label: t("candidate_proposal_id", scope: "decidim.elections.admin.questions"),
+        min: 1,
+        disabled: !editable
+      ) %>
+    </div>
   </div>
 
   <% if response_option.persisted? %>

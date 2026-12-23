@@ -49,6 +49,7 @@ module Decidim
             question_type: question_form.question_type,
             position: index
           )
+          question.taxonomies = Decidim::Taxonomy.where(id: question_form.taxonomy_ids)
 
           Decidim.traceability.perform_action!(
             "update",
@@ -84,6 +85,18 @@ module Decidim
           option = question.response_options.find_by(id: option_form.id) || question.response_options.build
           option.body = option_form.body
           option.save!
+
+          update_candidate_proposal_link(option, option_form.proposal)
+        end
+
+        def update_candidate_proposal_link(option, proposal)
+          option.resource_links_from
+                .where(name: Decidim::Elections::ResponseOption::CANDIDATE_PROPOSAL_LINK)
+                .delete_all
+
+          return if proposal.blank?
+
+          option.link_resources([proposal], Decidim::Elections::ResponseOption::CANDIDATE_PROPOSAL_LINK)
         end
       end
     end

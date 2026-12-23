@@ -152,6 +152,8 @@ en:
             invalid: There was a problem updating the election.
             success: Election updated successfully.
         questions:
+          candidate_proposal_id: Candidate proposal ID
+          target_position: Target position
           edit_questions:
             new_question: New question
             remove_question_confirm: Are you sure you want to remove this question?
