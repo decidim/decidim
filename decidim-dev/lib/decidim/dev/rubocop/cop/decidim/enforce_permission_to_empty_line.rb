@@ -91,6 +91,11 @@ module RuboCop
         end
 
         def trailing_shorthand_pair(node)
+          # For a parenthesized call the closing parenthesis marks where the
+          # call ends, so a keyword value on the following line is part of the
+          # call rather than an omitted-value shorthand.
+          return if node.parenthesized?
+
           hash = node.arguments.last
           return unless hash&.hash_type?
 

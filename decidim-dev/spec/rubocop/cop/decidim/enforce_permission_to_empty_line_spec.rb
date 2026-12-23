@@ -204,6 +204,46 @@ RSpec.describe RuboCop::Cop::Decidim::EnforcePermissionToEmptyLine, :config, typ
     RUBY
   end
 
+  it "does not register an offense for a parenthesized multiline trailing keyword value as the last statement" do
+    expect_no_offenses(<<~RUBY)
+      def edit
+        enforce_permission_to(:update, :election, election:
+        Election.find(params[:id]))
+      end
+    RUBY
+  end
+
+  it "does not register an offense for a parenthesized multiline trailing keyword value followed by an empty line" do
+    expect_no_offenses(<<~RUBY)
+      def edit
+        enforce_permission_to(:update, :election, election:
+        Election.find(params[:id]))
+
+        @form = form(Decidim::Elections::Admin::ElectionForm).from_model(election)
+      end
+    RUBY
+  end
+
+  it "registers an offense after a parenthesized multiline trailing keyword value followed by a statement" do
+    expect_offense(<<~RUBY)
+      def edit
+        enforce_permission_to(:update, :election, election:
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Add an empty line after `enforce_permission_to`.
+        Election.find(params[:id]))
+        @form = form(Decidim::Elections::Admin::ElectionForm).from_model(election)
+      end
+    RUBY
+
+    expect_correction(<<~RUBY)
+      def edit
+        enforce_permission_to(:update, :election, election:
+        Election.find(params[:id]))
+
+        @form = form(Decidim::Elections::Admin::ElectionForm).from_model(election)
+      end
+    RUBY
+  end
+
   it "does not register an offense for a trailing shorthand hash followed by an empty line" do
     expect_no_offenses(<<~RUBY)
       def show
