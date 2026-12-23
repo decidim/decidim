@@ -109,11 +109,8 @@ module Decidim
 
       private
 
-      # The submitted ids are the only link between a choice and the question it was
-      # answered for, so they have to be the question's own options and matrix rows.
-      # Otherwise a choice is stored for another question and keeps its option or row
-      # from being removed later on. The submitted ids are read in two queries instead
-      # of one query per choice.
+      # The submitted ids are the only link to the answered question, so they must be its
+      # own options and matrix rows, otherwise a choice blocks removing them later.
       def choices_belong_to_question
         option_ids = choices.filter_map(&:response_option_id).uniq
         row_ids = choices.filter_map(&:matrix_row_id).uniq
