@@ -50,6 +50,15 @@ module Decidim
           it { is_expected.to be_valid }
         end
 
+        context "when listing candidate proposals" do
+          let(:proposal_component) { create(:proposal_component, organization:) }
+          let!(:proposal) { create(:proposal, component: proposal_component) }
+
+          it "does not require a direct component organization accessor" do
+            expect(subject.candidate_proposals).to include(proposal)
+          end
+        end
+
         context "when the candidate proposal does not exist" do
           before { attributes[:proposal_id] = 999_999_999 }
 

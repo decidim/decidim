@@ -30,15 +30,17 @@ module Decidim
           proposal_class = "Decidim::Proposals::Proposal".safe_constantize
           return [] unless proposal_class
 
-          components = Decidim::Component
-                       .where(manifest_name: "proposals")
-                       .select { |component| component.organization == context[:current_organization] }
+          organization = context[:current_organization]
+          return [] unless organization
 
-          proposal_class
-            .where(component: components)
-            .published
-            .not_withdrawn
-            .order(created_at: :desc)
+          proposal_class.all.select do |proposal|
+            component = proposal.component
+            participatory_space = component&.participatory_space
+            proposal.published_at.present? &&
+              !proposal.withdrawn_at.present? &&
+              component&.manifest_name == "proposals" &&
+              participatory_space&.organization == organization
+          end.sort_by { |proposal| proposal.created_at }.reverse
         end
 
         def proposal_belongs_to_current_organization
