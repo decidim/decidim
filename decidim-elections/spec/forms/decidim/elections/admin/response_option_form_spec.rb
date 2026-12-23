@@ -53,9 +53,15 @@ module Decidim
         context "when listing candidate proposals" do
           let(:proposal_component) { create(:proposal_component, organization:) }
           let!(:proposal) { create(:proposal, component: proposal_component) }
+          let!(:untitled_proposal) { create(:proposal, component: proposal_component, title: {}) }
 
           it "does not require a direct component organization accessor" do
             expect(subject.candidate_proposals).to include(proposal)
+            expect(subject.candidate_proposals).not_to include(untitled_proposal)
+          end
+
+          it "provides a stable text label" do
+            expect(subject.candidate_proposal_label(proposal)).to be_present
           end
         end
 

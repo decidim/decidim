@@ -38,9 +38,19 @@ module Decidim
             participatory_space = component&.participatory_space
             proposal.published_at.present? &&
               !proposal.withdrawn_at.present? &&
+              candidate_proposal_label(proposal).present? &&
               component&.manifest_name == "proposals" &&
               participatory_space&.organization == organization
           end.sort_by { |proposal| proposal.created_at }.reverse
+        end
+
+        def candidate_proposal_label(proposal)
+          title = proposal&.title
+          return "" unless title.respond_to?(:values)
+
+          title[I18n.locale.to_s].presence ||
+            title.values.find(&:present?).presence ||
+            ""
         end
 
         def proposal_belongs_to_current_organization
