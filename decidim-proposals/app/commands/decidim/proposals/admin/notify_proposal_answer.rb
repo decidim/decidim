@@ -8,10 +8,12 @@ module Decidim
         # Public: Initializes the command.
         #
         # proposal - The proposal to write the answer for.
-        # initial_status - The proposal status before the current process.
-        def initialize(proposal, initial_status)
+        # initial_state - The proposal state before the current process.
+        # notify_followers - Whether the followers notification should be published.
+        def initialize(proposal, initial_state, notify_followers: true)
           @proposal = proposal
-          @initial_status = initial_status
+          @initial_state = initial_state
+          @notify_followers_enabled = notify_followers
         end
 
         # Executes the command. Broadcasts these events:
@@ -26,7 +28,7 @@ module Decidim
           if proposal.published_status? && status_changed?
             transaction do
               increment_score
-              notify_followers
+              notify_followers if notify_followers?
               notify_authors
             end
           end
@@ -36,7 +38,11 @@ module Decidim
 
         private
 
-        attr_reader :proposal, :initial_status
+        attr_reader :proposal, :initial_state, :notify_followers_enabled
+
+        def notify_followers?
+          notify_followers_enabled
+        end
 
         def status_changed?
           initial_status != proposal.status.to_s
