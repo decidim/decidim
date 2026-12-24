@@ -218,7 +218,7 @@ module Decidim
     #   information hash created for the transfer.
     def information
       {}.tap do |types|
-        records.find_each do |record|
+        records.includes(:resource).find_each do |record|
           resource_class = record.type.safe_constantize
           next unless resource_class
 
