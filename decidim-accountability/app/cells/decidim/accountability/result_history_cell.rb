@@ -32,7 +32,7 @@ module Decidim
             icon_key: "Decidim::Budgets::Project"
           },
           {
-            resources: @model.linked_resources(:meetings, "meetings_through_proposals"),
+            resources: @model.linked_resources(:meetings, "meetings_through_proposals").visible_for(current_user).published,
             link_name: "meetings_through_proposals",
             date_attribute: :start_time,
             text_key: "decidim.accountability.result.meetings_ids",

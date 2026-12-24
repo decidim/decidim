@@ -53,7 +53,7 @@ module Decidim
             icon_key: "Decidim::Accountability::Result"
           },
           {
-            resources: @model.linked_resources(:meetings, "proposals_from_meeting"),
+            resources: @model.linked_resources(:meetings, "proposals_from_meeting").visible_for(current_user).published,
             link_name: "proposals_from_meeting",
             date_attribute: :start_time,
             text_key: "decidim.meetings.meeting.text",

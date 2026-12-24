@@ -28,7 +28,7 @@ module Decidim
             args: ["decidim/accountability/result_show", result, { template: :milestones }]
           },
           {
-            enabled: ResultHistoryCell.new(result).render?,
+            enabled: ResultHistoryCell.new(result, context: { current_user: }).render?,
             id: "included_history",
             text: t("decidim.history", scope: "activerecord.models", count: 2),
             icon: resource_type_icon_key("history"),

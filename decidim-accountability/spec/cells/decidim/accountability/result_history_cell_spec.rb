@@ -66,6 +66,82 @@ module Decidim::Accountability
           expect(html).to have_no_text(meeting.published_at.strftime("%d/%m/%Y %H:%M"))
         end
       end
+
+      context "when a result has been linked in an unpublished meeting" do
+        let(:meeting_component) do
+          create(:component, manifest_name: :meetings, participatory_space: result.component.participatory_space)
+        end
+        let(:meeting) { create(:meeting, component: meeting_component, published_at: nil, start_time: 2.weeks.ago) }
+
+        before do
+          meeting.link_resources([result], "meetings_through_proposals")
+        end
+
+        it "does not show the meeting" do
+          html = cell("decidim/accountability/result_history", result).call
+          expect(html).to have_no_text("It was discussed in this meeting:")
+          expect(html).to have_no_text(meeting.start_time.strftime("%d/%m/%Y %H:%M"))
+        end
+
+        context "when the user is not logged in" do
+          let(:user) { nil }
+
+          it "does not show the meeting" do
+            html = cell("decidim/accountability/result_history", result).call
+            expect(html).to have_no_text("It was discussed in this meeting:")
+            expect(html).to have_no_text(meeting.start_time.strftime("%d/%m/%Y %H:%M"))
+          end
+        end
+
+        context "when the user is an admin" do
+          let(:user) { create(:user, :admin, organization: result.participatory_space.organization) }
+
+          it "does not show the meeting" do
+            html = cell("decidim/accountability/result_history", result).call
+            expect(html).to have_no_text("It was discussed in this meeting:")
+            expect(html).to have_no_text(meeting.start_time.strftime("%d/%m/%Y %H:%M"))
+          end
+        end
+      end
+
+      context "when a result has been linked in a private meeting" do
+        let(:meeting_component) do
+          create(:component, manifest_name: :meetings, participatory_space: result.component.participatory_space)
+        end
+        let(:meeting) do
+          create(:meeting, component: meeting_component, private_meeting: true, transparent: false, published_at: 1.day.ago, start_time: 2.weeks.ago)
+        end
+
+        before do
+          meeting.link_resources([result], "meetings_through_proposals")
+        end
+
+        it "does not show the meeting" do
+          html = cell("decidim/accountability/result_history", result).call
+          expect(html).to have_no_text("It was discussed in this meeting:")
+          expect(html).to have_no_text(meeting.start_time.strftime("%d/%m/%Y %H:%M"))
+        end
+
+        context "when the user is not logged in" do
+          let(:user) { nil }
+
+          it "does not show the meeting" do
+            html = cell("decidim/accountability/result_history", result).call
+            expect(html).to have_no_text("It was discussed in this meeting:")
+            expect(html).to have_no_text(meeting.start_time.strftime("%d/%m/%Y %H:%M"))
+          end
+        end
+
+        context "when the user is an admin" do
+          let(:user) { create(:user, :admin, organization: result.participatory_space.organization) }
+
+          it "shows the meeting" do
+            html = cell("decidim/accountability/result_history", result).call
+            expect(html).to have_text("It was discussed in this meeting:")
+            expect(html).to have_text(meeting.start_time.strftime("%d/%m/%Y %H:%M"))
+          end
+        end
+      end
     end
   end
 end
