@@ -11,6 +11,7 @@ module Decidim
 
       def edit
         enforce_permission_to(:update, :resource_permission, resource:)
+
         raise ActiveRecord::RecordNotFound if resource.blank?
 
         @permissions_form = PermissionsForm.new(
@@ -20,6 +21,7 @@ module Decidim
 
       def update
         enforce_permission_to(:update, :resource_permission, resource:)
+
         raise ActiveRecord::RecordNotFound if resource.blank?
 
         @permissions_form = PermissionsForm.from_params(params).with_context(current_organization:)

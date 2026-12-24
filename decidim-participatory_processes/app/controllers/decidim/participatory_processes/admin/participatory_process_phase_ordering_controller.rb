@@ -10,6 +10,7 @@ module Decidim
 
         def create
           enforce_permission_to :reorder, :process_phase
+
           ReorderParticipatoryProcessPhases.call(collection, params[:items_ids]) do
             on(:invalid) do
               flash.now[:alert] = I18n.t("participatory_process_phases.ordering.error", scope: "decidim.admin")

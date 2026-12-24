@@ -13,6 +13,7 @@ module Decidim
 
       def create
         enforce_permission_to(:vote, :proposal, proposal:)
+
         @from_proposals_list = params[:from_proposals_list] == "true"
 
         VoteProposal.call(proposal, current_user) do
@@ -37,6 +38,7 @@ module Decidim
 
       def destroy
         enforce_permission_to(:unvote, :proposal, proposal:)
+
         @from_proposals_list = params[:from_proposals_list] == "true"
 
         UnvoteProposal.call(proposal, current_user) do

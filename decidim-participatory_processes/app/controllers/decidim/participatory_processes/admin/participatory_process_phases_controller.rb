@@ -17,11 +17,13 @@ module Decidim
 
         def new
           enforce_permission_to :create, :process_phase
+
           @form = form(ParticipatoryProcessPhaseForm).instance
         end
 
         def create
           enforce_permission_to :create, :process_phase
+
           @form = form(ParticipatoryProcessPhaseForm).from_params(params)
 
           CreateParticipatoryProcessPhase.call(@form) do
@@ -39,11 +41,13 @@ module Decidim
 
         def edit
           enforce_permission_to :update, :process_phase, process_phase: @participatory_process_phase
+
           @form = form(ParticipatoryProcessPhaseForm).from_model(@participatory_process_phase)
         end
 
         def update
           enforce_permission_to :update, :process_phase, process_phase: @participatory_process_phase
+
           @form = form(ParticipatoryProcessPhaseForm).from_params(params)
 
           UpdateParticipatoryProcessPhase.call(@form, @participatory_process_phase) do
