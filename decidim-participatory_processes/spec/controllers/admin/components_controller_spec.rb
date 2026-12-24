@@ -34,6 +34,46 @@ module Decidim
           sign_in current_user
         end
 
+        describe "GET manage_trash_modal" do
+          let(:params) do
+            {
+              participatory_process_slug: participatory_process.slug,
+              id: component.id
+            }
+          end
+
+          before do
+            component.destroy!
+            allow(controller).to receive(:component_resources).and_return([])
+          end
+
+          it "allows an admin to access the modal" do
+            get(:manage_trash_modal, params:)
+
+            expect(response).to(have_http_status(:ok))
+          end
+
+          context "when the user is not authenticated" do
+            before { sign_out current_user }
+
+            it "denies access" do
+              get(:manage_trash_modal, params:)
+
+              expect(response).to(be_redirect)
+            end
+          end
+
+          context "when the user is not an admin" do
+            let(:current_user) { create(:user, :confirmed, organization:) }
+
+            it "denies access" do
+              get(:manage_trash_modal, params:)
+
+              expect(response).not_to(have_http_status(:ok))
+            end
+          end
+        end
+
         it_behaves_like "a reorder components controller", slug_attribute: :participatory_process_slug
         it_behaves_like "a components controller to hide", slug_attribute: :participatory_process_slug
 

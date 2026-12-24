@@ -163,6 +163,22 @@ module Decidim
         end
       end
 
+      def manage_trash_modal
+        enforce_permission_to :manage_trash, :component
+
+        component = trashable_deleted_resource
+        raise ActiveRecord::RecordNotFound unless component&.deleted?
+
+        resources, resources_count = component_resources(component)
+
+        render partial: "decidim/admin/shared/deleted_component_modal",
+               locals: {
+                 component:,
+                 resources:,
+                 resources_count:
+               }
+      end
+
       private
 
       def trashable_deleted_resource_type
@@ -228,6 +244,26 @@ module Decidim
         return if participatory_space.manifest.content_blocks_scope_name.blank?
 
         Decidim::EngineRouter.admin_proxy(participatory_space).send("edit_#{participatory_space.manifest.route_name}_landing_page_path")
+      end
+
+      def component_resources(component)
+        resources = []
+        resources_count = 0
+
+        Decidim.resource_manifests
+               .select { |rm| rm.component_manifest == component.manifest }
+               .each do |resource_manifest|
+          model_class = resource_manifest.model_class
+          next unless model_class.respond_to?(:where)
+          next unless model_class.column_names.include?("decidim_component_id")
+
+          component_resources = model_class.where(decidim_component_id: component.id)
+
+          resources_count += component_resources.count
+          resources.concat(component_resources.limit(5 - resources.size).to_a) if resources.size < 5
+        end
+
+        [resources, resources_count]
       end
     end
   end
