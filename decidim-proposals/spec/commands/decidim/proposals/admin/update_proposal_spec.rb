@@ -78,6 +78,10 @@ describe Decidim::Proposals::Admin::UpdateProposal do
         end.to change(proposal, :title)
       end
 
+      it "does not leave orphaned coauthorships" do
+        expect { command.call }.not_to change(Decidim::Coauthorship, :count)
+      end
+
       it "traces the update", versioning: true do
         expect(Decidim.traceability)
           .to receive(:update!)

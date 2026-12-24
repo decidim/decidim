@@ -73,7 +73,7 @@ module Decidim
       def update_draft
         PaperTrail.request(enabled: false) do
           @proposal.update(attributes)
-          @proposal.coauthorships.clear
+          @proposal.coauthorships.destroy_all
           @proposal.add_coauthor(current_user)
         end
       end
@@ -85,7 +85,7 @@ module Decidim
           attributes,
           visibility: "public-only"
         )
-        @proposal.coauthorships.clear
+        @proposal.coauthorships.destroy_all
         @proposal.add_coauthor(current_user)
       end
 

@@ -32,8 +32,8 @@ module Decidim
               document.restore
             end
 
-            it "publishes and recreates the organization coauthorship" do
-              expect { command.call }.to change(Decidim::Coauthorship, :count).by(1)
+            it "publishes and keeps the organization coauthorship" do
+              expect { command.call }.not_to change(Decidim::Coauthorship, :count)
 
               expect(document.reload).to be_published
               expect(document.coauthorships.map(&:author)).to contain_exactly(document.component.organization)

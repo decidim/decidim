@@ -123,6 +123,25 @@ module Decidim
           expect(document.document_versions_count).to eq(1)
         end
 
+        context "when destroying" do
+          let(:contributor) { create(:user, :confirmed, organization: document.organization) }
+
+          before { document.add_coauthor(contributor) }
+
+          it "keeps the coauthors when soft deleted and restores them" do
+            document.destroy!
+            document.restore
+
+            expect(document.reload.authors).to contain_exactly(organization, contributor)
+          end
+
+          it "removes the coauthors when permanently destroyed" do
+            document.really_destroy!
+
+            expect(Decidim::Coauthorship.where(coauthorable: document)).to be_empty
+          end
+        end
+
         it "updates the body of the current version" do
           document.body = "New body"
           document.save!
