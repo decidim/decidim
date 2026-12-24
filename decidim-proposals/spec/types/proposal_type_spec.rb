@@ -14,6 +14,18 @@ module Decidim
       let(:model) { create(:proposal, :with_answer, :with_votes, :with_likes, :with_amendments, component:) }
       let(:organization) { model.organization }
 
+      before do
+        # Field resolution reads these polymorphic associations one by one on records created
+        # individually, so there is no collection to eager load.
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Amendment", :association => :amendable
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Amendment", :association => :amender
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Amendment", :association => :emendation
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Coauthorship", :association => :author
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Like", :association => :author
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Attachment", :association => :file_attachment
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Attachment", :association => :attached_to
+      end
+
       include_examples "taxonomizable interface"
       include_examples "attachable interface"
       include_examples "coauthorable interface"

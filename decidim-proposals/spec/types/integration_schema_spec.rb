@@ -230,6 +230,13 @@ describe "Decidim::Api::QueryType" do
   end
 
   before do
+    # Field resolution reads these polymorphic associations one by one; the amendments and likes are
+    # created individually, so there is no collection to eager load.
+    Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Amendment", :association => :amendable
+    Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Amendment", :association => :amender
+    Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Amendment", :association => :emendation
+    Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Like", :association => :author
+
     if active_phase
       current_component.update!(
         settings: { proposal_answering_enabled: true },

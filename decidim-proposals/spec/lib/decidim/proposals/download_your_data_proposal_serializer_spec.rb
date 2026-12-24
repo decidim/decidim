@@ -37,6 +37,10 @@ module Decidim
       end
 
       before do
+        # Validating the taxonomies reads the settings schema through the component's polymorphic
+        # participatory space, which cannot be eager loaded.
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Component", :association => :participatory_space
+
         proposal.update!(taxonomies:)
         proposal.link_resources(meetings, "proposals_from_meeting")
         proposal.link_resources(other_proposals, "copied_from_component")

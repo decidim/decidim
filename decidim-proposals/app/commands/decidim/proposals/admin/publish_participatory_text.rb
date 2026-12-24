@@ -38,7 +38,11 @@ module Decidim
         attr_reader :form
 
         def publish_drafts
-          Decidim::Proposals::Proposal.where(component: form.current_component).drafts.find_each do |proposal|
+          # Every draft is validated and logged inside the loop, which reads these associations, so they
+          # are loaded with the collection instead of once per proposal.
+          Decidim::Proposals::Proposal.where(component: form.current_component).drafts
+                                      .includes(:component, :coauthorships, :taxonomies, :scope, :versions, :moderation)
+                                      .find_each do |proposal|
             add_failure(proposal) unless publish_proposal(proposal)
           end
           raise ActiveRecord::Rollback if @failures.any?

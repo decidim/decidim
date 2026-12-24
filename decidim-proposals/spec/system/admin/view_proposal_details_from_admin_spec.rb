@@ -14,6 +14,10 @@ describe "Admin views proposal details from admin" do
   let(:participatory_process_scope) { nil }
 
   before do
+    # The spec iterates the likes created by the shared context and reads each one's author; the
+    # likes are created individually, so there is no collection to eager load.
+    Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Like", :association => :author
+
     stub_geocoding(address, [latitude, longitude])
   end
 

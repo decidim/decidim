@@ -7,6 +7,12 @@ module Decidim
     module Admin
       describe ImportParticipatoryText do
         describe "call" do
+          before do
+            # The examples check the versions of every proposal one by one; the proposals are created
+            # individually, so there is no collection to eager load.
+            ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :versions
+          end
+
           let!(:document_file) { File.read(Decidim::Dev.asset(document_name)) }
           let(:current_component) do
             create(

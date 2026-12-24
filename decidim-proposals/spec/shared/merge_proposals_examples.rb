@@ -10,7 +10,15 @@ shared_examples "merge proposals" do
   include Decidim::ComponentPathHelper
 
   before do
-    Decidim::Proposals::Proposal.where.not(id: proposals.map(&:id)).destroy_all
+    # The destroy callbacks read each record's `dependent: :destroy` associations, so they are loaded
+    # with the collection instead of once per record.
+    Decidim::Proposals::Proposal
+      .where.not(id: proposals.map(&:id))
+      .includes(
+        :attachments, :coauthorships, :component, :evaluation_assignments, :likes, :notes,
+        :proposal_status, :taxonomizations, :votes
+      )
+      .destroy_all
   end
 
   context "when selecting proposals" do

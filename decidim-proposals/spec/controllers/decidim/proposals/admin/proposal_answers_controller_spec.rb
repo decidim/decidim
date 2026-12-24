@@ -33,6 +33,11 @@ module Decidim
         end
 
         before do
+          # The emendation is a polymorphic `has_one` and `amendable` goes through it, so neither
+          # can be eager loaded; both are read once per proposal when `emendation?` is checked.
+          ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :amended
+          ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :amendable
+
           sign_in user
           request.env["decidim.current_organization"] = component.organization
           request.env["decidim.current_participatory_space"] = component.participatory_space

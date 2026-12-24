@@ -47,6 +47,12 @@ module Decidim
                          .status_not_published
                          .where(component:)
                          .where(id: proposal_ids)
+                         # Every proposal is validated and notified in the loop, so these associations are
+                         # read per record and loaded with the collection.
+                         .includes(
+                           :component, :coauthorships, :taxonomies, :scope, :amended,
+                           :amendable, :moderation, :proposal_status, :versions
+                         )
         end
 
         def mark_proposal_as_answered(proposal)
