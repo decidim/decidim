@@ -72,7 +72,7 @@ module Decidim
 
       def meeting_title(meeting)
         meeting = meeting.becomes(Decidim::Meetings::Meeting)
-        link_to present(meeting).title, resource_locator(meeting).path
+        link_to present(meeting).title(html_escape: true), resource_locator(meeting).path
       end
     end
   end

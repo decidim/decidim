@@ -46,16 +46,18 @@ module Decidim
       end
     end
 
-    # Prepares content for plain text areas (non-editor). Renders mentions
-    # to plain @nickname text instead of editor-specific HTML tags.
+    # Prepares plain text content for plain text areas (non-editor). Renders
+    # mentions to plain text instead of editor-specific HTML tags and leaves
+    # the result unescaped and not HTML-safe, so callers such as textareas
+    # escape it once when rendering.
     def plain_locales(data, all_locales)
       handle_locales(data, all_locales) do |content|
         # Keep private or hidden blob references as Global IDs so they survive
         # the form round-trip (see `BlobRenderer`'s `:editor` option).
         content = Decidim::ContentRenderers::BlobRenderer.new(content).render(editor: true, organization: try(:organization))
         content = Decidim::ContentRenderers::UserRenderer.new(content).render(plain: true, organization: try(:organization))
-        content = Decidim::ContentRenderers::MentionResourceRenderer.new(content).render(plain: true, organization: try(:organization))
-        content.html_safe
+        content = Decidim::ContentRenderers::MentionResourceRenderer.new(content).render(plain: true, organization: try(:organization), html_escape: false)
+        content
       end
     end
   end
