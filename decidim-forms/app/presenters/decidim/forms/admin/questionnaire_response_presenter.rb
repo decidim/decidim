@@ -11,12 +11,14 @@ module Decidim
 
         include Decidim::TranslatableAttributes
 
+        delegate :organization, to: :response
+
         def response
           __getobj__.fetch(:response)
         end
 
         def view_context
-          __getobj__.fetch(:view_context, ActionController::Base.new.view_context)
+          @view_context ||= __getobj__.fetch(:view_context) { ActionController::Base.new.view_context }
         end
 
         def question
@@ -24,41 +26,21 @@ module Decidim
         end
 
         def body
-          return response.body if response.body.present?
+          return response.text_value if response.text_value.present?
           return attachments if response.attachments.any?
-          return "-" if response.choices.empty?
+          return "-" if response.selections.empty?
 
-          choices = build_choices
-
-          render_choices_list(choices)
+          render_choices_list(response.selections)
         end
 
         private
 
-        def build_choices
-          response.choices.map do |choice|
-            matrix_row_body = matrix_row_body_for(choice)
-            {
-              response_option_body: choice.try(:response_option).try(:translated_body),
-              choice_body: body_or_custom_body(choice),
-              matrix_row_body:
-            }
-          end
-        end
-
-        def matrix_row_body_for(choice)
-          return unless response.question.matrix?
-          return unless choice.matrix_row&.body
-
-          translated_attribute(choice.matrix_row.body)
-        end
-
-        def render_choices_list(choices)
+        def render_choices_list(selections)
           content_tag(:ul) do
             if response.question.question_type == "single_option"
-              choice(choices.first)
+              choice(selections.first)
             else
-              safe_join(choices.map { |c| choice(c) })
+              safe_join(selections.map { |selection| choice(selection) })
             end
           end
         end
@@ -68,8 +50,6 @@ module Decidim
             safe_join(response.attachments.map { |a| pretty_attachment(a) })
           end
         end
-
-        private
 
         def pretty_attachment(attachment)
           # rubocop:disable Style/StringConcatenation
@@ -87,26 +67,22 @@ module Decidim
           # rubocop:enable Style/StringConcatenation
         end
 
-        def choice(choice_hash)
+        def choice(selection)
           content_tag :li do
-            if choice_hash[:matrix_row_body].present?
-              content_tag(:strong, choice_hash[:matrix_row_body]) + ": " + render_body_for(choice_hash) # rubocop:disable Style/StringConcatenation
+            row_label = response.matrix_row_label(selection)
+            if row_label.present?
+              content_tag(:strong, row_label) + ": " + render_body_for(selection) # rubocop:disable Style/StringConcatenation
             else
-              render_body_for choice_hash
+              render_body_for selection
             end
           end
         end
 
-        def render_body_for(choice_hash)
-          return choice_hash[:response_option_body] if choice_hash[:choice_body].blank?
+        def render_body_for(selection)
+          label = response.selection_label(selection)
+          return label if selection["text"].blank?
 
-          "#{choice_hash[:response_option_body]} (#{choice_hash[:choice_body]})"
-        end
-
-        def body_or_custom_body(choice)
-          return choice.custom_body if choice.try(:custom_body).present?
-
-          ""
+          "#{label} (#{selection["text"]})"
         end
       end
     end

@@ -129,9 +129,21 @@ module Decidim
 
           before { form_params["responses"] << { "body" => "", "question_id" => blank_question.id } }
 
-          it "saves the response without a value" do
+          it "does not save a response for it" do
             command.call
-            expect(questionnaire.responses.find_by(question: blank_question).value).to be_nil
+            expect(questionnaire.responses.where(question: blank_question)).not_to exist
+            expect(questionnaire.responses.count).to eq(3)
+          end
+        end
+
+        context "when the form includes a title and description" do
+          let!(:title_question) { create(:questionnaire_question, :title_and_description, questionnaire:) }
+
+          before { form_params["responses"] << { "body" => "title-and-description", "question_id" => title_question.id } }
+
+          it "does not save a response for it" do
+            command.call
+            expect(questionnaire.responses.where(question: title_question)).not_to exist
           end
         end
 
@@ -141,7 +153,7 @@ module Decidim
           expect(submission.user).to eq(current_user)
           expect(submission.session_token).to eq(session_token)
           expect(submission.ip_hash).to eq(ip_hash)
-          expect(submission.responses.count).to eq(questionnaire.questions.count)
+          expect(submission.responses.map(&:question)).to contain_exactly(question1, question2, question3)
         end
 
         context "when the submission was created by a concurrent request" do
@@ -172,13 +184,20 @@ module Decidim
             expect(submission.responses.pluck(:session_token).uniq).to eq(["legacy-token"])
           end
 
-          it "publishes the session token of the submission with the after event" do
+          it "publishes the submission and its session token with the after event" do
             payloads = []
             subscriber = ActiveSupport::Notifications.subscribe("decidim.forms.response_questionnaire:after") { |_name, payload| payloads << payload }
             command.call
-            expect(payloads.sole[:extra][:session_token]).to eq("legacy-token")
+            expect(payloads.sole[:extra]).to include(session_token: "legacy-token", submission_id: submission.id)
           ensure
             ActiveSupport::Notifications.unsubscribe(subscriber)
+          end
+
+          it "removes the stored response of a question left blank" do
+            form_params["responses"].first["body"] = ""
+            command.call
+            expect(Response.where(id: existing_response.id)).not_to exist
+            expect(submission.reload.responses.map(&:question)).to contain_exactly(question2, question3)
           end
 
           it "removes responses to questions that are no longer displayed" do
@@ -270,6 +289,15 @@ module Decidim
               expect(last_attachment.attached_to).to be_a(Decidim::Forms::Response)
               expect(Response.last.value).to eq(Response.last.attachments.ids)
               expect(Response.last.value.size).to eq(2)
+            end
+          end
+
+          context "when no file is attached" do
+            let(:form_params) { { "responses" => [{ "question_id" => question1.id }], "tos_agreement" => "1" } }
+
+            it "does not save a response" do
+              expect { command.call }.to broadcast(:ok)
+              expect(questionnaire.responses).not_to exist
             end
           end
 
@@ -374,10 +402,11 @@ module Decidim
 
             before { existing_response.update!(value: existing_response.attachments.ids) }
 
-            it "keeps the response without a value" do
+            it "removes the response together with its attachments" do
+              attachment_ids = existing_response.attachments.ids
               expect { command.call }.to broadcast(:ok)
-              expect(existing_response.reload.value).to be_nil
-              expect(existing_response.attachments).to be_empty
+              expect(Response.where(id: existing_response.id)).not_to exist
+              expect(Decidim::Attachment.where(id: attachment_ids)).not_to exist
             end
           end
         end

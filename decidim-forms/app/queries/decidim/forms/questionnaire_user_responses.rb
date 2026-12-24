@@ -2,7 +2,7 @@
 
 module Decidim
   module Forms
-    # A class used to collect user responses for a questionnaire
+    # A class used to collect the submissions of a questionnaire with their responses
     class QuestionnaireUserResponses < Decidim::Query
       # Syntactic sugar to initialize the class and return the queried objects.
       #
@@ -18,15 +18,13 @@ module Decidim
         @questionnaire = questionnaire
       end
 
-      # Finds and group responses by user for each questionnaire's question.
       def query
-        responses = Response.not_separator
-                            .not_title_and_description
-                            .joins(:question)
-                            .where(questionnaire: @questionnaire)
-                            .includes(:question, :user, :questionnaire)
-
-        responses.sort_by { |response| response.question.position.to_i }.group_by { |a| a.user || a.session_token }.values
+        @questionnaire.submissions
+                      .preload(
+                        questionnaire: { questions: :matrix_rows },
+                        responses: { question: [:response_options, :matrix_rows, :questionnaire], attachments: { file_attachment: :blob } }
+                      )
+                      .order(:created_at, :id)
       end
     end
   end

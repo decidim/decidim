@@ -73,6 +73,15 @@ module Decidim
           expect(subject.responses.sole.body).to eq("legacy")
         end
 
+        it "loads the files of the responses" do
+          submission = create(:submission, questionnaire:, user: current_user)
+          create(:response, :with_attachments, questionnaire:, question:, user: current_user, submission:)
+
+          subject.add_responses!(questionnaire:, session_token:)
+
+          expect(subject.responses.sole.attachments.map { |attachment| attachment.association(:file_attachment) }).to all(be_loaded)
+        end
+
         it "builds an empty response when nothing was submitted" do
           subject.add_responses!(questionnaire:, session_token:)
 

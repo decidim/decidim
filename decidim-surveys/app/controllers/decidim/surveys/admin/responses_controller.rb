@@ -70,26 +70,6 @@ module Decidim
         def survey
           questionnaire_for
         end
-
-        def questionnaire
-          @questionnaire ||= Decidim::Forms::Questionnaire.find_by(questionnaire_for:) # rubocop:disable Decidim/OrganizationScopedFinder -- questionnaire_for returns a survey scoped to current_component
-        end
-
-        def participants_query
-          Decidim::Forms::QuestionnaireParticipants.new(questionnaire)
-        end
-
-        def collection
-          @collection ||= participants_query.participants
-        end
-
-        def participant(response)
-          Decidim::Forms::Admin::QuestionnaireParticipantPresenter.new(participant: response)
-        end
-
-        def participants(query)
-          query.map { |response| participant(response) }
-        end
       end
     end
   end
