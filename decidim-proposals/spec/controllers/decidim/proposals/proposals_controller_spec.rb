@@ -373,6 +373,86 @@ module Decidim
         end
       end
 
+      describe "GET show history tab" do
+        let(:component) { create(:proposal_component) }
+        let(:proposal) { create(:proposal, component:) }
+        let(:meeting_component) { create(:component, manifest_name: :meetings, participatory_space: component.participatory_space) }
+        let(:meeting) { create(:meeting, component: meeting_component, published_at:) }
+        let(:published_at) { nil }
+
+        before do
+          meeting.link_resources([proposal], "proposals_from_meeting")
+          sign_in user if user
+          get :show, params: params.merge(id: proposal.id)
+        end
+
+        it "disables the history tab when the only linked meeting is unpublished" do
+          history_tab = controller.send(:tab_panel_items).find { |item| item[:id] == "included_history" }
+
+          expect(history_tab[:enabled]).to be(false)
+        end
+
+        context "when the user is an admin" do
+          let(:user) { create(:user, :admin, :confirmed, organization: component.organization) }
+
+          it "disables the history tab" do
+            history_tab = controller.send(:tab_panel_items).find { |item| item[:id] == "included_history" }
+
+            expect(history_tab[:enabled]).to be(false)
+          end
+        end
+
+        context "when the linked meeting is published" do
+          let(:published_at) { 1.day.ago }
+
+          it "enables the history tab" do
+            history_tab = controller.send(:tab_panel_items).find { |item| item[:id] == "included_history" }
+
+            expect(history_tab[:enabled]).to be(true)
+          end
+
+          context "when the user is an admin" do
+            let(:user) { create(:user, :admin, :confirmed, organization: component.organization) }
+
+            it "enables the history tab" do
+              history_tab = controller.send(:tab_panel_items).find { |item| item[:id] == "included_history" }
+
+              expect(history_tab[:enabled]).to be(true)
+            end
+          end
+        end
+
+        context "when the only linked meeting is private and published" do
+          let(:meeting) { create(:meeting, component: meeting_component, private_meeting: true, transparent: false, published_at: 1.day.ago) }
+
+          it "disables the history tab" do
+            history_tab = controller.send(:tab_panel_items).find { |item| item[:id] == "included_history" }
+
+            expect(history_tab[:enabled]).to be(false)
+          end
+
+          context "when the user is not logged in" do
+            let(:user) { nil }
+
+            it "disables the history tab" do
+              history_tab = controller.send(:tab_panel_items).find { |item| item[:id] == "included_history" }
+
+              expect(history_tab[:enabled]).to be(false)
+            end
+          end
+
+          context "when the user is an admin" do
+            let(:user) { create(:user, :admin, :confirmed, organization: component.organization) }
+
+            it "enables the history tab" do
+              history_tab = controller.send(:tab_panel_items).find { |item| item[:id] == "included_history" }
+
+              expect(history_tab[:enabled]).to be(true)
+            end
+          end
+        end
+      end
+
       describe "GET show permissions" do
         let(:component) { create(:proposal_component) }
         let(:proposal) { create(:proposal, component:) }
