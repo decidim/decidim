@@ -12,7 +12,7 @@ module Decidim
       include Decidim::Loggable
 
       belongs_to :document, class_name: "Decidim::CollaborativeTexts::Document", counter_cache: :document_versions_count, inverse_of: :document_versions
-      has_many :suggestions, class_name: "Decidim::CollaborativeTexts::Suggestion", foreign_key: "document_version_id", dependent: :destroy
+      has_many :suggestions, class_name: "Decidim::CollaborativeTexts::Suggestion", foreign_key: "document_version_id", dependent: :destroy, inverse_of: :document_version
 
       validates :body, presence: true
       validates :draft, presence: true, uniqueness: { scope: :document_id }, if: :draft

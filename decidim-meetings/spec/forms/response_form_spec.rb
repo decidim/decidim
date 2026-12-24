@@ -15,47 +15,64 @@ module Decidim
       let(:meeting) { create(:meeting, component: meeting_component) }
       let(:poll) { create(:poll, meeting:) }
       let(:questionnaire) { create(:meetings_poll_questionnaire, questionnaire_for: poll) }
+      let(:question_type) { "multiple_option" }
+      let(:max_choices) { nil }
+
       let!(:question) do
         create(
           :meetings_poll_question,
           questionnaire:,
+          question_type:,
           max_choices:
         )
       end
-      let(:response_options) { create_list(:meetings_poll_response_option, 5, question:) }
+
       let!(:response) { build(:meetings_poll_response, user:, questionnaire:, question:) }
+
+      # The choices are checked against the question's own options, so the specs use their
+      # real ids instead of arbitrary ones.
+      let(:option_ids) { question.response_options.map(&:id) }
 
       let(:context) do
         {
           question_id: question.id
         }
       end
-      let(:max_choices) { nil }
-
-      let(:options) do
-        [
-          { "body" => Decidim::Faker::Localized.sentence },
-          { "body" => Decidim::Faker::Localized.sentence },
-          { "body" => Decidim::Faker::Localized.sentence }
-        ]
-      end
 
       context "when question type is multiple choice" do
+        it "is valid when the selected options belong to the question" do
+          subject.choices = [
+            { "response_option_id" => option_ids[0], "body" => "foo" },
+            { "response_option_id" => option_ids[1], "body" => "bar" }
+          ]
+
+          expect(subject).to be_valid
+        end
+
         it "is not valid if choices are empty" do
           subject.choices = []
           expect(subject).not_to be_valid
         end
+
+        it "is not valid when the choice belongs to an option of another question" do
+          other_question = create(:meetings_poll_question, questionnaire:, question_type:)
+
+          subject.choices = [
+            { "response_option_id" => other_question.response_options.first.id, "body" => "foo" }
+          ]
+
+          expect(subject).not_to be_valid
+          expect(subject.errors[:choices]).to be_present
+        end
       end
 
       context "when the question has max_choices set" do
-        let(:question_type) { "multiple_option" }
-
         let(:max_choices) { 2 }
 
         it "is valid if few enough options checked" do
           subject.choices = [
-            { "response_option_id" => "1", "body" => "foo" },
-            { "response_option_id" => "2", "body" => "bar" }
+            { "response_option_id" => option_ids[0], "body" => "foo" },
+            { "response_option_id" => option_ids[1], "body" => "bar" }
           ]
 
           expect(subject).to be_valid
@@ -63,9 +80,9 @@ module Decidim
 
         it "is not valid if too many options checked" do
           subject.choices = [
-            { "response_option_id" => "1", "body" => "foo" },
-            { "response_option_id" => "2", "body" => "bar" },
-            { "response_option_id" => "3", "body" => "baz" }
+            { "response_option_id" => option_ids[0], "body" => "foo" },
+            { "response_option_id" => option_ids[1], "body" => "bar" },
+            { "response_option_id" => option_ids[2], "body" => "baz" }
           ]
 
           expect(subject).not_to be_valid
