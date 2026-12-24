@@ -32,7 +32,11 @@ module Decidim
       }
 
       # finds taxonomizables belonging to all groups of taxonomies specified, each group is an array of taxonomy ids that are ORed together
+      # A hash group (`root_taxonomy_id => taxonomy_ids`) arrives as a single argument from Ransack, which since 6.1 no longer
+      # splats hashes into pairs, so it is normalized here into the [root_id, taxonomy_ids] groups the scope expects.
       scope :with_any_taxonomies, lambda { |*taxonomy_groups|
+        taxonomy_groups = taxonomy_groups.flat_map { |group| group.is_a?(Hash) ? group.to_a : [group] }
+
         return with_taxonomies(*taxonomy_groups) unless taxonomy_groups.first.is_a?(Array)
 
         queries = []
