@@ -13,6 +13,13 @@ module Decidim
 
         helper_method :results, :parent_result, :parent_results, :statuses, :present, :bulk_actions_form
 
+        def proposals_picker
+          enforce_permission_to :create, :result
+          return head :not_found unless Decidim.module_installed?(:proposals)
+
+          render json: Decidim::Proposals::ProposalPicker.new(current_component).search(params[:q])
+        end
+
         def new
           enforce_permission_to :create, :result
 

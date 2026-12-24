@@ -15,6 +15,13 @@ module Decidim
 
         helper_method :projects, :finished_orders, :pending_orders, :present, :project_ids
 
+        def proposals_picker
+          enforce_permission_to :create, :project
+          return head :not_found unless Decidim.module_installed?(:proposals)
+
+          render json: Decidim::Proposals::ProposalPicker.new(current_component).search(params[:q])
+        end
+
         def new
           enforce_permission_to :create, :project
           @form = form(ProjectForm).from_params(
