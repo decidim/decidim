@@ -5,6 +5,9 @@ require "spec_helper"
 module Decidim
   describe Gamification do
     let!(:user) { create(:user) }
+    let(:organization) { user.organization }
+
+    let(:anonymised_author) { create(:coauthorship, coauthorable: create(:dummy_resource, organization:), author: create(:user, organization:)).author }
 
     describe "#status_for" do
       it "returns the status of a user for a badge" do
@@ -25,12 +28,20 @@ module Decidim
         Gamification.increment_score(user, :test)
         expect(Gamification.status_for(user, :test).score).to eq(1)
       end
+
+      it "does not store a score for an anonymised author, as it is not a stored user" do
+        expect { Gamification.increment_score(anonymised_author, :test) }.not_to change(Gamification::BadgeScore, :count)
+      end
     end
 
     describe "#set_score" do
       it "sets the score of a user to a particular value" do
         Gamification.set_score(user, :test, 10)
         expect(Gamification.status_for(user, :test).score).to eq(10)
+      end
+
+      it "does not store a score for an anonymised author, as it is not a stored user" do
+        expect { Gamification.set_score(anonymised_author, :test, 10) }.not_to change(Gamification::BadgeScore, :count)
       end
     end
 
