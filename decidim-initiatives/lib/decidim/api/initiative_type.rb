@@ -42,6 +42,10 @@ module Decidim
       field :state, GraphQL::Types::String, "Current status of the initiative", null: true
       field :url, GraphQL::Types::String, "The URL of this initiative", null: true
 
+      def committee_members
+        object.committee_members.includes(:user)
+      end
+
       def url
         Decidim::EngineRouter.main_proxy(object).initiative_url(object)
       end

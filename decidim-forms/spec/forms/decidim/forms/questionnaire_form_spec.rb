@@ -51,7 +51,7 @@ module Decidim
 
         before do
           # The responses eager load the matrix rows of their questions, which are not read when the question is not a matrix question.
-          Bullet.add_safelist type: :unused_eager_loading, class_name: "Decidim::Forms::Question", association: :matrix_rows
+          ::Bullet.add_safelist type: :unused_eager_loading, class_name: "Decidim::Forms::Question", association: :matrix_rows
         end
 
         it "prefills from the latest duplicate of a question" do
