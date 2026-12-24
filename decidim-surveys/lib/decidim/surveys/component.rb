@@ -79,11 +79,12 @@ Decidim.register_component(:surveys) do |component|
 
   component.exports :published_survey_user_responses do |exports|
     exports.collection do |component|
-      survey = Decidim::Surveys::Survey.find_by(component:)
+      surveys = Decidim::Surveys::Survey.published.where(component:)
+      questionnaires = Decidim::Forms::Questionnaire.where(questionnaire_for_type: Decidim::Surveys::Survey.name, questionnaire_for_id: surveys.select(:id))
 
       Decidim::Forms::Response
         .joins(:question)
-        .where(questionnaire: survey.questionnaire)
+        .where(questionnaire: questionnaires)
         .where.not(decidim_forms_questions: { question_type: %w(separator title_and_description) })
         .where.not(decidim_forms_questions: { survey_responses_published_at: nil })
         .includes(:question, :choices, :user)
