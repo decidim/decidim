@@ -64,7 +64,9 @@ namespace :decidim do
     input = $stdin.gets.chomp
     if input.casecmp("y").zero?
       puts %(  Continue...)
-      Decidim::User.where(newsletter_notifications_at: ...Time.zone.parse("2018-05-25 00:00 +02:00")).find_each(&:newsletter_opt_in_notify)
+      # The save in `newsletter_opt_in_notify` validates the avatar upload, so the attachment is
+      # loaded with each batch instead of once per user.
+      Decidim::User.where(newsletter_notifications_at: ...Time.zone.parse("2018-05-25 00:00 +02:00")).includes(:avatar_attachment).find_each(&:newsletter_opt_in_notify)
     else
       puts %(  Execution cancelled...)
     end

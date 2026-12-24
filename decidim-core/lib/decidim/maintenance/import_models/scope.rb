@@ -102,7 +102,7 @@ module Decidim
 
         def self.filter_item_for_space_manifest(participatory_space_manifests)
           items = []
-          all_in_org.where(parent_id: nil).find_each do |scope|
+          all_in_org.where(parent_id: nil).includes(:children).find_each do |scope|
             items << [scope.name[I18n.locale.to_s]]
             scope.all_children.map(&:all_names).each do |names|
               items << names
@@ -164,7 +164,7 @@ module Decidim
         end
 
         def self.all_taxonomies
-          all_in_org.where(parent_id: nil).to_h { |scope| [scope.name[I18n.locale.to_s], scope.taxonomies] }
+          all_in_org.where(parent_id: nil).includes(:children).to_h { |scope| [scope.name[I18n.locale.to_s], scope.taxonomies] }
         end
       end
     end

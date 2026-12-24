@@ -25,6 +25,9 @@ module Decidim
       def call(participatory_space, args, _ctx)
         @query = participatory_space.categories
         add_filter_keys(args[:filter])
+        # The authorization of every category reads its participatory space, so it is loaded with
+        # the collection instead of once per category.
+        @query = @query.includes(:participatory_space)
         @query
       end
     end

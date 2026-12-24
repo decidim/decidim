@@ -123,8 +123,10 @@ module Decidim
           nil # in case there is a mismatch, we ignore the error as it is not important for the seeding
         end
 
+        # `random_user` validates the record, which reads the avatar attachment, so the association is
+        # loaded with the collection instead of once per sampled user.
         def random_users
-          @random_users ||= Decidim::User.where(organization:).not_deleted.not_blocked.confirmed
+          @random_users ||= Decidim::User.where(organization:).not_deleted.not_blocked.confirmed.includes(:avatar_attachment)
         end
 
         def random_user

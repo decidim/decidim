@@ -114,7 +114,7 @@ module Decidim
     def public_users_followings
       # To include any base entity self.class is not valid because for a user
       # self.class.joins(:follows)... only return users
-      @public_users_followings ||= users_followings.not_blocked
+      @public_users_followings ||= users_followings.not_blocked.includes(avatar_attachment: :blob)
     end
 
     def users_followings

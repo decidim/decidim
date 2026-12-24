@@ -26,7 +26,7 @@ module Decidim
           discarded?: discarded,
           rejected?: rejected,
           accepted?: accepted,
-          committee_members: double("committee_members", approved: committee_members)
+          committee_members: double("committee_members", approved: double("approved", includes: committee_members))
         )
       end
 

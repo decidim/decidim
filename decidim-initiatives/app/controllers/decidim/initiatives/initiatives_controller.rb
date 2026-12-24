@@ -143,7 +143,7 @@ module Decidim
       end
 
       def initiatives
-        @initiatives = search.result.includes(:scoped_type)
+        @initiatives = search.result.includes(:scoped_type, :attachments)
         @initiatives = reorder(@initiatives)
         @initiatives = paginate(@initiatives)
       end

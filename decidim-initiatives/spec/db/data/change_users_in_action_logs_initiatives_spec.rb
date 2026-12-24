@@ -12,6 +12,12 @@ describe ChangeUsersInActionLogsInitiatives do
   end
 
   describe "#up" do
+    before do
+      # The resources are polymorphic, so they cannot be eager loaded in a batch: every action
+      # log reads its own resource and that resource reads its own author, one by one by design.
+      Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Initiative", :association => :author
+    end
+
     let(:organization) { create(:organization) }
     let(:user) { create(:user, :confirmed, organization:) }
     let(:group) { create(:user, organization:, extended_data: { group: true }) }

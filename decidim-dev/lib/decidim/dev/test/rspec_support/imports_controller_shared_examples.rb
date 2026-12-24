@@ -32,7 +32,9 @@ shared_examples "admin imports controller" do
       expect(flash[:notice]).not_to be_empty
 
       expect(Decidim::Dev::DummyResource.count).to eq(3)
-      Decidim::Dev::DummyResource.find_each do |dummy|
+      # The loop reads each record's author and component, so they are loaded with the collection
+      # instead of once per dummy.
+      Decidim::Dev::DummyResource.includes(:author, :component).find_each do |dummy|
         expect(dummy.title).to eq("en" => "Dummy")
         expect(dummy.author).to eq(user)
         expect(dummy.component).to eq(component)
