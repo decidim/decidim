@@ -72,8 +72,15 @@ describe "Restricted Space Respond a survey" do
           expect(page).to have_text("successfully")
         end
 
-        expect(page).to have_text("You have already responded this form.")
+        expect(page).to have_no_text("You have already responded this form.")
         expect(page).to have_no_i18n_content(question.body)
+        expect(page).to have_no_css(".form.response-questionnaire")
+
+        visit decidim.root_path
+        page.visit main_component_path(component)
+
+        expect(page).to have_text("You have already responded this form.")
+        expect(page).to have_no_css(".form.response-questionnaire")
       end
     end
 
