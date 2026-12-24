@@ -80,7 +80,7 @@ module Decidim
         end
 
         def participatory_processes
-          @participatory_processes ||= resource.participatory_space_sibling_scope(:participatory_processes).where(id: form.participatory_processes_ids)
+          @participatory_processes ||= resource.participatory_space_sibling_scope(:participatory_processes).where(id: form.participatory_processes_ids).includes(:organization)
         end
 
         def link_participatory_processes
@@ -88,7 +88,7 @@ module Decidim
         end
 
         def assemblies
-          @assemblies ||= resource.participatory_space_sibling_scope(:assemblies).where(id: form.assemblies_ids)
+          @assemblies ||= resource.participatory_space_sibling_scope(:assemblies).where(id: form.assemblies_ids).includes(:organization)
         end
 
         def link_assemblies

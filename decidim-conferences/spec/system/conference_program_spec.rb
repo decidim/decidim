@@ -39,10 +39,17 @@ describe "Conference program" do
 
   context "when there are some conference meetings" do
     let!(:conference_speakers) { create_list(:conference_speaker, 3, :with_meeting, conference:, meetings_component: component) }
-    let(:meetings) { Decidim::ConferenceMeeting.where(component:) }
+    let(:meetings) { Decidim::ConferenceMeeting.includes(:taxonomies, :scope, :category, :component).where(component:) }
     let(:taxonomy) { create(:taxonomy, parent: create(:taxonomy, organization:), organization:) }
 
     before do
+      # Each meeting is updated one by one, so the validations read its associations
+      # per record. The ones loaded with the collection are preloaded above; `author`
+      # and `categorization` are polymorphic and cannot be eager loaded, so they are
+      # read one by one by design.
+      Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::ConferenceMeeting", :association => :author
+      Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::ConferenceMeeting", :association => :categorization
+
       meetings.each { |meeting| meeting.update(taxonomies: [taxonomy]) }
       visit decidim_conferences.conference_conference_program_path(conference, component)
     end
