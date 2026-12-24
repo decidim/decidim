@@ -21,6 +21,11 @@ module Decidim
           let!(:question) { create(:questionnaire_question, questionnaire:, question_type: :files) }
           let!(:response) { create(:response, :with_attachments, questionnaire:, question:, user:) }
 
+          before do
+            allow(ENV).to receive(:fetch).and_call_original
+            allow(ENV).to receive(:fetch).with("HTTP_PORT", instance_of(Integer)).and_return("3000")
+          end
+
           it "includes the response id" do
             expect(serialized).to include(id: response.id)
           end
@@ -56,7 +61,8 @@ module Decidim
             expected_urls = response.attachments.map do |attachment|
               Decidim::Core::Engine.routes.url_helpers.private_download_url(
                 Decidim::PrivateDownload.for(attachment, attachment_name: :file).token,
-                host: response.organization.host
+                host: response.organization.host,
+                port: 3000
               )
             end
 

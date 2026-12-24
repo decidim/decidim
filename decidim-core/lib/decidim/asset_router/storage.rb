@@ -108,6 +108,31 @@ module Decidim
         @remote_storage_options ||= { host: Decidim.storage_cdn_host }.compact_blank
       end
 
+      # Returns the URL options to use for a remote CDN URL.
+      #
+      # The configured CDN host takes precedence over any `host` option. The
+      # application's public port is also dropped because it belongs to the
+      # application host and must not be combined with the CDN host. Any other
+      # explicitly requested port is preserved so that a CDN listening on a
+      # non-default port can still be reached.
+      #
+      # @param options [Hash] Options for building the URL
+      # @return [Hash] The options to pass to the route helper
+      def remote_url_options(options)
+        options = options.except(:host)
+        port = options[:port]
+        return options if port.blank? || port.to_i != application_port
+
+        options.except(:port)
+      end
+
+      # Returns the public port configured for the application.
+      #
+      # @return [Integer] The application's public port
+      def application_port
+        @application_port ||= Decidim::UrlOptionResolver.new.port
+      end
+
       # Most of the times the current host should be set through the controller
       # already when the logic below is unnecessary. This logic is needed e.g.
       # for serializers where the request context is not available.
@@ -248,17 +273,17 @@ module Decidim
         return unless blob
 
         if options[:only_path] || remote?
-          options = options.except(:host) if remote?
+          options = remote_url_options(options) if remote?
           routes.rails_blob_url(blob, **default_options, **options)
         else
           with_current_url_options(options) do
             ensured_host = !disk_service? || ensure_current_host(**options)
             return blob_url(**options, only_path: true) unless ensured_host
 
-            # The `host` and `protocol` parameters can break some storage
-            # service calls during the request validation phase, e.g. S3
-            # service.
-            blob.url(**options.except(:host, :protocol))
+            # The `host`, `port` and `protocol` parameters can break some
+            # storage service calls during the request validation phase, e.g.
+            # S3 service.
+            blob.url(**options.except(:host, :port, :protocol))
           end
         end
       end
@@ -340,7 +365,7 @@ module Decidim
         base_options = {}
         base_options.merge!(ActiveStorage::Current.url_options) if ActiveStorage::Current.url_options && !remote?
         base_options.merge!(default_options)
-        options = options.except(:host) if remote?
+        options = remote_url_options(options) if remote?
         representation_url = routes.rails_representation_url(asset, **base_options, **options)
 
         variation = asset.try(:variation)

@@ -7,10 +7,27 @@
 class ProposalLengthValidator < ActiveModel::EachValidator
   include ActionView::Helpers::SanitizeHelper
 
+  # Matches Global ID references (including optional blob variations) for the
+  # resource types handled by the content renderers. These are internal
+  # references, not participant-authored text, so they must not count toward
+  # the length limit when editing a proposal that still references a hidden or
+  # unpublished record. Only ActiveStorage::Blob references consume a variation
+  # suffix, as that is the only renderer that treats the suffix as part of the
+  # reference; any trailing text after other references remains visible and
+  # must still count toward the limit.
+  GLOBAL_ID_REGEX = %r{
+    gid://[\w-]+/
+    (?:
+      ActiveStorage::Blob/\d+(?:/[\w+/=-]+)?
+      |
+      (?:Decidim::User|Decidim::Proposals::Proposal|Decidim::Meetings::Meeting)/\d+
+    )
+  }x
+
   def validate_each(record, attribute, value)
     return if value.blank?
 
-    text_value = strip_tags(value)
+    text_value = strip_tags(value).gsub(GLOBAL_ID_REGEX, "")
     validate_min_length(record, attribute, text_value)
     validate_max_length(record, attribute, text_value)
   end

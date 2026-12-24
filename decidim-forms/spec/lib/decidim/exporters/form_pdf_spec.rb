@@ -24,6 +24,11 @@ module Decidim
         let(:response) { create(:response, :with_attachments, questionnaire:, question: files_question, body: nil) }
         let(:participants) { [[response]] }
 
+        before do
+          allow(ENV).to receive(:fetch).and_call_original
+          allow(ENV).to receive(:fetch).with("HTTP_PORT", instance_of(Integer)).and_return("3000")
+        end
+
         it "includes absolute private download links" do
           subject.export
 
@@ -34,7 +39,8 @@ module Decidim
           expected_urls = response.attachments.map do |attachment|
             Decidim::Core::Engine.routes.url_helpers.private_download_url(
               Decidim::PrivateDownload.for(attachment, attachment_name: :file).token,
-              host: organization.host
+              host: organization.host,
+              port: 3000
             )
           end
 

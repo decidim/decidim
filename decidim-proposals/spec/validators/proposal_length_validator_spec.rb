@@ -35,6 +35,72 @@ describe ProposalLengthValidator do
     it { is_expected.to be_invalid }
   end
 
+  context "when the text contains a Global ID reference" do
+    let(:body) { "#{"a" * 80} gid://decidim/Decidim::User/123" }
+
+    it { is_expected.to be_valid }
+  end
+
+  context "when the text contains a blob Global ID reference with a variation" do
+    let(:body) { "#{"a" * 80} gid://decidim/ActiveStorage::Blob/123/abc+def=" }
+
+    it { is_expected.to be_valid }
+  end
+
+  context "when the text contains a blob Global ID reference without a variation" do
+    let(:body) { "#{"a" * 80} gid://decidim/ActiveStorage::Blob/123" }
+
+    it { is_expected.to be_valid }
+  end
+
+  context "when the text contains a proposal Global ID reference" do
+    let(:body) { "#{"a" * 80} gid://decidim/Decidim::Proposals::Proposal/123" }
+
+    it { is_expected.to be_valid }
+  end
+
+  context "when the text contains a meeting Global ID reference" do
+    let(:body) { "#{"a" * 80} gid://decidim/Decidim::Meetings::Meeting/123" }
+
+    it { is_expected.to be_valid }
+  end
+
+  context "when the text contains a Global ID reference for an unsupported class" do
+    let(:body) { "#{"a" * 80} gid://decidim/Decidim::Unknown/123" }
+
+    it { is_expected.to be_invalid }
+  end
+
+  context "when only an unsupported Global ID literal meets the minimum length" do
+    let(:body) { "Hello gid://decidim/Decidim::Unknown/123" }
+
+    it { is_expected.to be_valid }
+  end
+
+  context "when a Global ID reference is followed by a slash and visible text" do
+    let(:body) { "gid://decidim/Decidim::User/123/#{"b" * 200}" }
+
+    it { is_expected.to be_invalid }
+  end
+
+  context "when a Global ID reference is followed by a slash and short visible text" do
+    let(:body) { "gid://decidim/Decidim::User/123/#{"b" * 10}" }
+
+    it { is_expected.to be_invalid }
+  end
+
+  context "when a Global ID reference is followed by a slash and visible text within the length limits" do
+    let(:body) { "gid://decidim/Decidim::User/123/#{"b" * 50}" }
+
+    it { is_expected.to be_valid }
+  end
+
+  context "when the text without Global ID references is too long" do
+    let(:body) { "#{"a" * 101} gid://decidim/Decidim::User/123" }
+
+    it { is_expected.to be_invalid }
+  end
+
   context "when the text is written in HTML" do
     let(:body) do
       data = File.read(Decidim::Dev.asset("avatar.jpg"))

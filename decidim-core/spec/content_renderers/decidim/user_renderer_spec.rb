@@ -198,6 +198,10 @@ module Decidim
         expect(renderer.render(plain: true, organization: user.organization)).to eq("This text mentions ")
       end
 
+      it "does not keep the reference in plain text with preserve" do
+        expect(renderer.render(plain: true, preserve: true, organization: user.organization)).to eq("This text mentions ")
+      end
+
       it "does not render the profile path when the GID is inside an attribute" do
         renderer = described_class.new(%(<a href="#{other_user.to_global_id}">Link to user</a>))
         fragment = Loofah.fragment(renderer.render(organization: user.organization))
@@ -225,6 +229,13 @@ module Decidim
         expect(renderer.render(plain: true, organization: user.organization)).to eq("This text mentions ")
       end
 
+      it "keeps the reference in plain text with preserve without exposing the nickname" do
+        rendered = renderer.render(plain: true, preserve: true, organization: user.organization)
+
+        expect(rendered).to eq("This text mentions #{blocked_user.to_global_id}")
+        expect(rendered).not_to include(blocked_user.nickname)
+      end
+
       it "does not render the profile path when the GID is inside an attribute" do
         renderer = described_class.new(%(<a href="#{blocked_user.to_global_id}">Link to user</a>))
         fragment = Loofah.fragment(renderer.render(organization: user.organization))
@@ -249,6 +260,14 @@ module Decidim
 
       it "does not render the mention" do
         expect(renderer.render(organization: user.organization)).to eq("This text mentions ")
+      end
+
+      it "keeps the reference in plain text with preserve" do
+        expect(renderer.render(plain: true, preserve: true, organization: user.organization)).to eq("This text mentions #{deleted_user.to_global_id}")
+      end
+
+      it "does not render the reference when preserve is used outside plain text mode" do
+        expect(renderer.render(preserve: true, organization: user.organization)).to eq("This text mentions ")
       end
 
       it "keeps the reference in editor mode without exposing the nickname" do

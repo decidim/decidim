@@ -69,6 +69,11 @@ module Decidim
       describe "#serialize" do
         let(:serialized) { subject.serialize }
 
+        before do
+          allow(ENV).to receive(:fetch).and_call_original
+          allow(ENV).to receive(:fetch).with("HTTP_PORT", instance_of(Integer)).and_return("3000")
+        end
+
         it "includes the response for each question" do
           questions.each_with_index do |question, idx|
             expect(serialized).to include(
@@ -89,7 +94,8 @@ module Decidim
           expected_files = files_response.attachments.map do |attachment|
             Decidim::Core::Engine.routes.url_helpers.private_download_url(
               Decidim::PrivateDownload.for(attachment, attachment_name: :file).token,
-              host: files_response.organization.host
+              host: files_response.organization.host,
+              port: 3000
             )
           end
 
