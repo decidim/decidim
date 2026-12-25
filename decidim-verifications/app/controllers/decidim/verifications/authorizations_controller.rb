@@ -87,7 +87,7 @@ module Decidim
 
           on(:transfer_user) do |authorized_user|
             transfer_onboarding_action(current_user, authorized_user)
-            authorized_user.update(last_sign_in_at: Time.current, deleted_at: nil)
+            authorized_user.update(deleted_at: nil)
             sign_out(current_user)
             sign_in(authorized_user)
 

@@ -177,6 +177,35 @@ module Decidim::Verifications
               expect(other_user.reload.extended_data[Decidim::OnboardingManager::DATA_KEY]).to eq(stale_action)
             end
           end
+
+          context "when the duplicate ephemeral user's previous session expired" do
+            let(:previous_sign_in_at) { (Decidim.config.expire_session_after + 10.minutes).ago }
+            let!(:other_user) do
+              create(
+                :user,
+                :ephemeral,
+                organization: user.organization,
+                current_sign_in_at: previous_sign_in_at,
+                last_sign_in_at: previous_sign_in_at,
+                deleted_at: 5.minutes.ago,
+                extended_data: { "ephemeral" => true, Decidim::OnboardingManager::DATA_KEY => stale_action }
+              )
+            end
+
+            it "starts a fresh non-expired session for the transferred user" do
+              post :create, params: {
+                handler: handler_name,
+                authorization_handler: handler_params
+              }
+
+              expect(controller.current_user).to eq(other_user)
+              expect(response).to redirect_to(onboarding_pending_authorizations_path)
+              expect(other_user.reload).not_to be_deleted
+              expect(other_user.current_sign_in_at).to be_within(5.seconds).of(Time.current)
+              expect(other_user.last_sign_in_at).to be_within(1.second).of(previous_sign_in_at)
+              expect(Decidim::OnboardingManager.new(other_user)).not_to be_expired
+            end
+          end
         end
       end
 
