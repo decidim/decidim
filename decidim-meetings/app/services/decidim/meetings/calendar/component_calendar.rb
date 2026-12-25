@@ -24,7 +24,7 @@ module Decidim
         #
         # Returns a collection of Meetings.
         def meetings
-          Decidim::Meetings::Meeting.where(component:)
+          Decidim::Meetings::Meeting.where(component:).includes({ component: { participatory_space: :organization } })
         end
 
         # Finds the component meetings.

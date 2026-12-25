@@ -24,6 +24,10 @@ module Decidim::Meetings
     let(:closed_at) { nil }
 
     before do
+      # Components are processed one by one, and the official meeting factory reads their
+      # organization through the polymorphic participatory space, which cannot be eager loaded.
+      ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Component", :association => :participatory_space
+
       allow(Decidim.reminders_registry).to receive(:for).with(:close_meeting).and_return(manifest)
     end
 

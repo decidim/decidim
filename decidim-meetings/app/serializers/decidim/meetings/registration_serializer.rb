@@ -24,7 +24,7 @@ module Decidim
         return [] unless resource.meeting.questionnaire
 
         Decidim::Forms::UserResponsesSerializer.new(
-          resource.meeting.questionnaire.responses.where(user: resource.user)
+          resource.meeting.questionnaire.responses.where(user: resource.user).includes(:question, :attachments, :choices)
         ).serialize
       end
     end

@@ -15,6 +15,16 @@ module Decidim
       let(:model) { create(:meeting, :published, component:) }
       let(:organization) { component.organization }
 
+      before do
+        # These associations are read one by one on individually created records: the permission
+        # chain walks the component's polymorphic participatory space, each attachment field reads
+        # its own ActiveStorage attachment, and the linked resources examples read each proposal's
+        # moderation. None of them can be eager loaded for the whole set.
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Component", :association => :participatory_space
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Attachment", :association => :file_attachment
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :moderation
+      end
+
       include_examples "authorable interface"
       include_examples "taxonomizable interface"
       include_examples "timestamps interface"

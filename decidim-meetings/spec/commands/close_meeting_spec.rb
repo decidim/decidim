@@ -32,6 +32,12 @@ module Decidim::Meetings
     end
     let(:proposal_ids) { proposals.map(&:id) }
 
+    before do
+      # The resource link validation reads the organization of each proposal through the component's
+      # polymorphic participatory space, which cannot be eager loaded.
+      ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Component", :association => :participatory_space
+    end
+
     context "when the form is not valid" do
       let(:invalid) { true }
 

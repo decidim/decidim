@@ -35,10 +35,11 @@ module Decidim
       end
 
       def update_components_counter_cache
-        return unless has_taxonomy_settings?
-
         current_filters = attribute("settings")&.dig("global", "taxonomy_filters") || []
         previous_filters = attribute_previously_was("settings")&.dig("global", "taxonomy_filters") || []
+        return if current_filters.empty? && previous_filters.empty?
+
+        return unless has_taxonomy_settings?
 
         # `update_components_count` validates each filter, and the translatable names fall back
         # to the root taxonomy name, so the association is loaded with the collection.

@@ -48,6 +48,13 @@ module Decidim
         GRAPHQL
       end
 
+      before do
+        # The proposals factory creates the default statuses one by one, and their translatable
+        # names validate through the component's polymorphic participatory space, which cannot be
+        # eager loaded.
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Component", :association => :participatory_space
+      end
+
       shared_examples "manage meeting mutation examples" do
         context "when meeting is in the future" do
           let(:end_time) { 1.day.from_now }

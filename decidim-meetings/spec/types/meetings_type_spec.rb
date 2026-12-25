@@ -13,6 +13,14 @@ module Decidim
       it_behaves_like "a component query type"
 
       describe "meetings" do
+        before do
+          # The permission check reads the polymorphic moderation of every meeting in the collection,
+          # and the field resolution reads its taxonomies; neither can be eager loaded for the whole
+          # set.
+          ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Meetings::Meeting", :association => :moderation
+          ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Meetings::Meeting", :association => :taxonomies
+        end
+
         let!(:meetings) { create_list(:meeting, 2, :published, component: model) }
         let!(:other_meetings) { create_list(:meeting, 2, :published) }
         let!(:unpublshed_meetings) { create_list(:meeting, 2) }

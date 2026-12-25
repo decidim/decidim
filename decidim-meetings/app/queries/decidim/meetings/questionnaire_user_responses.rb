@@ -20,7 +20,7 @@ module Decidim
 
       # Finds and group responses by user for each questionnaire's question.
       def query
-        responses = Response.joins(:question).where(questionnaire: @questionnaire)
+        responses = Response.joins(:question).where(questionnaire: @questionnaire).includes(:question, :user)
 
         responses.sort_by { |response| response.question.position }.group_by(&:user).values
       end

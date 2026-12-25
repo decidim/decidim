@@ -78,6 +78,13 @@ module Decidim
         end
         let(:command) { described_class.new(form, questionnaire) }
 
+        before do
+          # Questions and options are saved one by one by the command, and destroying an option
+          # cascades into its choices, so there is no collection that could be eager loaded.
+          ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Meetings::Question", :association => :response_options
+          ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Meetings::ResponseOption", :association => :choices
+        end
+
         context "with a persisted poll and questionnaire" do
           let(:poll) { create(:poll, meeting:) }
           let(:questionnaire) { create(:meetings_poll_questionnaire, questionnaire_for: poll) }

@@ -93,15 +93,15 @@ module Decidim
       end
 
       def related_proposals
-        resource.linked_resources(:proposals, "proposals_from_meeting").map do |proposal|
-          Decidim::ResourceLocatorPresenter.new(proposal).url
-        end
+        resource.linked_resources(:proposals, "proposals_from_meeting")
+                .preload({ component: { participatory_space: :organization } })
+                .map { |proposal| Decidim::ResourceLocatorPresenter.new(proposal).url }
       end
 
       def related_results
-        resource.linked_resources(:results, "meetings_through_proposals").map do |result|
-          Decidim::ResourceLocatorPresenter.new(result).url
-        end
+        resource.linked_resources(:results, "meetings_through_proposals")
+                .preload({ component: { participatory_space: :organization } })
+                .map { |result| Decidim::ResourceLocatorPresenter.new(result).url }
       end
 
       def url
