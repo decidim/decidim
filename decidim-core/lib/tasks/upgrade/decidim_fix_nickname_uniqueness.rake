@@ -7,8 +7,6 @@ namespace :decidim do
       logger.info("Fixing user nicknames case...")
 
       has_changed = []
-      # `save!` reindexes the search record, which reads the avatar attachment for every user, so
-      # it is loaded with each batch.
       Decidim::UserBaseEntity.not_deleted.includes(:avatar_attachment).find_each do |user|
         user.nickname.downcase!
 

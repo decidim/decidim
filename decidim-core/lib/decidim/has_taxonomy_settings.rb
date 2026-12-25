@@ -41,8 +41,6 @@ module Decidim
 
         return unless has_taxonomy_settings?
 
-        # `update_components_count` validates each filter, and the translatable names fall back
-        # to the root taxonomy name, so the association is loaded with the collection.
         filters = Decidim::TaxonomyFilter.for(organization).where(id: current_filters + previous_filters)
         filters.preload(:root_taxonomy).each(&:update_components_count)
       end

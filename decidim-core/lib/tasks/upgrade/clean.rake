@@ -132,8 +132,6 @@ namespace :decidim do
       task fix_blocked_user_notification: :environment do
         logger.info("=== Updating all blocked users notifications_sending_frequency ...")
         blocked_users = 0
-        # The update reindexes the search record, which reads the avatar attachment for every user,
-        # so it is loaded with each batch.
         Decidim::User.blocked.where.not(notifications_sending_frequency: :none).includes(:avatar_attachment).find_each do |blocked_user|
           unless blocked_user.notifications_sending_frequency == "none"
             blocked_user.update(notifications_sending_frequency: "none")

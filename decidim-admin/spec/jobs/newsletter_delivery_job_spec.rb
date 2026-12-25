@@ -10,8 +10,6 @@ module Decidim
       let(:newsletter) { create(:newsletter, organization:, total_deliveries: 0) }
 
       before do
-        # The n+1 is caused by the association loading in the newsletter model while performing the job
-        # Since this is meant to run independently, we do not optimize the n+1 here
         # `::Bullet` is required here: inside `module Decidim` the constant resolves to the
         # `Decidim::Bullet` test support module instead of the gem.
         ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Organization", :association => :logo_attachment

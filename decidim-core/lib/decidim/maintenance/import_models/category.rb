@@ -34,9 +34,6 @@ module Decidim
 
         def resources
           records = categorizations
-          # Every categorization is compared with its categorizable, and for the resources that
-          # belong to a component that also needs the component and its participatory space, so
-          # they are loaded together unless the caller already eager-loaded them.
           unless records.loaded?
             ActiveRecord::Associations::Preloader.new(
               records:,
