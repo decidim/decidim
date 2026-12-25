@@ -123,3 +123,14 @@
     }
   }
 }
+
+// While the dialog is shown, keep the focused element above it: scroll-padding makes the
+// browser scroll it into the space above the dialog, and the padding lets the end of the
+// page scroll that far (WCAG 2.4.11 Focus Not Obscured).
+html:has(.cookies__container:not([hidden])) {
+  scroll-padding-bottom: var(--dc-dialog-height, 0);
+
+  body {
+    padding-bottom: var(--dc-dialog-height, 0);
+  }
+}
