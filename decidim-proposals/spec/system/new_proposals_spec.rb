@@ -46,6 +46,35 @@ describe "Proposals" do
     include_examples "clicking the 'New proposal' button", "//a[span[contains(text(), 'New proposal')]]"
     include_examples "clicking the 'New proposal' button", "//a[span[contains(text(), 'New proposal')]]/span"
     include_examples "clicking the 'New proposal' button", "//a[span[contains(text(), 'New proposal')]]/*[local-name()='svg']"
+
+    context "when creating a proposal requires an authorization that the user does not have" do
+      let!(:organization) { create(:organization, available_authorizations: %w(dummy_authorization_handler)) }
+
+      before do
+        component.update!(
+          permissions: {
+            create: {
+              authorization_handlers: {
+                "dummy_authorization_handler" => { "options" => {} }
+              }
+            }
+          }
+        )
+      end
+
+      it "shows the unauthorized message after logging in from the 'New proposal' page" do
+        visit "#{main_component_path(component)}/new"
+
+        within "form.new_user" do
+          fill_in "Email", with: user.email
+          fill_in "Password", with: user.password
+          click_on "Log in"
+        end
+
+        expect(page).to have_text("You are not authorized to perform this action")
+        expect(page).to have_current_path(decidim.root_path)
+      end
+    end
   end
 
   context "when creating a new proposal" do

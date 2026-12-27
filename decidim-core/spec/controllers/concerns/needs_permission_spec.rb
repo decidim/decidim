@@ -76,6 +76,38 @@ module Decidim
         end
       end
 
+      %w(
+        /en/users/sign_in
+        /pt-BR/users/sign_in
+        /users/sign_in
+        /en/users/sign_in?redirect_url=%2Fshow
+        /en/users/sign_up
+        /en/users
+        /en/users/password/edit?reset_password_token=token
+      ).each do |path|
+        context "with referer pointing to the Devise page #{path}" do
+          let(:referer) { "http://test.host#{path}" }
+
+          it "redirects the user to the user_has_no_permission_path" do
+            get :show
+
+            expect(response).to redirect_to("/you-need-permissions")
+          end
+        end
+      end
+
+      %w(/en/admin/users /en/processes/users-assembly /en/pages/help?from=/users/sign_in).each do |path|
+        context "with referer pointing to #{path}, which is not a Devise page" do
+          let(:referer) { "http://test.host#{path}" }
+
+          it "redirects the user to the referer URL" do
+            get :show
+
+            expect(response).to redirect_to(referer)
+          end
+        end
+      end
+
       context "and the user is not signed in" do
         let(:user) { nil }
 

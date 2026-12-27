@@ -8,6 +8,10 @@ module Decidim
     extend ActiveSupport::Concern
     include RegistersPermissions
 
+    # Matches the URLs of the Devise pages (sign in, sign up, password, etc.),
+    # with or without the locale. It does not match "/:locale/admin/users".
+    DEVISE_PAGES_URL_REGEXP = %r{\Ahttps?://[^/]+(/[^/?#]+)?/users([/?#]|\z)}
+
     included do
       helper_method :allowed_to?, :admin_allowed_to?
 
@@ -27,6 +31,9 @@ module Decidim
       def user_has_no_permission_referer
         return unless user_signed_in?
         return if request.referer == request.original_url
+        # The Devise pages redirect the signed in users to the stored location,
+        # which can be the page that has just refused them.
+        return if request.referer&.match?(DEVISE_PAGES_URL_REGEXP)
 
         request.referer
       end
