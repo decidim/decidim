@@ -69,9 +69,10 @@ module Decidim
       # The handler can be invalid for other reasons too, so this only
       # registers a conflict if the authorization belongs to another user.
       def register_conflict
-        return if handler.unique?
+        duplicate = handler.duplicate unless handler.unique_id.nil?
+        return if duplicate.blank?
 
-        notify_admins(create_verification_conflict)
+        notify_admins(create_verification_conflict(duplicate.user))
       end
 
       def notify_admins(conflict)
@@ -83,11 +84,11 @@ module Decidim
         )
       end
 
-      def create_verification_conflict
+      def create_verification_conflict(duplicate_user)
         # rubocop:disable-next Decidim/OrganizationScopedFinder -- handler.duplicate only looks for users of the same organization
         conflict = Decidim::Verifications::Conflict.find_or_initialize_by(
           current_user: handler.user,
-          managed_user: handler.duplicate.user,
+          managed_user: duplicate_user,
           unique_id: handler.unique_id
         )
 
