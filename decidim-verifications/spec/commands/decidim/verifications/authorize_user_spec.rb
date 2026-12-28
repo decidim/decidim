@@ -72,6 +72,64 @@ module Decidim::Verifications
     end
 
     describe "conflicts" do
+      shared_examples "an invalid authorization without a conflict" do
+        it "is not valid" do
+          expect { subject.call }.to broadcast(:invalid)
+        end
+
+        it "does not create a conflict" do
+          expect { subject.call }.not_to change(Decidim::Verifications::Conflict, :count)
+        end
+
+        it "does not notify the admins" do
+          expect(Decidim::EventsManager).not_to receive(:publish)
+
+          subject.call
+        end
+      end
+
+      context "when the handler is invalid for another reason" do
+        # The dummy handler requires a document number ending with an "X"
+        let(:document_number) { "12345678" }
+        let(:other_user) { create(:user, organization:) }
+
+        context "and the user already has the same authorization" do
+          before do
+            create(:authorization, :granted, user:, unique_id: document_number, name: handler.handler_name)
+          end
+
+          it_behaves_like "an invalid authorization without a conflict"
+        end
+
+        context "and another user has the same unique id in another verification method" do
+          before do
+            create(:authorization, :granted, user: other_user, unique_id: document_number, name: "another_dummy_authorization_handler")
+          end
+
+          it_behaves_like "an invalid authorization without a conflict"
+        end
+
+        context "and the verification method does not have unique ids" do
+          before do
+            allow(handler).to receive(:unique_id).and_return(nil)
+            create(:authorization, :granted, user: other_user, unique_id: nil, name: handler.handler_name)
+          end
+
+          it_behaves_like "an invalid authorization without a conflict"
+        end
+
+        context "and another user has the same authorization" do
+          before do
+            create(:authorization, :granted, user: other_user, unique_id: document_number, name: handler.handler_name)
+          end
+
+          it "creates a conflict with the other user" do
+            expect { subject.call }.to change(Decidim::Verifications::Conflict, :count).by(1)
+            expect(Decidim::Verifications::Conflict.last).to have_attributes(current_user: user, managed_user: other_user)
+          end
+        end
+      end
+
       context "when the authorization belongs to another organization" do
         let(:foreign_organization) { create(:organization) }
         let(:foreign_user) { create(:user, organization: foreign_organization) }
