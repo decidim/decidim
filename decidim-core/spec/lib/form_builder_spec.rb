@@ -782,6 +782,13 @@ module Decidim
             expect(parsed.css("input[validated_by_type]")).to be_empty
             expect(parsed.css("span.form-error").map(&:text)).to eq(["There is an error in this field."])
           end
+
+          it "only shows the error of the object in the #{field_type}" do
+            allow(resource).to receive(:errors).and_return(name: ["is invalid"])
+            parsed = Nokogiri::HTML(builder.send(field_type, :name))
+
+            expect(parsed.css(".form-error").map(&:text)).to eq(["is invalid"])
+          end
         end
       end
 

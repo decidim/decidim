@@ -517,7 +517,8 @@ module Decidim
       end
 
       help_text = options.delete(:help_text)
-      validated_by_type = options.delete(:validated_by_type)
+      # An error of the object is already shown next to the field.
+      validated_by_type = options.delete(:validated_by_type) && !error?(attribute)
 
       class_options = extract_validations(attribute, options).merge(class_options)
 
