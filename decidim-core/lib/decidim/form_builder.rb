@@ -517,11 +517,12 @@ module Decidim
       end
 
       help_text = options.delete(:help_text)
+      validated_by_type = options.delete(:validated_by_type)
 
       class_options = extract_validations(attribute, options).merge(class_options)
 
       content = yield(class_options)
-      content += abide_error_element(attribute) if class_options[:pattern] || class_options[:required]
+      content += abide_error_element(attribute) if class_options[:pattern] || class_options[:required] || validated_by_type
       content = content.html_safe
 
       html = error_and_help_text(attribute, options.merge(help_text:))
