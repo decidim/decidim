@@ -81,6 +81,28 @@ describe("DecidimKit", () => {
     });
   });
 
+  describe("with a link to a Global ID", () => {
+    const content = '<p>Read the <a href="gid://decidim/ActiveStorage::Blob/1">document</a></p>';
+
+    it("keeps the link when the content is edited", () => {
+      const editor = createEditor();
+      editor.commands.setContent(content);
+      editor.commands.insertContentAt(1, "Please. ");
+
+      expect(editor.getHTML()).toContain('<a href="gid://decidim/ActiveStorage::Blob/1">document</a>');
+      expect(editor.getText()).toEqual("Please. Read the document");
+    });
+  });
+
+  describe("with a link to a disallowed protocol", () => {
+    it("removes the link", () => {
+      const editor = createEditor();
+      editor.commands.setContent('<p>Read the <a href="javascript:alert(1)">document</a></p>');
+
+      expect(editor.getHTML()).toEqual("<p>Read the document</p>");
+    });
+  });
+
   const extensionSettings = {
     videoEmbed: true,
     image: { uploadDialogSelector: "#upload_dialog", uploadImagesPath: "/upload" },
