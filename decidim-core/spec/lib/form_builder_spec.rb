@@ -785,6 +785,17 @@ module Decidim
         end
       end
 
+      context "when an optional field validated by its type belongs to an object without a model name" do
+        let(:resource) { OpenStruct.new(size: 10.0) }
+        let(:output) do
+          builder.number_field :size
+        end
+
+        it "adds an abide error element" do
+          expect(parsed.css("span.form-error").map(&:text)).to eq(["There is an error in this field."])
+        end
+      end
+
       context "when an optional field accepts any text" do
         let(:output) do
           builder.text_field :name

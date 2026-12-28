@@ -683,7 +683,7 @@ module Decidim
     # Returns a String.
     def abide_error_element(attribute, options = {})
       defaults = []
-      defaults << :"decidim.forms.errors.#{object.class.model_name.i18n_key}.#{attribute}"
+      defaults << :"decidim.forms.errors.#{object.class.model_name.i18n_key}.#{attribute}" if object.class.respond_to?(:model_name)
       defaults << :"decidim.forms.errors.#{attribute}"
       defaults << :"forms.errors.#{attribute}"
       defaults << :"decidim.forms.errors.error"
