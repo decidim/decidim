@@ -773,6 +773,28 @@ module Decidim
         end
       end
 
+      context "when an optional field is validated by its type" do
+        [:email_field, :number_field, :url_field].each do |field_type|
+          it "adds an abide error element to the #{field_type}" do
+            parsed = Nokogiri::HTML(builder.send(field_type, :name))
+
+            expect(parsed.css("input[required]")).to be_empty
+            expect(parsed.css("input[validated_by_type]")).to be_empty
+            expect(parsed.css("span.form-error").map(&:text)).to eq(["There is an error in this field."])
+          end
+        end
+      end
+
+      context "when an optional field accepts any text" do
+        let(:output) do
+          builder.text_field :name
+        end
+
+        it "does not add an abide error element" do
+          expect(parsed.css("span.form-error")).to be_empty
+        end
+      end
+
       describe "max length" do
         let(:output) do
           builder.text_field :name, maxlength: 150
