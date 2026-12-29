@@ -54,7 +54,10 @@ shared_examples_for "has questionnaire" do
       end
 
       expect(page).to have_callout(callout_success)
+      expect(page).to have_no_text("You have already responded this form.")
+      expect(page).to have_no_css(".form.response-questionnaire")
 
+      visit decidim.root_path
       visit questionnaire_public_path
       see_questionnaire_questions
 
@@ -127,6 +130,7 @@ shared_examples_for "has questionnaire" do
 
         expect(page).to have_callout(callout_success)
 
+        visit decidim.root_path
         visit questionnaire_public_path
         see_questionnaire_questions
 
@@ -503,6 +507,7 @@ shared_examples_for "has questionnaire" do
 
         expect(page).to have_callout(callout_success)
 
+        visit decidim.root_path
         visit questionnaire_public_path
         see_questionnaire_questions
 
@@ -532,6 +537,7 @@ shared_examples_for "has questionnaire" do
 
         expect(page).to have_callout(callout_success)
 
+        visit decidim.root_path
         visit questionnaire_public_path
         see_questionnaire_questions
 
@@ -650,6 +656,7 @@ shared_examples_for "has questionnaire" do
 
         expect(page).to have_callout(callout_success)
 
+        visit decidim.root_path
         visit questionnaire_public_path
         see_questionnaire_questions
 
@@ -735,6 +742,7 @@ shared_examples_for "has questionnaire" do
 
         expect(page).to have_callout(callout_success)
 
+        visit decidim.root_path
         visit questionnaire_public_path
         see_questionnaire_questions
 

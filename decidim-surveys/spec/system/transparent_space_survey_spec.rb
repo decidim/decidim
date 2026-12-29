@@ -77,8 +77,15 @@ describe "Transparent Space Respond a survey" do
         accept_confirm { click_on "Submit" }
 
         expect(page).to have_callout("Survey successfully responded.")
-        expect(page).to have_text("You have already responded this form.")
+        expect(page).to have_no_text("You have already responded this form.")
         expect(page).to have_no_i18n_content(question.body)
+        expect(page).to have_no_css(".form.response-questionnaire")
+
+        visit decidim.root_path
+        visit_component
+
+        expect(page).to have_text("You have already responded this form.")
+        expect(page).to have_no_css(".form.response-questionnaire")
       end
     end
 
