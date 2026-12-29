@@ -17,9 +17,9 @@
         default_query: Decidim::GraphiQL::Rails.config.initial_query,
         request_headers: JSON.pretty_generate(Decidim::GraphiQL::Rails.config.resolve_headers(self)),
         worker_url: {
-          editor: asset_pack_path("monaco_worker_editor.js"),
-          json: asset_pack_path("monaco_worker_json.js"),
-          graphql: asset_pack_path("monaco_worker_graphql.js")
+          editor: asset_pack_path("monaco_worker_editor.js", host: ""),
+          json: asset_pack_path("monaco_worker_json.js", host: ""),
+          graphql: asset_pack_path("monaco_worker_graphql.js", host: "")
         }
       }
     %>
