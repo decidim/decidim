@@ -5,6 +5,28 @@ const { inliningCss } = require("shakapacker");
 const overrideSassRule = (modifyConfig) => {
   const sassLoaderPath = path.resolve(__dirname, "loaders/decidim-sass-loader") // eslint-disable-line no-undef
 
+  modifyConfig.module.rules.forEach((rule) => {
+    if (rule.test && rule.test.test && rule.test.test("test.css")) {
+      const existingExclude = rule.exclude;
+      const monacoRegex = /[\\/]node_modules[\\/]monaco-editor[\\/]/;
+      if (existingExclude) {
+        if (Array.isArray(existingExclude)) {
+          rule.exclude = [...existingExclude, monacoRegex]
+        } else {
+          rule.exclude = [existingExclude, monacoRegex]
+        }
+      } else {
+        rule.exclude = monacoRegex;
+      }
+    }
+  });
+  modifyConfig.module.rules.push({
+    test: /\.css$/i,
+    include: /[\\/]node_modules[\\/]monaco-editor[\\/]/,
+    use: [require.resolve("style-loader"), require.resolve("css-loader")]
+  });
+
+
   const sassRule = modifyConfig.module.rules.find(
     (rule) => rule.test && rule.test.toString() === "/\\.(scss|sass)(\\.erb)?$/i"
   );

@@ -15,7 +15,12 @@
       js_configs = {
         graphql_endpoint: graphql_endpoint_path,
         default_query: Decidim::GraphiQL::Rails.config.initial_query,
-        request_headers: JSON.pretty_generate(Decidim::GraphiQL::Rails.config.resolve_headers(self))
+        request_headers: JSON.pretty_generate(Decidim::GraphiQL::Rails.config.resolve_headers(self)),
+        worker_url: {
+          editor: asset_pack_path("monaco_worker_editor.js"),
+          json: asset_pack_path("monaco_worker_json.js"),
+          graphql: asset_pack_path("monaco_worker_graphql.js")
+        }
       }
     %>
 

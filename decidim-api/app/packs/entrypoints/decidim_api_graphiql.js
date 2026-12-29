@@ -13,6 +13,15 @@ import Configuration from "src/decidim/refactor/implementation/configuration"
 window.Decidim = window.Decidim || {};
 window.Decidim.config = new Configuration();
 
+window.MonacoEnvironment = {
+  getWorker(_workerId, label) {
+    const endpoints = window.Decidim.config.get("worker_url");
+    const workerUrl = endpoints[label] || endpoints.editor;
+
+    return new Worker(workerUrl);
+  }
+};
+
 let parameters = {};
 
 // Parse the search string to get url parameters.

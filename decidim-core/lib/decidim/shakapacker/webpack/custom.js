@@ -1,6 +1,5 @@
 /* eslint-disable */
 const { config } = require("shakapacker");
-const MonacoWebpackPlugin = require("monaco-editor-webpack-plugin");
 const { InjectManifest } = require("workbox-webpack-plugin");
 const { EsbuildPlugin } = require("esbuild-loader");
 
@@ -85,23 +84,21 @@ module.exports = {
         target: "es2015",
         css: true
       })
-    ]
+    ],
+    splitChunks: {
+      cacheGroups: {
+        monaco: {
+          name: "monaco-editor",
+          test: /[\\/]node_modules[\\/](monaco-editor|monaco-graphql)[\\/]/,
+          chunks: "all",
+          priority: 20,
+          enforce: true,
+        },
+      },
+    },
   },
   entry: config.entrypoints,
   plugins: [
-    new MonacoWebpackPlugin({
-      languages: ['json', 'graphql'],
-      publicPath: '/',
-      customLanguages: [
-        {
-          label: 'graphql',
-          worker: {
-            id: 'graphql',
-            entry: require.resolve('monaco-graphql/esm/graphql.worker.js'),
-          },
-        },
-      ],
-    }),
     new InjectManifest({
       swSrc: "src/decidim/sw/sw.js",
 
