@@ -5,6 +5,7 @@ require "rack/cors"
 
 require "decidim/core"
 require "decidim/api/graphiql/config"
+require "decidim/api/middleware/multipart_upload_validation"
 
 if ActiveSupport::Inflector.method(:inflections).arity.zero?
   # Rails 3 does not take a language in inflections.
@@ -30,6 +31,14 @@ module Decidim
             resource "/api/*", headers: :any, methods: [:post, :options]
           end
         end
+      end
+
+      initializer "decidim_api.multipart_upload", after: "apollo_upload_server.apply_middleware" do |app|
+        # Strict mode makes the gem reject a mapped array index which is out of bounds. The
+        # Decidim middleware in front of it rejects the malformed payloads and the mapped paths
+        # which do not point to an upload placeholder, which the gem validates nowhere.
+        ApolloUploadServer::Middleware.strict_mode = true
+        app.config.middleware.insert_before ApolloUploadServer::Middleware, Decidim::Api::Middleware::MultipartUploadValidation
       end
 
       initializer "decidim_api.graphiql" do

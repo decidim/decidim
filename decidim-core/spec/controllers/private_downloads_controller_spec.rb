@@ -94,6 +94,17 @@ module Decidim
 
         expect(response).to have_http_status(:not_found)
       end
+
+      it "returns not found with an expired token" do
+        export = create(:private_export, attached_to: user, organization:)
+        # The expiry is written when the token is generated, so the ttl is shortened for this example.
+        allow(Decidim::PrivateDownload).to receive(:token_ttl).and_return(-1.second)
+        expired = Decidim::PrivateDownload.for(export, attachment_name: :file).token
+
+        get :show, params: { locale: I18n.default_locale, id: expired }
+
+        expect(response).to have_http_status(:not_found)
+      end
     end
   end
 end

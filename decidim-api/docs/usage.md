@@ -53,3 +53,13 @@ Response (formatted) should look something like this:
 ```
 
 For additional examples of queries and mutations, check the additional [GraphQL API documentation](https://docs.decidim.org/en/develop/develop/api/index.html) of Decidim.
+
+### Private download URLs
+
+A file which is not public is served through a private download URL (`/private_downloads/<token>`) instead
+of a direct storage URL. The token names the record and the attachment, so it is a capability and not an
+identity: the authorization check still runs on every request. The token expires — the default is 24 hours,
+`DECIDIM_PRIVATE_DOWNLOAD_TOKEN_TTL` (in seconds) overrides it — and an expired token is refused the same way
+as an invalid one. Existing links therefore stop working after the expiry, which is the intended behaviour: a
+token which stays in a log line, an email, or a browser history should not keep granting access to a private
+attachment for as long as the record exists.

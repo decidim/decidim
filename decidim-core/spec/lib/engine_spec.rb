@@ -203,6 +203,33 @@ module Decidim::Core
           end
         end
       end
+
+      context "when running the 'decidim_core.param_filtering' initializer" do
+        let(:initializer_name) { "decidim_core.param_filtering" }
+        let(:app) { Rails.application }
+        let(:filter) { ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters) }
+
+        before { initializer.run(app) }
+
+        it "filters the credentials key, which the partial `_key` match does not cover" do
+          expect(filter.filter({ "api_user" => { "key" => "dummykey123456", "secret" => "decidim123456789" } })).to eq(
+            { "api_user" => { "key" => "[FILTERED]", "secret" => "[FILTERED]" } }
+          )
+        end
+
+        it "filters an uploaded file, which is named by the multipart part index and not by a name" do
+          uploaded = ActionDispatch::Http::UploadedFile.new(
+            filename: "personal-name-with-iban.jpg",
+            type: "image/jpeg",
+            tempfile: StringIO.new("the file contents")
+          )
+          filtered = filter.filter({ "0" => uploaded })
+
+          expect(filtered["0"].original_filename).to eq("[FILTERED]")
+          expect(filtered["0"].headers).to eq("[FILTERED]")
+          expect(uploaded.original_filename).to eq("personal-name-with-iban.jpg")
+        end
+      end
     end
 
     describe "decidim_core.authorization_transfer" do

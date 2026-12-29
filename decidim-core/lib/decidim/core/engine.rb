@@ -339,7 +339,22 @@ module Decidim
       end
 
       initializer "decidim_core.param_filtering" do |app|
-        app.config.filter_parameters += [:document_number, :postal_code, :mobile_phone_number]
+        # `:_key` only matches names which contain it, so the bare `key` of the API credentials is not
+        # filtered.
+        app.config.filter_parameters += [:document_number, :postal_code, :mobile_phone_number, :key]
+
+        # The file parts of a multipart request are named by their index, so a name-based filter cannot
+        # match them. The callable receives the value and masks the client-controlled filename, which
+        # otherwise appears in the request log together with the raw Content-Disposition header. The
+        # filter works on a copy, so the value used by the request is not modified.
+        app.config.filter_parameters += [
+          lambda do |_name, value|
+            next unless value.is_a?(ActionDispatch::Http::UploadedFile)
+
+            value.original_filename = "[FILTERED]"
+            value.headers = "[FILTERED]"
+          end
+        ]
       end
 
       initializer "decidim_core.default_form_builder" do |_app|

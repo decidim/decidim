@@ -1,0 +1,66 @@
+= API file upload handling
+
+Files are attached to records in the same request which creates or updates the
+attachment: the `file` input field of `AttachmentAttributes` is an upload, so the
+file has to be sent as `multipart/form-data` following the
+https://github.com/jaydenseric/graphql-multipart-request-spec[GraphQL multipart
+request spec].
+
+The following snippet uploads the file and creates the attachment record in a
+single request. The file variable must be `null` in the `operations` payload and
+the uploaded file is mapped separately:
+
+[source,bash]
+----
+curl -X POST https://example.org/api/ \
+  -F 'operations={"query":"mutation ($componentId: ID!, $resultId: ID!, $input: CreateAttachmentInput!) { component(id: $componentId) { ... on AccountabilityMutation { result(id: $resultId) { createAttachment(input: $input) { id } } } } }","variables":{"componentId":"3","resultId":"5","input":{"attributes":{"weight":1,"title":{"en":"Your english title"},"description":{"en":"Your english description"},"file":null}}}}' \
+  -F 'map={"0":["variables.input.attributes.file"]}' \
+  -F '0=@/path/to/file.jpg'
+----
+
+The multipart payload is checked before the files are mapped to the variables:
+`operations` must be a JSON object and `map` an object of file part indexes to
+arrays of variable paths, and a path can only replace an upload placeholder, which
+is the `null` value the operation declares for an upload variable. A path which
+points to a field of another type is therefore refused, so a file is never assigned
+to a field the schema does not expect. A payload which does not satisfy these
+requirements is answered with a validation error (HTTP 400) before the operation
+runs.
+
+The file is validated before it is stored, and the attachment record is created
+from it. A file which does not pass the checks is rejected with a validation
+error and the blob is not stored.
+
+The extension and content type checks use the allowlists configured for the role
+which performs the request: the administrative ones when the request is made by an
+administrator and the participant ones otherwise, so the API does not accept a
+file which the same upload through the form would refuse. The allowlists are read
+through `Decidim::OrganizationSettings.for`, which memoizes the settings for the
+lifetime of the process. The memoized value is invalidated when the organization is
+saved through the System panel (`Decidim::System::UpdateOrganization` calls
+`OrganizationSettings.reload`); a change written to the database another way is only
+seen by a new process.
+
+Files which are not public are served through a private download URL
+(`/private_downloads/<token>`) instead of a direct storage URL. The token names the record and the
+attachment: it is a capability, not an identity, so the authorization check still runs on every
+request. The token expires — the default is 24 hours, and `DECIDIM_PRIVATE_DOWNLOAD_TOKEN_TTL`
+(seconds) overrides it — and an expired token is refused the same way as an invalid one. The token is
+part of the request path, which `filter_parameters` cannot mask from the request log, so the expiry is
+what bounds a token that appears in a log, an email, or a browser history.
+
+== Blobs (Handling Files)
+
+* xref:develop:api/reference/uploads/blobs/upload.adoc[Upload files]
+
+== Attachments
+
+* xref:develop:api/reference/uploads/attachments/create.adoc[Create Attachments]
+* xref:develop:api/reference/uploads/attachments/update.adoc[Update Attachments]
+* xref:develop:api/reference/uploads/attachments/delete.adoc[Delete Attachments]
+
+== Attachment Collections
+
+* xref:develop:api/reference/uploads/attachment_collections/create.adoc[Create Collections]
+* xref:develop:api/reference/uploads/attachment_collections/update.adoc[Update Collections]
+* xref:develop:api/reference/uploads/attachment_collections/delete.adoc[Delete Collections]
