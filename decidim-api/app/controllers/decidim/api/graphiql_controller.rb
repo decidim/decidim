@@ -14,6 +14,12 @@ module Decidim
       def graphql_endpoint_path
         params[:graphql_path]
       end
+
+      helper_method :root_relative_pack_path
+      def root_relative_pack_path(name)
+        path = ActionController::Base.helpers.asset_pack_path(name)
+        URI.parse(path).path
+      end
     end
   end
 end
