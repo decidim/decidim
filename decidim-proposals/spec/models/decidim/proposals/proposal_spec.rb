@@ -24,6 +24,25 @@ module Decidim
       it { is_expected.to be_versioned }
       it { is_expected.to act_as_paranoid }
 
+      context "when destroying" do
+        let(:contributor) { create(:user, :confirmed, organization:) }
+
+        before { proposal.add_coauthor(contributor) }
+
+        it "keeps the coauthors when soft deleted and restores them" do
+          proposal.destroy!
+          proposal.restore
+
+          expect(proposal.reload.authors).to include(contributor)
+        end
+
+        it "removes the coauthors when permanently destroyed" do
+          proposal.really_destroy!
+
+          expect(Decidim::Coauthorship.where(coauthorable: proposal)).to be_empty
+        end
+      end
+
       describe "query efficiency" do
         def count_queries
           queries = []

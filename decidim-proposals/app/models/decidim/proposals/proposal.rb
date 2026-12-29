@@ -5,6 +5,7 @@ module Decidim
     # The data store for a Proposal in the Decidim::Proposals component.
     class Proposal < Proposals::ApplicationRecord
       include Decidim::Resourceable
+      include Decidim::SoftDeletable
       include Decidim::Coauthorable
       include Decidim::HasComponent
       include Decidim::Taxonomizable
@@ -29,7 +30,6 @@ module Decidim
       include Decidim::TranslatableResource
       include Decidim::TranslatableAttributes
       include Decidim::FilterableResource
-      include Decidim::SoftDeletable
       include Decidim::Publicable
 
       def assign_status(token)

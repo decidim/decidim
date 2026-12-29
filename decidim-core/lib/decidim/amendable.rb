@@ -156,7 +156,7 @@ module Decidim
         end
       else # Assume is_a?(Decidim::Coauthorable)
         if persisted?
-          coauthorships.clear
+          coauthorships.destroy_all
         else
           coauthorships.target.clear
         end

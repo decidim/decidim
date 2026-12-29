@@ -11,7 +11,15 @@ module Decidim
     extend ActiveSupport::Concern
 
     included do
-      has_many :coauthorships, -> { order(:created_at) }, as: :coauthorable, class_name: "Decidim::Coauthorship", dependent: :destroy, inverse_of: :coauthorable
+      if respond_to?(:paranoid?) && paranoid?
+        # Coauthorships are not soft deletable, so `dependent: :destroy`
+        # would remove them permanently when the record is trashed.
+        has_many :coauthorships, -> { order(:created_at) }, as: :coauthorable, class_name: "Decidim::Coauthorship", inverse_of: :coauthorable
+
+        before_real_destroy { Decidim::Coauthorship.where(coauthorable: self).destroy_all }
+      else
+        has_many :coauthorships, -> { order(:created_at) }, as: :coauthorable, class_name: "Decidim::Coauthorship", dependent: :destroy, inverse_of: :coauthorable
+      end
 
       # retrieves models from all identities of the author.
       scope :from_all_author_identities, lambda { |author|
