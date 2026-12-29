@@ -2,9 +2,7 @@ const path = require("path");
 const miniCssExtractPlugin = require("mini-css-extract-plugin");
 const { inliningCss } = require("shakapacker");
 
-const overrideSassRule = (modifyConfig) => {
-  const sassLoaderPath = path.resolve(__dirname, "loaders/decidim-sass-loader") // eslint-disable-line no-undef
-
+const overrideMonacoCssRules = (modifyConfig) => {
   modifyConfig.module.rules.forEach((rule) => {
     if (rule.test && rule.test.test && rule.test.test("test.css")) {
       const existingExclude = rule.exclude;
@@ -25,7 +23,10 @@ const overrideSassRule = (modifyConfig) => {
     include: /[\\/]node_modules[\\/]monaco-editor[\\/]/,
     use: [require.resolve("style-loader"), require.resolve("css-loader")]
   });
+}
 
+const overrideSassRule = (modifyConfig) => {
+  const sassLoaderPath = path.resolve(__dirname, "loaders/decidim-sass-loader") // eslint-disable-line no-undef
 
   const sassRule = modifyConfig.module.rules.find(
     (rule) => rule.test && rule.test.toString() === "/\\.(scss|sass)(\\.erb)?$/i"
@@ -94,4 +95,4 @@ const addExternalResources = (modifyConfig) => {
 }
 
 // Since all modifiers are functions, we can use a reduce clause to apply all them
-module.exports = (originalConfig) => [overrideSassRule, addExternalResources].reduce((acc, modifier) => modifier(acc), originalConfig)
+module.exports = (originalConfig) => [overrideMonacoCssRules, overrideSassRule, addExternalResources].reduce((acc, modifier) => modifier(acc), originalConfig)
