@@ -5,6 +5,7 @@ module Decidim
     autoload :Exporter, "decidim/exporters/exporter"
     autoload :JSON, "decidim/exporters/json"
     autoload :CSV, "decidim/exporters/csv"
+    autoload :StreamingCSV, "decidim/exporters/streaming_csv"
     autoload :Excel, "decidim/exporters/excel"
     autoload :PDF, "decidim/exporters/pdf"
     autoload :ExportData, "decidim/exporters/export_data"
