@@ -85,17 +85,6 @@ module.exports = {
         css: true
       })
     ],
-    splitChunks: {
-      cacheGroups: {
-        monaco: {
-          name: "monaco-editor",
-          test: /[\\/]node_modules[\\/](monaco-editor|monaco-graphql)[\\/]/,
-          chunks: "all",
-          priority: 20,
-          enforce: true,
-        },
-      },
-    },
   },
   entry: config.entrypoints,
   plugins: [
