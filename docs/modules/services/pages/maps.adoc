@@ -298,7 +298,55 @@ In the example configuration, we assume you have used the following domain for t
 
 https://photon.example.org
 
+=== Geocoding and autocompletion from one compatible server
+
+Decidim talks to the geocoding server through the Nominatim search and reverse APIs and to the autocompletion server through the Photon API.
+Any server that answers these APIs can replace the two installations above.
+This helps when importing the full Nominatim and Photon databases is more than you need.
+
+For example, https://github.com/gridpin/gridpin[GridPin] (Apache-2.0) answers all three from one file per country, without a database.
+The countries it covers are listed at https://gridpin.dev.
+
+[source,bash]
+----
+gridpin sheets fetch nz
+gridpin serve --host 0.0.0.0 --port 8080 "$(gridpin sheets where nz)"
+----
+
+In the example configuration, put the server behind your HTTPS proxy as `https://geocoder.example.org` and use:
+
+[source,ruby]
+----
+config.maps = {
+  provider: :osm,
+  # ... tile layer as above ...
+  geocoding: { host: "geocoder.example.org", use_https: true },
+  autocomplete: { url: "https://geocoder.example.org/photon/api/" }
+}
+----
+
+The participant's browser calls the autocompletion URL directly.
+When that server is on another origin than Decidim, its responses must include an `Access-Control-Allow-Origin` header that allows the Decidim origin, or the browser discards the suggestions.
+GridPin sends `Access-Control-Allow-Origin: *` on every response; if your HTTPS proxy removes or replaces response headers, keep this one.
+
+Such a server does not provide map tiles, so you still need a tiles server or a tiles provider.
+
 === Configure Decidim
 
 After you have all these services running, change your Decidim configurations to use these services.
 Read the <<configuring-open-street-maps-based-service-providers,Configuring Open Street Maps based service providers>> section for more information.
+
+The autocompletion requests are sent by the participant's browser, so the autocompletion server must be allowed by the Content Security Policy.
+By default `connect-src` only allows the Decidim host and HERE, and the suggestions do not appear.
+Add the origin of your autocompletion server to the policy, either in the organization's system panel or in the initializer (see xref:customize:content_security_policy.adoc[Content Security Policy]).
+Use the origin from your `autocomplete` setting: `https://photon.example.org` in the example configuration, or `https://geocoder.example.org` when one server does both.
+
+[source,ruby]
+----
+config.content_security_policies_extra = {
+  "connect-src" => %w(https://photon.example.org)
+}
+----
+
+This assignment replaces the whole setting.
+If your initializer already sets `content_security_policies_extra`, add the origin to its `connect-src` list and keep the other entries.
