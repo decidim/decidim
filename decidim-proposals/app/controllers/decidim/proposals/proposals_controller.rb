@@ -228,7 +228,7 @@ module Decidim
       end
 
       def proposal
-        @proposal ||= Proposal.published.not_hidden.where(component: current_component).find_by(id: params[:id])
+        @proposal ||= Proposal.published.not_hidden.where(component: current_component).includes(attachments: { file_attachment: :blob }).find_by(id: params[:id])
       end
 
       # Returns true if the proposal is NOT an emendation or the user IS an admin.
