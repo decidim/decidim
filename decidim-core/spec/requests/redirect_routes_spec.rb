@@ -34,6 +34,78 @@ describe "Redirect routes" do
       expect(response.location).not_to include("locale=")
     end
 
+    it "redirects to default locale (/en/#{url}) when the locale is malformed (/#{url}?locale[]=es)" do
+      get("/#{url}?locale[]=es", headers:)
+      expect(response).to have_http_status(:moved_permanently)
+      expect(URI(response.location).path).to eq("/en/#{url}")
+    end
+
+    it "redirects old url (/#{url}) to the browser language (/es/#{url})" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "es"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/es/#{url}")
+    end
+
+    it "does not allow caches to reuse the browser language redirect (/#{url}) without revalidation" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "es"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response.headers["Cache-Control"]).to eq("no-cache")
+    end
+
+    it "redirects old url (/#{url}) to default locale (/en/#{url}) when the browser language is not available" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "zz"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/en/#{url}")
+    end
+
+    it "redirects old url (/#{url}) to default locale (/en/#{url}) when the browser rejects the available language" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "zz,es;q=0"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/en/#{url}")
+    end
+
+    it "redirects old url (/#{url}) to the preferred browser language (/es/#{url}) when matching by prefix" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "es-ES,en-US;q=0.8"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/es/#{url}")
+    end
+
+    it "redirects old url (/#{url}) to the regional fallback of the preferred browser language (/es/#{url}) before less preferred exact matches" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "es-MX,en;q=0.1"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/es/#{url}")
+    end
+
+    it "redirects old url (/#{url}) to the next browser language (/ca/#{url}) when the regional fallback is rejected" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "es-MX,ca;q=0.8,es;q=0"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/ca/#{url}")
+    end
+
+    it "redirects old url (/#{url}) to default locale (/en/#{url}) when the browser prefers any language" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "*,es;q=0.5"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/en/#{url}")
+    end
+
+    it "redirects old url (/#{url}) to the browser language ignoring its case (/es/#{url})" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "ES-mx,en;q=0.1"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/es/#{url}")
+    end
+
+    it "redirects old url (/#{url}) to the browser language with the highest quality (/es/#{url})" do
+      get("/#{url}", headers: headers.merge("Accept-Language" => "en;q=0.800,zz;q=0.100,es;q=0.801"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/es/#{url}")
+    end
+
+    it "redirects old url (/#{url}?locale=ca) to the locale param (/ca/#{url}) over the browser language" do
+      get("/#{url}?locale=ca", headers: headers.merge("Accept-Language" => "es"))
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/ca/#{url}")
+    end
+
     it "redirects user to the new url (/ca/#{url})" do
       user = create(:user, :confirmed, organization:, locale: "ca")
       login_as user, scope: :user
