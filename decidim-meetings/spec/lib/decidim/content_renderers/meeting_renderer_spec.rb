@@ -56,6 +56,21 @@ module Decidim
           it { is_expected.to eq("This content references the following proposals: #{resource_as_html_link(meeting1)}, #{resource_as_html_link(meeting2)} and #{resource_as_html_link(meeting3)}. Great?I like them!") }
         end
 
+        context "when the meeting title contains HTML" do
+          let(:title) { %(Check this meeting"><img src=x onerror=alert(document.cookie)>) }
+          let(:meeting) { create(:meeting, :published, title: { en: title }) }
+          let(:content) { "This content references meeting #{meeting.to_global_id}." }
+
+          it "escapes the title" do
+            result = renderer.render(organization: meeting.organization)
+            fragment = Loofah.fragment(result)
+
+            expect(result).to include("&lt;img")
+            expect(fragment.css("img[onerror]")).to be_empty
+            expect(fragment.css('img[src="x"]')).to be_empty
+          end
+        end
+
         context "when the meeting is not published" do
           subject { renderer.render(organization: meeting.organization) }
 
@@ -125,7 +140,7 @@ module Decidim
 
       def resource_as_html_link(resource)
         href = resource_url(resource)
-        title = translated(resource.title)
+        title = Loofah.fragment(CGI.escapeHTML(translated(resource.title))).to_s
         %(<a href="#{href}">#{title}</a>)
       end
     end

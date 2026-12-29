@@ -26,7 +26,7 @@ module Decidim
       end
 
       def display_mention
-        link_to title, meeting_path
+        link_to title(html_escape: true), meeting_path
       end
 
       def title(html_escape: false, all_locales: false)

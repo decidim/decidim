@@ -11,14 +11,18 @@ module Decidim
         resource_text
       end
 
+      def email_subject
+        I18n.t("email_subject", **i18n_options, mentioned_proposal_title: mentioned_proposal_title(html_escape: false))
+      end
+
       def perform_translation?
         false
       end
 
       private
 
-      def mentioned_proposal_title
-        present(mentioned_proposal).title
+      def mentioned_proposal_title(html_escape: true)
+        present(mentioned_proposal).title(html_escape:)
       end
 
       def mentioned_proposal

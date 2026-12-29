@@ -4,7 +4,7 @@
 
 <ul>
   <% @registration_type.conference_meetings.order(:start_time).each do |conference_meeting| %>
-    <li><%= present(conference_meeting).title %> </li>
+    <li><%= present(conference_meeting).title(html_escape: true) %> </li>
   <% end %>
 </ul>
 

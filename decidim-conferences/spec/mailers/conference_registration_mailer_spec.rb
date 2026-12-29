@@ -24,6 +24,25 @@ module Decidim::Conferences
         expect(mail_pending.subject).to eq(default_subject)
         expect(mail_pending.body.encoded).to match(default_body)
       end
+
+      context "when a conference meeting title contains HTML" do
+        let(:payload) { %(Check this meeting"><img src=x onerror=alert("XSS")>) }
+        let(:meeting_component) { create(:component, manifest_name: :meetings, participatory_space: conference) }
+        let!(:conference_meeting) do
+          create(:conference_meeting, :published, conference:, component: meeting_component, title: { en: payload })
+        end
+
+        before do
+          Decidim::Conferences::ConferenceMeetingRegistrationType.create!(conference_meeting:, registration_type:)
+        end
+
+        it "escapes the meeting title" do
+          body = mail_pending.body.encoded
+
+          expect(body).to include("&lt;img")
+          expect(body).not_to include("<img src=x onerror")
+        end
+      end
     end
 
     describe "confirmation" do
@@ -47,6 +66,25 @@ module Decidim::Conferences
         expect(event.description).to eq(strip_tags(translated(conference.description)))
         expect(event.dtstart.value.to_i).to eq(Icalendar::Values::DateTime.new(conference.start_date).value.to_i)
         expect(event.dtend.value.to_i).to eq(Icalendar::Values::DateTime.new(conference.end_date).value.to_i)
+      end
+
+      context "when a conference meeting title contains HTML" do
+        let(:payload) { %(Check this meeting"><img src=x onerror=alert("XSS")>) }
+        let(:meeting_component) { create(:component, manifest_name: :meetings, participatory_space: conference) }
+        let!(:conference_meeting) do
+          create(:conference_meeting, :published, conference:, component: meeting_component, title: { en: payload })
+        end
+
+        before do
+          Decidim::Conferences::ConferenceMeetingRegistrationType.create!(conference_meeting:, registration_type:)
+        end
+
+        it "escapes the meeting title" do
+          body = mail.body.encoded
+
+          expect(body).to include("&lt;img")
+          expect(body).not_to include("<img src=x onerror")
+        end
       end
     end
   end

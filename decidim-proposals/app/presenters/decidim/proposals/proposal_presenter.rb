@@ -26,7 +26,7 @@ module Decidim
       end
 
       def display_mention
-        link_to title, proposal_path
+        link_to title(html_escape: true), proposal_path
       end
 
       # Render the proposal title

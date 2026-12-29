@@ -70,7 +70,7 @@ module Decidim
           @meetings ||= Decidim::ConferenceMeeting.where(component: meeting_components)
                                                   .includes(:component)
                                                    &.order(title: :asc)
-                                                   &.map { |meeting| [present(meeting).title, meeting.id] }
+                                                   &.map { |meeting| [present(meeting).title(html_escape: true), meeting.id] }
         end
 
         private

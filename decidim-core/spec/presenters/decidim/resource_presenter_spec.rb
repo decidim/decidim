@@ -58,15 +58,38 @@ module Decidim
     end
 
     describe "#plain_locales" do
-      let(:private_export) { create(:private_export, organization:) }
-      let(:blob) { private_export.file.blob }
-      let(:data) { { "en" => "Image #{blob.to_global_id}" } }
+      let(:proposal) { create(:proposal, component: create(:proposal_component, organization:), title: { en: "Fish & Chips proposal" }) }
+      let(:data) { "Look at #{proposal.to_global_id}" }
 
-      it "keeps the blob reference instead of a private download URL" do
-        content = subject.plain_locales(data, true)["en"]
+      it "returns the plain mention title without HTML escaping" do
+        result = subject.plain_locales(data, false)
 
-        expect(content).to include(blob.to_global_id.to_s)
-        expect(content).not_to include("/private_downloads/")
+        expect(result).to eq("Look at Fish & Chips proposal")
+        expect(result).not_to be_html_safe
+      end
+
+      context "when modifying all locales" do
+        let(:data) { { en: "Look at #{proposal.to_global_id}", es: "Look at #{proposal.to_global_id}" } }
+
+        it "returns the plain mention titles for all locales" do
+          expect(subject.plain_locales(data, true)).to eq(
+            en: "Look at Fish & Chips proposal",
+            es: "Look at Fish & Chips proposal"
+          )
+        end
+      end
+
+      context "when the content references a private blob" do
+        let(:private_export) { create(:private_export, organization:) }
+        let(:blob) { private_export.file.blob }
+        let(:data) { { "en" => "Image #{blob.to_global_id}" } }
+
+        it "keeps the blob reference instead of a private download URL" do
+          content = subject.plain_locales(data, true)["en"]
+
+          expect(content).to include(blob.to_global_id.to_s)
+          expect(content).not_to include("/private_downloads/")
+        end
       end
     end
 
