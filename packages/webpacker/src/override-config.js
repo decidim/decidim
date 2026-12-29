@@ -2,7 +2,25 @@ const path = require("path");
 const miniCssExtractPlugin = require("mini-css-extract-plugin");
 const { inliningCss } = require("shakapacker");
 
-const overrideMonacoCssRules = (modifyConfig) => {
+const overrideMonacoConfig = (modifyConfig) => {
+  modifyConfig.plugins.push({
+    apply(compiler) {
+      const monacoWorkers = [
+        "monaco_worker_editor",
+        "monaco_worker_json",
+        "monaco_worker_graphql"
+      ];
+
+      compiler.hooks.entryOption.tap("MonacoWorkerChunkLoading", (_context, entry) => {
+        monacoWorkers.forEach((workerName) => {
+          if (entry[workerName]) {
+            entry[workerName].chunkLoading = "import-scripts";
+          }
+        });
+      });
+    }
+  });
+
   modifyConfig.module.rules.forEach((rule) => {
     if (rule.test && rule.test.test && rule.test.test("test.css")) {
       const existingExclude = rule.exclude;
@@ -23,6 +41,8 @@ const overrideMonacoCssRules = (modifyConfig) => {
     include: /[\\/]node_modules[\\/]monaco-editor[\\/]/,
     use: [require.resolve("style-loader"), require.resolve("css-loader")]
   });
+
+  return modifyConfig;
 }
 
 const overrideSassRule = (modifyConfig) => {
@@ -95,4 +115,4 @@ const addExternalResources = (modifyConfig) => {
 }
 
 // Since all modifiers are functions, we can use a reduce clause to apply all them
-module.exports = (originalConfig) => [overrideMonacoCssRules, overrideSassRule, addExternalResources].reduce((acc, modifier) => modifier(acc), originalConfig)
+module.exports = (originalConfig) => [overrideMonacoConfig, overrideSassRule, addExternalResources].reduce((acc, modifier) => modifier(acc), originalConfig)
