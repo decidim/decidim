@@ -5,13 +5,38 @@ const { inliningCss } = require("shakapacker");
 const overrideMonacoConfig = (modifyConfig) => {
   modifyConfig.plugins.push({
     apply(compiler) {
-      const monacoWorkers = [
-        "monaco_worker_editor",
-        "monaco_worker_json",
-        "monaco_worker_graphql"
-      ];
+      compiler.hooks.afterEnvironment.tap("MonacoEditorConfig", () => {
+        const monacoRegex = /[\\/]node_modules[\\/]monaco-editor[\\/]/;
+
+        compiler.options.module.rules.forEach((rule) => {
+          if (rule.test && rule.test.test && rule.test.test("test.css")) {
+            const existingExclude = rule.exclude;
+            if (existingExclude) {
+              if (Array.isArray(existingExclude)) {
+                rule.exclude = [...existingExclude, monacoRegex];
+              } else {
+                rule.exclude = [existingExclude, monacoRegex];
+              }
+            } else {
+              rule.exclude = monacoRegex;
+            }
+          }
+        });
+
+        compiler.options.module.rules.push({
+          test: /\.css$/i,
+          include: monacoRegex,
+          use: [require.resolve("style-loader"), require.resolve("css-loader")]
+        });
+      });
 
       compiler.hooks.entryOption.tap("MonacoWorkerChunkLoading", (_context, entry) => {
+        const monacoWorkers = [
+          "monaco_worker_editor",
+          "monaco_worker_json",
+          "monaco_worker_graphql"
+        ];
+
         monacoWorkers.forEach((workerName) => {
           if (entry[workerName]) {
             entry[workerName].chunkLoading = "import-scripts";
@@ -19,27 +44,6 @@ const overrideMonacoConfig = (modifyConfig) => {
         });
       });
     }
-  });
-
-  modifyConfig.module.rules.forEach((rule) => {
-    if (rule.test && rule.test.test && rule.test.test("test.css")) {
-      const existingExclude = rule.exclude;
-      const monacoRegex = /[\\/]node_modules[\\/]monaco-editor[\\/]/;
-      if (existingExclude) {
-        if (Array.isArray(existingExclude)) {
-          rule.exclude = [...existingExclude, monacoRegex]
-        } else {
-          rule.exclude = [existingExclude, monacoRegex]
-        }
-      } else {
-        rule.exclude = monacoRegex;
-      }
-    }
-  });
-  modifyConfig.module.rules.push({
-    test: /\.css$/i,
-    include: /[\\/]node_modules[\\/]monaco-editor[\\/]/,
-    use: [require.resolve("style-loader"), require.resolve("css-loader")]
   });
 
   return modifyConfig;
