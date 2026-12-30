@@ -43,7 +43,6 @@ en:
         ordinal: Ordinal (%{type})
         scoring: Scoring (%{type})
       project:
-        budget: Budget
         budget_amount: Budget amount
         decidim_scope_id: Scope
         description: Description

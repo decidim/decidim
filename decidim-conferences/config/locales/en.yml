@@ -30,7 +30,6 @@ en:
         slogan: Slogan
         slug: URL slug
         start_date: Start date
-        subtitle: Subtitle
         title: Title
         weight: Order position
       conference_media_link:
@@ -57,22 +56,14 @@ en:
       conference_speaker:
         affiliation: Affiliation
         avatar: Avatar
-        birthday: Birthday
-        birthplace: Birthplace
-        ceased_date: Ceased date
         conference_meeting_ids: Related meetings
-        designation_date: Designation date
-        designation_mode: Designation mode
         full_name: Full name
-        gender: Gender
         personal_url: Personal URL
         position: Position
-        position_other: Other position
         published_at: Published at
         short_bio: Short bio
         twitter_handle: X handle
         user_id: User
-        weight: Weight
       conference_user_role:
         email: Email
         name: Name
@@ -82,7 +73,6 @@ en:
           confirmed_at: Confirmed at
         partner:
           link: Link
-          logo: Logo
           name: Name
           partner_type: Partner type
           weight: Weight
