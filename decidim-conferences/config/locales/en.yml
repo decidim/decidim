@@ -19,6 +19,7 @@ en:
         participatory_processes_ids: Related participatory processes
         promoted: Highlighted
         published_at: Published at
+        reference: Reference
         registration_terms: Registration terms
         registrations_enabled: Registrations enabled
         short_description: Short description
@@ -29,6 +30,7 @@ en:
         slogan: Slogan
         slug: URL slug
         start_date: Start date
+        subtitle: Subtitle
         title: Title
         weight: Order position
       conference_media_link:
@@ -55,17 +57,44 @@ en:
       conference_speaker:
         affiliation: Affiliation
         avatar: Avatar
+        birthday: Birthday
+        birthplace: Birthplace
+        ceased_date: Ceased date
         conference_meeting_ids: Related meetings
+        designation_date: Designation date
+        designation_mode: Designation mode
         full_name: Full name
+        gender: Gender
         personal_url: Personal URL
         position: Position
+        position_other: Other position
+        published_at: Published at
         short_bio: Short bio
         twitter_handle: X handle
         user_id: User
+        weight: Weight
       conference_user_role:
         email: Email
         name: Name
         role: Role
+      conferences:
+        conference_registration:
+          confirmed_at: Confirmed at
+        partner:
+          link: Link
+          logo: Logo
+          name: Name
+          partner_type: Partner type
+          weight: Weight
+        registration_type:
+          description: Description
+          price: Price
+          title: Title
+      media_link:
+        date: Date
+        link: Link
+        title: Title
+        weight: Weight
       partner:
         logo: Logo
     errors:

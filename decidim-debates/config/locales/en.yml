@@ -6,9 +6,11 @@ en:
         closed_at: Closed at
         conclusions: Conclusions
         description: Description
+        end_date: End date
         end_time: Ends at
         information_updates: Information updates
         instructions: Instructions to participate
+        start_date: Start date
         start_time: Starts at
         title: Title
     models:

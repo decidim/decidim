@@ -43,7 +43,9 @@ en:
         ordinal: Ordinal (%{type})
         scoring: Scoring (%{type})
       project:
+        budget: Budget
         budget_amount: Budget amount
+        decidim_scope_id: Scope
         description: Description
         proposal_ids: Related proposals
         proposals: Proposals
@@ -60,6 +62,9 @@ en:
       decidim/budgets/budget:
         one: Budget
         other: Budgets
+      decidim/budgets/order:
+        one: Budget vote
+        other: Budget votes
       decidim/budgets/project:
         one: Project
         other: Projects

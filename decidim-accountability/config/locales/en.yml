@@ -12,6 +12,7 @@ en:
         decidim_scope_id: Scope
         description: Description
         end_date: End date
+        parent_id: Parent
         progress: Progress
         start_date: Start date
         subresults: Subresults

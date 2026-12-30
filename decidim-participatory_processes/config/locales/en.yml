@@ -3,6 +3,7 @@ en:
   activemodel:
     attributes:
       participatory_process:
+        access_mode: Access mode
         announcement: Announcement
         area_id: Area
         decidim_area_id: Area
@@ -29,6 +30,7 @@ en:
         promoted: Promoted
         published_at: Published at
         related_process_ids: Related processes
+        scopes_enabled: Scopes enabled
         short_description: Short description
         slug: URL slug
         start_date: Start date

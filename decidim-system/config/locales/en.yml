@@ -2,7 +2,15 @@
 en:
   activemodel:
     attributes:
+      admin:
+        email: Email
+        name: Name
+        organization: Organization
+        password: Password
+        password_confirmation: Password confirmation
       oauth_application:
+        application_type: Application type
+        decidim_organization_id: Organization
         name: OAuth Application Name
         organization_logo: Organization logo (square)
         organization_name: Organization
@@ -17,6 +25,7 @@ en:
         from_label: Label
         password: Password
         port: Port
+        short_name: Short name
         user_name: Username
       organization_file_uploads:
         allowed_content_types:
@@ -29,6 +38,8 @@ en:
         maximum_file_size:
           avatar: Avatar file size
           default: Default file size
+      update_organization:
+        short_name: Short name
     errors:
       models:
         oauth_application:
@@ -43,6 +54,11 @@ en:
               secret_key: You need to define the SECRET_KEY_BASE environment variable to be able to save this field
             secondary_hosts:
               invalid: is invalid
+  activerecord:
+    attributes:
+      decidim/oauth_application:
+        authorization_url: Authorization URL
+        authorized_tokens: Authorized tokens
   decidim:
     system:
       actions:
