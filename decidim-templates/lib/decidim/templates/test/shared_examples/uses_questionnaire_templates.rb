@@ -131,5 +131,14 @@ shared_examples_for "uses questionnaire templates" do |_questionnaire_for|
       expect(page).to have_no_text("Select template")
       expect(questionnaire.reload.updated_at).not_to eq(questionnaire.created_at)
     end
+
+    it "does not warn about unsaved changes when choosing how to start" do
+      choose("Select template")
+      choose("Create new form")
+      expect(page).to have_css("a[data-create-new-form-button]")
+
+      # ChromeDriver accepts the native dialog automatically, so check that the event is not cancelled.
+      expect(page.evaluate_script("window.dispatchEvent(new Event('beforeunload', { cancelable: true }))")).to be(true)
+    end
   end
 end

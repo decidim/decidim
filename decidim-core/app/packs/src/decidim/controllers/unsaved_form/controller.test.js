@@ -264,6 +264,21 @@ describe("UnsavedFormController", () => {
     expectUnloadPrompt(false);
   });
 
+  it("does not mark an ignored form dirty", async () => {
+    await connect("data-unsaved-form-ignore=\"true\"");
+    link.setAttribute("href", "/proposals");
+
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+
+    expectUnloadPrompt(false);
+
+    document.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+
+    expect(confirmAction).not.toHaveBeenCalled();
+  });
+
   it("does not mark the form dirty when a control of another form is clicked", () => {
     document.querySelector("#other-form #add-response-option").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
 
