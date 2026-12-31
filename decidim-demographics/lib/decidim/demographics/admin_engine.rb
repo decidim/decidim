@@ -22,7 +22,7 @@ module Decidim
               end
             end
 
-            resources :responses, only: [:index, :show] do
+            resources :responses, only: [:index, :show], constraints: { id: /[0-9]+/ } do
               member do
                 get :export_response
               end

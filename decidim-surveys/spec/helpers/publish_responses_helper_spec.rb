@@ -77,6 +77,18 @@ module Decidim
               helper.chart_for_question(question.id)
             end
           end
+
+          context "and the option of a choice was deleted" do
+            let(:questionnaire) { question.questionnaire }
+
+            before { create(:response, questionnaire:, question:, value: [{ "option" => 0, "label" => "Gone" }]) }
+
+            it "counts the choice under the label stored with it" do
+              expect(helper).to receive(:column_chart).with({ "Gone" => 1 }, download: true)
+
+              helper.chart_for_question(question.id)
+            end
+          end
         end
 
         context "when the question type is sorting" do
@@ -85,6 +97,38 @@ module Decidim
           it "returns the chart code" do
             expect(helper.chart_for_question(question.id)).to have_text("BarChart")
           end
+
+          context "and the responses sort the options differently" do
+            let(:questionnaire) { question.questionnaire }
+            let!(:option_a) { create(:response_option, question:, body: { "en" => "Option A" }) }
+            let!(:option_b) { create(:response_option, question:, body: { "en" => "Option B" }) }
+            let!(:option_c) { create(:response_option, question:, body: { "en" => "Option C" }) }
+
+            before do
+              response1 = create(:response, questionnaire:, question:)
+              [option_a, option_b, option_c].each do |response_option|
+                create(:response_choice, response: response1, response_option:, matrix_row: nil)
+              end
+
+              response2 = create(:response, questionnaire:, question:)
+              [option_b, option_a, option_c].each do |response_option|
+                create(:response_choice, response: response2, response_option:, matrix_row: nil)
+              end
+            end
+
+            it "ranks every option by the stored order" do
+              expect(helper).to receive(:bar_chart).with(
+                [
+                  { name: 1, data: contain_exactly(["Option A", 1], ["Option B", 1]) },
+                  { name: 2, data: contain_exactly(["Option A", 1], ["Option B", 1]) },
+                  { name: 3, data: [["Option C", 2]] }
+                ],
+                stacked: true, download: true
+              )
+
+              helper.chart_for_question(question.id)
+            end
+          end
         end
 
         context "when the question type is matrix_single" do
@@ -92,6 +136,36 @@ module Decidim
 
           it "returns the chart code" do
             expect(helper.chart_for_question(question.id)).to have_text("ColumnChart")
+          end
+
+          context "and the responses select an option in every row" do
+            let(:questionnaire) { question.questionnaire }
+            let!(:option_a) { create(:response_option, question:, body: { "en" => "Option A" }) }
+            let!(:option_b) { create(:response_option, question:, body: { "en" => "Option B" }) }
+            let!(:row1) { create(:question_matrix_row, question:, body: { "en" => "Row 1" }) }
+            let!(:row2) { create(:question_matrix_row, question:, body: { "en" => "Row 2" }) }
+
+            before do
+              response1 = create(:response, questionnaire:, question:)
+              create(:response_choice, response: response1, response_option: option_a, matrix_row: row1)
+              create(:response_choice, response: response1, response_option: option_b, matrix_row: row2)
+
+              response2 = create(:response, questionnaire:, question:)
+              create(:response_choice, response: response2, response_option: option_a, matrix_row: row1)
+              create(:response_choice, response: response2, response_option: option_a, matrix_row: row2)
+            end
+
+            it "counts the selected option of every row" do
+              expect(helper).to receive(:column_chart).with(
+                [
+                  { name: "Option A", data: [["Row 1", 2], ["Row 2", 1]] },
+                  { name: "Option B", data: [["Row 2", 1]] }
+                ],
+                stacked: true, legend: :right, download: true
+              )
+
+              helper.chart_for_question(question.id)
+            end
           end
         end
 

@@ -79,11 +79,10 @@ describe BackfillDecidimFormsResponseValues do
       )
     end
 
-    it "keys matrix single choices by row id and keeps the oldest choice of a row" do
+    it "keys matrix single choices by row id" do
       options = matrix_single_question.response_options
       id = legacy_response(matrix_single_question)
       legacy_choice(id, options[0], decidim_question_matrix_row_id: single_rows[0].id)
-      legacy_choice(id, options[1], decidim_question_matrix_row_id: single_rows[0].id)
       legacy_choice(id, options[2], decidim_question_matrix_row_id: single_rows[1].id, custom_body: "mine")
 
       migrator.migrate(:up)
@@ -124,14 +123,66 @@ describe BackfillDecidimFormsResponseValues do
       expect(value_of(id)).to eq([{ "option" => option.id, "label" => option.body["en"] }])
     end
 
-    it "keeps the oldest choice of a single option response with several" do
-      id = legacy_response(single_question)
-      legacy_choice(id, single_question.response_options[2])
-      legacy_choice(id, single_question.response_options[0])
+    context "when the question type was changed after the response" do
+      it "keeps the text" do
+        id = legacy_response(single_question, body: "legacy")
+        migrator.migrate(:up)
+        expect(value_of(id)).to eq("legacy")
+      end
 
-      migrator.migrate(:up)
+      it "keeps the chosen options" do
+        options = multiple_question.response_options
+        id = legacy_response(multiple_question)
+        legacy_choice(id, options[0])
+        legacy_choice(id, options[1], custom_body: "mine")
+        multiple_question.update!(question_type: "short_response")
 
-      expect(value_of(id)).to eq("option" => single_question.response_options[2].id)
+        migrator.migrate(:up)
+
+        expect(value_of(id)).to eq([{ "option" => options[0].id }, { "option" => options[1].id, "text" => "mine" }])
+      end
+
+      it "keeps all the options when only one can be chosen now" do
+        options = single_question.response_options
+        id = legacy_response(single_question)
+        legacy_choice(id, options[2])
+        legacy_choice(id, options[0])
+
+        migrator.migrate(:up)
+
+        expect(value_of(id)).to eq([{ "option" => options[2].id }, { "option" => options[0].id }])
+      end
+
+      it "keeps all the options of a matrix row when only one can be chosen now" do
+        options = matrix_single_question.response_options
+        id = legacy_response(matrix_single_question)
+        legacy_choice(id, options[0], decidim_question_matrix_row_id: single_rows[0].id)
+        legacy_choice(id, options[1], decidim_question_matrix_row_id: single_rows[0].id)
+
+        migrator.migrate(:up)
+
+        expect(value_of(id)).to eq(single_rows[0].id.to_s => [{ "option" => options[0].id }, { "option" => options[1].id }])
+      end
+
+      it "keeps the matrix rows" do
+        option = matrix_question.response_options[0]
+        id = legacy_response(matrix_question)
+        matrix_rows.each { |row| legacy_choice(id, option, decidim_question_matrix_row_id: row.id) }
+        matrix_question.update!(question_type: "single_option")
+
+        migrator.migrate(:up)
+
+        expect(value_of(id)).to eq(matrix_rows.to_h { |row| [row.id.to_s, [{ "option" => option.id }]] })
+      end
+
+      it "keeps the files" do
+        id = legacy_response(text_question)
+        file = create(:attachment, :with_pdf, attached_to: Decidim::Forms::Response.find(id))
+
+        migrator.migrate(:up)
+
+        expect(value_of(id)).to eq([file.id])
+      end
     end
 
     it "leaves rows without a value untouched and counts them apart" do
@@ -141,7 +192,7 @@ describe BackfillDecidimFormsResponseValues do
         legacy_response(multiple_question),
         legacy_response(files_question),
         legacy_response(title_question, body: "title-and-description"),
-        legacy_response(single_question, body: "typed before the question type changed")
+        legacy_response(create(:questionnaire_question, questionnaire:).tap(&:delete), body: "legacy")
       ]
 
       expect { migrator.migrate(:up) }.not_to change(Decidim::Forms::Response, :count)

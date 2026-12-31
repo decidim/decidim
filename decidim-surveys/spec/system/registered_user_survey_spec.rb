@@ -76,7 +76,7 @@ describe "Respond a survey" do
       expect(questionnaire.responses.last.session_token).not_to be_empty
       expect(questionnaire.responses.last.ip_hash).not_to be_empty
 
-      expect(Decidim::Surveys::SurveyConfirmationMailer).to have_received(:confirmation).with(user, questionnaire, [[questionnaire.responses.last]])
+      expect(Decidim::Surveys::SurveyConfirmationMailer).to have_received(:confirmation).with(user, questionnaire, [questionnaire.submissions.last])
       expect(mailer).to have_received(:deliver_later)
     end
 

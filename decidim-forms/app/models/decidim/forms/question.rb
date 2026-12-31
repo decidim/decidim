@@ -102,7 +102,7 @@ module Decidim
       end
 
       def responses_count
-        questionnaire.responses.where(question: self).count
+        responses.where.not(value: nil).distinct.count(:decidim_submission_id)
       end
 
       def self.log_presenter_class_for(_log)

@@ -4,88 +4,110 @@ require "spec_helper"
 
 module Decidim
   describe Forms::Admin::QuestionnaireParticipantPresenter, type: :helper do
-    subject { described_class.new(participant:) }
+    subject { described_class.new(participant: submission) }
 
-    let!(:questionnaire) { create(:questionnaire) }
-    let!(:user) { create(:user, organization: questionnaire.questionnaire_for.organization) }
-    let!(:questions) do
-      [
-        create(:questionnaire_question, questionnaire:, position: 1),
-        create(:questionnaire_question, :separator, questionnaire:, position: 2),
-        create(:questionnaire_question, questionnaire:, position: 3),
-        create(:questionnaire_question, :title_and_description, questionnaire:, position: 2)
-      ]
-    end
-    let!(:responses) do
-      questions.map { |question| create(:response, user:, questionnaire:, question:) }.sort_by { |a| a.question.position }
-    end
-    let!(:response) { subject.responses.first.response }
-    let!(:participant) { responses.first }
+    let(:questionnaire) { create(:questionnaire) }
+    let(:user) { create(:user, organization: questionnaire.questionnaire_for.organization) }
+    let(:submission) { create(:submission, questionnaire:, user:) }
+    let!(:short_question) { create(:questionnaire_question, questionnaire:, position: 1) }
+    let!(:separator) { create(:questionnaire_question, :separator, questionnaire:, position: 2) }
+    let!(:long_question) { create(:questionnaire_question, questionnaire:, position: 3, question_type: "long_response") }
+    let!(:title) { create(:questionnaire_question, :title_and_description, questionnaire:, position: 4) }
+    let!(:option_question) { create(:questionnaire_question, questionnaire:, position: 5, question_type: "single_option") }
+    let!(:files_question) { create(:questionnaire_question, questionnaire:, position: 6, question_type: "files") }
+    let!(:short_response) { create(:response, questionnaire:, question: short_question, submission:, user:) }
+    let!(:long_response) { create(:response, questionnaire:, question: long_question, submission:, user:) }
 
-    describe "ip_hash" do
-      context "when participant's ip_hash is present" do
+    describe "#ip_hash" do
+      it "returns the ip hash of the submission" do
+        submission.update!(ip_hash: "some ip")
+        expect(subject.ip_hash).to eq("some ip")
+      end
+
+      it "returns a hyphen when missing" do
+        expect(subject.ip_hash).to eq("-")
+      end
+    end
+
+    describe "#responded_at" do
+      it "returns when the submission was created" do
+        expect(subject.responded_at).to eq(submission.created_at)
+      end
+    end
+
+    describe "#registered?" do
+      it { is_expected.to be_registered }
+
+      context "when the submission is anonymous" do
+        before { submission.update!(user: nil) }
+
+        it { is_expected.not_to be_registered }
+      end
+    end
+
+    describe "#responses" do
+      it "presents every question but the separators and titles, in position order" do
+        files_question.update!(position: 0)
+
+        expect(subject.responses.map { |presenter| presenter.response.question }).to eq([files_question, short_question, long_question, option_question])
+      end
+
+      it "presents the unanswered questions with a hyphen" do
+        expect(subject.responses.map(&:body)).to eq([short_response.value, long_response.value, "-", "-"])
+      end
+    end
+
+    describe "#first_short_response" do
+      it "returns the response to the first short response question" do
+        expect(subject.first_short_response).to eq(short_response)
+      end
+
+      context "when the short response question is unanswered" do
         before do
-          response.update(ip_hash: "some ip")
+          short_response.destroy!
+          submission.reload
         end
 
-        it "returns participant ip hash" do
-          responses.first.reload
-          expect(subject.ip_hash).to eq(response.ip_hash)
-        end
-      end
-
-      context "when participant's ip_hash is missing" do
-        before do
-          response.update(ip_hash: nil)
-        end
-
-        it "returns a hyphen '-'" do
-          responses.first.reload
-          expect(subject.ip_hash).to eq("-")
-        end
+        it { expect(subject.first_short_response).to be_nil }
       end
     end
 
-    describe "responded_at" do
-      it "returns the datetime when the response was created" do
-        responses.first.reload
-        expect(subject.responded_at).to eq(response.created_at)
+    describe "#completion" do
+      it "returns the percentage of answered questions" do
+        expect(subject.completion).to eq(50)
       end
-    end
 
-    describe "registered?" do
-      it "returns whether the participant is registered (has an id)" do
-        expect(subject.registered?).to eq(response.decidim_user_id.present?)
+      it "counts a files answer" do
+        files_response = create(:response, :with_attachments, questionnaire:, question: files_question, submission:, user:)
+        files_response.update!(value: files_response.attachments.ids)
+
+        expect(subject.completion).to eq(75)
       end
-    end
 
-    describe "responses" do
-      it "returns the participant's responses without the separators and title-and-descriptions" do
-        expect(subject.responses.map(&:response)).to eq([responses.first, responses.last])
-        expect(subject.responses.map(&:response)).not_to include(responses.second)
+      it "does not count a response without a value" do
+        create(:response, questionnaire:, question: option_question, submission:, user:)
+        expect(subject.completion).to eq(50)
       end
-    end
 
-    describe "completion of just one questionnaire" do
-      it "returns the participant's completion percentage" do
-        expect(subject.completion).to eq(100)
+      it "does not count a duplicated legacy response twice" do
+        create(:response, questionnaire:, question: short_question, submission:, user:)
+        expect(subject.completion).to eq(50)
       end
-    end
 
-    describe "user responses more than one questionnaire" do
-      let!(:component) { create(:component, participatory_space: questionnaire.questionnaire_for, organization: questionnaire.questionnaire_for.organization) }
-      let!(:questionnaire2) { create(:questionnaire, questionnaire_for: component) }
-      let!(:questions2) { 3.downto(1).map { |n| create(:questionnaire_question, questionnaire: questionnaire2, position: n) } }
-      let!(:responses2) do
-        questions2.map { |question| create(:response, user:, questionnaire: questionnaire2, question:) }.sort_by { |a| a.question.position }
+      context "when the submission has no responses" do
+        subject { described_class.new(participant: create(:submission, questionnaire:)) }
+
+        it { expect(subject.completion).to eq(0) }
       end
-      let!(:response) { subject.responses.first.response }
-      let!(:participant2) { responses2.first }
 
-      context "when completion of different questionnaires" do
-        it "returns the participant's completion percentage without mixing different questionnaires" do
-          expect(subject.completion).to eq(100)
-        end
+      context "when the questionnaire has no answerable questions" do
+        subject { described_class.new(participant: create(:submission, questionnaire: other_questionnaire)) }
+
+        let(:other_questionnaire) { create(:questionnaire) }
+
+        before { create(:questionnaire_question, :title_and_description, questionnaire: other_questionnaire) }
+
+        it { expect(subject.completion).to eq(0) }
       end
     end
   end

@@ -23,9 +23,7 @@ module Decidim
       def serialize_responses
         return [] unless resource.meeting.questionnaire
 
-        Decidim::Forms::UserResponsesSerializer.new(
-          resource.meeting.questionnaire.responses.where(user: resource.user)
-        ).serialize
+        Decidim::Forms::UserResponsesSerializer.new(resource.submission).serialize
       end
     end
   end

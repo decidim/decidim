@@ -115,6 +115,25 @@ module Decidim
         end
       end
 
+      describe "#responses_count" do
+        let(:question) { create(:questionnaire_question, questionnaire:) }
+
+        before do
+          create(:response, questionnaire:, question:)
+          create(:response, questionnaire:, question:, value: nil)
+        end
+
+        it "counts the responses with a value" do
+          expect(question.responses_count).to eq(1)
+        end
+
+        it "counts a submission with duplicated legacy responses once" do
+          response = create(:response, questionnaire:, question:)
+          create(:response, questionnaire:, question:, submission: response.submission, user: response.user)
+          expect(question.responses_count).to eq(2)
+        end
+      end
+
       describe ".log_presenter_class_for" do
         it "returns the correct presenter class for logs" do
           expect(described_class.log_presenter_class_for(nil)).to eq(Decidim::Forms::AdminLog::QuestionPresenter)

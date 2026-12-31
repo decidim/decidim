@@ -6,21 +6,17 @@ module Decidim
       # Custom helpers for questionnaire responses
       #
       module QuestionnaireResponsesHelper
-        def first_table_th(response)
-          return nil if response.nil?
+        def first_table_th(participant)
+          return if participant.nil?
 
-          if response.first_short_response
-            @first_short_response = response.first_short_response
-            return translated_attribute @first_short_response.question.body
-          end
+          question = participant.first_short_question
+          return translated_attribute(question.body) if question
 
           t("session_token", scope: "decidim.forms.user_responses_serializer")
         end
 
-        def first_table_td(response)
-          return response.first_short_response&.body if @first_short_response
-
-          response.session_token
+        def first_table_td(participant)
+          participant.first_short_response&.text_value.presence || participant.session_token
         end
 
         def display_percentage(number)

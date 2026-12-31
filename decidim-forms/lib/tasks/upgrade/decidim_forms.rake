@@ -28,6 +28,10 @@ namespace :decidim_forms do
         end
       end
 
+      # Run the data migration again for the responses saved after it.
+      require Decidim::Forms::Engine.root.join("db/data/20261013100100_backfill_decidim_forms_response_values").to_s
+      BackfillDecidimFormsResponseValues.new.migrate(:up)
+
       unlinked_responses = orphans.count
       raise "#{unlinked_responses} responses with an existing questionnaire remain unlinked" if unlinked_responses.positive?
 

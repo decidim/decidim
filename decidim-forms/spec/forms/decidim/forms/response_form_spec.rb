@@ -44,7 +44,7 @@ module Decidim
         )
       end
 
-      let(:body) { Decidim::Faker::Localized.sentence }
+      let(:body) { "A response" }
       let!(:response) { build(:response, user:, questionnaire:, question:, body:) }
 
       context "when everything is OK" do
@@ -460,7 +460,11 @@ module Decidim
           let(:row) { create(:question_matrix_row, question:) }
           let(:value) { nil }
 
-          before { create(:response_choice, response:, response_option: options[1], matrix_row: row, body: "Legacy", custom_body: "mine") }
+          before do
+            create(:response_choice, response:, response_option: options[1], matrix_row: row, body: "Legacy", custom_body: "mine")
+            # The factory also writes the value of the choice, a legacy response has none.
+            response.update!(value: nil)
+          end
 
           it "restores the row, the option and the free text from the legacy choices" do
             expect(form.selected_choices.map { |choice| [choice.matrix_row_id, choice.response_option_id, choice.custom_body] }).to eq([[row.id, options[1].id, "mine"]])

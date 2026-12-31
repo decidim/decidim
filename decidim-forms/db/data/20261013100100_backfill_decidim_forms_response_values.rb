@@ -18,11 +18,9 @@ class BackfillDecidimFormsResponseValues < ActiveRecord::Migration[8.1]
       say_with_time "Backfilling response values for questionnaires #{ids.first}..#{ids.last}" do
         Response.transaction do
           execute text_values_sql(ids)
-          execute single_option_values_sql(ids)
-          execute list_values_sql(ids)
-          execute matrix_single_values_sql(ids)
-          execute matrix_multiple_values_sql(ids)
           execute files_values_sql(ids)
+          execute matrix_values_sql(ids)
+          execute choice_values_sql(ids)
         end
       end
     end
@@ -47,61 +45,51 @@ class BackfillDecidimFormsResponseValues < ActiveRecord::Migration[8.1]
     without_value = Response.where(value: nil).count
     with_data = responses_with_data.where(responses: { value: nil }).count
     say "#{without_value - with_data} responses without an answer were left without a value"
-    say "#{with_data} responses with data were left without a value: question type changed after the response, or question or questionnaire missing"
+    say "#{with_data} responses with data were left without a value: question or questionnaire missing"
   end
 
-  def update_sql(ids, type_condition, value_sql)
+  # The data decides the value, not the question type, as the type can be changed after the response.
+  def update_sql(ids, data_condition, value_sql)
     <<~SQL.squish
       UPDATE decidim_forms_responses AS responses
       SET value = #{value_sql}
       FROM decidim_forms_questions AS questions
-      WHERE questions.id = responses.decidim_question_id
+      WHERE questions.id = responses.decidim_question_id AND questions.question_type <> 'title_and_description'
         AND responses.decidim_questionnaire_id IN (#{ids.join(",")}) AND responses.value IS NULL
-        AND #{type_condition}
+        AND #{data_condition}
     SQL
   end
 
   def text_values_sql(ids)
-    update_sql(ids, "questions.question_type IN ('short_response', 'long_response') AND #{present_sql("responses.body")}", "to_jsonb(responses.body)")
+    update_sql(ids, present_sql("responses.body"), "to_jsonb(responses.body)")
   end
 
-  def single_option_values_sql(ids)
-    update_sql(ids, "questions.question_type = 'single_option' AND #{choices_exist_sql}", <<~SQL.squish)
-      (SELECT #{choice_object_sql} FROM #{choices_sql} WHERE choices.decidim_response_id = responses.id ORDER BY choices.id LIMIT 1)
+  def files_values_sql(ids)
+    update_sql(ids, attachments_exist_sql, <<~SQL.squish)
+      (SELECT jsonb_agg(attachments.id ORDER BY attachments.weight, attachments.id) FROM #{attachments_sql})
     SQL
   end
 
-  def list_values_sql(ids)
-    update_sql(ids, "questions.question_type IN ('multiple_option', 'sorting') AND #{choices_exist_sql}", <<~SQL.squish)
-      (SELECT jsonb_agg(#{choice_object_sql} ORDER BY choices.id) FROM #{choices_sql} WHERE choices.decidim_response_id = responses.id)
-    SQL
-  end
-
-  def matrix_single_values_sql(ids)
-    update_sql(ids, "questions.question_type = 'matrix_single' AND #{choices_exist_sql(matrix_row_sql)}", <<~SQL.squish)
-      (SELECT jsonb_object_agg(cells.row_id, cells.choice) FROM (
-         SELECT DISTINCT ON (choices.decidim_question_matrix_row_id)
-                choices.decidim_question_matrix_row_id::text AS row_id, #{choice_object_sql} AS choice
-         FROM #{choices_sql}
-         WHERE choices.decidim_response_id = responses.id AND #{matrix_row_sql}
-         ORDER BY choices.decidim_question_matrix_row_id, choices.id) AS cells)
-    SQL
-  end
-
-  def matrix_multiple_values_sql(ids)
-    update_sql(ids, "questions.question_type = 'matrix_multiple' AND #{choices_exist_sql(matrix_row_sql)}", <<~SQL.squish)
+  def matrix_values_sql(ids)
+    update_sql(ids, choices_exist_sql(matrix_row_sql), <<~SQL.squish)
       (SELECT jsonb_object_agg(cells.row_id, cells.choices) FROM (
-         SELECT choices.decidim_question_matrix_row_id::text AS row_id, jsonb_agg(#{choice_object_sql} ORDER BY choices.id) AS choices
+         SELECT choices.decidim_question_matrix_row_id::text AS row_id, #{choices_value_sql("matrix_single")} AS choices
          FROM #{choices_sql}
          WHERE choices.decidim_response_id = responses.id AND #{matrix_row_sql}
          GROUP BY choices.decidim_question_matrix_row_id) AS cells)
     SQL
   end
 
-  def files_values_sql(ids)
-    update_sql(ids, "questions.question_type = 'files' AND #{attachments_exist_sql}", <<~SQL.squish)
-      (SELECT jsonb_agg(attachments.id ORDER BY attachments.weight, attachments.id) FROM #{attachments_sql})
+  def choice_values_sql(ids)
+    update_sql(ids, choices_exist_sql, <<~SQL.squish)
+      (SELECT #{choices_value_sql("single_option")} FROM #{choices_sql} WHERE choices.decidim_response_id = responses.id)
     SQL
+  end
+
+  # An object for the only choice of a single choice question, a list otherwise.
+  def choices_value_sql(single_type)
+    list_sql = "jsonb_agg(#{choice_object_sql} ORDER BY choices.id)"
+    "CASE WHEN questions.question_type = '#{single_type}' AND COUNT(*) = 1 THEN #{list_sql}->0 ELSE #{list_sql} END"
   end
 
   def choices_sql

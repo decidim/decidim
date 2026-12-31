@@ -5,6 +5,8 @@ module Decidim
     class DownloadYourDataUserResponsesSerializer < Decidim::Exporters::Serializer
       include Decidim::TranslationsHelper
 
+      delegate :organization, to: :resource
+
       # Serializes an user response for download your data
       def serialize
         {
@@ -27,7 +29,7 @@ module Decidim
       private
 
       def normalize_body(resource)
-        attachments_for(resource) || resource.body || resource.choices.pluck(:body)
+        attachments_for(resource) || resource.text_value || resource.selections.map { |selection| resource.selection_label(selection) }
       end
 
       def attachments_for(resource)

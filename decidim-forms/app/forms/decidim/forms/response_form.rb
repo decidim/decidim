@@ -48,7 +48,7 @@ module Decidim
         return map_legacy_columns(model) if model.value.nil?
 
         self.body = model.text_value
-        self.choices = model.selections.map { |selection| choice_form_for(selection) }
+        self.choices = model.selections.map { |selection| choice_form_for(model, selection) }
       end
 
       # Public: the response in the stored value format: a String for text questions, choice objects with
@@ -178,13 +178,12 @@ module Decidim
         selected_choices.select(&:matrix_row_id).group_by { |choice| choice.matrix_row_id.to_s }.transform_values { |choices| yield(choices) }.presence
       end
 
-      def choice_form_for(selection)
-        option = question.response_options.find { |candidate| candidate.id == selection["option"] }
+      def choice_form_for(model, selection)
         ResponseChoiceForm.new(
           response_option_id: selection["option"],
           matrix_row_id: selection["row"],
           custom_body: selection["text"],
-          body: option ? option.translated_body : selection["label"].to_s
+          body: model.selection_label(selection)
         )
       end
     end

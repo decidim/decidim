@@ -58,7 +58,9 @@ module Decidim
                 free_text: form_response_option.free_text
               }
 
-              update_nested_model(form_response_option, response_option_attributes, question.response_options)
+              update_nested_model(form_response_option, response_option_attributes, question.response_options) do |response_option|
+                keep_label_in_responses(question, form_response_option, response_option)
+              end
             end
 
             form_question.display_conditions.each do |form_display_condition|
@@ -101,6 +103,27 @@ module Decidim
             end
           else
             record.save!
+          end
+        end
+
+        def keep_label_in_responses(question, form_response_option, response_option)
+          return unless form_response_option.deleted? && response_option.persisted?
+
+          question.responses.where.not(value: nil).lock.find_each do |response|
+            next if response.selections.none? { |selection| selection["option"] == response_option.id }
+
+            response.update_column(:value, with_label(response.value, response_option)) # rubocop:disable Rails/SkipsModelValidations
+          end
+        end
+
+        def with_label(value, response_option)
+          case value
+          when Array then value.map { |item| with_label(item, response_option) }
+          when Hash
+            return value.merge("label" => response_option.body) if value["option"] == response_option.id
+
+            value.transform_values { |item| with_label(item, response_option) }
+          else value
           end
         end
       end

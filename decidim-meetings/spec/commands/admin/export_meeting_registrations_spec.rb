@@ -33,5 +33,53 @@ module Decidim::Meetings
         expect(action_log.version).to be_present
       end
     end
+
+    context "when the participants filled in the registration form" do
+      let(:meeting) { create(:meeting, :with_registrations_enabled) }
+      let(:questionnaire) { meeting.questionnaire }
+      let(:question) { create(:questionnaire_question, questionnaire:, position: 0) }
+      let(:participants) { create_list(:user, 2, organization: meeting.organization) }
+
+      before { participants.each { |participant| register(participant, "Response of #{participant.nickname}") } }
+
+      def register(participant, value)
+        create(:registration, meeting:, user: participant)
+        create(:response, questionnaire:, question:, user: participant, value:)
+      end
+
+      def export(meeting)
+        JSON.parse(described_class.call(meeting, "JSON", user)[:ok].read)
+      end
+
+      def count_queries(&)
+        count = 0
+        callback = ->(*, payload) { count += 1 unless payload[:cached] || payload[:name] == "SCHEMA" }
+        ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &)
+        count
+      end
+
+      it "exports the latest submission of each participant" do
+        old_submission = create(:submission, questionnaire:, user: participants.first, session_token: "legacy", created_at: 1.day.ago)
+        create(:response, questionnaire:, question:, user: participants.first, submission: old_submission, value: "Old response")
+
+        responses = export(meeting).to_h { |row| [row["user"]["email"], row["registration_form_responses"]["1. #{translated(question.body)}"]] }
+        expect(responses).to eq(participants.to_h { |participant| [participant.email, "Response of #{participant.nickname}"] })
+      end
+
+      it "exports a participant without a submission" do
+        registration = create(:registration, meeting:)
+
+        row = export(meeting).find { |exported| exported["id"] == registration.id }
+        expect(row["registration_form_responses"]).to include("Response ID" => nil, "User status" => "Unregistered")
+      end
+
+      it "does not increase the number of queries when there are more registrations" do
+        export(Meeting.find(meeting.id))
+        queries = count_queries { export(Meeting.find(meeting.id)) }
+        create_list(:user, 3, organization: meeting.organization).each { |participant| register(participant, "Another response") }
+
+        expect(count_queries { export(Meeting.find(meeting.id)) }).to eq(queries)
+      end
+    end
   end
 end

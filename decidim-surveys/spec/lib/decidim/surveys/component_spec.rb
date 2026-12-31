@@ -34,10 +34,27 @@ describe "Surveys component" do # rubocop:disable RSpec/DescribeClass
     context "when the user is an admin" do
       let!(:user) { create(:user, admin: true, organization:) }
 
-      it "exports responses only for the requested survey" do
+      it "exports the submissions of the requested survey only" do
         expect(subject.count).to eq(4)
-        expect(subject.flatten.map(&:id)).to match_array(other_survey_responses.map(&:id))
+        expect(subject.map(&:id)).to match_array(other_survey_responses.map(&:decidim_submission_id))
       end
+    end
+  end
+
+  describe "published responses export" do
+    subject { component.manifest.export_manifests.find { |manifest| manifest.name == :published_survey_user_responses }.collection.call(component) }
+
+    let(:survey) { create(:survey, component:) }
+    let(:question) { create(:questionnaire_question, questionnaire: survey.questionnaire, survey_responses_published_at: Time.current) }
+    let!(:answered) { create(:response, questionnaire: survey.questionnaire, question:) }
+
+    before do
+      create(:response, questionnaire: survey.questionnaire, question:, value: nil)
+      create(:response, questionnaire: survey.questionnaire, question: create(:questionnaire_question, questionnaire: survey.questionnaire))
+    end
+
+    it "exports the answered responses of the published questions only" do
+      expect(subject).to contain_exactly(answered)
     end
   end
 

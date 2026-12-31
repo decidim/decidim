@@ -27,6 +27,21 @@ module Decidim::Meetings
             include(email: registration.user.email)
           )
         end
+
+        it "includes no registration form responses" do
+          expect(subject.serialize).to include(registration_form_responses: [])
+        end
+      end
+
+      context "when the questionnaire is enabled and the user did not fill it in" do
+        let(:meeting) { create(:meeting, :with_registrations_enabled) }
+        let!(:registration) { create(:registration, meeting:) }
+
+        it "includes the empty submission attributes and no questions" do
+          expect(subject.serialize[:registration_form_responses]).to eq(
+            "Response ID" => nil, "Responded on" => nil, "IP Hash" => nil, "User status" => "Unregistered"
+          )
+        end
       end
 
       context "when questionnaire enabled" do
@@ -34,18 +49,19 @@ module Decidim::Meetings
         let(:serialized) { subject.serialize }
         let!(:user) { create(:user, organization: meeting.organization) }
         let!(:registration) { create(:registration, meeting:, user:) }
+        let!(:submission) { create(:submission, questionnaire: meeting.questionnaire, user:) }
 
         let!(:questions) { create_list(:questionnaire_question, 3, questionnaire: meeting.questionnaire) }
         let!(:responses) do
           questions.map do |question|
-            create(:response, questionnaire: meeting.questionnaire, question:, user:)
+            create(:response, questionnaire: meeting.questionnaire, question:, user:, submission:)
           end
         end
 
         let!(:multichoice_question) { create(:questionnaire_question, questionnaire: meeting.questionnaire, question_type: "multiple_option") }
         let!(:multichoice_response_options) { create_list(:response_option, 2, question: multichoice_question) }
         let!(:multichoice_response) do
-          create(:response, questionnaire: meeting.questionnaire, question: multichoice_question, user:, body: nil)
+          create(:response, questionnaire: meeting.questionnaire, question: multichoice_question, user:, submission:, body: nil)
         end
         let!(:multichoice_response_choices) do
           multichoice_response_options.map do |response_option|
@@ -56,7 +72,7 @@ module Decidim::Meetings
         let!(:singlechoice_question) { create(:questionnaire_question, questionnaire: meeting.questionnaire, question_type: "single_option") }
         let!(:singlechoice_response_options) { create_list(:response_option, 2, question: singlechoice_question) }
         let!(:singlechoice_response) do
-          create(:response, questionnaire: meeting.questionnaire, question: singlechoice_question, user:, body: nil)
+          create(:response, questionnaire: meeting.questionnaire, question: singlechoice_question, user:, submission:, body: nil)
         end
         let!(:singlechoice_response_choice) do
           response_option = singlechoice_response_options.first
@@ -71,7 +87,7 @@ module Decidim::Meetings
           options
         end
         let!(:singlechoice_free_response) do
-          create(:response, questionnaire: meeting.questionnaire, question: singlechoice_free_question, user:, body: nil)
+          create(:response, questionnaire: meeting.questionnaire, question: singlechoice_free_question, user:, submission:, body: nil)
         end
         let!(:singlechoice_free_response_choice) do
           response_option = singlechoice_free_response_options.find(&:free_text)
@@ -83,6 +99,10 @@ module Decidim::Meetings
             custom_body: "Free text response"
           )
         end
+
+        let!(:blank_question) { create(:questionnaire_question, questionnaire: meeting.questionnaire) }
+        let!(:blank_choice_question) { create(:questionnaire_question, questionnaire: meeting.questionnaire, question_type: "multiple_option") }
+        let!(:title_question) { create(:questionnaire_question, :title_and_description, questionnaire: meeting.questionnaire) }
 
         subject { described_class.new(registration) }
 
@@ -102,6 +122,29 @@ module Decidim::Meetings
           expect(serialized[:registration_form_responses]).to include(
             "#{singlechoice_free_question.position + 1}. #{translated(singlechoice_free_question.body, locale: I18n.locale)}" => ["#{singlechoice_free_response_choice.body} (Free text response)"]
           )
+        end
+
+        it "includes the questions left blank and the titles as empty" do
+          expect(serialized[:registration_form_responses]).to include(
+            "#{blank_question.position + 1}. #{translated(blank_question.body, locale: I18n.locale)}" => "",
+            "#{blank_choice_question.position + 1}. #{translated(blank_choice_question.body, locale: I18n.locale)}" => [],
+            "#{title_question.position + 1}. #{translated(title_question.body, locale: I18n.locale)}" => ""
+          )
+        end
+
+        it "includes the latest submission of the user" do
+          create(:submission, questionnaire: meeting.questionnaire, user:, session_token: "legacy", created_at: 1.day.ago)
+
+          expect(serialized[:registration_form_responses]).to include("Response ID" => submission.session_token)
+        end
+
+        it "loads the attachments of all the responses at once" do
+          queries = []
+          callback = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?(%(FROM "decidim_attachments")) }
+
+          ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { subject.serialize }
+
+          expect(queries.size).to eq(1)
         end
       end
     end

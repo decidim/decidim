@@ -76,6 +76,8 @@ RSpec.describe "Demographics show" do
     response = create(:response, question:, questionnaire:, user:)
     create(:response_choice, response:, response_option: question.response_options.to_a[1])
     create(:attachment, :with_image, attached_to: response)
+    # The factory also writes the value of the choice, a legacy response has none.
+    response.update!(value: nil)
     response
   end
 

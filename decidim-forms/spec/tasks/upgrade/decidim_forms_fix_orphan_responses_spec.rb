@@ -39,6 +39,15 @@ describe "rake decidim_forms:upgrade:fix_orphan_responses", type: :task do
     expect(questionnaire.submissions.find_by(session_token: token).responses.count).to eq(1)
   end
 
+  it "fills the value of the orphan responses and keeps the values already stored" do
+    response = create(:response, questionnaire:, question: questions[1], submission:, user:, body: "legacy", value: "stored")
+
+    task.execute
+
+    expect(questionnaire.responses.where(session_token: "new-token").pluck(:value)).to eq(%w(legacy legacy))
+    expect(response.reload.value).to eq("stored")
+  end
+
   it "changes nothing on a second run" do
     task.execute
 

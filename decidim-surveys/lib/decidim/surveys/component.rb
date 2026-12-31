@@ -82,11 +82,12 @@ Decidim.register_component(:surveys) do |component|
       survey = Decidim::Surveys::Survey.find_by(component:)
 
       Decidim::Forms::Response
-        .joins(:question)
-        .where(questionnaire: survey.questionnaire)
+        .joins(:question, :submission)
+        .where(decidim_forms_submissions: { decidim_questionnaire_id: survey.questionnaire.id })
+        .where.not(value: nil)
         .where.not(decidim_forms_questions: { question_type: %w(separator title_and_description) })
         .where.not(decidim_forms_questions: { survey_responses_published_at: nil })
-        .includes(:question, :choices, :user)
+        .preload(:submission, question: [:response_options, :matrix_rows, :questionnaire])
     end
 
     exports.formats []
