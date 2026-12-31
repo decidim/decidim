@@ -64,7 +64,7 @@ Gem::Specification.new do |s|
   s.add_dependency "rubocop-rubycw", "~> 0.2.0"
   s.add_dependency "rubocop-yard", ">= 1.0", "< 1.6"
   s.add_dependency "selenium-webdriver", "~> 4.9"
-  s.add_dependency "simplecov", ">= 1.0", "< 1.4"
+  s.add_dependency "simplecov", ">= 1.0", "< 1.5"
   s.add_dependency "spring", "~> 4.0"
   s.add_dependency "spring-watcher-listen", "~> 2.0"
   s.add_dependency "w3c_rspec_validators", "~> 0.3.0"
