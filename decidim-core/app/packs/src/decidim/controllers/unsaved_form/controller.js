@@ -34,6 +34,10 @@ export default class extends Controller {
         return;
       }
 
+      if (this.element.hasAttribute("data-unsaved-form-ignore")) {
+        return;
+      }
+
       this.edits += 1;
       this.dirty = true;
       window.addEventListener("beforeunload", this.preventBeforeUnload);
