@@ -12,6 +12,11 @@ describe Decidim do
       # The n+1 query that we are ignoring here is hard to fix within the seed. When adding .includes(:organization)
       # to the model, it will prompt to remove it due to another error.
       Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::User", :association => :organization
+
+      # The meetings are created one by one, so nothing can be preloaded on them; they only appear as possible
+      # objects through the polymorphic `attached_to` reads of the seed's attachments.
+      Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Meetings::Meeting", :association => :component
+      Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Meetings::Meeting", :association => :moderation
     end
 
     it "actually seeds" do

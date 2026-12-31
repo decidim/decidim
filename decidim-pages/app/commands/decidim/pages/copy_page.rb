@@ -27,7 +27,8 @@ module Decidim
       private
 
       def copy_attachments(original_page, new_page)
-        original_page.attachments.each do |attachment|
+        # The blob of every attachment is read while copying, so both are loaded with the collection.
+        original_page.attachments.includes({ file_attachment: :blob }).each do |attachment|
           new_attachment = Decidim::Attachment.new(
             {
               attached_to: new_page

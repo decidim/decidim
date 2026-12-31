@@ -24,6 +24,16 @@ module Decidim
     describe "default scope" do
       subject { described_class.all }
 
+      before do
+        # The example clears all components with `destroy_all`, and the destroy callbacks read each
+        # component's associations one by one: `dependent: :destroy` on the has_many associations,
+        # and `organization` (through `participatory_space`) for the counter cache update.
+        # These cannot be eager loaded, so they are read one by one by design.
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Component", :association => :share_tokens
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Component", :association => :reminders
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Component", :association => :participatory_space
+      end
+
       it "orders the components by weight and by manifest name" do
         described_class.destroy_all
 

@@ -15,7 +15,7 @@ module Decidim
       # Notifies to Initiative's authors about the
       # number of supports received by the initiative.
       def notify
-        initiative.committee_members.approved.each do |committee_member|
+        initiative.committee_members.approved.includes(:user).each do |committee_member|
           Decidim::Initiatives::InitiativesMailer
             .notify_progress(initiative, committee_member.user)
             .deliver_later

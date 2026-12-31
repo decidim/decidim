@@ -67,7 +67,8 @@ module Decidim
         params = {
           title: Decidim::Faker::Localized.sentence(word_count: 3),
           description: Decidim::Faker::Localized.sentence(word_count: 25),
-          scoped_type: Decidim::InitiativesTypeScope.all.sample,
+          # `scope` is read while the initiative is created, so it is loaded with the sampled collection.
+          scoped_type: Decidim::InitiativesTypeScope.includes(:scope).all.sample,
           state:,
           signature_type: "online",
           signature_start_date: Date.current - 7.days,

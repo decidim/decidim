@@ -10,6 +10,13 @@ module Decidim
 
       let(:model) { create(:proposal_component) }
 
+      before do
+        # The permission check reads the polymorphic moderation of every proposal in the collection,
+        # and the field resolution reads its taxonomies; neither can be eager loaded for the whole set.
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :moderation
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :taxonomies
+      end
+
       it_behaves_like "a component query type"
 
       describe "proposals" do

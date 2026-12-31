@@ -15,7 +15,7 @@ module Decidim
           "initiative",
           author:,
           followers: [],
-          committee_members: double("committee_members", approved: approved_committee_members)
+          committee_members: double("committee_members", approved: double("approved", includes: approved_committee_members))
         )
       end
 
@@ -66,7 +66,7 @@ module Decidim
             "initiative",
             author:,
             followers:,
-            committee_members: double("committee_members", approved: approved_committee_members)
+            committee_members: double("committee_members", approved: double("approved", includes: approved_committee_members))
           )
         end
 

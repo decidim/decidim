@@ -334,6 +334,10 @@ describe "Participatory Process Groups" do
       let!(:out_of_group_process_meetings_component) { create(:component, :published, participatory_space: out_of_group_process, manifest_name: :meetings) }
 
       before do
+        # The coauthorship validation reads `component.participatory_space`; that association is
+        # polymorphic and cannot be eager loaded, so it is read one by one by design.
+        Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Component", :association => :participatory_space
+
         create_list(:proposal, 3, component: proposals_component)
         create_list(:proposal, 7, component: other_process_proposals_component)
         create_list(:meeting, 4, :published, component: other_process_meetings_component)
@@ -341,7 +345,9 @@ describe "Participatory Process Groups" do
         create_list(:meeting, 50, component: out_of_group_process_meetings_component)
 
         # Set same coauthorships for all proposals
-        Decidim::Proposals::Proposal.where(component: [proposals_component, other_process_proposals_component]).each do |proposal|
+        # The coauthorship validation reads `proposal.organization`, which delegates to `component`,
+        # so it is loaded with the collection instead of once per proposal.
+        Decidim::Proposals::Proposal.where(component: [proposals_component, other_process_proposals_component]).includes(:component).each do |proposal|
           proposal.coauthorships.clear
           proposal.coauthorships.create(author: user)
         end

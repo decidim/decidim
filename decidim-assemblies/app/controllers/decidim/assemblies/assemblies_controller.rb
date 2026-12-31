@@ -77,7 +77,7 @@ module Decidim
       end
 
       def parent_assemblies
-        search.result.parent_assemblies.order(weight: :asc, promoted: :desc)
+        search.result.parent_assemblies.order(weight: :asc, promoted: :desc).includes(:hero_image_attachment)
       end
 
       def collection

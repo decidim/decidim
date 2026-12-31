@@ -79,7 +79,7 @@ module Decidim
 
     # pending initiatives removal
     def filter_global_scopes_values
-      filter_scopes_values_from(current_organization.scopes.top_level)
+      filter_scopes_values_from(current_organization.scopes.top_level.includes(:children))
     end
 
     # pending initiatives removal

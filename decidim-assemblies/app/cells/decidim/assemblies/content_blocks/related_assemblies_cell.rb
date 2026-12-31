@@ -13,6 +13,7 @@ module Decidim
             resource
             .linked_participatory_space_resources(:assembly, "included_participatory_processes")
             .public_spaces
+            .includes(:hero_image_attachment)
         end
 
         def total_count

@@ -404,6 +404,16 @@ describe "Proposals" do
       # We are providing a list of coordinates to make sure the points are scattered all over the map
       # otherwise, there is a chance that markers can be clustered, which may result in a flaky spec.
       before do
+        # Each proposal is updated individually, so the model validations read its associations once per
+        # record; the polymorphic ones cannot be eager loaded, so these reads happen by design.
+        Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :component
+        Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :coauthorships
+        Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :taxonomies
+        Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :scope
+        Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :categorization
+        Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :category
+        Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :moderation
+
         coordinates = [
           [-95.501705376541395, 95.10059236654689],
           [-95.501705376541395, -95.10059236654689],

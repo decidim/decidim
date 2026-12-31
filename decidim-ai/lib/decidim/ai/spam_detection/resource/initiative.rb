@@ -9,7 +9,7 @@ module Decidim
 
           protected
 
-          def query = Decidim::Initiative
+          def query = Decidim::Initiative.includes(:moderation)
         end
       end
     end

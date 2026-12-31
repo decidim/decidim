@@ -27,7 +27,7 @@ module Decidim
       alias resource conversation
 
       def messages
-        conversation.messages.map do |message|
+        conversation.messages.includes(:sender).map do |message|
           {
             message_id: message.id,
             sender_id: message.sender.id,

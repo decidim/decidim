@@ -5,7 +5,13 @@ module Decidim
     module ContentBlocks
       class ChildrenAssembliesCell < RelatedAssembliesCell
         def related_assemblies
-          @related_assemblies ||= resource.children.visible_for(current_user).published.order(weight: :asc)
+          @related_assemblies ||=
+            resource
+            .children
+            .visible_for(current_user)
+            .published
+            .order(weight: :asc)
+            .includes(:hero_image_attachment)
         end
 
         def total_count

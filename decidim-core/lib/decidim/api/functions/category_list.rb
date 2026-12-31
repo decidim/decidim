@@ -25,6 +25,7 @@ module Decidim
       def call(participatory_space, args, _ctx)
         @query = participatory_space.categories
         add_filter_keys(args[:filter])
+        @query = @query.includes(:participatory_space)
         @query
       end
     end

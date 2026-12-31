@@ -3,6 +3,13 @@
 require "spec_helper"
 
 describe "rake decidim:upgrade:clean:notifications", type: :task do
+  before do
+    # The task checks each record's polymorphic type and rescues the NameError of the removed
+    # classes; eager loading would raise it outside that rescue, so these associations are read
+    # one by one by design.
+    Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Notification", :association => :resource
+  end
+
   context "when executing task" do
     it "does not throw exceptions keys" do
       expect { task.execute }.not_to raise_exception

@@ -10,6 +10,16 @@ describe "rake decidim_proposals:upgrade:set_categories", type: :task do
   end
 
   context "when there are no errors" do
+    before do
+      # The records are created one by one, so there is nothing to eager load; the coauthorship
+      # validation and the polymorphic amendment associations are read once per proposal.
+      Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :component
+      Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :amended
+      Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :amendable
+      Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :emendations
+      Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :moderation
+    end
+
     let!(:component) { create(:proposal_component, :with_amendments_enabled) }
 
     let(:category) { create(:category, participatory_space: component.participatory_space) }

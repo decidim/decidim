@@ -24,7 +24,9 @@ describe "Participatory Process Phases" do
     end
 
     before do
-      participatory_process.phases.first.update!(active: true)
+      # The `machine_translation` callback reads `organization` through `participatory_process`,
+      # so it is loaded with the collection instead of once per phase.
+      participatory_process.phases.includes(:organization).first.update!(active: true)
     end
 
     it_behaves_like "accessible page" do

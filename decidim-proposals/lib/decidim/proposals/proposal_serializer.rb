@@ -73,15 +73,18 @@ module Decidim
       alias resource proposal
 
       def meetings
-        proposal.linked_resources(:meetings, "proposals_from_meeting").map do |meeting|
-          Decidim::ResourceLocatorPresenter.new(meeting).url
-        end
+        # Building the URL for each resource reads its component, participatory space and organization,
+        # so they are loaded with the collection instead of once per resource.
+        proposal.linked_resources(:meetings, "proposals_from_meeting")
+                .preload({ component: { participatory_space: :organization } })
+                .map { |meeting| Decidim::ResourceLocatorPresenter.new(meeting).url }
       end
 
       def related_proposals
-        proposal.linked_resources(:proposals, %w(copied_from_component merged_from_component splitted_from_component)).map do |proposal|
-          Decidim::ResourceLocatorPresenter.new(proposal).url
-        end
+        # Same as above: the URL of each related proposal reads these associations.
+        proposal.linked_resources(:proposals, %w(copied_from_component merged_from_component splitted_from_component))
+                .preload({ component: { participatory_space: :organization } })
+                .map { |proposal| Decidim::ResourceLocatorPresenter.new(proposal).url }
       end
 
       def url

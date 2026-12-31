@@ -11,6 +11,13 @@ module Decidim
       let(:model) { create(:participatory_process) }
       let(:organization) { model.organization }
 
+      before do
+        # Field resolution loads the attachments as a collection and each attachment field
+        # reads its own ActiveStorage attachment, which cannot be eager loaded through the
+        # interface, so it is read one by one by design.
+        ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Attachment", :association => :file_attachment
+      end
+
       include_examples "attachable interface"
       include_examples "taxonomizable interface"
       include_examples "timestamps interface"

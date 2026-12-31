@@ -100,7 +100,7 @@ module Decidim
                       index_on_update: ->(assembly) { assembly.visible? })
 
     def self.searchable_arguments
-      [:organization]
+      [:organization, :hero_image_attachment]
     end
 
     # Access modes are consistent across participatory spaces (assemblies and processes)

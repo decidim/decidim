@@ -35,12 +35,14 @@ module Decidim
       end
 
       def update_components_counter_cache
-        return unless has_taxonomy_settings?
-
         current_filters = attribute("settings")&.dig("global", "taxonomy_filters") || []
         previous_filters = attribute_previously_was("settings")&.dig("global", "taxonomy_filters") || []
+        return if current_filters.empty? && previous_filters.empty?
 
-        Decidim::TaxonomyFilter.for(organization).where(id: (current_filters + previous_filters)).each(&:update_components_count)
+        return unless has_taxonomy_settings?
+
+        filters = Decidim::TaxonomyFilter.for(organization).where(id: current_filters + previous_filters)
+        filters.preload(:root_taxonomy).each(&:update_components_count)
       end
     end
   end

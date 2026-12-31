@@ -33,6 +33,7 @@ module Decidim
         add_filter_keys(args[:filter])
         add_order_keys(args[:order].to_h)
         add_default_order
+        @query = @query.includes(:participatory_space)
         @query
       end
     end

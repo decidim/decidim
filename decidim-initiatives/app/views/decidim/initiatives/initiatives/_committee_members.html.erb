@@ -19,10 +19,12 @@
 </div>
 <div class="block">
   <span class="font-semibold text-xl mb-4 block"><%= t ".title" %></span>
-  <% if current_initiative.committee_members.empty? %>
+  <%# The cards of the members read their users and avatars, so they are loaded with the collection. %>
+  <% committee_members = current_initiative.committee_members.includes(user: { avatar_attachment: :blob }) %>
+  <% if committee_members.empty? %>
     <%= t ".no_members_yet" %>
   <% end %>
-  <% current_initiative.committee_members.each do |request| %>
+  <% committee_members.each do |request| %>
     <div class="author mb-6" data-id="<%= request.id %>">
       <div class="profile__group__list">
         <%= card_for request.user %>

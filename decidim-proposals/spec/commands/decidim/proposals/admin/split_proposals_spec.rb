@@ -7,6 +7,12 @@ module Decidim
     module Admin
       describe SplitProposals do
         describe "call" do
+          before do
+            # The proposals are created one by one, so there is no collection to eager load; the
+            # coauthorship validation reads each proposal's component during its own validation.
+            ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :component
+          end
+
           let!(:proposals) { Array(create(:proposal, component: current_component, taxonomies:)) }
           let(:taxonomies) { create_list(:taxonomy, 2, :with_parent, organization: current_component.organization) }
           let!(:current_component) { create(:proposal_component) }

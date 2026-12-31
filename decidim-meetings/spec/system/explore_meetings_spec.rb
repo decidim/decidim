@@ -88,6 +88,12 @@ describe "Explore meetings", :slow do
         # We are providing a list of coordinates to make sure the points are scattered all over the map
         # otherwise, there is a chance that markers can be clustered, which may result in a flaky spec.
         before do
+          # Each meeting is updated individually, so the model validations read its associations once per
+          # record; the polymorphic ones cannot be eager loaded, so these reads happen by design.
+          %w(author categorization category component moderation scope taxonomies).each do |association|
+            Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Meetings::Meeting", :association => association
+          end
+
           coordinates = [
             [-95.501705376541395, 95.10059236654689],
             [-95.501705376541395, -95.10059236654689],
@@ -481,6 +487,12 @@ describe "Explore meetings", :slow do
 
     context "when paginating" do
       before do
+        # Each record is destroyed one by one, so the destroy callbacks read its `dependent: :destroy`
+        # associations and its component for the search index update per record.
+        %w(attachment_collections attachments component invites meeting_links registrations services taxonomizations).each do |association|
+          Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Meetings::Meeting", :association => association
+        end
+
         Decidim::Meetings::Meeting.destroy_all
       end
 

@@ -7,6 +7,13 @@ module Decidim
     module Admin
       describe PublishParticipatoryText do
         describe "call" do
+          before do
+            # `has_one ..., as: :categorizable` and the `has_one through:` that follows it cannot be
+            # eager loaded, so the category is read once per proposal during its validation.
+            ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :categorization
+            ::Bullet.add_safelist :type => :n_plus_one_query, :class_name => "Decidim::Proposals::Proposal", :association => :category
+          end
+
           let(:current_component) do
             create(
               :proposal_component,

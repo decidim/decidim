@@ -78,7 +78,9 @@ module Decidim
         end
 
         def proposals
-          @proposals ||= Proposal.where(component: current_component).where(id: params[:proposal_ids])
+          # The answer form for every proposal reads its organization through the component, so the
+          # association is loaded with the collection instead of once per proposal.
+          @proposals ||= Proposal.where(component: current_component).where(id: params[:proposal_ids]).includes(:component)
         end
 
         def collection

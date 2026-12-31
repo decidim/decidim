@@ -166,7 +166,7 @@ module Decidim
 
         expect(initiative.committee_members.approved).to be_any
 
-        initiative.committee_members.approved.each do |m|
+        initiative.committee_members.approved.includes(:user).each do |m|
           expect(initiative).to have_authorship(m.user)
         end
       end

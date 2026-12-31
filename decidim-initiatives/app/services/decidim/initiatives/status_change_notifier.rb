@@ -46,7 +46,7 @@ module Decidim
       end
 
       def notify_validating_result
-        initiative.committee_members.approved.each do |committee_member|
+        initiative.committee_members.approved.includes(:user).each do |committee_member|
           Decidim::Initiatives::InitiativesMailer
             .notify_state_change(initiative, committee_member.user)
             .deliver_later
@@ -58,7 +58,7 @@ module Decidim
       end
 
       def notify_support_result
-        initiative.committee_members.approved.each do |committee_member|
+        initiative.committee_members.approved.includes(:user).each do |committee_member|
           Decidim::Initiatives::InitiativesMailer
             .notify_state_change(initiative, committee_member.user)
             .deliver_later
