@@ -2,6 +2,8 @@
 en:
   activemodel:
     attributes:
+      address:
+        full_address: Full address
       authorization:
         verification_attachment: Verification attachment
       census_data:

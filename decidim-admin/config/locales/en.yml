@@ -4,6 +4,7 @@ en:
     attributes:
       area:
         area_type: Area type
+        area_type_id: Area type
         name: Name
         organization: Organization
       area_type:
@@ -28,6 +29,7 @@ en:
         weight: Order position
       component:
         name: Name
+        permissions: Permissions
         published_at: Published at
         weight: Order position
       external_domain:
@@ -67,6 +69,8 @@ en:
         highlight_alternative_color: Highlight, alternative
         highlight_color: Highlight
         host: Host
+        id_documents_explanation_text: Identity documents explanation text
+        id_documents_methods: Identity documents methods
         instagram_handler: Instagram handler
         logo: Logo
         machine_translation_display_priority: Machine translation display priority

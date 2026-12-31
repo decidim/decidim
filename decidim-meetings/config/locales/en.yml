@@ -13,7 +13,13 @@ en:
         video_url: Video URL
       meeting:
         address: Address
+        attendees_count: Attendees count
+        attending_organizations: Attending organizations
+        audio_url: Audio URL
         available_slots: Available slots for this meeting
+        closed_at: Closed at
+        closing_report: Closing report
+        closing_visible: Closing report visible
         customize_registration_email: Customize registration email
         decidim_category_id: Category
         decidim_scope_id: Scope
@@ -29,6 +35,7 @@ en:
         organizer_gid: Create as
         organizer_id: Organizer
         private_meeting: Private meeting
+        published_at: Published at
         registration_email_custom_content: Registration email custom content
         registration_form_enabled: Registration form enabled
         registration_terms: Registration terms
@@ -40,6 +47,7 @@ en:
         title: Title
         transparent: Transparent
         type_of_meeting: Type
+        video_url: Video URL
       meeting_agenda:
         title: Title
         visible: Visible

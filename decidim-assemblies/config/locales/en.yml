@@ -3,6 +3,7 @@ en:
   activemodel:
     attributes:
       assembly:
+        access_mode: Access mode
         announcement: Announcement
         area_id: Area
         assembly_type: Assembly type
@@ -25,7 +26,9 @@ en:
         duplicate_features: Duplicate features
         duration: Duration
         facebook: Facebook
+        facebook_handler: Facebook handler
         github: GitHub
+        github_handler: GitHub handler
         has_members: This space has members
         hero_image: Home image
         import_attachments: Import attachments
@@ -33,6 +36,7 @@ en:
         import_components: Import components
         included_at: Included at
         instagram: Instagram
+        instagram_handler: Instagram handler
         internal_organisation: Internal organization
         is_transparent: Is transparent
         local_area: Organization area
@@ -44,6 +48,8 @@ en:
         promoted: Highlighted
         published_at: Published at
         purpose_of_action: Purpose of action
+        reference: Reference
+        scopes_enabled: Scopes enabled
         short_description: Short description
         slug: URL slug
         special_features: Special features
@@ -51,8 +57,10 @@ en:
         target: Who participates
         title: Title
         twitter: X
+        twitter_handler: X handler
         weight: Order position
         youtube: YouTube
+        youtube_handler: YouTube handler
       assembly_member:
         birthday: Birthday
         birthplace: Birthplace
