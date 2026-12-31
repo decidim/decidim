@@ -92,7 +92,7 @@ shared_examples_for "uses questionnaire templates" do |_questionnaire_for|
       visit current_path
 
       choose("Select template")
-      select(template.name["en"], from: "select-template")
+      select(template.name["en"].squish, from: "select-template")
 
       within ".questionnaire-template-preview" do
         expect(page).to have_text(template.templatable.title["en"])
@@ -101,9 +101,33 @@ shared_examples_for "uses questionnaire templates" do |_questionnaire_for|
       click_on "Continue"
     end
 
-    it "copies the template data to the questionnaire on submit" do
-      click_on "Expand all"
-      expect(page.find("#questions_questions_#{questionnaire_question.id}_body_en").value).to eq(question.body["en"])
+    shared_examples "applies the template" do
+      it "copies the template data to the questionnaire on submit" do
+        click_on "Expand all"
+        expect(page.find("#questions_questions_#{questionnaire_question.id}_body_en").value).to eq(question.body["en"])
+      end
+    end
+
+    it_behaves_like "applies the template"
+
+    context "when the template name has special characters" do
+      let!(:templates) do
+        [create(:questionnaire_template, :with_questions, skip_injection: true, organization: questionnaire.questionnaire_for.organization,
+                                                          name: { en: "Test: Use of special characters ?!-&" })] +
+          create_list(:questionnaire_template, 2, :with_questions, skip_injection: true, organization: questionnaire.questionnaire_for.organization)
+      end
+
+      it_behaves_like "applies the template"
+    end
+
+    context "when the template name has a trailing space" do
+      let!(:templates) do
+        [create(:questionnaire_template, :with_questions, skip_injection: true, organization: questionnaire.questionnaire_for.organization,
+                                                          name: { en: "Plantilla inscripció trobades " })] +
+          create_list(:questionnaire_template, 2, :with_questions, skip_injection: true, organization: questionnaire.questionnaire_for.organization)
+      end
+
+      it_behaves_like "applies the template"
     end
   end
 
