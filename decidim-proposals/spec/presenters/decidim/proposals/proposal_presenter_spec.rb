@@ -232,6 +232,41 @@ module Decidim
         end
       end
 
+      describe "#plain_locales" do
+        let(:organization) { create(:organization) }
+        let(:component) { create(:proposal_component, organization:) }
+        let(:proposal) { create(:proposal, :unpublished, component:) }
+        let(:blocked_user) { create(:user, :confirmed, :blocked, organization:) }
+        let(:other_organization) { create(:organization) }
+        let(:other_user) { create(:user, :confirmed, organization: other_organization) }
+
+        def plain(content)
+          presenter.plain_locales({ "en" => content }, true)["en"]
+        end
+
+        it "keeps the reference to an unpublished proposal so that saving the form does not lose it" do
+          expect(plain("Look #{proposal.to_global_id}")).to eq("Look #{proposal.to_global_id}")
+        end
+
+        it "keeps the reference to a blocked user without exposing the nickname" do
+          content = plain("Hello #{blocked_user.to_global_id}")
+
+          expect(content).to eq("Hello #{blocked_user.to_global_id}")
+          expect(content).not_to include(blocked_user.nickname)
+        end
+
+        it "removes the reference to a user of another organization" do
+          expect(plain("Hello #{other_user.to_global_id}")).to eq("Hello ")
+        end
+
+        it "removes the reference to a proposal of another organization" do
+          other_component = create(:proposal_component, organization: other_organization)
+          other_proposal = create(:proposal, :unpublished, component: other_component)
+
+          expect(plain("Look #{other_proposal.to_global_id}")).to eq("Look ")
+        end
+      end
+
       describe "#editor_body" do
         let(:organization) { create(:organization) }
         let(:component) { create(:proposal_component, organization:) }

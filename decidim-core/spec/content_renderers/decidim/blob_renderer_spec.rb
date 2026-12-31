@@ -204,14 +204,25 @@ module Decidim
         end
 
         it "renders an absolute private download URL" do
-          expect(subject).to include("http://#{organization.host}/private_downloads/")
+          expect(subject).to include("http://#{organization.host}:#{Capybara.server_port}/private_downloads/")
+        end
+
+        context "when a non-default port is configured" do
+          before do
+            allow(ENV).to receive(:fetch).and_call_original
+            allow(ENV).to receive(:fetch).with("HTTP_PORT", instance_of(Integer)).and_return("3000")
+          end
+
+          it "renders the private download URL with the configured port" do
+            expect(subject).to include("http://#{organization.host}:3000/private_downloads/")
+          end
         end
 
         context "when the application forces SSL" do
           before { allow(Rails.application.config).to receive(:force_ssl).and_return(true) }
 
           it "renders an HTTPS private download URL" do
-            expect(subject).to include("https://#{organization.host}/private_downloads/")
+            expect(subject).to include("https://#{organization.host}:#{Capybara.server_port}/private_downloads/")
           end
         end
       end
@@ -409,6 +420,16 @@ module Decidim
             expect(subject).to include(private_export.file.blob.to_global_id.to_s)
             expect(subject).not_to include("/private_downloads/")
             expect(subject).not_to include("/rails/active_storage/")
+          end
+
+          context "when the same blob is referenced with different suffixes" do
+            let(:blob_gid) { private_export.file.blob.to_global_id.to_s }
+            let(:content) { %(<p>#{blob_gid}?first=1</p><p>#{blob_gid}?second=2</p>) }
+
+            it "keeps each reference with its own suffix" do
+              expect(subject).to include("#{blob_gid}?first=1")
+              expect(subject).to include("#{blob_gid}?second=2")
+            end
           end
         end
 

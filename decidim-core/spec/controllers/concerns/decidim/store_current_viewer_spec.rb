@@ -23,6 +23,17 @@ module Decidim
       expect(response.body).to eq(user.to_s)
     end
 
+    context "when the controller overrides current_viewer" do
+      it "stores the overridden viewer" do
+        allow(controller).to receive(:current_user).and_return(nil)
+        allow(controller).to receive(:current_viewer).and_return(user)
+
+        get :index
+
+        expect(response.body).to eq(user.to_s)
+      end
+    end
+
     context "when there is no user" do
       it "stores a nil viewer" do
         allow(controller).to receive(:current_user).and_return(nil)

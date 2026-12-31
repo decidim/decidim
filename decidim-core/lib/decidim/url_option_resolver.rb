@@ -3,7 +3,7 @@
 module Decidim
   # A class for resolving the default URL options.
   class UrlOptionResolver
-    def options
+    def options(host: self.host)
       {}.tap do |opts|
         opts[:host] = host if host
         opts[:port] = port unless default_port?

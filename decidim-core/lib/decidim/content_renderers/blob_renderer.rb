@@ -89,10 +89,12 @@ module Decidim
       end
 
       # The same blob reference is rendered only once, so repeated references
-      # reuse the same replacement.
+      # reuse the same replacement. The full matched reference is part of the
+      # key because editor mode can preserve it unchanged, including any
+      # trailing suffix after the blob Global ID.
       def render_cached_blob(blob_gid, variation_key, reference)
         @rendered_blobs ||= {}
-        cache_key = [blob_gid, variation_key]
+        cache_key = [blob_gid, variation_key, reference]
         return @rendered_blobs[cache_key] if @rendered_blobs.has_key?(cache_key)
 
         @rendered_blobs[cache_key] = render_blob(blob_for(blob_gid), variation_key, reference)
@@ -219,18 +221,18 @@ module Decidim
 
       # The URL is absolute when the organization is known, because the content
       # is also rendered outside a request context (e.g. emails and exports).
-      # The protocol is passed explicitly because the Rails route helpers
-      # default to HTTP, which would downgrade the links when the application
-      # forces SSL.
+      # The protocol and port are passed explicitly because the Rails route
+      # helpers default to HTTP and omit non-default ports, which would break
+      # the links when the application forces SSL or runs on a custom port.
       def private_download_url(attachment)
         token = Decidim::PrivateDownload.for(attachment.record, attachment_name: attachment.name).token
         return Decidim::Core::Engine.routes.url_helpers.private_download_path(token) if @organization.blank?
 
-        Decidim::Core::Engine.routes.url_helpers.private_download_url(token, host: @organization.host, protocol: url_protocol)
+        Decidim::Core::Engine.routes.url_helpers.private_download_url(token, **url_options)
       end
 
-      def url_protocol
-        Decidim::UrlOptionResolver.new.protocol
+      def url_options
+        Decidim::UrlOptionResolver.new.options(host: @organization.host)
       end
 
       def blob_url(blob, variation = nil)

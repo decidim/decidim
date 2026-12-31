@@ -68,6 +68,27 @@ module Decidim
         expect(content).to include(blob.to_global_id.to_s)
         expect(content).not_to include("/private_downloads/")
       end
+
+      context "when the content mentions a blocked user" do
+        let(:blocked_user) { create(:user, :confirmed, :blocked, organization:) }
+        let(:data) { { "en" => "Hello #{blocked_user.to_global_id}" } }
+
+        it "keeps the reference so that saving the form does not lose it" do
+          content = subject.plain_locales(data, true)["en"]
+
+          expect(content).to eq("Hello #{blocked_user.to_global_id}")
+          expect(content).not_to include(blocked_user.nickname)
+        end
+      end
+
+      context "when the content mentions a user of another organization" do
+        let(:other_user) { create(:user, :confirmed, organization: create(:organization)) }
+        let(:data) { { "en" => "Hello #{other_user.to_global_id}" } }
+
+        it "removes the reference" do
+          expect(subject.plain_locales(data, true)["en"]).to eq("Hello ")
+        end
+      end
     end
 
     describe "#title" do

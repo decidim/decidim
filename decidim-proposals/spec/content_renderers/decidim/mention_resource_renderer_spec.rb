@@ -117,6 +117,13 @@ module Decidim
           expect(renderer.render(plain: true, organization: proposal.organization)).not_to include(proposal.title["en"])
         end
 
+        it "keeps the reference in plain text with preserve" do
+          result = renderer.render(plain: true, preserve: true, organization: proposal.organization)
+
+          expect(result).to include(proposal.to_global_id.to_s)
+          expect(result).not_to include(proposal.title["en"])
+        end
+
         it "keeps the reference in editor mode without exposing the title" do
           result = renderer.render(editor: true, organization: proposal.organization)
           fragment = Loofah.fragment(result)
@@ -270,6 +277,12 @@ module Decidim
           result = renderer.render(editor: true, organization:)
 
           expect(result).not_to include("mentionResource")
+          expect(result).not_to include(proposal.to_global_id.to_s)
+        end
+
+        it "does not keep the reference in plain text with preserve" do
+          result = renderer.render(plain: true, preserve: true, organization:)
+
           expect(result).not_to include(proposal.to_global_id.to_s)
         end
       end

@@ -129,6 +129,12 @@ module Decidim
 
         it { is_expected.to eq(port: Capybara.server_port) }
       end
+
+      context "when a custom host is given" do
+        subject { resolver.options(host: "example.org") }
+
+        it { is_expected.to eq(host: "example.org", port: Capybara.server_port) }
+      end
     end
   end
 end

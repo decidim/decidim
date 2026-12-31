@@ -200,6 +200,7 @@ module Decidim
             url = URI.parse(subject.url(host: organization.host))
 
             expect(url.host).to eq(organization.host)
+            expect(url.port).to eq(Capybara.server_port)
             expect(url.path).to include("/rails/active_storage/")
           end
 
@@ -207,11 +208,37 @@ module Decidim
             expect(subject.url(host: organization.host)).to start_with("http://")
           end
 
+          context "when a non-default port is configured" do
+            before do
+              allow(ENV).to receive(:fetch).and_call_original
+              allow(ENV).to receive(:fetch).with("HTTP_PORT", instance_of(Integer)).and_return("3000")
+            end
+
+            it "returns the ActiveStorage URL with the configured port" do
+              url = URI.parse(subject.url(host: organization.host))
+
+              expect(url.host).to eq(organization.host)
+              expect(url.port).to eq(3000)
+            end
+          end
+
           context "when the application forces SSL" do
             before { allow(Rails.application.config).to receive(:force_ssl).and_return(true) }
 
             it "returns an HTTPS URL for the given host" do
               expect(subject.url(host: organization.host)).to start_with("https://")
+            end
+          end
+
+          context "when a CDN host is configured" do
+            before do
+              allow(Decidim).to receive(:storage_cdn_host).and_return("https://cdn.example.org")
+              allow(ENV).to receive(:fetch).and_call_original
+              allow(ENV).to receive(:fetch).with("HTTP_PORT", instance_of(Integer)).and_return("3000")
+            end
+
+            it "returns the ActiveStorage URL on the CDN host without the application port" do
+              expect(subject.url(host: organization.host)).to start_with("https://cdn.example.org/rails/active_storage/")
             end
           end
         end
@@ -230,7 +257,8 @@ module Decidim
           it "returns the private download URL for the given host as an absolute URL" do
             expected_url = Decidim::Core::Engine.routes.url_helpers.private_download_url(
               Decidim::PrivateDownload.for(subject, attachment_name: :file).token,
-              host: organization.host
+              host: organization.host,
+              port: Capybara.server_port
             )
 
             expect(subject.url(host: organization.host)).to eq(expected_url)
@@ -240,11 +268,42 @@ module Decidim
             expect(subject.url(host: organization.host)).to start_with("http://")
           end
 
+          context "when a non-default port is configured" do
+            before do
+              allow(ENV).to receive(:fetch).and_call_original
+              allow(ENV).to receive(:fetch).with("HTTP_PORT", instance_of(Integer)).and_return("3000")
+            end
+
+            it "returns the private download URL with the configured port" do
+              url = URI.parse(subject.url(host: organization.host))
+
+              expect(url.host).to eq(organization.host)
+              expect(url.port).to eq(3000)
+              expect(url.path).to include("/private_downloads/")
+            end
+          end
+
           context "when the application forces SSL" do
             before { allow(Rails.application.config).to receive(:force_ssl).and_return(true) }
 
             it "returns an HTTPS URL for the given host" do
               expect(subject.url(host: organization.host)).to start_with("https://")
+            end
+          end
+
+          context "when a CDN host is configured" do
+            before do
+              allow(Decidim).to receive(:storage_cdn_host).and_return("https://cdn.example.org")
+              allow(ENV).to receive(:fetch).and_call_original
+              allow(ENV).to receive(:fetch).with("HTTP_PORT", instance_of(Integer)).and_return("3000")
+            end
+
+            it "keeps the private download URL on the application host with the configured port" do
+              url = URI.parse(subject.url(host: organization.host))
+
+              expect(url.host).to eq(organization.host)
+              expect(url.port).to eq(3000)
+              expect(url.path).to include("/private_downloads/")
             end
           end
         end

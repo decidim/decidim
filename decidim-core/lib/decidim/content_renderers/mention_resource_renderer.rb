@@ -19,13 +19,26 @@ module Decidim
       # Replaces found Global IDs matching an existing proposal with
       # a link to the resource.
       #
+      # @param editor [Boolean] render the mention the way the editor expects it,
+      #   keeping the reference when the resource cannot be rendered
+      # @param plain [Boolean] render the mention as plain text instead of HTML
+      # @param preserve [Boolean] in plain text mode, keep the original
+      #   reference when the record exists in the current organization but is
+      #   not publicly visible to the viewer. This is meant for the plain text
+      #   fields of the forms, so that editing and saving the content does not
+      #   drop the reference.
+      # @param organization [Decidim::Organization, nil] the organization the
+      #   content is rendered for
+      # @param viewer [Decidim::User, nil] the user the content is rendered for
+      # @param _ [Hash] additional rendering options, ignored by this renderer
       # @return [String] the content ready to display (contains HTML)
-      def render(editor: false, plain: false, organization: nil, viewer: nil, **_)
+      # rubocop:disable-next Metrics/ParameterLists
+      def render(editor: false, plain: false, preserve: false, organization: nil, viewer: nil, **_)
         @organization = organization || (RequestStore.store[:current_organization] if defined?(RequestStore))
         @viewer = viewer || request_viewer
 
         if plain
-          replace_plain_text(content)
+          replace_plain_text(content, preserve:)
         else
           replace_pattern(content, GLOBAL_ID_REGEX, editor:)
         end
@@ -49,10 +62,24 @@ module Decidim
         end
       end
 
-      def replace_plain_text(text)
+      # Renders the mention as plain text. With `preserve`, a reference to a
+      # record that exists in the current organization but is not publicly
+      # visible (unpublished, hidden or in a non-public space) is kept as its
+      # Global ID instead of being removed, so that saving a plain text form
+      # does not lose the reference. References to records of another
+      # organization are always removed.
+      def replace_plain_text(text, preserve: false)
         text.gsub(GLOBAL_ID_REGEX) do
-          resource = renderable_resource(Regexp.last_match[0])
-          resource ? presenter_for(resource).title : ""
+          resource_gid = Regexp.last_match[0]
+          resource = renderable_resource(resource_gid)
+
+          if resource
+            presenter_for(resource).title
+          elsif preserve && editor_mention_resource?(resource_gid)
+            resource_gid
+          else
+            ""
+          end
         rescue ActiveRecord::RecordNotFound
           ""
         end
@@ -74,7 +101,8 @@ module Decidim
       end
 
       # Whether the record referenced by the Global ID exists and belongs to the
-      # current organization, regardless of its public visibility.
+      # current organization, regardless of its public visibility. Used to keep
+      # the reference when rendering for an editor or a plain text form.
       #
       # @param resource_gid [String] the Global ID found in the content
       # @return [Boolean]
