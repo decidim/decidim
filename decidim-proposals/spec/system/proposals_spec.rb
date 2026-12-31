@@ -431,6 +431,38 @@ describe "Proposals" do
 
         expect_no_js_errors
       end
+
+      context "when a proposal has a status" do
+        let!(:author_proposals) { create_list(:proposal, 1, :accepted, :participant_author, :published, component:) }
+        let!(:official_proposals) { [] }
+
+        it "shows the status as a label in the marker popup" do
+          find(".leaflet-marker-icon").click
+
+          within ".leaflet-popup-content" do
+            expect(page).to have_css("span.label", text: "Accepted")
+          end
+        end
+      end
+
+      context "when the name of the author contains an encoded HTML injection" do
+        let!(:author_proposals) { create_list(:proposal, 1, :participant_author, :published, component:) }
+        let!(:official_proposals) { [] }
+
+        before do
+          author_proposals.first.authors.first.update_column(:name, "&lt;img src=x onerror=alert(1)&gt;") # rubocop:disable Rails/SkipsModelValidations
+          visit_component
+        end
+
+        it "shows the name as text in the marker popup" do
+          find(".leaflet-marker-icon").click
+
+          within ".leaflet-popup-content" do
+            expect(page).to have_text("<img src=x onerror=alert(1)>")
+            expect(page).to have_no_css("img")
+          end
+        end
+      end
     end
 
     it_behaves_like "accessible page" do

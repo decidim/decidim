@@ -7,7 +7,7 @@
  *  <% append_javascript_pack_tag("decidim_dev_test_custom_map") %>
  *  <template id="custom-popup">
  *    <div>
- *      <h3>${title}</h3>
+ *      <h3 data-popup-title></h3>
  *    </div>
  *  </template>
  * <% end %>

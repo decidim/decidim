@@ -1,4 +1,3 @@
-import "src/decidim/vendor/jquery-tmpl"
 import MapController from "src/decidim/map/controller"
 import "leaflet.markercluster";
 
@@ -19,11 +18,7 @@ export default class MapMarkersController extends MapController {
       this.map.addLayer(this.markerClusters);
     }
 
-    // Pre-compiles the template
-    $.template(
-      this.config.popupTemplateId,
-      $(`#${this.config.popupTemplateId}`).html()
-    );
+    const template = document.getElementById(this.config.popupTemplateId);
 
     const bounds = new L.LatLngBounds(
       markersData.map(
@@ -40,7 +35,9 @@ export default class MapMarkersController extends MapController {
 
       let node = document.createElement("div");
 
-      $.tmpl(this.config.popupTemplateId, markerData).appendTo(node);
+      if (template) {
+        node.appendChild(this.createPopupContent(template, markerData));
+      }
       marker.bindPopup(node, {
         // The popup width is equal to 80% of the map width
         maxWidth: this.map.getSize().x * 0.8,
@@ -64,6 +61,43 @@ export default class MapMarkersController extends MapController {
     } else {
       this.map.fitBounds(bounds);
     }
+  }
+
+  createPopupContent(template, markerData) {
+    const content = template.content.cloneNode(true);
+    const link = content.querySelector("[data-popup-link]");
+    const title = content.querySelector("[data-popup-title]");
+    const items = content.querySelector("[data-popup-items]");
+
+    if (link) {
+      link.href = markerData.link ?? "";
+    }
+    if (title) {
+      title.textContent = markerData.title;
+    }
+    if (items) {
+      JSON.parse(markerData.items ?? "[]").forEach((item) => items.append(this.createPopupItem(item)));
+    }
+
+    return content;
+  }
+
+  createPopupItem({ icon, text, label }) {
+    const element = document.createElement("span");
+    // Only the icon is HTML, the text is always escaped.
+    element.innerHTML = icon ?? "";
+
+    if (label) {
+      const labelElement = document.createElement("span");
+      labelElement.className = label.class ?? "";
+      labelElement.style.cssText = label.style ?? "";
+      labelElement.textContent = text;
+      element.append(labelElement);
+    } else {
+      element.append(text ?? "");
+    }
+
+    return element;
   }
 
   clearMarkers() {

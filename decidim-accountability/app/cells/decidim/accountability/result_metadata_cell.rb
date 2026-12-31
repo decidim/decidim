@@ -112,7 +112,7 @@ module Decidim
       def items_for_map
         [percentage_item].compact_blank.map do |item|
           {
-            text: item[:text].to_s.html_safe,
+            text: item[:text],
             icon: item[:icon].present? ? icon(item[:icon]).html_safe : nil
           }
         end

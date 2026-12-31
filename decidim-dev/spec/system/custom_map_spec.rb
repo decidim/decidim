@@ -32,7 +32,7 @@ describe "Custom map" do
           <<~HTML.html_safe
             <template id="custom-popup">
               <div>
-                <h3>${title}</h3>
+                <h3 data-popup-title></h3>
               </div>
             </template>
           HTML
@@ -50,6 +50,14 @@ describe "Custom map" do
     it "shows the map marker" do
       within "[data-decidim-map]" do
         expect(page).to have_css(".leaflet-marker-icon", count: marker_data.length)
+      end
+    end
+
+    it "shows the marker title in the popup" do
+      find(".leaflet-marker-icon").click
+
+      within ".leaflet-popup-content" do
+        expect(page).to have_css("h3", text: "Test 1")
       end
     end
   end
