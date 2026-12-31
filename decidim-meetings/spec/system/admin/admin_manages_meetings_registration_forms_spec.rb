@@ -59,4 +59,31 @@ describe "Admin manages meetings registration forms" do
       )
     end
   end
+
+  context "when managing the registration form questions" do
+    before { visit manage_questions_path }
+
+    it_behaves_like "uses questionnaire templates", :meeting
+
+    context "with a newly created registration form" do
+      let!(:templates) { create_list(:questionnaire_template, 2, :with_questions, skip_injection: true, organization:) }
+
+      before do
+        time = Time.zone.now
+        questionnaire.update!(created_at: time, updated_at: time, title: {}, description: {}, tos: {})
+        visit questionnaire_edit_path
+      end
+
+      it "shows only one Continue button" do
+        expect(page).to have_css(".main-tabs-menu__cta-button", text: "Continue", count: 1)
+        expect(page).to have_css("[data-disabled-button]")
+
+        choose("Select template")
+
+        expect(page).to have_field(name: "select-template")
+        expect(page).to have_css(".main-tabs-menu__cta-button", text: "Continue", count: 1)
+        expect(page).to have_css("[data-disabled-button]")
+      end
+    end
+  end
 end

@@ -70,6 +70,15 @@ shared_examples_for "uses questionnaire templates" do |_questionnaire_for|
             expect(page).to have_i18n_content(question.body)
           end
         end
+
+        it "asks to select a template when submitting without one" do
+          choose("Select template")
+          find_field(name: "select-template").send_keys(:enter)
+
+          expect(page).to have_text("Please select a template before continuing.")
+          expect(page).to have_field("Create new form", visible: :all)
+          expect(page).to have_field(name: "select-template", visible: :all)
+        end
       end
     end
   end

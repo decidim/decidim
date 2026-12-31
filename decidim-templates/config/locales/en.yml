@@ -16,6 +16,7 @@ en:
           new_template: New template
         apply:
           error: There was a problem applying this template.
+          select_template: Please select a template before continuing.
           success: Template applied successfully.
         copy:
           error: There was a problem copying this template.
