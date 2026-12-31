@@ -10,13 +10,23 @@ module Decidim
     include ActionView::Helpers::TagHelper
     include ActionView::Helpers::OutputSafetyHelper
 
-    %w(file_field email_field text_field url_field
-       number_field search_field color_field)
-      .each do |method_name|
+    %w(file_field text_field search_field color_field).each do |method_name|
       define_method(method_name) do |*args|
         attribute = args[0]
         options = args[1] || {}
         field(attribute, options) do |opts|
+          super(attribute, opts)
+        end
+      end
+    end
+
+    # The FormValidator JavaScript class checks the format of these fields from
+    # their type, even when they are optional and do not have a pattern.
+    %w(email_field url_field number_field).each do |method_name|
+      define_method(method_name) do |*args|
+        attribute = args[0]
+        options = args[1] || {}
+        field(attribute, options.merge(validated_by_type: true)) do |opts|
           super(attribute, opts)
         end
       end

@@ -517,11 +517,13 @@ module Decidim
       end
 
       help_text = options.delete(:help_text)
+      # An error of the object is already shown next to the field.
+      validated_by_type = options.delete(:validated_by_type) && !error?(attribute)
 
       class_options = extract_validations(attribute, options).merge(class_options)
 
       content = yield(class_options)
-      content += abide_error_element(attribute) if class_options[:pattern] || class_options[:required]
+      content += abide_error_element(attribute) if class_options[:pattern] || class_options[:required] || validated_by_type
       content = content.html_safe
 
       html = error_and_help_text(attribute, options.merge(help_text:))
@@ -682,7 +684,7 @@ module Decidim
     # Returns a String.
     def abide_error_element(attribute, options = {})
       defaults = []
-      defaults << :"decidim.forms.errors.#{object.class.model_name.i18n_key}.#{attribute}"
+      defaults << :"decidim.forms.errors.#{object.class.model_name.i18n_key}.#{attribute}" if object.class.respond_to?(:model_name)
       defaults << :"decidim.forms.errors.#{attribute}"
       defaults << :"forms.errors.#{attribute}"
       defaults << :"decidim.forms.errors.error"
