@@ -2,6 +2,53 @@ const path = require("path");
 const miniCssExtractPlugin = require("mini-css-extract-plugin");
 const { inliningCss } = require("shakapacker");
 
+const overrideMonacoConfig = (modifyConfig) => {
+  modifyConfig.plugins.push({
+    apply(compiler) {
+      compiler.hooks.afterEnvironment.tap("MonacoEditorConfig", () => {
+        const monacoRegex = /[\\/]node_modules[\\/]monaco-editor[\\/]/;
+
+        compiler.options.module.rules.forEach((rule) => {
+          if (rule.test && rule.test.test && rule.test.test("test.css")) {
+            const existingExclude = rule.exclude;
+            if (existingExclude) {
+              if (Array.isArray(existingExclude)) {
+                rule.exclude = [...existingExclude, monacoRegex];
+              } else {
+                rule.exclude = [existingExclude, monacoRegex];
+              }
+            } else {
+              rule.exclude = monacoRegex;
+            }
+          }
+        });
+
+        compiler.options.module.rules.push({
+          test: /\.css$/i,
+          include: monacoRegex,
+          use: [require.resolve("style-loader"), require.resolve("css-loader")]
+        });
+      });
+
+      compiler.hooks.entryOption.tap("MonacoWorkerChunkLoading", (_context, entry) => {
+        const monacoWorkers = [
+          "monaco_worker_editor",
+          "monaco_worker_json",
+          "monaco_worker_graphql"
+        ];
+
+        monacoWorkers.forEach((workerName) => {
+          if (entry[workerName]) {
+            entry[workerName].chunkLoading = "import-scripts";
+          }
+        });
+      });
+    }
+  });
+
+  return modifyConfig;
+}
+
 const overrideSassRule = (modifyConfig) => {
   const sassLoaderPath = path.resolve(__dirname, "loaders/decidim-sass-loader") // eslint-disable-line no-undef
 
@@ -72,4 +119,4 @@ const addExternalResources = (modifyConfig) => {
 }
 
 // Since all modifiers are functions, we can use a reduce clause to apply all them
-module.exports = (originalConfig) => [overrideSassRule, addExternalResources].reduce((acc, modifier) => modifier(acc), originalConfig)
+module.exports = (originalConfig) => [overrideMonacoConfig, overrideSassRule, addExternalResources].reduce((acc, modifier) => modifier(acc), originalConfig)
