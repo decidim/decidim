@@ -49,7 +49,7 @@ export default Extension.create({
         trailingNode: false
       }),
       CharacterCount.configure(this.options.characterCount),
-      Link.configure({ openOnClick: false, ...this.options.link }),
+      Link.configure({ openOnClick: false, protocols: ["gid"], ...this.options.link }),
       Bold,
       Dialog,
       Indent,
