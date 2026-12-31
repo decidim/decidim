@@ -26,7 +26,14 @@ module Decidim
         lambda do |locale|
           locale = ctx[:current_organization].default_locale if locale.blank?
           field = Arel::Nodes::InfixOperation.new("->", Arel.sql("name"), Arel::Nodes.build_quoted(locale))
-          Arel::Nodes::InfixOperation.new("", field, Arel.sql(direction.upcase))
+          order =
+            case direction.upcase
+            when "DESC"
+              Arel::Nodes::Descending
+            else
+              Arel::Nodes::Ascending
+            end
+          order.new(field)
         end
       end
     end
