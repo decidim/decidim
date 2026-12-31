@@ -25,6 +25,17 @@ describe Decidim::AuthorCell, type: :cell do
       end
     end
 
+    context "when the author is a dummy user (the anonymised author created by Decidim::Authorable)" do
+      let(:organization) { create(:organization, tos_version: Time.current) }
+      let(:resource) { create(:dummy_resource, organization:, author: create(:user, organization:)) }
+      let(:model) { Decidim::UserPresenter.new(resource.author) }
+
+      it "renders the author card without a profile link, as the dummy author does not have a profile" do
+        expect(subject).to have_css("[data-author]")
+        expect(subject).to have_no_css("a[href*='profiles']")
+      end
+    end
+
     context "and when this user is officialized" do
       let(:user) { create(:user, :confirmed, :officialized, organization:) }
 
