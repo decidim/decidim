@@ -27,7 +27,7 @@ module Decidim
 
       # Renders "choose the taxonomy filter" step
       def new
-        enforce_permission_to :create, :taxonomy_filter
+        enforce_permission_to :create, :taxonomy_filter, component:
       end
 
       # Updates the component with the selected taxonomy filter
