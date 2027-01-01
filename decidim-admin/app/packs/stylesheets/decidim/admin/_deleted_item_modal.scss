@@ -1,0 +1,145 @@
+// Restore modals opened from the "manage trash" pages
+// (decidim/admin/shared/_deleted_{space,component,resource}_modal).
+// Desktop values (md and up) follow the restore modal design; below md the
+// spacing is reduced so the content fits on small screens.
+// Rules are nested under `[data-dialog] >` so they win over the generic modal styles.
+[data-dialog] > .deleted-item-modal {
+  @apply flex flex-col gap-lg px-md py-lg rounded-sm bg-white md:px-3xl md:py-2xl lg:max-w-[808px];
+
+  // The design places its own close button inside the header.
+  > [data-dialog-closable] {
+    @apply hidden;
+  }
+
+  [data-dialog-container] {
+    @apply flex flex-col gap-lg;
+  }
+
+  // Mobile: full-width buttons, main action on top. Desktop: Cancel left, action right.
+  [data-dialog-actions] {
+    @apply flex-col-reverse items-stretch gap-sm mt-0 md:flex-row md:items-center md:justify-between md:gap-md;
+
+    > * {
+      @apply w-full ml-0 md:w-auto;
+    }
+
+    .button {
+      @apply w-full h-12 py-0 md:w-auto;
+    }
+  }
+
+  .deleted-item-modal__header {
+    @apply flex items-start gap-md md:gap-lg;
+  }
+
+  .deleted-item-modal__heading {
+    @apply flex flex-1 items-center gap-md min-w-0;
+
+    > svg {
+      @apply w-6 h-6 flex-none text-neutral-700 fill-current;
+    }
+  }
+
+  [data-dialog-title] {
+    @apply block p-0 m-0 border-0 text-xl font-semibold text-neutral-900;
+  }
+
+  .deleted-item-modal__close {
+    @apply flex-none w-6 h-6 text-secondary;
+
+    > svg {
+      @apply w-6 h-6 fill-current;
+    }
+  }
+
+  .deleted-item-modal__body {
+    @apply flex flex-col gap-md;
+  }
+
+  .deleted-item-modal__intro,
+  .deleted-item-modal__info {
+    @apply m-0 text-sm text-neutral-700;
+  }
+
+  .deleted-item-modal__intro strong {
+    @apply font-semibold text-neutral-900;
+  }
+
+  .deleted-item-modal__card {
+    @apply flex flex-col gap-md min-w-0 p-md border-xs border-[#bdbfc3] rounded-lg;
+  }
+
+  .deleted-item-modal__card-title {
+    @apply block text-md leading-[22px] font-semibold text-[#171717];
+  }
+
+  .deleted-item-modal__details {
+    @apply flex flex-col gap-xs m-0;
+
+    > div {
+      @apply flex gap-xs min-w-0;
+    }
+
+    dt,
+    dd {
+      @apply m-0 text-md leading-[22px] font-normal;
+    }
+
+    dt {
+      @apply flex-none text-[#0a0a0a];
+    }
+
+    dd {
+      @apply min-w-0 break-words text-neutral-500;
+    }
+
+    // Label/value pairs side by side (e.g. "Component … Space …")
+    &--inline {
+      @apply grid md:grid-cols-2 gap-x-md;
+    }
+  }
+
+  // Fallback for very narrow screens: the table scrolls inside the card
+  // instead of overflowing it.
+  .deleted-item-modal__table-wrapper {
+    @apply w-full overflow-x-auto;
+  }
+
+  .deleted-item-modal__table {
+    @apply w-full m-0 border-collapse;
+
+    th,
+    td {
+      @apply w-0 whitespace-normal text-center text-gray-2 bg-white border-xs border-background-4 md:whitespace-nowrap;
+    }
+
+    th {
+      @apply px-sm py-xs text-[13px] leading-[normal] font-semibold bg-background-2 md:px-xl;
+    }
+
+    td {
+      @apply h-[50px] px-sm py-0 text-sm leading-[normal] font-normal md:px-lg;
+    }
+
+    tbody tr:nth-child(even) td {
+      @apply bg-background-2;
+    }
+
+    // The column that takes the remaining width (titles, names)
+    .deleted-item-modal__col-main {
+      @apply w-auto text-left md:whitespace-normal;
+    }
+
+    th.deleted-item-modal__col-main {
+      @apply px-sm md:pl-md md:pr-xl;
+    }
+
+    td.deleted-item-modal__col-main {
+      @apply px-sm text-md leading-[22px] md:px-md;
+    }
+  }
+
+  .deleted-item-modal__more {
+    @apply m-0 text-sm leading-[16px] text-[#404040];
+  }
+}

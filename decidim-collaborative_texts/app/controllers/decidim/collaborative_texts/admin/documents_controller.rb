@@ -111,6 +111,18 @@ module Decidim
           end
         end
 
+        def manage_trash_modal
+          deleted_document = trashable_deleted_resource
+          enforce_permission_to :manage_trash, :collaborative_text, document: deleted_document
+
+          render partial: "decidim/admin/shared/deleted_resource_modal",
+                 locals: {
+                   resource: deleted_document,
+                   resource_type: :document,
+                   restore_path: restore_document_path(deleted_document)
+                 }
+        end
+
         private
 
         def trashable_deleted_resource_type
