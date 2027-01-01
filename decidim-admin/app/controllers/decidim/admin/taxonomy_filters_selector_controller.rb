@@ -22,17 +22,17 @@ module Decidim
 
       # Renders "choose the taxonomy" step
       def index
-        enforce_permission_to :index, :taxonomy_filter
+        enforce_permission_to :index, :taxonomy_filter, component:
       end
 
       # Renders "choose the taxonomy filter" step
       def new
-        enforce_permission_to :create, :taxonomy_filter
+        enforce_permission_to :create, :taxonomy_filter, component:
       end
 
       # Updates the component with the selected taxonomy filter
       def create
-        enforce_permission_to :create, :taxonomy_filter
+        enforce_permission_to :create, :taxonomy_filter, component:
 
         update_filters!(component.settings.taxonomy_filters + [taxonomy_filter.id.to_s])
 
@@ -41,12 +41,12 @@ module Decidim
 
       # Renders the component with the selected taxonomy filter
       def show
-        enforce_permission_to :show, :taxonomy_filter
+        enforce_permission_to :show, :taxonomy_filter, component:
       end
 
       # Removes the selected taxonomy filter from the component
       def destroy
-        enforce_permission_to :destroy, :taxonomy_filter
+        enforce_permission_to :destroy, :taxonomy_filter, component:
 
         update_filters!(component.settings.taxonomy_filters - [taxonomy_filter.id.to_s]) if taxonomy_filter
 
@@ -57,7 +57,10 @@ module Decidim
 
       def update_filters!(filter_ids)
         Decidim.traceability.perform_action!("update_filters", component, current_user) do
-          component.update!(settings: { taxonomy_filters: filter_ids.map(&:to_s).uniq })
+          settings = component.settings.attributes.merge(
+            "taxonomy_filters" => filter_ids.map(&:to_s).uniq
+          )
+          component.update!(settings:)
         end
       end
 

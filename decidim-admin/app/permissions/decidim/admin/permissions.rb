@@ -34,6 +34,8 @@ module Decidim
 
         can_use_image_editor?
 
+        allow! if taxonomy_filter_action?
+
         if user.admin? && admin_terms_accepted?
           allow! if read_admin_log_action?
           allow! if read_user_statistics_action?
@@ -313,6 +315,17 @@ module Decidim
 
       def component
         context.fetch(:component, nil)
+      end
+
+      # Space admins can edit the components of their own space, so they
+      # also need to select the taxonomy filters of those components.
+      # Organization admins are allowed through the block above.
+      def taxonomy_filter_action?
+        return unless permission_action.subject == :taxonomy_filter
+        return unless admin_terms_accepted?
+
+        space = component&.participatory_space
+        space.present? && space.respond_to?(:admins) && space.admins.exists?(id: user.id)
       end
 
       def can_use_image_editor?
