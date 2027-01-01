@@ -121,6 +121,80 @@ module Decidim
         end
       end
 
+      describe "concurrency" do
+        include_context "with concurrency"
+
+        it "does not lose concurrent increments or create duplicate scores" do
+          user_id = user.id
+          badge_name = badge.name
+          threads = 4.times.map do
+            Thread.new do
+              ActiveRecord::Base.connection_pool.with_connection do
+                concurrent_user = Decidim::User.find(user_id)
+                concurrent_badge = Badge.new(name: badge_name, levels: [1, 3, 5])
+                described_class.new(concurrent_user, concurrent_badge).increment
+              end
+            end
+          end
+          threads.each(&:join)
+
+          expect(BadgeScore.where(user:, badge_name:).count).to eq(1)
+          expect(Decidim::Gamification.status_for(user.reload, :test).score).to eq(4)
+        end
+
+        it "does not lose concurrent decrements" do
+          user_id = user.id
+          badge_name = badge.name
+          BadgeScore.create!(user:, badge_name:, value: 10)
+          threads = 4.times.map do
+            Thread.new do
+              ActiveRecord::Base.connection_pool.with_connection do
+                concurrent_user = Decidim::User.find(user_id)
+                concurrent_badge = Badge.new(name: badge_name, levels: [1, 3, 5])
+                described_class.new(concurrent_user, concurrent_badge).decrement
+              end
+            end
+          end
+          threads.each(&:join)
+
+          expect(BadgeScore.where(user:, badge_name:).count).to eq(1)
+          expect(Decidim::Gamification.status_for(user.reload, :test).score).to eq(6)
+        end
+
+        it "does not create duplicate scores on concurrent sets" do
+          user_id = user.id
+          badge_name = badge.name
+          threads = 4.times.map do
+            Thread.new do
+              ActiveRecord::Base.connection_pool.with_connection do
+                concurrent_user = Decidim::User.find(user_id)
+                concurrent_badge = Badge.new(name: badge_name, levels: [1, 3, 5])
+                described_class.new(concurrent_user, concurrent_badge).set(7)
+              end
+            end
+          end
+          threads.each(&:join)
+
+          expect(BadgeScore.where(user:, badge_name:).count).to eq(1)
+          expect(Decidim::Gamification.status_for(user.reload, :test).score).to eq(7)
+        end
+
+        it "publishes notifications only after the transaction commits" do
+          allow(Decidim::EventsManager).to receive(:publish)
+
+          ActiveRecord::Base.transaction do
+            subject.increment
+
+            expect(Decidim::EventsManager).not_to have_received(:publish)
+            expect(Decidim::Gamification.status_for(user, :test).score).to eq(1)
+          end
+
+          expect(Decidim::EventsManager).to have_received(:publish).with(
+            hash_including(event: "decidim.events.gamification.badge_earned")
+          )
+        end
+      end
+
       describe "notifications" do
         describe "badge earned notification" do
           context "when badges are enabled organization-wide" do

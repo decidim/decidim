@@ -23,7 +23,7 @@ module Decidim
       return broadcast(:invalid) unless current_user.is_a?(Decidim::User)
 
       create_follow!
-      increment_score
+      sync_followers_badge_score
 
       broadcast(:ok, follow)
     end
@@ -38,10 +38,10 @@ module Decidim
       ).first_or_create!
     end
 
-    def increment_score
-      return unless form.followable.is_a? Decidim::User
+    def sync_followers_badge_score
+      return unless follow.previously_new_record?
 
-      Decidim::Gamification.increment_score(form.followable, :followers)
+      Decidim::Gamification::FollowersBadgeSynchronizer.call(follow.followable)
     end
   end
 end

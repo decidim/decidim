@@ -33,7 +33,9 @@ module Decidim
 
       # The author method can return a dummy user record if the author is not visible.
       mapped_author = Decidim::User.find(decidim_author_id)
-      Decidim::Follow.find_or_create_by!(followable: coauthorable, user: mapped_author)
+      follow = Decidim::Follow.find_or_create_by!(followable: coauthorable, user: mapped_author)
+
+      Decidim::Gamification::FollowersBadgeSynchronizer.call(follow.followable) if follow.previously_new_record?
     end
   end
 end

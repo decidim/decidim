@@ -116,6 +116,16 @@ describe Decidim::DeleteInactiveParticipantsJob do
           expect(user.reload.email).to be_empty
           expect(Decidim::DeleteUserMailer).to have_received(:delete).with(user_email: email, user_name: name, locale:, organization:).once
         end
+
+        it "resynchronizes the followers badge score of the followed users" do
+          followed_user = create(:user, organization: user.organization)
+          create(:follow, user:, followable: followed_user)
+          Decidim::Gamification.set_score(followed_user, :followers, 1)
+
+          perform_enqueued_jobs { subject.perform_later(organization) }
+
+          expect(Decidim::Gamification.status_for(followed_user.reload, :followers).score).to eq(0)
+        end
       end
     end
   end

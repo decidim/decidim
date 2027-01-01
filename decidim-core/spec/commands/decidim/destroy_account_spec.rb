@@ -139,6 +139,15 @@ module Decidim
           expect { command.call }.to change(Follow, :count).by(-2)
         end
 
+        it "resynchronizes the followers badge score of the followed users" do
+          followed_user = create(:user, organization: user.organization)
+          create(:follow, user:, followable: followed_user)
+          Decidim::Gamification.set_score(followed_user, :followers, 1)
+          score = Decidim::Gamification::BadgeScore.find_by!(user: followed_user, badge_name: "followers")
+
+          expect { command.call }.to change { score.reload.value }.from(1).to(0)
+        end
+
         it "preserves the authorizations" do
           create(:authorization, :granted, user:, unique_id: "12345678X")
           create(:authorization, :granted, user:, unique_id: "A12345678")

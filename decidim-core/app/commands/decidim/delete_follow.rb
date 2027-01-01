@@ -22,7 +22,6 @@ module Decidim
       return broadcast(:invalid) if form.invalid?
 
       delete_follow!
-      decrement_score
 
       broadcast(:ok)
     end
@@ -32,14 +31,12 @@ module Decidim
     attr_reader :form
 
     def delete_follow!
-      form.follow.destroy!
-    end
+      follow = form.follow
+      followable = follow.followable
 
-    def decrement_score
-      followable = form.follow.followable
-      return unless followable.is_a? Decidim::User
+      follow.destroy!
 
-      Decidim::Gamification.decrement_score(followable, :followers)
+      Decidim::Gamification::FollowersBadgeSynchronizer.call(followable) if follow.destroyed?
     end
   end
 end

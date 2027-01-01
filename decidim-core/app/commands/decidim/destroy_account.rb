@@ -101,7 +101,12 @@ module Decidim
 
     def destroy_follows
       current_user.follows.find_each(&:destroy)
-      current_user.following_follows.find_each(&:destroy)
+      current_user.following_follows.find_each do |follow|
+        followable = follow.followable
+        follow.destroy
+
+        Decidim::Gamification::FollowersBadgeSynchronizer.call(followable) if follow.destroyed?
+      end
     end
 
     def destroy_member

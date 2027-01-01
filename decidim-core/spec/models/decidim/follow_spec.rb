@@ -43,6 +43,11 @@ describe Decidim::Follow do
           user.reload
         end.to change(user, :following_count).by(1)
       end
+
+      it "does not increase the user's followers badge score" do
+        expect { create(:follow, user:) }
+          .not_to(change { Decidim::Gamification.status_for(user, :followers).score })
+      end
     end
 
     context "when following a user" do
@@ -60,6 +65,11 @@ describe Decidim::Follow do
           create(:follow, user:, followable: another_user)
           user.reload
         end.to change(another_user, :followers_count).by(1)
+      end
+
+      it "does not update the followers badge score from model callbacks" do
+        expect { create(:follow, user:, followable: another_user) }
+          .not_to(change { Decidim::Gamification.status_for(another_user, :followers).score })
       end
     end
   end
@@ -95,6 +105,13 @@ describe Decidim::Follow do
           follow.destroy!
           user.reload
         end.to change(another_user, :followers_count).by(-1)
+      end
+
+      it "does not update the followers badge score from model callbacks" do
+        follow = create(:follow, user:, followable: another_user)
+
+        expect { follow.destroy! }
+          .not_to(change { Decidim::Gamification.status_for(another_user, :followers).score })
       end
     end
   end
