@@ -474,7 +474,7 @@ GEM
       logger (~> 1.6)
       ostruct (~> 0.6)
       sass-embedded (~> 1.58)
-    hashdiff (2.0.0)
+    hashdiff (2.0.1)
     hashie (6.1.0)
       logger
     hexapdf (1.13.0)
