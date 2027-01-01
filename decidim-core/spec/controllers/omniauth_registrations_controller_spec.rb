@@ -197,23 +197,17 @@ module Decidim
             expect(controller).not_to be_user_signed_in
           end
 
-          it "resends the confirmation instructions" do
-            expect(Decidim::DecidimDeviseMailer).to receive(:confirmation_instructions).and_call_original
-
+          it "does not resend confirmation instructions" do
             expect do
               post :create, params: { locale: I18n.locale }
-            end.to have_enqueued_job(ActionMailer::MailDeliveryJob).with(
-              "Decidim::DecidimDeviseMailer",
-              "confirmation_instructions",
-              "deliver_now",
-              { args: [user, kind_of(String), {}] }
-            )
+            end.not_to have_enqueued_job(ActionMailer::MailDeliveryJob)
           end
 
-          it "redirects to root" do
+          it "renders the registration form with an unprocessable content status" do
             post :create, params: { locale: I18n.locale }
 
-            expect(controller).to redirect_to(root_path)
+            expect(response).to have_http_status(:unprocessable_content)
+            expect(response).to render_template(:new)
           end
         end
       end
