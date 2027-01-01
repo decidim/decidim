@@ -14,16 +14,18 @@ shared_examples_for "localizable interface" do
   describe "coordinates" do
     let(:query) { "{ coordinates { latitude longitude } }" }
 
-    before do
-      model.latitude = 2
-      model.longitude = 40
-      model.save!
+    it "returns both coordinates even when one is zero" do
+      model.update!(latitude: 0, longitude: 40)
+
+      expect(response["coordinates"]).to eq("latitude" => 0, "longitude" => 40)
     end
-    it "returns the meeting's address" do
-      expect(response["coordinates"]).to include(
-        "latitude" => model.latitude,
-        "longitude" => model.longitude
-      )
+
+    [[nil, nil], [nil, 40], [2, nil]].each do |latitude, longitude|
+      it "returns null for incomplete coordinates (#{latitude.inspect}, #{longitude.inspect})" do
+        model.update!(latitude:, longitude:)
+
+        expect(response).to include("coordinates" => nil)
+      end
     end
   end
 end

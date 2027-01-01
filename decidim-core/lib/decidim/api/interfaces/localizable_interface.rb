@@ -12,6 +12,8 @@ module Decidim
       field :coordinates, Decidim::Core::CoordinatesType, "Physical coordinates for this result", null: true
 
       def coordinates
+        return if object.latitude.nil? || object.longitude.nil?
+
         [object.latitude, object.longitude]
       end
     end
