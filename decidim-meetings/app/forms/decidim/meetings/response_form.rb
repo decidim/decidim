@@ -13,6 +13,7 @@ module Decidim
 
       validates :selected_choices, presence: true
       validate :max_choices, if: -> { question.max_choices }
+      validate :choices_belong_to_question
 
       attr_writer :question
 
@@ -47,6 +48,17 @@ module Decidim
       end
 
       private
+
+      # The submitted ids are the only link to the answered question, so they must be its
+      # own options, otherwise a choice blocks removing them later.
+      def choices_belong_to_question
+        option_ids = choices.filter_map(&:response_option_id).uniq
+
+        return if option_ids.empty?
+
+        foreign_options = option_ids - question.response_options.where(id: option_ids).pluck(:id)
+        errors.add(:choices, :invalid) if foreign_options.any?
+      end
 
       def max_choices
         errors.add(:choices, :too_many, count: question.max_choices) if selected_choices.size > question.max_choices
