@@ -106,6 +106,41 @@ module Decidim
         end
       end
 
+      context "when the user is an admin of the component's participatory space" do
+        let(:participatory_process) { create(:participatory_process, organization:) }
+        let(:component) { create(:dummy_component, participatory_space: participatory_process) }
+        let(:current_user) do
+          create(:user, :confirmed, organization:, admin_terms_accepted_at: Time.current)
+        end
+
+        before do
+          create(:participatory_process_user_role,
+                 user: current_user, participatory_process:, role: :admin)
+        end
+
+        it "renders the index template" do
+          get(:index, params:)
+
+          expect(response).to render_template("index")
+        end
+      end
+
+      context "when the user is an admin of another participatory space" do
+        let(:participatory_process) { create(:participatory_process, organization:) }
+        let(:other_process) { create(:participatory_process, organization:) }
+        let(:component) { create(:dummy_component, participatory_space: participatory_process) }
+        let(:current_user) do
+          create(:user, :confirmed, organization:, admin_terms_accepted_at: Time.current)
+        end
+
+        before do
+          create(:participatory_process_user_role,
+                 user: current_user, participatory_process: other_process, role: :admin)
+        end
+
+        it_behaves_like "a forbidden action", :index
+      end
+
       describe "GET new" do
         let(:taxonomy_id) { root_taxonomy.id }
 
