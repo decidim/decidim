@@ -7,6 +7,7 @@ module Decidim
 
     def show
       enforce_permission_to :read, :authorization
+
       raise ActiveRecord::RecordNotFound if resource.blank?
 
       render template: "decidim/authorization_modals/show"

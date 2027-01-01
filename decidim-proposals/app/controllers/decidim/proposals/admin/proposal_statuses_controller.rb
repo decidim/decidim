@@ -13,6 +13,7 @@ module Decidim
 
         def new
           enforce_permission_to :create, :proposal_status
+
           @form = form(Decidim::Proposals::Admin::ProposalStatusForm).instance
         end
 
@@ -37,11 +38,13 @@ module Decidim
 
         def edit
           enforce_permission_to(:update, :proposal_status, proposal_status:)
+
           @form = form(Decidim::Proposals::Admin::ProposalStatusForm).from_model(proposal_status)
         end
 
         def update
           enforce_permission_to(:update, :proposal_status, proposal_status:)
+
           @form = form(ProposalStatusForm).from_params(params)
 
           UpdateProposalStatus.call(@form, proposal_status) do
