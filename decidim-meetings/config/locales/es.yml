@@ -374,10 +374,10 @@ es:
             title: Editar encuentro
             update: Actualizar
           form:
-            address_help: 'Dirección: usada por Geocoder para encontrar la ubicación'
+            address_help: 'Dirección: usada por Geocoder para encontrar la ubicación. Ejemplo: Calle de Concepción Arenal, 165, 08027 Barcelona'
             disclaimer: 'Descargo de responsabilidad: Mediante el uso de un sistema de inscripción externo, aceptas que las organizadoras de %{organization} no son responsables de los datos proporcionados por las usuarias en el servicio externo.'
             iframe_embed_type_html: 'Solo unos pocos servicios permiten incrustar en una reunión o evento en vivo desde los siguientes dominios: %{domains}. El host desde el que realmente se carga el iframe también debe estar permitido en la directiva frame-src de la Política de Seguridad del Contenido configurada para la organización; puede diferir del dominio listado aquí cuando Decidim no reescribe la URL.'
-            location_help: 'Ubicación: mensaje dirigido a las participantes indicando el lugar donde reunirse'
+            location_help: 'Ubicación: mensaje dirigido a las participantes indicando el nombre del lugar donde reunirse. Ejemplo: Canódromo - Ateneo de Innovación Digital y Democrática'
             location_hints_help: 'Consejos de ubicación: información adicional. Ejemplo: la planta del edificio si se trata de un encuentro presencial, o la contraseña de la sala si se trata de un encuentro online con acceso restringido.'
             online_meeting_url_help: 'Enlace: permitir a las participantes conectarse directamente a tu encuentro'
             registration_url_help: 'Enlace: permitir a las participantes ir al servicio externo que estás utilizando para las inscripciones'
@@ -597,11 +597,11 @@ es:
             in_person: Presencial
             online: Online
         form:
-          address_help: 'Dirección: usada por Geocoder para encontrar la ubicación'
+          address_help: 'Dirección: usada por Geocoder para encontrar la ubicación. Ejemplo: Calle de Concepción Arenal, 165, 08027 Barcelona'
           available_slots_help: Déjalo a 0 si tienes espacio ilimitado disponible
           disclaimer: 'Descargo de responsabilidad: Mediante el uso de un sistema de inscripción externo, aceptas que las organizadoras de %{organization} no son responsables de los datos proporcionados por las usuarias en el servicio externo.'
           iframe_embed_type_html: 'Solo unos pocos servicios permiten incrustar en una reunión o evento en vivo desde los siguientes dominios: %{domains}. El host desde el que realmente se carga el iframe también debe estar permitido en la directiva frame-src de la Política de Seguridad del Contenido configurada para la organización; puede diferir del dominio listado aquí cuando Decidim no reescribe la URL.'
-          location_help: 'Ubicación: mensaje dirigido a las participantes indicando el lugar donde reunirse'
+          location_help: 'Ubicación: mensaje dirigido a las participantes indicando el nombre del lugar donde reunirse. Ejemplo: Canódromo - Ateneo de Innovación Digital y Democrática'
           location_hints_help: 'Consejos de ubicación: información adicional. Ejemplo: la planta del edificio si se trata de un encuentro presencial, o la contraseña de la sala si se trata de un encuentro online con acceso restringido.'
           online_meeting_url_help: 'Enlace: permitir a las participantes conectarse directamente a tu encuentro'
           registration_url_help: 'Enlace: permitir a las participantes ir al servicio externo que estás utilizando para las inscripciones'
