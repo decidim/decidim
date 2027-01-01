@@ -112,6 +112,8 @@ module Decidim
         let(:current_user) do
           create(:user, :confirmed, organization:, admin_terms_accepted_at: Time.current)
         end
+        let(:taxonomy_id) { root_taxonomy.id }
+        let(:taxonomy_filter_id) { taxonomy_filter.id }
 
         before do
           create(:participatory_process_user_role,
@@ -123,6 +125,40 @@ module Decidim
 
           expect(response).to render_template("index")
         end
+
+        it "adds the taxonomy filter to the component" do
+          post(:create, params:)
+
+          expect(component.reload.settings.taxonomy_filters).to include(taxonomy_filter.id.to_s)
+          expect(response).to render_template("_component_table")
+        end
+
+        it "keeps the other component settings when adding a filter" do
+          component.update!(settings: { comments_enabled: false })
+
+          post(:create, params:)
+
+          expect(component.reload.settings.taxonomy_filters).to include(taxonomy_filter.id.to_s)
+          expect(component.settings.comments_enabled).to be(false)
+        end
+
+        it "removes the taxonomy filter from the component" do
+          component.update!(settings: { taxonomy_filters: [taxonomy_filter.id.to_s] })
+
+          delete(:destroy, params:)
+
+          expect(component.reload.settings.taxonomy_filters).not_to include(taxonomy_filter.id.to_s)
+          expect(response).to render_template("_component_table")
+        end
+
+        it "keeps the other component settings when removing a filter" do
+          component.update!(settings: { taxonomy_filters: [taxonomy_filter.id.to_s], comments_enabled: false })
+
+          delete(:destroy, params:)
+
+          expect(component.reload.settings.taxonomy_filters).not_to include(taxonomy_filter.id.to_s)
+          expect(component.settings.comments_enabled).to be(false)
+        end
       end
 
       context "when the user is an admin of another participatory space" do
@@ -132,6 +168,8 @@ module Decidim
         let(:current_user) do
           create(:user, :confirmed, organization:, admin_terms_accepted_at: Time.current)
         end
+        let(:taxonomy_id) { root_taxonomy.id }
+        let(:taxonomy_filter_id) { taxonomy_filter.id }
 
         before do
           create(:participatory_process_user_role,
@@ -139,6 +177,22 @@ module Decidim
         end
 
         it_behaves_like "a forbidden action", :index
+
+        it "cannot add a taxonomy filter to the component" do
+          post(:create, params:)
+
+          expect(response).to redirect_to(root_path)
+          expect(component.reload.settings.taxonomy_filters).not_to include(taxonomy_filter.id.to_s)
+        end
+
+        it "cannot remove a taxonomy filter from the component" do
+          component.update!(settings: { taxonomy_filters: [taxonomy_filter.id.to_s] })
+
+          delete(:destroy, params:)
+
+          expect(response).to redirect_to(root_path)
+          expect(component.reload.settings.taxonomy_filters).to include(taxonomy_filter.id.to_s)
+        end
       end
 
       describe "GET new" do
