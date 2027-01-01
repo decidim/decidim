@@ -57,7 +57,10 @@ module Decidim
 
       def update_filters!(filter_ids)
         Decidim.traceability.perform_action!("update_filters", component, current_user) do
-          component.update!(settings: { taxonomy_filters: filter_ids.map(&:to_s).uniq })
+          settings = component.settings.attributes.merge(
+            "taxonomy_filters" => filter_ids.map(&:to_s).uniq
+          )
+          component.update!(settings:)
         end
       end
 
