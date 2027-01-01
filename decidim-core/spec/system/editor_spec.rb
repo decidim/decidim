@@ -24,8 +24,13 @@ describe "Editor" do
       def protect_against_forgery?
         false
       end
+
+      def snippets
+        @snippets ||= Decidim::Snippets.new
+      end
     end
   end
+  let(:editor_fields) { form.editor(:body, toolbar: features, **editor_options) }
   let(:template) { template_class.new(ActionView::LookupContext.new(ActionController::Base.view_paths), {}, []) }
 
   let(:html_document) do
@@ -46,7 +51,7 @@ describe "Editor" do
         }
       }
     }
-    editor_wrapper = form.editor(:body, toolbar: features, **editor_options)
+    editor_wrapper = editor_fields
     meta_context = "<meta name='context-current-participatory-space' content='#{context_current_participatory_space}'>"
     content_wrapper = <<~HTML
       <div data-content>
@@ -86,6 +91,7 @@ describe "Editor" do
             <a href="#content">Skip to main content</a>
           </header>
           #{content_wrapper}
+          #{snippets.display(:foot)}
           <footer>Decidim</footer>
           <script>
             Decidim.config.set(#{js_configs.to_json});
@@ -684,6 +690,81 @@ describe "Editor" do
           </div>
         HTML
       )
+    end
+  end
+
+  context "with multiple editors sharing the image upload modal" do
+    let(:features) { "full" }
+    let(:record) { OpenStruct.new(body: editor_content, title: "") }
+    let(:editor_fields) do
+      form.editor(:body, toolbar: features) + form.editor(:title, toolbar: features)
+    end
+
+    it "uploads the image into the editor that opened the dialog" do
+      expect(page).to have_css("[data-dialog='#{Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_MODAL_ID}']", count: 1, visible: :all)
+      expect(page).to have_css(".upload-modal", count: 1, visible: :all)
+
+      editors = page.all(".editor", visible: :all)
+      editors.each { |editor| reveal_editor(editor[:id]) }
+
+      within editors[0] do
+        find("button[data-editor-type='image']").click
+      end
+      within "[data-dialog][aria-hidden='false']" do
+        add_file("city.jpeg", "[data-dropzone]", "drop")
+        fill_in "Alternative text for the image", with: "First image"
+        within "[data-dialog-actions]" do
+          find("button[data-dropzone-save]").click
+        end
+      end
+
+      expect(page).to have_field("record[body]", with: /First image/, type: "hidden", visible: :hidden)
+      expect(page).to have_field("record[title]", with: "", type: "hidden", visible: :hidden)
+
+      within editors[1] do
+        find("button[data-editor-type='image']").click
+      end
+      within "[data-dialog][aria-hidden='false']" do
+        add_file("city.jpeg", "[data-dropzone]", "drop")
+        fill_in "Alternative text for the image", with: "Second image"
+        within "[data-dialog-actions]" do
+          find("button[data-dropzone-save]").click
+        end
+      end
+
+      expect(page).to have_field("record[title]", with: /Second image/, type: "hidden", visible: :hidden)
+      expect(page).to have_field("record[body]", with: /First image/, type: "hidden", visible: :hidden)
+      expect(page).to have_css(".upload-modal", count: 1, visible: :all)
+    end
+  end
+
+  context "when the first editor is inside a template" do
+    let(:features) { "full" }
+    let(:record) { OpenStruct.new(body: editor_content, title: "") }
+    let(:editor_fields) do
+      template.content_tag(:template, form.editor(:body, toolbar: features)) + form.editor(:title, toolbar: features)
+    end
+
+    it "renders the shared modal at page level and uploads into an existing editor" do
+      expect(page).to have_css("template .upload-modal", count: 0, visible: :all)
+      expect(page).to have_css("[data-dialog='#{Decidim::FormBuilder::EDITOR_IMAGE_UPLOAD_MODAL_ID}']", count: 1, visible: :all)
+
+      editor = page.find(".editor", visible: :all)
+      reveal_editor(editor[:id])
+      within editor do
+        find("button[data-editor-type='image']").click
+      end
+      within "[data-dialog][aria-hidden='false']" do
+        add_file("city.jpeg", "[data-dropzone]", "drop")
+        fill_in "Alternative text for the image", with: "Template image"
+        within "[data-dialog-actions]" do
+          find("button[data-dropzone-save]").click
+        end
+      end
+
+      expect(page).to have_field("record[title]", with: /Template image/, type: "hidden", visible: :hidden)
+      template_html = page.evaluate_script("document.querySelector('template').innerHTML")
+      expect(template_html).not_to include("Template image")
     end
   end
 

@@ -332,6 +332,59 @@ describe "Admin manages surveys" do
     end
   end
 
+  context "when managing question descriptions with images" do
+    include Decidim::FrontEndFileTestHelpers
+
+    let!(:question) { create(:questionnaire_question, questionnaire:, body: { en: "Existing question" }) }
+
+    before do
+      visit manage_questions_path
+      page.execute_script <<~JS
+        const meta = document.createElement("meta");
+        meta.name = "csrf-token";
+        meta.content = "abcdef0123456789";
+        document.head.append(meta);
+      JS
+    end
+
+    it "uploads images into existing and newly added question descriptions using one shared modal" do
+      find(".button.expand-all").click
+      expect(page).to have_css(".upload-modal", count: 1, visible: :all)
+
+      existing_editor = find(".questionnaire-question .editor[id$='_description_en']", visible: :all)[:id]
+      upload_question_image(existing_editor, "Existing image")
+
+      click_on "Add question"
+      find(".button.expand-all").click
+
+      expect(page).to have_css(".upload-modal", count: 1, visible: :all)
+      expect(page).to have_no_css("template .upload-modal", visible: :all)
+
+      new_question = page.all(".questionnaire-question").last
+      new_editor = new_question.find(".editor[id$='_description_en']", visible: :all)[:id]
+      upload_question_image(new_editor, "New image")
+
+      expect(page).to have_css("##{existing_editor} .editor-input img[alt='Existing image']", visible: :all)
+      expect(page).to have_no_css("##{existing_editor} .editor-input img[alt='New image']", visible: :all)
+      expect(page).to have_css("##{new_editor} .editor-input img[alt='New image']", visible: :all)
+    end
+
+    def upload_question_image(locator, alt)
+      reveal_editor(locator)
+      within "##{locator}" do
+        find("button[data-editor-type='image']").click
+      end
+      within "[data-dialog][aria-hidden='false']" do
+        add_file("city.jpeg", "[data-dropzone]", "drop")
+        fill_in "Alternative text for the image", with: alt
+        within "[data-dialog-actions]" do
+          find("button[data-dropzone-save]").click
+        end
+      end
+      expect(page).to have_css("##{locator} .editor-input img[alt='#{alt}']", visible: :all)
+    end
+  end
+
   context "when updates the questionnaire" do
     let(:description) do
       {
