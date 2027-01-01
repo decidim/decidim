@@ -8,6 +8,14 @@ module Decidim
 
       helper_method :meeting
 
+      def proposals_picker
+        meeting = Meeting.where(component: current_component).find(params.expect(:meeting_id))
+        enforce_permission_to(:close, :meeting, meeting:)
+        return head :not_found unless Decidim.module_installed?(:proposals)
+
+        render json: Decidim::Proposals::ProposalPicker.new(current_component).search(params[:q])
+      end
+
       def edit
         enforce_permission_to(:close, :meeting, meeting:)
 
