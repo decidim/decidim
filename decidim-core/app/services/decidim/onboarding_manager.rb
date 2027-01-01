@@ -181,11 +181,11 @@ module Decidim
       session_duration > Decidim.config.expire_session_after.to_i
     end
 
-    # Time in seconds since the last login or creation of the user
+    # Time in seconds since the current login or creation of the user
     #
     # Returns an Integer
     def session_duration
-      Time.current.to_i - (user.last_sign_in_at || user.created_at).to_i
+      Time.current.to_i - (user.current_sign_in_at || user.created_at).to_i
     end
 
     # This method is used to determine if an ephemeral user has an onboarding

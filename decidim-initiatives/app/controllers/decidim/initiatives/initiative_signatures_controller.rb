@@ -202,7 +202,7 @@ module Decidim
 
         if @vote_form.transfer_status == :transfer_user && @vote_form.user != current_user
           new_user = @vote_form.user
-          new_user.update(last_sign_in_at: Time.current, deleted_at: nil)
+          new_user.update(deleted_at: nil)
           sign_out(current_user)
           sign_in(new_user)
         elsif @vote_form.transfer_status.is_a?(Decidim::AuthorizationTransfer)
